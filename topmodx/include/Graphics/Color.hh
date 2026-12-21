@@ -42,13 +42,7 @@
 #include "../vecmat/Vector4d.hh"
 #include "../Base/Inlines.hh"
 
-#ifdef __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
-#include <GL/gl.h>
-#include <GL/glu.h>
-#endif
+#include "OpenGL.hh"
 
 class RGBColor;
 typedef RGBColor * RGBColorPtr;

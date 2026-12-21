@@ -12,13 +12,7 @@
 #include <Matrix4x4.hh>
 #include <Quaternion.hh>
 
-#ifdef __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
-#include <GL/gl.h>
-#include <GL/glu.h>
-#endif
+#include "OpenGL.hh"
 
 //--- glVertex functions ---//
 

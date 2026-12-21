@@ -193,20 +193,6 @@ class Vector3d : public BaseObject
 				return elem[0]*elem[0] + elem[1]*elem[1] + elem[2]*elem[2];
 			}
 
-#ifndef __GNUG__     
-        /* GCC 3.0 and later have problems with having this and the [] operator */
-        // Pointer cast operator
-     operator const double * (void) const
-       {
-         return (const double *)elem;
-       }
-
-     operator double * (void)
-       {
-         return (double *)elem;
-       }
-#endif
-
         // Element access operator - doesn't check for valid indices
      double& operator [] (uint index)
        {

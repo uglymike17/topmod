@@ -190,20 +190,6 @@ class Vector4d : public BaseObject
          arr[0] = elem[0]; arr[1] = elem[1]; arr[2] = elem[2]; arr[3] = elem[3];
        }
 
-#ifndef __GNUG__
-        /* GCC 3.0 and later have problems with having this and the [] operator */
-        // Pointer cast operator
-     operator const double * (void) const
-       {
-         return (const double *)elem;
-       }
-
-     operator double * (void)
-       {
-         return (double *)elem;
-       }
-#endif
-
         // Element access operator - doesn't check for valid indices
      double& operator [] (uint index)
        {

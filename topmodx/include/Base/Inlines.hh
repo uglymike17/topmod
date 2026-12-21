@@ -37,10 +37,6 @@
 #include "Constants.hh"
 #include <math.h>
 
-#ifndef __GNUG__
-#include <bool.h>
-#endif
-
 typedef unsigned int uint;
 
 
