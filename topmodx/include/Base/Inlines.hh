@@ -265,36 +265,6 @@ inline void swap(double& x, double& y)
 
 
 
-//--- Conversion between radians and angles ---//
-
-#ifndef _INLINE_DEG_RAD_
-
-#define _INLINE_DEG_RAD_
-
-inline float deg2rad(float deg)
-{
-  return deg*M_PI/180.0;
-}
-
-inline double deg2rad(double deg)
-{
-  return deg*M_PI/180.0;
-}
-
-inline float rad2deg(float rad)
-{
-  return rad*180.0/M_PI;
-}
-
-inline double rad2deg(double rad)
-{
-  return rad*180.0/M_PI;
-}
-
-#endif // #ifndef _INLINE_DEG_RAD_
-
-
-
 //--- Sign of numbers ---//
 
 #ifndef _INLINE_SIGN_
