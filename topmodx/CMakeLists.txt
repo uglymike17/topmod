@@ -58,6 +58,17 @@ if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
 
+# The script editor, and the dlfl module that its scripts import
+if(TOPMOD_PYTHON)
+  target_sources(topmodgui PRIVATE
+    DLFLScriptEditor.cc DLFLScriptEditor.hh
+    include/pydlfl/DLFLModule.cc include/pydlfl/DLFLModule.hh
+    include/pydlfl/PythonInclude.hh)
+  target_include_directories(topmodgui PUBLIC include/pydlfl)
+  target_link_libraries(topmodgui PUBLIC Python3::Python)
+  target_compile_definitions(topmodgui PUBLIC WITH_PYTHON)
+endif()
+
 qt_add_executable(TopMod WIN32 MACOSX_BUNDLE main.cc)
 target_link_libraries(TopMod PRIVATE topmodgui)
 if(WIN32)
@@ -72,5 +83,12 @@ if(WIN32 AND TARGET Qt6::windeployqt)
   add_custom_command(TARGET TopMod POST_BUILD
     COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:TopMod>"
     COMMENT "Copying the Qt libraries"
+    VERBATIM)
+endif()
+# And the Python DLL. Python then finds its own library through the registry.
+if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
+  add_custom_command(TARGET TopMod POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${Python3_RUNTIME_LIBRARY}" "$<TARGET_FILE_DIR:TopMod>"
+    COMMENT "Copying the Python library"
     VERBATIM)
 endif()

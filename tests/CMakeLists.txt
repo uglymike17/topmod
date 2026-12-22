@@ -44,9 +44,31 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 600 RUN_SERIAL ON)
 
+  set(window_tests gui gui.scaled gui.tools)
+
+  # The script editor and the dlfl module
+  if(TOPMOD_PYTHON)
+    add_executable(python_tests python_tests.cc)
+    set_target_properties(python_tests PROPERTIES AUTOMOC ON)
+    target_link_libraries(python_tests PRIVATE topmodgui Qt6::Test)
+    target_compile_definitions(python_tests PRIVATE TOPMOD_MODELS="${models}")
+    add_test(NAME python COMMAND python_tests)
+    set_tests_properties(python PROPERTIES
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+      TIMEOUT 300 RUN_SERIAL ON)
+    list(APPEND window_tests python)
+  endif()
+
   if(WIN32)
     # The Qt DLLs are next to TopMod.exe, and Qt6Test.dll is in the Qt folder
-    set_property(TEST gui gui.scaled gui.tools APPEND PROPERTY ENVIRONMENT_MODIFICATION
+    set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
       "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
+    # Python finds its library next to its DLL
+    if(TOPMOD_PYTHON)
+      foreach(dir IN LISTS Python3_RUNTIME_LIBRARY_DIRS)
+        set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
+          "PATH=path_list_prepend:${dir}")
+      endforeach()
+    endif()
   endif()
 endif()

@@ -36,6 +36,21 @@ endif()
 add_subdirectory(topmodx/include)
 
 option(TOPMOD_GUI "Build the program itself. Needs Qt 6." ON)
+option(TOPMOD_PYTHON "Build the script editor into the program. Needs Python 3.10 or newer." ON)
+if(TOPMOD_GUI AND TOPMOD_PYTHON)
+  # Development.Embed: the headers and the library for running Python inside
+  # a program. To choose one Python of several, pass -DPython3_ROOT_DIR=<its folder>.
+  find_package(Python3 3.10 COMPONENTS Development.Embed)
+  if(NOT Python3_Development.Embed_FOUND)
+    message(FATAL_ERROR
+      "The script editor needs Python 3.10 or newer, with its headers and library, "
+      "and none was found.\n"
+      "Install it (on Windows from python.org, on Ubuntu with \"apt install python3-dev\"), "
+      "or pass -DPython3_ROOT_DIR=<its folder>, "
+      "or build without the script editor: -DTOPMOD_PYTHON=OFF")
+  endif()
+  message(STATUS "Script editor: Python ${Python3_VERSION} from ${Python3_INCLUDE_DIRS}")
+endif()
 if(TOPMOD_GUI)
   add_subdirectory(topmodx)
 endif()
