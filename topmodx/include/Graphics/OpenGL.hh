@@ -4,12 +4,8 @@
 // The one place that knows where each platform keeps its OpenGL headers
 
 #ifdef _WIN32
-// gl.h needs windows.h. Keep that as small as possible: without
-// WIN32_LEAN_AND_MEAN it declares a global 'byte', which clashes with
-// std::byte wherever 'using namespace std' is active.
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
+// gl.h needs windows.h. NOMINMAX keeps windows.h from defining min and
+// max as macros, which would break std::min and std::max.
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
