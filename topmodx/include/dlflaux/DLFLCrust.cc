@@ -867,9 +867,8 @@ namespace DLFL {
 	  edgeID = eptr->getID();
 	  index = 2*(edgeID -  min_edge_id);
 
-	  if ( edge_connect_normals[index+1] == zeroVec )
-	    index = index;	
-	  else index += 1; 
+	  if ( edge_connect_normals[index+1] != zeroVec )
+	    index += 1;
 
 	  sfpn = edge_connect_normals[index];
 	  num_matches=0;

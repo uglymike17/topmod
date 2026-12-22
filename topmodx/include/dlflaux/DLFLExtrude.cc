@@ -1413,11 +1413,7 @@ namespace DLFL {
 
 	    //got to offset due to twisting problem
 	    vl_temp = vl_ring_1;
-	    if(i==0)
-	      count = face_sides - 1;
-	    else
-	      count = i-1;
-	      count = i;
+	    count = i;
 	    for(j = 0; j < count; j++)
 	      vl_temp++;
 	    vp = (*vl_temp);

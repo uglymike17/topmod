@@ -2443,7 +2443,8 @@ namespace DLFL {
 		fpfirst = fplist.begin(); fplast = fplist.end();
 		while ( fpfirst != fplast ) {
 			if ((*fpfirst)->size() != 3)
-				subdivideFace(obj, *fpfirst,false); ++fpfirst;
+				subdivideFace(obj, *fpfirst,false);
+			++fpfirst;
 		}
     
   }
