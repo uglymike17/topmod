@@ -33,7 +33,6 @@
 
 namespace DLFL {
 
-  static int s = 0;
   static DLFLConvexHull * convexhull = NULL;
 
   //new changes; these needs to be declared outside the function for local-cut

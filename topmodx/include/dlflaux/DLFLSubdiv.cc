@@ -964,7 +964,6 @@ namespace DLFL {
     num_old_edges = obj->num_edges();
 
     // Apply make-unique on the obj->num_edges to make sure all Edge IDs are consecutive
-    DLFLEdgePtrList::iterator efirst=obj->beginEdge(), elast=obj->endEdge();
 
     obj->makeEdgesUnique();
   
@@ -1140,7 +1139,6 @@ namespace DLFL {
     num_old_edges = obj->num_edges();
 
     // Apply make-unique on the obj->num_edges to make sure all Edge IDs are consecutive
-    DLFLEdgePtrList::iterator efirst=obj->beginEdge(), elast=obj->endEdge();
 
     obj->makeEdgesUnique();
   

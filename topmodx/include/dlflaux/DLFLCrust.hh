@@ -38,11 +38,6 @@ namespace DLFL {
   static size_t crust_num_old_faces;
   static uint crust_min_face_id;
 
-  static DLFLVertexPtrArray crustvp1;
-  static DLFLVertexPtrArray crustvp2;
-  static int crust_min_vert_id;
-  static int crust_num_old_verts;
-
   /*
     Create a crust for this object.
     Creates an inner (outer if thickness is negative) surface
