@@ -81,14 +81,14 @@ void checkMesh(DLFLObject& o, const std::string& what) {
 // Closed surfaces that are small enough to run every operation on
 const char* const models[] = {
   "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj", "icosahedron.obj",
-  "soccerball.obj", "sphericalcube.obj", "geodesicdome.obj",
+  "soccerball.obj", "soccerballdual.obj", "sphericalcube.obj", "geodesicdome.obj",
   "donuthexa1.obj", "genus3hexa1.obj", "buckminister.obj", "beveledcube.obj" };
 
-// These are not proper closed surfaces. In the old copy of beveledcube.obj four
-// faces have their corners in the wrong order; topmodx/objs has the repaired
-// one. soccerballdual.obj has two faces with two corners each, whose sides an
-// OBJ file can't tell apart from those of the faces next to them.
-const char* const damaged[] = { TOPMOD_TEST_DATA "/beveledcube.obj", "soccerballdual.obj" };
+// These are not proper closed surfaces: the old copies of two models, which
+// topmodx/objs has repaired. In beveledcube.obj four faces have their corners in
+// the wrong order. soccerballdual.obj has two faces with two corners each, whose
+// sides an OBJ file can't tell apart from those of the faces next to them.
+const char* const damaged[] = { TOPMOD_TEST_DATA "/beveledcube.obj", TOPMOD_TEST_DATA "/soccerballdual.obj" };
 
 typedef std::function<void(DLFLObject&)> Operation;
 
@@ -132,6 +132,7 @@ void addTests(Tests& tests) {
     checkCounts(*load("cube.obj"), 8, 12, 6, "cube");
     checkCounts(*load("dodecahedron.obj"), 20, 30, 12, "dodecahedron");
     checkCounts(*load("soccerball.obj"), 60, 90, 32, "soccerball");
+    checkCounts(*load("soccerballdual.obj"), 32, 90, 60, "soccerballdual");
   };
 
   // A file with points only, as File > Save Patches writes them: the vertices
