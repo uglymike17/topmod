@@ -76,8 +76,9 @@
  void StyleSheetEditor::loadStyleSheet(const QString &sheetName)
  {
      QFile file(":/qss/" + sheetName.toLower() + ".qss");
-     file.open(QFile::ReadOnly);
-     QString styleSheet = QLatin1String(file.readAll());
+     QString styleSheet; // none if there is no such sheet
+     if ( file.open(QFile::ReadOnly) )
+       styleSheet = QLatin1String(file.readAll());
 
      ui.styleTextEdit->setPlainText(styleSheet);
      qApp->setStyleSheet(styleSheet);

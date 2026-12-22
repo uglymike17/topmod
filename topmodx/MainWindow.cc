@@ -4304,7 +4304,10 @@ void MainWindow::readObject(const char * filename, const char *mtlfilename) {
 void MainWindow::readObjectQFile(QString filename) {
 	active->clearSelected();
 	QFile file(filename);
-	file.open(QIODevice::ReadOnly);
+	if ( !file.open(QIODevice::ReadOnly) ) {
+		qWarning("Can't read %s", qPrintable(filename));
+		return;
+	}
 
 	QByteArray ba = file.readAll();
 	const char *filecontents = ba.data();
@@ -4983,32 +4986,32 @@ void MainWindow::setLanguageEnglish(){
 void MainWindow::changeLanguage(const QString & string){
 	
 	if(string == QString("es")) {
-		translator_es->load(QString(":/lang/topmod_es"));
-		QCoreApplication::installTranslator(translator_es);
+		if ( translator_es->load(QString(":/lang/topmod_es")) )
+			QCoreApplication::installTranslator(translator_es);
 	}
 	if(string == QString("fr")) {
-		translator_fr->load(QString(":/lang/topmod_fr") );
-		QCoreApplication::installTranslator(translator_fr);
+		if ( translator_fr->load(QString(":/lang/topmod_fr")) )
+			QCoreApplication::installTranslator(translator_fr);
 	}
 	if(string == QString("de")) {
-		translator_de->load(QString(":/lang/topmod_de") );
-		QCoreApplication::installTranslator(translator_de);
+		if ( translator_de->load(QString(":/lang/topmod_de")) )
+			QCoreApplication::installTranslator(translator_de);
 	}
 	if(string == QString("tr")) {
-		translator_tr->load(QString(":/lang/topmod_tr") );
-		QCoreApplication::installTranslator(translator_tr);
+		if ( translator_tr->load(QString(":/lang/topmod_tr")) )
+			QCoreApplication::installTranslator(translator_tr);
 	}
 	if(string == QString("it")) {
-		translator_it->load(QString(":/lang/topmod_it") );
-		QCoreApplication::installTranslator(translator_it);
+		if ( translator_it->load(QString(":/lang/topmod_it")) )
+			QCoreApplication::installTranslator(translator_it);
 	}
 	if(string == QString("hi")) {
-		translator_hi->load(QString(":/lang/topmod_hi") );
-		QCoreApplication::installTranslator(translator_hi);
+		if ( translator_hi->load(QString(":/lang/topmod_hi")) )
+			QCoreApplication::installTranslator(translator_hi);
 	}
 	if(string == QString("ca")) {
-		translator_ca->load(QString(":/lang/topmod_ca") );
-		QCoreApplication::installTranslator(translator_ca);
+		if ( translator_ca->load(QString(":/lang/topmod_ca")) )
+			QCoreApplication::installTranslator(translator_ca);
 	}
 	if(string == QString("en")){
     QCoreApplication::removeTranslator(translator_es);
