@@ -558,12 +558,12 @@ private slots:
   }
 
   // After a run the view draws the model again, also when the script failed
-  // halfway
+  // halfway, even within one line
   void redrawsAfterAFailure() {
     PaintCounter paints(window->getActive());
     QTest::qWait(100);
     paints.count = 0;
-    const QString out = run("subdivide('catmull-clark')\nfaceInfo(999999)\n");
+    const QString out = run("subdivide('catmull-clark'); faceInfo(999999)\n");
     QVERIFY2(out.contains("dlfl.error"), qPrintable(out));
     QCOMPARE(faces(), 24);
     QTRY_VERIFY(paints.count > 0);
