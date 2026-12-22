@@ -202,6 +202,10 @@ static bool usingGUI = false;
 
 // Pointer to the current object that we are editing
 static DLFL::DLFLObject *currObj = 0;
+// The model of the window, which belongs to the window
+static DLFL::DLFLObject *windowObj = 0;
+// The models that load() read without the window, by their IDs. A killed
+// one leaves a null pointer, so that the IDs of the others stay.
 static DLFL::DLFLObjectPtrArray objArray;
 
 /**
@@ -331,7 +335,7 @@ dlfl_load_obj(PyObject *self, PyObject *args)
 static bool modelIndex(PyObject *args, int &idx) {
   if( !PyArg_ParseTuple(args, "i", &idx) )
     return false;
-  if( idx < 0 || idx >= (int)objArray.size() ) {
+  if( idx < 0 || idx >= (int)objArray.size() || !objArray[idx] ) {
     PyErr_Format(DLFLError, "There is no model %d", idx);
     return false;
   }
@@ -344,9 +348,16 @@ dlfl_kill_obj(PyObject *self, PyObject *args)
   int idx;
   if( !modelIndex(args, idx) )
     return NULL;
+  DLFL::DLFLObjectPtr obj = objArray[idx];
+  if( obj == windowObj ) {
+    PyErr_SetString(DLFLError, "The model of the window can't be killed");
+    return NULL;
+  }
 
-  objArray.erase( objArray.begin() + idx );
-  currObj = NULL;
+  objArray[idx] = NULL;
+  if( currObj == obj )
+    currObj = usingGUI ? windowObj : NULL;
+  delete obj;
 
   Py_RETURN_NONE;
 }
@@ -468,8 +479,10 @@ static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args) {
 			return NULL;
 
 	if( !usingGUI ) {
-		if( currObj == NULL )
+		if( currObj == NULL ) {
 			currObj = new DLFL::DLFLObject;
+			objArray.push_back( currObj );
+		}
 	}
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
@@ -1441,7 +1454,11 @@ namespace PyDLFL {
 
 	void useGUI(bool gui) { usingGUI = gui; }
 
-	void setObject(DLFL::DLFLObject *obj) { currObj = obj; }
+	void setObject(DLFL::DLFLObject *obj) {
+		if( usingGUI )
+			windowObj = obj;
+		currObj = obj;
+	}
 
 	DLFL::DLFLObject *object() { return currObj; }
 

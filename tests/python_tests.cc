@@ -348,6 +348,31 @@ private slots:
     QCOMPARE(faces(), 6);
   }
 
+  // kill() deletes a model that load() read, and leaves the window's model and
+  // the IDs of the others alone
+  void killLeavesTheWindowsModel() {
+    QVERIFY(errorOf("kill(0)").startsWith("dlfl.error: There is no model 0"));
+    QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
+
+    const QString models = TOPMOD_MODELS;
+    const QString script =
+      "a = dlfl.load(r'" + models + "/cube.obj')\n"
+      "b = dlfl.load(r'" + models + "/tetrahedron.obj')\n"
+      "dlfl.kill(a)\n"
+      "n = len(dlfl.faces())\n" // the tetrahedron is still the model
+      "dlfl.switch(b)\n"
+      "dlfl.kill(b)\n"
+      "try:\n"
+      "  dlfl.faces()\n"
+      "except dlfl.error as e:\n"
+      "  raise Exception('%d faces, then %s' % (n, e))\n";
+    QCOMPARE(errorOutsideTheWindow(qPrintable(script)),
+             QString("Exception: 4 faces, then There is no model: load() one first"));
+    QCOMPARE(errorOutsideTheWindow("dlfl.switch(0)"), QString("error: There is no model 0"));
+    QCOMPARE(faces(), 6);
+    QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
+  }
+
   // Without the window and before load(), there is no model to change
   void saysWhenThereIsNoModel_data() {
     QTest::addColumn<QString>("command");
