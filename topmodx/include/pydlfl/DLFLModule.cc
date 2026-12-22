@@ -1358,7 +1358,7 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 	DLFL::DLFLFaceVertexPtr fvp1, fvp2;
 	char* dual = 0; int size;
 
-	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis#", &f1, &v1, &f2, &v2, &numsegs, &maxconn, dual, &size) )
+	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis#", &f1, &v1, &f2, &v2, &numsegs, &maxconn, &dual, &size) )
 		return NULL;
 
 	if( currObj ) {
@@ -1413,7 +1413,7 @@ static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 	DLFL::DLFLFacePtr fp1, fp2;
 	DLFL::DLFLFaceVertexPtr fvp1, fvp2;
 
-	if( !PyArg_ParseTuple( args, "s#(ii)(ii)i|ddii", type, &size, &f1, &v1, &f2, &v2, &numsegs, &wt1, &wt2, &maxconn, &numtwists ) )
+	if( !PyArg_ParseTuple( args, "s#(ii)(ii)i|ddii", &type, &size, &f1, &v1, &f2, &v2, &numsegs, &wt1, &wt2, &maxconn, &numtwists ) )
 		return NULL;
 
 	fp1 = currObj->findFace(f1);
