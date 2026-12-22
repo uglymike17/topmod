@@ -1,0 +1,232 @@
+// Drives the program like a user would: menu actions, mouse clicks and files.
+// It needs a screen; on a Linux server, run it with xvfb-run.
+
+#include <QtTest>
+#include <QtWidgets>
+#include <QSurfaceFormat>
+
+#include "MainWindow.hh"
+
+#ifdef _MSC_VER
+#include <crtdbg.h>
+#endif
+
+class GuiTests : public QObject {
+  Q_OBJECT
+
+  MainWindow *window;
+  GLWidget *view;
+  QTemporaryDir dir;
+
+  // Counted by saving, because that is also how a user gets at the result
+  struct Counts { int vertices, faces; };
+  Counts counts() {
+    const QString name = dir.filePath("counts.obj");
+    if ( !window->saveFile(name) ) return { -1, -1 };
+    return countsIn(name);
+  }
+  static Counts countsIn(const QString& name) {
+    QFile file(name);
+    if ( !file.open(QIODevice::ReadOnly) ) return { -1, -1 };
+    Counts c = { 0, 0 };
+    for ( const QByteArray& line : file.readAll().split('\n') ) {
+      if ( line.startsWith("v ") ) c.vertices++;
+      if ( line.startsWith("f ") ) c.faces++;
+    }
+    return c;
+  }
+
+  // The center of the cube, or of what was made from it, is in the middle
+  QPoint middle() { return view->rect().center(); }
+
+  void click(QPoint p) {
+    QTest::mouseClick(view, Qt::LeftButton, Qt::NoModifier, p);
+    QCoreApplication::processEvents();
+  }
+
+private slots:
+  void initTestCase() {
+    QStandardPaths::setTestModeEnabled(true);
+    QVERIFY(dir.isValid());
+    window = new MainWindow();
+    view = window->getActive();
+    window->resize(1000, 800);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    QVERIFY(view->isValid());
+    window->mToolOptionsDockWidget->hide(); // may lie on top of the view
+    qInfo("scale factor %g, view of %d by %d", view->devicePixelRatioF(), view->width(), view->height());
+  }
+
+  void init() {
+    window->setModified(false);
+    window->clearUndoList();
+    view->resetCamera();
+    window->loadCube();
+    view->clearSelected();
+  }
+
+  void cleanupTestCase() { window->setModified(false); delete window; }
+
+  void drawsTheCube() {
+    QImage image = view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
+    const QColor background = image.pixelColor(image.width() - 5, 5);
+    const QColor cube = image.pixelColor(image.width()/2 + 8, image.height()/2 + 8);
+    QVERIFY2(cube != background, qPrintable("both are " + cube.name()));
+    QVERIFY(cube.red() > cube.blue()); // it is orange
+  }
+
+  // The three faces that can be seen are three different ones, and a click next
+  // to the cube selects nothing. This fails if scaled displays go wrong.
+  void picksWhatIsUnderTheMouse() {
+    window->setMode(MainWindow::SelectFace);
+    QSet<DLFLFacePtr> found;
+    for ( QPoint offset : { QPoint(0, -25), QPoint(-20, 15), QPoint(20, 15) } ) {
+      DLFLFacePtr face = view->selectFace(middle().x() + offset.x(), view->height() - middle().y() - offset.y());
+      QVERIFY(face != NULL);
+      found.insert(face);
+    }
+    QCOMPARE(int(found.size()), 3);
+    QVERIFY(view->selectFace(10, 10) == NULL);
+
+    click(middle() + QPoint(0, -25));
+    QCOMPARE(view->numSelectedFaces(), 1);
+  }
+
+  void picksManyAtOnce() {
+    // More hits than fit in the first buffer: 2048
+    for ( int i = 0; i < 4; i++ ) window->subdivideCatmullClark();
+    const Counts c = counts();
+    QCOMPARE(c.faces, 6*4*4*4*4);
+    QCOMPARE(int(view->selectFaces(middle().x(), middle().y(), view->width(), view->height()).size()), c.faces);
+  }
+
+  void extrudeUndoRedo() {
+    window->setMode(MainWindow::ExtrudeFace);
+    click(middle() + QPoint(0, -25));
+    QCOMPARE(view->numSelectedFaces(), 1);
+    window->performExtrusion();
+    QCOMPARE(counts().vertices, 12);
+    QCOMPARE(counts().faces, 10);
+    window->undo();
+    QCOMPARE(counts().vertices, 8);
+    QCOMPARE(counts().faces, 6);
+    window->redo();
+    QCOMPARE(counts().faces, 10);
+  }
+
+  void undoLimit() {
+    // More steps than are kept
+    for ( int i = 0; i < 30; i++ ) window->undoPush();
+    for ( int i = 0; i < 40; i++ ) window->undo();
+    QCOMPARE(counts().faces, 6);
+  }
+
+  void dragsAVertex() {
+    window->setMode(MainWindow::EditVertex);
+    DLFLVertexPtr vertex = view->selectVertex(middle().x(), view->height() - middle().y());
+    QVERIFY(vertex != NULL);
+    const Vector3d before = vertex->getCoords();
+    // Find where it is on the screen
+    GLdouble model[16], proj[16], x, y, z; GLint area[4];
+    view->getView(model, proj, area);
+    gluProject(before[0], before[1], before[2], model, proj, area, &x, &y, &z);
+    const QPoint from(qRound(x), view->height() - qRound(y));
+    QVERIFY(view->rect().contains(from));
+
+    QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, from);
+    QMouseEvent move(QEvent::MouseMove, QPointF(from + QPoint(0, -40)), view->mapToGlobal(QPointF(from + QPoint(0, -40))),
+                     Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+    QApplication::sendEvent(view, &move);
+    QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, from + QPoint(0, -40));
+    QVERIFY2(norm(vertex->getCoords() - before) > 0.1, "the vertex didn't move");
+    gluProject(vertex->getCoords()[0], vertex->getCoords()[1], vertex->getCoords()[2], model, proj, area, &x, &y, &z);
+    // The mouse grabs one of the three axes, so it follows only along that one
+    QVERIFY2(view->height() - y < from.y() - 2, "the vertex didn't move up");
+  }
+
+  void savesAndReloads_data() {
+    QTest::addColumn<QString>("name");
+    QTest::newRow("obj") << "cube.obj";
+    QTest::newRow("dlfl") << "cube.dlfl";
+    QTest::newRow("upper case") << "CUBE.OBJ";
+    QTest::newRow("dots and spaces") << "my cube v1.2.obj";
+    QTest::newRow("accents") << QString::fromUtf8("mod\xc3\xa8le \xc3\xa9t\xc3\xa9.obj");
+  }
+
+  void savesAndReloads() {
+    QFETCH(QString, name);
+    name = dir.filePath(name);
+    window->makeWireframe();
+    const Counts c = counts();
+    QVERIFY(c.faces > 6);
+    QVERIFY(window->saveFile(name));
+    QVERIFY(QFile::exists(name));
+    window->loadCube();
+    QCOMPARE(counts().faces, 6);
+    window->openFile(name);
+    QCOMPARE(counts().vertices, c.vertices);
+    QCOMPARE(counts().faces, c.faces);
+  }
+
+  void reportsAFailedSave() {
+    // Closes the message box that has to appear
+    bool told = false;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, this, [&told]() {
+      if ( QWidget *box = QApplication::activeModalWidget() ) { told = true; box->close(); }
+    });
+    timer.start(50);
+    QVERIFY(!window->saveFile(dir.filePath("missing/cube.obj")));
+    QVERIFY(told);
+    QVERIFY(window->isModified());
+  }
+
+  // Each way of drawing, with everything switched on
+  void renderers() {
+    window->makeWireframe();
+    for ( int key = Qt::Key_1; key <= Qt::Key_7; key++ ) {
+      for ( QAction *action : window->findChildren<QAction*>() )
+        if ( action->shortcut() == QKeySequence(key) ) action->trigger();
+      QVERIFY(!view->grabFramebuffer().isNull());
+    }
+    view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
+    QVERIFY(!view->grabFramebuffer().isNull());
+    view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
+  }
+
+  void french() {
+    window->setLanguageFrench();
+    window->retranslateUi();
+    QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("Fichier"));
+    window->setLanguageEnglish();
+    window->retranslateUi();
+    QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("File"));
+  }
+};
+
+int main(int argc, char **argv) {
+#ifdef _MSC_VER
+  // Report a failed runtime check as text instead of in a message box
+  _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+  _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+#endif
+  // As in main.cc of the program
+  QSurfaceFormat format;
+  format.setVersion(2, 1);
+  format.setDepthBufferSize(24);
+  format.setSamples(4);
+  QSurfaceFormat::setDefaultFormat(format);
+#ifdef Q_OS_WIN
+  QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
+#endif
+  // Leave the user's own settings alone
+  QTemporaryDir settings;
+  QSettings::setDefaultFormat(QSettings::IniFormat);
+  QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+  QApplication app(argc, argv);
+  GuiTests tests;
+  return QTest::qExec(&tests, argc, argv);
+}
+
+#include "gui_tests.moc"

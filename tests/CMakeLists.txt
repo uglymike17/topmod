@@ -12,3 +12,25 @@ foreach(line IN LISTS lines)
   add_test(NAME core.${name} COMMAND core_tests ${name} "${models}")
   set_tests_properties(core.${name} PROPERTIES TIMEOUT 300)
 endforeach()
+
+if(TOPMOD_GUI)
+  find_package(Qt6 REQUIRED COMPONENTS Test)
+  add_executable(gui_tests gui_tests.cc)
+  set_target_properties(gui_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(gui_tests PRIVATE topmodgui Qt6::Test)
+  qt_add_translations(gui_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
+    RESOURCE_PREFIX "/lang" LUPDATE_TARGET gui_tests_lupdate LRELEASE_TARGET gui_tests_lrelease)
+  add_test(NAME gui COMMAND gui_tests)
+  # The same on a display that is scaled to 150%
+  add_test(NAME gui.scaled COMMAND gui_tests)
+  # Qt and the graphics driver keep memory until the end; that isn't our leak
+  set_tests_properties(gui PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+  set_tests_properties(gui.scaled PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_SCALE_FACTOR=1.5")
+  set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
+  if(WIN32)
+    # The Qt DLLs are next to TopMod.exe, and Qt6Test.dll is in the Qt folder
+    set_property(TEST gui gui.scaled APPEND PROPERTY ENVIRONMENT_MODIFICATION
+      "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
+  endif()
+endif()

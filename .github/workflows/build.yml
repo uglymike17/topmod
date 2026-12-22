@@ -18,8 +18,15 @@ jobs:
         config: [debug, release]
     steps:
       - uses: actions/checkout@v5
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.3
+          cache: true
       - run: cmake --preset msvc
       - run: cmake --build --preset msvc-${{ matrix.config }} --parallel
+      # This machine has no graphics card, so the tests use the software OpenGL
+      # that comes with Qt. The program itself doesn't need this step.
+      - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
       - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
 
   linux:
@@ -31,7 +38,10 @@ jobs:
         preset: [linux, linux-check]
     steps:
       - uses: actions/checkout@v5
-      - run: sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
+      - run: >
+          sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
+          qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+          xvfb libgl1-mesa-dri
       - run: cmake --preset ${{ matrix.preset }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
-      - run: ctest --preset ${{ matrix.preset }} --parallel 4
+      - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4

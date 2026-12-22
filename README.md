@@ -20,23 +20,43 @@ https://sites.google.com/site/topmod3d/
 
 ## Building
 
-TopMod is being modernized on the `1.0.alpha` branch. So far this covers the
-geometry core and its tests. The user interface still needs the old qmake
-project and Qt 4. The tag `original` marks the code as it was before.
+TopMod is being modernized on the `1.0.alpha` branch. The program builds with
+CMake and runs on Qt 6. Python scripting is switched off for now. The tag
+`original` marks the code as it was before.
 
-You need CMake 3.21 or newer.
+You need CMake 3.21 or newer, and Qt 6.4 or newer.
 
-Windows, with Visual Studio 2022 or newer:
+### Windows
 
-    cmake --preset msvc
+Install Visual Studio 2022 or newer, and Qt with the
+[Qt online installer](https://www.qt.io/download-qt-installer-oss). Pick the
+"MSVC 2022 64-bit" component. Tell CMake where that is, for example:
+
+    cmake --preset msvc -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64
     cmake --build --preset msvc-release
     ctest --preset msvc-release
 
-Linux, with GCC or Clang and the OpenGL and GLU headers
-(`libgl-dev libglu1-mesa-dev` on Debian and Ubuntu):
+The program is `build\msvc\topmodx\Release\TopMod.exe`.
+
+### Linux
+
+On Debian and Ubuntu, install these packages:
+
+    sudo apt install build-essential cmake libgl-dev libglu1-mesa-dev \
+      qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+
+Then:
 
     cmake --preset linux
     cmake --build --preset linux
     ctest --preset linux
 
+The program is `build/linux/topmodx/TopMod`. The tests open its window. Without
+a screen, run them with `xvfb-run -s "-screen 0 1920x1400x24" ctest --preset linux`.
+
 The `linux-check` preset does the same with memory checking switched on.
+
+### Without the user interface
+
+Add `-DTOPMOD_GUI=OFF` to build only the geometry core and its tests. That
+doesn't need Qt.
