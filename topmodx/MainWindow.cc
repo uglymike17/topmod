@@ -3799,14 +3799,8 @@ void MainWindow::performRemeshing(void) {
 		case DualLoop :
 			subdivideDualLoop();
 			break;
-		case GlobalCubicExtrude :
-			// cout << "NOT YET IMPLEMENTED!!!" << endl;
-			break;
 		case CheckerBoard :
 			subdivideCheckerBoard();
-			break;
-		case DualGlobalCubicExtrude :
-			// cout << "NOT YET IMPLEMENTED!!!" << endl;
 			break;
 		case DualCheckerBoard :
 			subdivideDualCheckerBoard();
@@ -4269,11 +4263,7 @@ void MainWindow::setRemeshingScheme(RemeshingScheme scheme) {
 		break;
 		case DualLoop : s = tr("Dual Loop");
 		break;
-		case GlobalCubicExtrude : s = tr("Global Cubic Extrude");
-		break;
 		case CheckerBoard : s = tr("Checkerboard");
-		break;
-		case DualGlobalCubicExtrude : s = tr("Dual Global Cubic Extrude");
 		break;
 		case DualCheckerBoard : s = tr("Dual Checkerboard");
 		break;

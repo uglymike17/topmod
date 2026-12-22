@@ -266,14 +266,6 @@ RemeshingMode::RemeshingMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mDualLoopSubdivisionAction, SIGNAL(triggered()), this, SLOT(triggerDualLoopSubdivision()));		
 	actionList->addAction(mDualLoopSubdivisionAction);
 	
-	mGlobalExtrudeAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Global Extrude"),this);
-	mGlobalExtrudeAction->setCheckable(true);
-	sm->registerAction(mGlobalExtrudeAction, "Remeshing", "");
-	mGlobalExtrudeAction->setStatusTip(tr("Enter Global Extrude Remeshing Mode"));
-	mGlobalExtrudeAction->setToolTip(tr("Global Extrude Remeshing Mode"));
-	connect(mGlobalExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerGlobalExtrude()));
-	actionList->addAction(mGlobalExtrudeAction);
-
 	mCheckerboardAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Checkerboard"),this);
 	mCheckerboardAction->setCheckable(true);
 	sm->registerAction(mCheckerboardAction, "Remeshing", "");
@@ -281,14 +273,6 @@ RemeshingMode::RemeshingMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	mCheckerboardAction->setToolTip(tr("Checkerboard Remeshing Mode"));
 	connect(mCheckerboardAction, SIGNAL(triggered()), this, SLOT(triggerCheckerboard()));
 	actionList->addAction(mCheckerboardAction);
-
-	mDualGlobalExtrudeAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Global Extrude"),this);
-	mDualGlobalExtrudeAction->setCheckable(true);
-	sm->registerAction(mDualGlobalExtrudeAction, "Remeshing", "");
-	mDualGlobalExtrudeAction->setStatusTip(tr("Enter Dual Global Extrude Remeshing Mode"));
-	mDualGlobalExtrudeAction->setToolTip(tr("Dual Global Extrude Remeshing Mode"));
-	connect(mDualGlobalExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerDualGlobalExtrude()));
-	actionList->addAction(mDualGlobalExtrudeAction);
 
 	mDualCheckerboardAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Checkerboard"),this);
 	mDualCheckerboardAction->setCheckable(true);
@@ -430,10 +414,8 @@ QMenu* RemeshingMode::getMenu(){
 	mRemeshingMenu->addMenu(mThreePreservationMenu);
 	
 	mFourPreservationMenu = new QMenu(tr("4-Preservation"));
-	// mFourPreservationMenu->addAction(mGlobalExtrudeAction);
 	mFourPreservationMenu->addAction(mCheckerboardAction);
 	mFourPreservationMenu->addSeparator();
-	// mFourPreservationMenu->addAction(mDualGlobalExtrudeAction);
 	mFourPreservationMenu->addAction(mDualCheckerboardAction);
 	
 	mRemeshingMenu->addMenu(mFourPreservationMenu);
@@ -491,9 +473,7 @@ void RemeshingMode::addActions(QActionGroup *actionGroup, QToolBar *toolBar, QSt
 	actionGroup->addAction(mLoopSubdivisionAction);
 	actionGroup->addAction(mDualLoopStyleRemeshingAction);
 	actionGroup->addAction(mDualLoopSubdivisionAction);
-	// actionGroup->addAction(mGlobalExtrudeAction);
 	actionGroup->addAction(mCheckerboardAction);
-	// actionGroup->addAction(mDualGlobalExtrudeAction);
 	actionGroup->addAction(mDualCheckerboardAction);
 	actionGroup->addAction(mPentagonPreservingAction);
 	actionGroup->addAction(mDualPentagonPreservingAction);
@@ -539,9 +519,7 @@ void RemeshingMode::addActions(QActionGroup *actionGroup, QToolBar *toolBar, QSt
 	toolBar->addAction(mDualLoopStyleRemeshingAction);
 	toolBar->addAction(mDualLoopSubdivisionAction);
 	// toolBar->addSeparator();
-	// toolBar->addAction(mGlobalExtrudeAction);
 	toolBar->addAction(mCheckerboardAction);
-	// toolBar->addAction(mDualGlobalExtrudeAction);
 	toolBar->addAction(mDualCheckerboardAction);
 	// toolBar->addSeparator();
 	toolBar->addAction(mPentagonPreservingAction);
@@ -581,9 +559,7 @@ void RemeshingMode::addActions(QActionGroup *actionGroup, QToolBar *toolBar, QSt
 	stackedWidget->addWidget(mLoopSubdivisionWidget);
 	stackedWidget->addWidget(mDualLoopStyleRemeshingWidget);
 	stackedWidget->addWidget(mDualLoopSubdivisionWidget);
-	// stackedWidget->addWidget(mGlobalExtrudeWidget);
 	stackedWidget->addWidget(mCheckerboardWidget);
-	// stackedWidget->addWidget(mDualGlobalExtrudeWidget);
 	stackedWidget->addWidget(mDualCheckerboardWidget);
 	stackedWidget->addWidget(mPentagonPreservingWidget);
 	stackedWidget->addWidget(mDualPentagonPreservingWidget);
@@ -1180,23 +1156,8 @@ void RemeshingMode::triggerDualLoopSubdivision(){
 
 void RemeshingMode::setupFourPreservation(){
 	
-  mGlobalExtrudeWidget = new QWidget;
   mCheckerboardWidget = new QWidget;
-  mDualGlobalExtrudeWidget = new QWidget;
   mDualCheckerboardWidget = new QWidget;
-
-	//global extrude
-	mGlobalExtrudeLayout = new QGridLayout;
-	mGlobalExtrudeLayout->setVerticalSpacing(1);
-	mGlobalExtrudeLayout->setHorizontalSpacing(1);
-	// mGlobalExtrudeLayout->setMargin(0);
-	globalExtrudeButton = new QPushButton(tr("Perform Remeshing"), this);
-	connect(globalExtrudeButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
-	mGlobalExtrudeLayout->addWidget(globalExtrudeButton,0,0);
-	mGlobalExtrudeLayout->setRowStretch(1,1);
-	mGlobalExtrudeLayout->setColumnStretch(1,1);
-	mGlobalExtrudeWidget->setWindowTitle(tr("Global Extrude Remeshing"));
-	mGlobalExtrudeWidget->setLayout(mGlobalExtrudeLayout);
 
 	//checkerboard
 	mCheckerboardLayout = new QGridLayout;
@@ -1210,19 +1171,6 @@ void RemeshingMode::setupFourPreservation(){
 	mCheckerboardLayout->setColumnStretch(1,1);
 	mCheckerboardWidget->setWindowTitle(tr("Checkerboard Remeshing"));
 	mCheckerboardWidget->setLayout(mCheckerboardLayout);
-	
-	//dual of global extrude
-	mDualGlobalExtrudeLayout = new QGridLayout;
-	mDualGlobalExtrudeLayout->setVerticalSpacing(1);
-	mDualGlobalExtrudeLayout->setHorizontalSpacing(1);
-	// mDualGlobalExtrudeLayout->setMargin(0);
-	dualGlobalExtrudeButton = new QPushButton(tr("Perform Remeshing"), this);
-	connect(dualGlobalExtrudeButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
-	mDualGlobalExtrudeLayout->addWidget(dualGlobalExtrudeButton,0,0);
-	mDualGlobalExtrudeLayout->setRowStretch(1,1);
-	mDualGlobalExtrudeLayout->setColumnStretch(1,1);
-	mDualGlobalExtrudeWidget->setWindowTitle(tr("Dual Global Extrude Remeshing"));
-	mDualGlobalExtrudeWidget->setLayout(mDualGlobalExtrudeLayout);
 	
 	//dual of checkerboard remeshing
 	mDualCheckerboardLayout = new QGridLayout;
@@ -1238,22 +1186,10 @@ void RemeshingMode::setupFourPreservation(){
 	mDualCheckerboardWidget->setLayout(mDualCheckerboardLayout);
 }
 
-void RemeshingMode::triggerGlobalExtrude(){
-
-	((MainWindow*)mParent)->setToolOptions(mGlobalExtrudeWidget);
-	((MainWindow*)mParent)->setRemeshingScheme(MainWindow::GlobalCubicExtrude);
-}
-
 void RemeshingMode::triggerCheckerboard(){
 
 	((MainWindow*)mParent)->setToolOptions(mCheckerboardWidget);
 	((MainWindow*)mParent)->setRemeshingScheme(MainWindow::CheckerBoard);
-}
-
-void RemeshingMode::triggerDualGlobalExtrude(){
-
-	((MainWindow*)mParent)->setToolOptions(mDualGlobalExtrudeWidget);
-	((MainWindow*)mParent)->setRemeshingScheme(MainWindow::DualGlobalCubicExtrude);
 }
 
 void RemeshingMode::triggerDualCheckerboard(){
@@ -1584,15 +1520,9 @@ void RemeshingMode::retranslateUi(){
 	mDualLoopSubdivisionAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Subdivision"));
 	mDualLoopSubdivisionAction->setStatusTip(tr("Enter Dual Loop Subdivision Remeshing Mode"));
 	mDualLoopSubdivisionAction->setToolTip(tr("Dual Loop Subdivision Remeshing Mode"));
-	mGlobalExtrudeAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Global Extrude"));
-	mGlobalExtrudeAction->setStatusTip(tr("Enter Global Extrude Remeshing Mode"));
-	mGlobalExtrudeAction->setToolTip(tr("Global Extrude Remeshing Mode"));
 	mCheckerboardAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Checkerboard"));
 	mCheckerboardAction->setStatusTip(tr("Enter Checkerboard Remeshing Mode"));
 	mCheckerboardAction->setToolTip(tr("Checkerboard Remeshing Mode"));
-	mDualGlobalExtrudeAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Global Extrude"));
-	mDualGlobalExtrudeAction->setStatusTip(tr("Enter Dual Global Extrude Remeshing Mode"));
-	mDualGlobalExtrudeAction->setToolTip(tr("Dual Global Extrude Remeshing Mode"));
 	mDualCheckerboardAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Checkerboard"));
 	mDualCheckerboardAction->setStatusTip(tr("Enter Dual Checkerboard Remeshing Mode"));
 	mDualCheckerboardAction->setToolTip(tr("Dual Checkerboard Remeshing Mode"));
@@ -1698,12 +1628,8 @@ void RemeshingMode::retranslateUi(){
 	mDualLoopStyleRemeshingWidget->setWindowTitle(tr("Dual Loop Style Remeshing"));
 	dualLoopSubdivisionCreateButton->setText(tr("Perform Remeshing"));
 	mDualLoopSubdivisionWidget->setWindowTitle(tr("Dual Loop Subdivision Remeshing"));
-	globalExtrudeButton->setText(tr("Perform Remeshing"));
-	mGlobalExtrudeWidget->setWindowTitle(tr("Global Extrude Remeshing"));
 	checkerboardCreateButton->setText(tr("Perform Remeshing"));
 	mCheckerboardWidget->setWindowTitle(tr("Checkerboard Remeshing"));
-	dualGlobalExtrudeButton->setText(tr("Perform Remeshing"));
-	mDualGlobalExtrudeWidget->setWindowTitle(tr("Dual Global Extrude Remeshing"));
 	dualCheckerboardCreateButton->setText(tr("Perform Remeshing"));
 	mDualCheckerboardWidget->setWindowTitle(tr("Dual Checkerboard Remeshing"));
 	pentagonPreservingLabel->setText(tr("Scale Factor:"));

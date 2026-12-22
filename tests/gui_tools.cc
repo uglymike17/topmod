@@ -235,8 +235,7 @@ const Tool schemes[] = {
   SCHEME(CatmullClark), SCHEME(ModifiedStellate), SCHEME(DooSabin), SCHEME(CornerCutting),
   SCHEME(ModifiedCornerCutting), SCHEME(Simplest), SCHEME(Pentagonal), SCHEME(CubicPentagonal),
   SCHEME(DualPentagonal), SCHEME(LoopStyle), SCHEME(Loop), SCHEME(Root4), SCHEME(DualLoop),
-  SCHEME(GlobalCubicExtrude), SCHEME(CheckerBoard), SCHEME(DualGlobalCubicExtrude),
-  SCHEME(DualCheckerBoard), SCHEME(PentagonPreserving), SCHEME(DualPentagonPreserving),
+  SCHEME(CheckerBoard), SCHEME(DualCheckerBoard), SCHEME(PentagonPreserving), SCHEME(DualPentagonPreserving),
   SCHEME(HexagonPreserving), SCHEME(DualHexagonPreserving), SCHEME(Fractal),
   SCHEME(ModifiedDoubleStellate), SCHEME(Dome), SCHEME(DooSabinBC), SCHEME(DooSabinBCNew),
 };

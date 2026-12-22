@@ -268,6 +268,28 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // Each remeshing scheme that the window offers changes the cube. Two of
+  // them were never written and did nothing.
+  void everyRemeshingSchemeDoesSomething() {
+    // It isn't a child of the window
+    RemeshingMode *remeshing = nullptr;
+    for ( QWidget *w : QApplication::allWidgets() )
+      if ( RemeshingMode *r = qobject_cast<RemeshingMode*>(w) ) remeshing = r;
+    QVERIFY(remeshing);
+    QStringList idle;
+    int schemes = 0;
+    for ( QAction *action : remeshing->findChildren<QAction*>() ) {
+      if ( action->menu() || action->isSeparator() ) continue;
+      window->loadCube();
+      action->trigger();
+      window->performRemeshing();
+      schemes++;
+      if ( counts().faces == 6 && counts().vertices == 8 ) idle << action->text().remove('&');
+    }
+    QVERIFY(schemes > 30);
+    QVERIFY2(idle.isEmpty(), qPrintable("do nothing: " + idle.join(", ")));
+  }
+
   // The right mouse button opens a menu with the actions for the current mode.
   // The switch that picks them used to lack its case labels, so the menu had
   // the general actions only.

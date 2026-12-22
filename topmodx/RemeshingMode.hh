@@ -151,19 +151,13 @@ public:
   QAction *mDualLoopSubdivisionAction;
 	
 	//four preservation
-  QWidget *mGlobalExtrudeWidget;
   QWidget *mCheckerboardWidget;
-  QWidget *mDualGlobalExtrudeWidget;
   QWidget *mDualCheckerboardWidget;
 
-  QGridLayout *mGlobalExtrudeLayout;
   QGridLayout *mCheckerboardLayout;
-  QGridLayout *mDualGlobalExtrudeLayout;
   QGridLayout *mDualCheckerboardLayout;
 
-  QAction *mGlobalExtrudeAction;
   QAction *mCheckerboardAction;
-  QAction *mDualGlobalExtrudeAction;
   QAction *mDualCheckerboardAction;
 	
 	//five preservation
@@ -252,9 +246,7 @@ public slots:
 	void triggerDualLoopStyleRemeshing();
 	void triggerDualLoopSubdivision();
 
-	void triggerGlobalExtrude();
 	void triggerCheckerboard();
-	void triggerDualGlobalExtrude();
 	void triggerDualCheckerboard();
 
 	void triggerPentagonPreserving();
@@ -356,9 +348,7 @@ private:
 	QPushButton *loopSubdivisionCreateButton;
 	QPushButton *dualLoopStyleRemeshingButton;
 	QPushButton *dualLoopSubdivisionCreateButton;
-	QPushButton *globalExtrudeButton;
 	QPushButton *checkerboardCreateButton;
-	QPushButton *dualGlobalExtrudeButton;
 	QPushButton *dualCheckerboardCreateButton;
 	QPushButton *pentagonPreservingButton;
 	QPushButton *dualPentagonPreservingCreateButton;

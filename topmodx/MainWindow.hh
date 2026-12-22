@@ -246,9 +246,7 @@ class MainWindow : public QMainWindow {
 				Loop=61, 														/**< . */
 				Root4=62, 													/**< . */
 				DualLoop=63,												/**< . */
-				GlobalCubicExtrude=70, 							/**< . */
 				CheckerBoard=71,										/**< . */
-				DualGlobalCubicExtrude=80, 					/**< . */
 				DualCheckerBoard=81,								/**< . */
 				PentagonPreserving=90, 							/**< . */
 				DualPentagonPreserving=91,					/**< . */
