@@ -3467,9 +3467,10 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									// No undo for hole punching in crust modeling mode
-									// because the ids in the recreated object
-									// will be different
+									// After an undo the faces have new ids, so more holes
+									// can only be punched into a crust made again
+									undoPush();
+									setModified(true);
 									if ( QApplication::keyboardModifiers() == Qt::ShiftModifier )
 										{
 											DLFL::tagMatchingFaces(&object,sfptr);
