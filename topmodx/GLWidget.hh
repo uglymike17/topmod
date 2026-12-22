@@ -29,8 +29,6 @@
 #ifndef _GL_WIDGET_H
 #define _GL_WIDGET_H
 
-// #include "Viewport.hh"
-//#include "include/Graphics/Grid.hh"
 #include <functional>
 #include <vector>
 
