@@ -62,6 +62,23 @@ class GuiTests : public QObject {
     QCoreApplication::processEvents();
   }
 
+  // On a face that can be seen, close to one of its corners, so that a click
+  // there picks the corner whatever the size of the view
+  QPoint nearACorner() {
+    view->grabFramebuffer(); // the view is read as it was last drawn
+    GLdouble model[16], proj[16], x, y, z; GLint area[4];
+    view->getView(model, proj, area);
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) {
+      const Vector3d c = (*f)->geomCentroid();
+      gluProject(c[0], c[1], c[2], model, proj, area, &x, &y, &z);
+      if ( view->selectFace(qRound(x), qRound(y)) != *f ) continue; // turned away
+      const Vector3d p = c + 0.8*((*f)->front()->getVertexCoords() - c);
+      gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z);
+      return QPoint(qRound(x), view->height() - qRound(y));
+    }
+    return middle();
+  }
+
   // Each way of drawing: the keys 1 to 7
   bool drawsEachWay() {
     bool ok = true;
@@ -353,10 +370,15 @@ private slots:
   void newFileForgetsTheSelection() {
     QFETCH(int, mode);
     window->setMode(MainWindow::Mode(mode));
-    click(mode == MainWindow::SelectFace || mode == MainWindow::SelectCorner ? middle() + QPoint(0, -25) : middle());
+    // In Select Corner, the corner is selected while the button is down only
+    const bool corner = mode == MainWindow::SelectCorner;
+    const QPoint at = corner ? nearACorner() : mode == MainWindow::SelectFace ? middle() + QPoint(0, -25) : middle();
+    if ( corner ) QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, at);
+    else click(at);
     const size_t selected = view->numSelectedVertices() + view->numSelectedEdges()
       + view->numSelectedFaces() + view->numSelectedCorners();
     QVERIFY(selected > 0);
+    if ( corner ) QVERIFY(view->numSelectedCorners() > 0);
     window->newFile();
     QCOMPARE(counts().faces, 0);
     QCOMPARE(int(view->numSelectedVertices()), 0);
@@ -364,6 +386,7 @@ private slots:
     QCOMPARE(int(view->numSelectedFaces()), 0);
     QCOMPARE(int(view->numSelectedCorners()), 0);
     QVERIFY(drawsEachWay());
+    if ( corner ) QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, at);
     window->setMode(MainWindow::NormalMode);
   }
 
