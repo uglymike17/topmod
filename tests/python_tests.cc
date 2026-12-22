@@ -859,6 +859,16 @@ private slots:
     QCOMPARE(vertices(), 8 + 4 * 8);
   }
 
+  // test01.py runs both its examples without waiting, and saves the first
+  void test01Script() {
+    const QString current = QDir::currentPath();
+    auto back = qScopeGuard([&] { QDir::setCurrent(current); });
+    QVERIFY(QDir::setCurrent(dir.path()));
+    const QString out = runScript("test01.py");
+    QVERIFY2(!hasError(out), qPrintable(out));
+    QVERIFY(QFileInfo(dir.filePath("cuberandom.obj")).size() > 0);
+    QVERIFY(faces() > 6);
+  }
 };
 
 int main(int argc, char **argv) {
