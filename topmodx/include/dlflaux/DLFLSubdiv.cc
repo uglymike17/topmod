@@ -38,6 +38,8 @@
 #include "DLFLExtrude.hh"
 #include "DLFLConnect.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   void loopSubdivide( DLFLObjectPtr obj ) {

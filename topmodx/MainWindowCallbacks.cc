@@ -38,6 +38,8 @@
 
 #include "MainWindow.hh"
 
+using namespace std;
+
 void MainWindow::load_texture() {
 	QString fileName = QFileDialog::getOpenFileName(this,
 		tr("Open File..."),

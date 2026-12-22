@@ -125,7 +125,7 @@ namespace DLFL {
     }
 
     // Dump contents of this object
-    void dump( ostream& o ) const;
+    void dump( std::ostream& o ) const;
 
     void reset(void) {
       coords.reset(); flags = 0; fvpList.clear(); vtType = VTNormal;
@@ -354,19 +354,19 @@ namespace DLFL {
 
     // Print out this Vertex
     void print(void) const {
-      cout << "DLFLVertex " << uID << "," << vtType << "," << valence() << " : " << coords << endl;
+      std::cout << "DLFLVertex " << uID << "," << vtType << "," << valence() << " : " << coords << std::endl;
     }
 
     // Write this vertex in DLFL format and set it's index value
-    void writeDLFL(ostream& o, uint newindex) {
+    void writeDLFL(std::ostream& o, uint newindex) {
       double x,y,z; coords.get(x,y,z);
-      o << "v " << x << ' ' << y << ' ' << z << endl;
+      o << "v " << x << ' ' << y << ' ' << z << std::endl;
       index = newindex;
     }
 
     // Read a vertex from an input stream.
     // The 3 coordinates should be specified separated by spaces (as in OBJ format)
-    friend istream& operator >> (istream& i, DLFLVertex& dv);
+    friend std::istream& operator >> (std::istream& i, DLFLVertex& dv);
 /*
     friend istream& operator >> (istream& i, DLFLVertex& dv) {
       // Read x,y,z coordinates.
@@ -377,7 +377,7 @@ namespace DLFL {
     }
 */
     // Write a vertex to an output stream. Writes in OBJ format
-    friend ostream& operator << (ostream& o, const DLFLVertex& dv);
+    friend std::ostream& operator << (std::ostream& o, const DLFLVertex& dv);
 /*
     friend ostream& operator << (ostream& o, const DLFLVertex& dv) {
       // Only coordinates are written.
@@ -404,8 +404,8 @@ namespace DLFL {
   void resetVertexType(DLFLVertexPtr dvp);
   void vertexTrace(DLFLVertexPtr vertexptr);
   void vertexTrace(const DLFLVertex& vertex);
-  istream& operator >> (istream& i, DLFLVertex& dv);
-  ostream& operator << (ostream& o, const DLFLVertex& dv);
+  std::istream& operator >> (std::istream& i, DLFLVertex& dv);
+  std::ostream& operator << (std::ostream& o, const DLFLVertex& dv);
 
 
 } // end namespace

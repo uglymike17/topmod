@@ -37,8 +37,8 @@
 #include <DLFLCommon.hh>
 class DLFLLocator;  // brianb
 typedef DLFLLocator * DLFLLocatorPtr; // brianb
-typedef vector<DLFLLocator> DLFLLocatorArray;        // brianb
-typedef vector<DLFLLocatorPtr> DLFLLocatorPtrArray; // brianb
+typedef std::vector<DLFLLocator> DLFLLocatorArray;        // brianb
+typedef std::vector<DLFLLocatorPtr> DLFLLocatorPtrArray; // brianb
 void erase_dlp(DLFLLocatorPtr lp);  // brianb
 // static DLFLLocatorPtrArray lparray;               // For selection  (brianb)
 
@@ -141,7 +141,7 @@ class DLFLLocator
        }
 
         // Dump contents of this object
-     void dump(ostream& o) const;
+     void dump(std::ostream& o) const;
 
      void reset(void)
        {
@@ -212,7 +212,7 @@ class DLFLLocator
         // Print out this locator 
      void print(void) const
        {
-         cout << "DLFLLocator " << uID << "," << vtx << " : " << coords << endl;
+         std::cout << "DLFLLocator " << uID << "," << vtx << " : " << coords << std::endl;
        }
 
      void render(void);

@@ -215,13 +215,13 @@ class RGBColor : public BaseObject
        }
 
         // I/O stream operators
-     friend ostream& operator << (ostream& o, const RGBColor& c)
+     friend std::ostream& operator << (std::ostream& o, const RGBColor& c)
        {
          o << "(" << c.r << "," << c.g << "," << c.b << ")";
          return o;
        }
 
-     friend istream& operator >> (istream& i, RGBColor& c)
+     friend std::istream& operator >> (std::istream& i, RGBColor& c)
        {
          i >> c.color;
          return i;

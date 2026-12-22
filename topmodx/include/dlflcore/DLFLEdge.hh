@@ -139,7 +139,7 @@ namespace DLFL {
     }
 
     // Dump contents of object
-    void dump(ostream& o) const;
+    void dump(std::ostream& o) const;
 
     // Get/set the attribute flags
     DLFLEdgeType getType(void) const {
@@ -374,7 +374,7 @@ namespace DLFL {
     friend bool checkIntersection(DLFLEdgePtr ep1, DLFLEdgePtr ep2);
 
     // Print out the DLFLEdge
-    friend ostream& operator << (ostream& o, const DLFLEdge& e);
+    friend std::ostream& operator << (std::ostream& o, const DLFLEdge& e);
 
     // Print out the Face IDs of the 2 FaceVertices
     void printFaceIDs(void) const;
@@ -382,10 +382,10 @@ namespace DLFL {
     void print(void) const { printFaceIDs();}
 
     // Write out the edge in DLFL format
-    void writeDLFL(ostream& o) const;
+    void writeDLFL(std::ostream& o) const;
 
     // Write out the edge in DLFL format but in reverse order. Useful for crust modeling
-    void writeDLFLReverse(ostream& o) const;
+    void writeDLFLReverse(std::ostream& o) const;
 
   };
 

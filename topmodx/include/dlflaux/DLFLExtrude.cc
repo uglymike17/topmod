@@ -36,6 +36,8 @@
 #include <DLFLCore.hh>
 #include "DLFLConnect.hh"
 
+using namespace std;
+
 namespace DLFL {
 
 	DLFLFacePtr duplicateFace(DLFLObjectPtr obj, DLFLFacePtr fptr, double offset, double rot, double sf) {

@@ -41,6 +41,8 @@
 #include "DLFLFace.hh"
 #include "DLFLEdge.hh"
 
+using namespace std;
+
 namespace DLFL {
   uint DLFLVertex::suLastID = 0;
 

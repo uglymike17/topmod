@@ -55,6 +55,8 @@
 #include <Python.h>
 #endif
 
+using namespace std;
+
 WireframeRendererPtr MainWindow::wired;              	//!< WireframeRenderer Pointer
 NormalRendererPtr MainWindow::normal;                	//!< NormalRenderer Pointer
 LitRendererPtr MainWindow::lit;                       //!< LitRenderer Pointer

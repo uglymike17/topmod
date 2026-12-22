@@ -42,6 +42,8 @@
 #include "DLFLCrust.hh"
 #include "DLFLExtrude.hh"
 
+using namespace std;
+
 namespace DLFL {
 
 	DLFLEdgePtr HalfEdgePair::last_connected1 = NULL;

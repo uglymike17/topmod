@@ -35,6 +35,8 @@
 #include "DLFLCoreExt.hh"
 #include <algorithm>
 
+using namespace std;
+
 namespace DLFL {
 
   // Print an array of doubles separated by tabs

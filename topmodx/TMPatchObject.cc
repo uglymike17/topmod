@@ -33,6 +33,8 @@
 
 #include "TMPatchObject.hh"
 
+using namespace std;
+
 void TMPatchObject::updateForPatches( DLFLObjectPtr obj ) {
   DLFLFacePtrList face_list = obj->getFaceList( );
   DLFLEdgePtrList edge_list = obj->getEdgeList( );

@@ -34,6 +34,8 @@
 #include "DLFLSculpting.hh"
 #include "DLFLConnect.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   static DLFLConvexHull * convexhull = NULL;

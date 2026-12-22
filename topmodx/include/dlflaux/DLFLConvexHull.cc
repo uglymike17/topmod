@@ -37,6 +37,8 @@
 #include "DLFLSubdiv.hh"
 #include <DLFLCore.hh>
 
+using namespace std;
+
 namespace DLFL {
 
   long DLFLConvexHull::remove = 1;               // Edge needs to be removed

@@ -383,16 +383,16 @@ class Matrix4x4 : public BaseObject
             }
        }
             
-     friend ostream& operator << (ostream& o, const Matrix4x4& mat)
+     friend std::ostream& operator << (std::ostream& o, const Matrix4x4& mat)
        {
-         o << "[ " << mat.row[0] << "," << endl
-           << "  " << mat.row[1] << "," << endl
-           << "  " << mat.row[2] << "," << endl
-           << "  " << mat.row[3] << " ]" << endl;
+         o << "[ " << mat.row[0] << "," << std::endl
+           << "  " << mat.row[1] << "," << std::endl
+           << "  " << mat.row[2] << "," << std::endl
+           << "  " << mat.row[3] << " ]" << std::endl;
          return o;
        }
 
-     friend istream& operator >> (istream& i, Matrix4x4& mat)
+     friend std::istream& operator >> (std::istream& i, Matrix4x4& mat)
        {
          char rowsep, dummy;
          i >> dummy >> mat.row[0] >> rowsep

@@ -57,9 +57,6 @@
 
 typedef std::stringstream StringStream;
 
-// This is required if the standard versions of the STL header files are included
-using namespace std;
-
 // Forward declare all the classes and define typedefs for simplicity
 
 namespace DLFL {
@@ -82,69 +79,69 @@ namespace DLFL {
   //typedef TMPatch * TMPatchPtr;
   //typedef TMPatchFace * TMPatchFacePtr;
 
-  typedef vector<DLFLVertex> DLFLVertexArray;
-  typedef vector<DLFLVertexPtr> DLFLVertexPtrArray;
-  typedef list<DLFLVertex> DLFLVertexList;
-  typedef list<DLFLVertexPtr> DLFLVertexPtrList;
+  typedef std::vector<DLFLVertex> DLFLVertexArray;
+  typedef std::vector<DLFLVertexPtr> DLFLVertexPtrArray;
+  typedef std::list<DLFLVertex> DLFLVertexList;
+  typedef std::list<DLFLVertexPtr> DLFLVertexPtrList;
 
-  typedef vector<DLFLFaceVertex> DLFLFaceVertexArray;
-  typedef vector<DLFLFaceVertexPtr> DLFLFaceVertexPtrArray;
-  typedef list<DLFLFaceVertex> DLFLFaceVertexList;
-  typedef list<DLFLFaceVertexPtr> DLFLFaceVertexPtrList;
+  typedef std::vector<DLFLFaceVertex> DLFLFaceVertexArray;
+  typedef std::vector<DLFLFaceVertexPtr> DLFLFaceVertexPtrArray;
+  typedef std::list<DLFLFaceVertex> DLFLFaceVertexList;
+  typedef std::list<DLFLFaceVertexPtr> DLFLFaceVertexPtrList;
 
-  typedef vector<DLFLEdge> DLFLEdgeArray;
-  typedef vector<DLFLEdgePtr> DLFLEdgePtrArray;
-  typedef list<DLFLEdge> DLFLEdgeList;
-  typedef list<DLFLEdgePtr> DLFLEdgePtrList;
+  typedef std::vector<DLFLEdge> DLFLEdgeArray;
+  typedef std::vector<DLFLEdgePtr> DLFLEdgePtrArray;
+  typedef std::list<DLFLEdge> DLFLEdgeList;
+  typedef std::list<DLFLEdgePtr> DLFLEdgePtrList;
 
-  typedef vector<DLFLFace> DLFLFaceArray;
-  typedef vector<DLFLFacePtr> DLFLFacePtrArray;
-  typedef list<DLFLFace> DLFLFaceList;
-  typedef list<DLFLFacePtr> DLFLFacePtrList;
+  typedef std::vector<DLFLFace> DLFLFaceArray;
+  typedef std::vector<DLFLFacePtr> DLFLFacePtrArray;
+  typedef std::list<DLFLFace> DLFLFaceList;
+  typedef std::list<DLFLFacePtr> DLFLFacePtrList;
 
-  typedef vector<DLFLObject> DLFLObjectArray;
-  typedef vector<DLFLObjectPtr> DLFLObjectPtrArray;
-  typedef list<DLFLObject> DLFLObjectList;
-  typedef list<DLFLObjectPtr> DLFLObjectPtrList;
+  typedef std::vector<DLFLObject> DLFLObjectArray;
+  typedef std::vector<DLFLObjectPtr> DLFLObjectPtrArray;
+  typedef std::list<DLFLObject> DLFLObjectList;
+  typedef std::list<DLFLObjectPtr> DLFLObjectPtrList;
 
-  typedef vector<DLFLMaterial> DLFLMaterialArray;
-  typedef vector<DLFLMaterialPtr> DLFLMaterialPtrArray;
-  typedef list<DLFLMaterial> DLFLMaterialList;
-  typedef list<DLFLMaterialPtr> DLFLMaterialPtrList;
+  typedef std::vector<DLFLMaterial> DLFLMaterialArray;
+  typedef std::vector<DLFLMaterialPtr> DLFLMaterialPtrArray;
+  typedef std::list<DLFLMaterial> DLFLMaterialList;
+  typedef std::list<DLFLMaterialPtr> DLFLMaterialPtrList;
 
-  typedef vector<Vector4d> Vector4dArray;
-  typedef vector<Vector4dPtr> Vector4dPtrArray;
-  typedef list<Vector4d> Vector4dList;
-  typedef list<Vector4dPtr> Vector4dPtrList;
+  typedef std::vector<Vector4d> Vector4dArray;
+  typedef std::vector<Vector4dPtr> Vector4dPtrArray;
+  typedef std::list<Vector4d> Vector4dList;
+  typedef std::list<Vector4dPtr> Vector4dPtrList;
 
-  typedef vector<Vector4dArray> Vector4dGrid;
-  typedef vector<Vector4dPtrArray> Vector4dPtrGrid;
+  typedef std::vector<Vector4dArray> Vector4dGrid;
+  typedef std::vector<Vector4dPtrArray> Vector4dPtrGrid;
 
-  typedef vector<Vector3d> Vector3dArray;
-  typedef vector<Vector3dPtr> Vector3dPtrArray;
-  typedef list<Vector3d> Vector3dList;
-  typedef list<Vector3dPtr> Vector3dPtrList;
+  typedef std::vector<Vector3d> Vector3dArray;
+  typedef std::vector<Vector3dPtr> Vector3dPtrArray;
+  typedef std::list<Vector3d> Vector3dList;
+  typedef std::list<Vector3dPtr> Vector3dPtrList;
 
-  typedef vector<Vector3dArray> Vector3dGrid;
-  typedef vector<Vector3dPtrArray> Vector3dPtrGrid;
+  typedef std::vector<Vector3dArray> Vector3dGrid;
+  typedef std::vector<Vector3dPtrArray> Vector3dPtrGrid;
 
-  typedef vector<Vector2d> Vector2dArray;
-  typedef vector<Vector2dPtr> Vector2dPtrArray;
-  typedef list<Vector2d> Vector2dList;
-  typedef list<Vector2dPtr> Vector2dPtrList;
+  typedef std::vector<Vector2d> Vector2dArray;
+  typedef std::vector<Vector2dPtr> Vector2dPtrArray;
+  typedef std::list<Vector2d> Vector2dList;
+  typedef std::list<Vector2dPtr> Vector2dPtrList;
 
-  typedef vector<Vector2dArray> Vector2dGrid;
-  typedef vector<Vector2dPtrArray> Vector2dPtrGrid;
+  typedef std::vector<Vector2dArray> Vector2dGrid;
+  typedef std::vector<Vector2dPtrArray> Vector2dPtrGrid;
 
-  typedef vector<double> DoubleArray;
-  typedef list<double> DoubleList;
+  typedef std::vector<double> DoubleArray;
+  typedef std::list<double> DoubleList;
 
-  typedef vector<DoubleArray> DoubleGrid;
+  typedef std::vector<DoubleArray> DoubleGrid;
 
-  typedef vector<int> IntArray;
-  typedef list<int> IntList;
+  typedef std::vector<int> IntArray;
+  typedef std::list<int> IntList;
 
-  typedef vector<IntArray> IntGrid;
+  typedef std::vector<IntArray> IntGrid;
 
   // Define some types/flags needed for subdivision surfaces and other operations
   enum DLFLVertexType { 
@@ -193,7 +190,7 @@ namespace DLFL {
   */
 
   template <class T, class Alloc>
-  inline void remove(vector<T,Alloc>& array, typename vector<T,Alloc>::size_type index) {
+  inline void remove(std::vector<T,Alloc>& array, typename std::vector<T,Alloc>::size_type index) {
     array[index] = array.back();
     array.pop_back();
   }

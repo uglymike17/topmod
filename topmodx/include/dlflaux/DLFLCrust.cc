@@ -43,6 +43,8 @@
 #include "DLFLConnect.hh"
 #include "DLFLSubdiv.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   static size_t crust_num_old_faces;

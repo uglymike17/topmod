@@ -38,6 +38,8 @@
 
 #include "Matrix3x3.hh"
 
+using namespace std;
+
    // Invert the matrix, using elementary row operations
 void Matrix3x3 :: invert(void)
 {

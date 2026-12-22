@@ -39,6 +39,8 @@
 #include "DLFLFaceVertex.hh"
 #include "DLFLVertex.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   // Define the static variable. Initialized to 0

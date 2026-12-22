@@ -87,7 +87,7 @@ namespace DLFL {
   DLFLVertexPtr subdivideEdge( DLFLObjectPtr obj, uint edge_index );
 
   // Subdivide into multiple edges
-  vector<int> subdivideEdgeID( DLFLObjectPtr obj, int num_divs, uint edgeId, bool set_type = false );
+  std::vector<int> subdivideEdgeID( DLFLObjectPtr obj, int num_divs, uint edgeId, bool set_type = false );
   DLFLVertexPtrArray subdivideEdge( DLFLObjectPtr obj, int num_divs, DLFLEdgePtr edgeptr, bool set_type = false );
   void subdivideEdge( DLFLObjectPtr obj, int num_divs, uint edge_index );
 

@@ -37,6 +37,8 @@
 
 #include "Matrix4x4.hh"
 
+using namespace std;
+
    // Find the 3x3 sub-matrix which is the co-factor for the given element
 Matrix3_3 Matrix4x4 :: cofactor(uint r, uint c) const
 {

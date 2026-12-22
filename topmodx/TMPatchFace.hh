@@ -36,11 +36,11 @@
 class TMPatchFace;
 typedef TMPatchFace *TMPatchFacePtr;
 
-typedef list<TMPatchFacePtr> TMPatchFacePtrList;
-typedef vector<TMPatchFacePtr> TMPatchFacePtrArray;
+typedef std::list<TMPatchFacePtr> TMPatchFacePtrList;
+typedef std::vector<TMPatchFacePtr> TMPatchFacePtrArray;
 
-typedef list<TMPatchFace> TMPatchFaceList;
-typedef vector<TMPatchFace> TMPatchFaceArray;
+typedef std::list<TMPatchFace> TMPatchFaceList;
+typedef std::vector<TMPatchFace> TMPatchFaceArray;
 
 class TMPatchFace {
 protected :
@@ -132,7 +132,7 @@ public :
   }
      
   /* stuart - bezier export */ 
-  size_t print( ostream &stream ) {
+  size_t print( std::ostream &stream ) {
     for( size_t i = 0; i < patcharray.size(); i++ ) {
       patcharray[i].printControlPoints( stream );
       stream << std::endl;

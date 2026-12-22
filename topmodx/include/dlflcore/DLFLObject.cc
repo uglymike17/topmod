@@ -37,6 +37,8 @@
 
 #include "DLFLObject.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   uint DLFLObject::suLastID = 0;

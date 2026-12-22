@@ -111,7 +111,7 @@ namespace DLFL {
     }
 
     // Dump contents of object
-    void dump(ostream& o) const;
+    void dump(std::ostream& o) const;
         
     Vector3d geomSum(void) const;
 
@@ -373,8 +373,8 @@ namespace DLFL {
   public :
      
     // Output the boundary walk of the face
-    vector<int> vertexWalk( ) const;
-    vector<int> edgeWalk( ) const;
+    std::vector<int> vertexWalk( ) const;
+    std::vector<int> edgeWalk( ) const;
     void boundaryWalk(void) const;
     void print(void) const {
       boundaryWalk();
@@ -398,25 +398,25 @@ namespace DLFL {
      
     // Write out the Face in OBJ format to an output stream - source for more info
     // min_id is the minimum ID value. It will subtracted from the ID before output
-    void objWrite(ostream& o, uint min_id) const;
-    void objWriteWithNormals(ostream& o, uint min_id, uint& normal_id_start) const;
-    void objWriteWithTexCoords(ostream& o, uint min_id,
+    void objWrite(std::ostream& o, uint min_id) const;
+    void objWriteWithNormals(std::ostream& o, uint min_id, uint& normal_id_start) const;
+    void objWriteWithTexCoords(std::ostream& o, uint min_id,
 			       uint& tex_id_start) const;
-    void objWriteWithNormalsAndTexCoords(ostream& o, uint min_id,
+    void objWriteWithNormalsAndTexCoords(std::ostream& o, uint min_id,
 					 uint& normal_id_start,
 					 uint& tex_id_start) const;
 
     // Write out the normals for each vertex in the Face in OBJ format
-    void objWriteNormals(ostream& o) const;
+    void objWriteNormals(std::ostream& o) const;
 
     // Write out the texture coordinates for each vertex in the Face in OBJ format
-    void objWriteTexCoords(ostream& o) const;
+    void objWriteTexCoords(std::ostream& o) const;
 
     // Write out the face in DLFL format
-    void writeDLFL(ostream& o) const;
+    void writeDLFL(std::ostream& o) const;
 
     // Write out the face in DLFL format but in reverse order. Useful for crust modeling
-    void writeDLFLReverse(ostream& o) const;
+    void writeDLFLReverse(std::ostream& o) const;
      
     // Access the face-vertex specified by index. No range checks done
     DLFLFaceVertexPtr facevertexptr(uint index);
@@ -704,7 +704,7 @@ namespace DLFL {
       face->outline();
       }*/
 
-    friend ostream& operator << (ostream& o, const DLFLFace& face);
+    friend std::ostream& operator << (std::ostream& o, const DLFLFace& face);
   };
 
   void boundaryWalk(DLFLFacePtr faceptr);

@@ -39,10 +39,8 @@
 #include <string>
 #include <ctype.h>
 
-using namespace std;
 
-
-inline void removeWhiteSpace(istream& i)
+inline void removeWhiteSpace(std::istream& i)
 {
   char c;
 
@@ -57,7 +55,7 @@ inline void removeWhiteSpace(istream& i)
      }
 }
 
-inline void removeSpaces(istream& i)
+inline void removeSpaces(std::istream& i)
 {
   char c;
 
@@ -72,7 +70,7 @@ inline void removeSpaces(istream& i)
      }
 }
 
-inline void removeSpacesAndTabs(istream& i)
+inline void removeSpacesAndTabs(std::istream& i)
 {
   char c;
 
@@ -87,7 +85,7 @@ inline void removeSpacesAndTabs(istream& i)
      }
 }
 
-inline bool readTillEOL(istream& i)
+inline bool readTillEOL(std::istream& i)
 {
      // Read till newline character occurs or EOF is reached
      // newline character is also read from the stream
@@ -101,7 +99,7 @@ inline bool readTillEOL(istream& i)
   return false;
 }
 
-inline bool readTill(istream& i, char c)
+inline bool readTill(std::istream& i, char c)
 {
      // Read till specified character occurs or EOL/EOF is reached
      // Specified character is left in the stream
@@ -115,7 +113,7 @@ inline bool readTill(istream& i, char c)
   return false;
 }
 
-inline bool readTillNumeric(istream& i)
+inline bool readTillNumeric(std::istream& i)
 {
      // Read till a numeric digit (0-9) occurs or EOL/EOF is reached
      // If EOL/EOF is reached before a digit occurs, returns false
@@ -130,7 +128,7 @@ inline bool readTillNumeric(istream& i)
   return false;
 }
 
-inline bool readTillDigit(istream& i)
+inline bool readTillDigit(std::istream& i)
 {
      // Read till a digit or plus/minus sign occurs or EOL/EOF is reached
      // If EOL/EOF is reached before a digit occurs, returns false
@@ -145,7 +143,7 @@ inline bool readTillDigit(istream& i)
   return false;
 }
 
-inline bool readTillFloat(istream& i)
+inline bool readTillFloat(std::istream& i)
 {
      // Same as previous subroutine, except that '.' is also allowed
   char ic = i.peek();

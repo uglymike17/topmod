@@ -53,7 +53,7 @@ public :
   void for_each( void (TMPatchFace::*func)(void));
 
 	/* stuart - bezier export */
-	void objPatchWrite( ostream& o );
+	void objPatchWrite( std::ostream& o );
 
 private :
      
@@ -145,10 +145,10 @@ public :
 
   /* stuart - bezier export */
   void printPatchCVList( ) const {
-    cout << "Patch CVs" << endl;
+    std::cout << "Patch CVs" << std::endl;
     TMPatchFacePtrList::const_iterator first = patch_list.begin(), last = patch_list.end();
     while( first != last ) {
-      (*first)->print(cout);
+      (*first)->print(std::cout);
       ++first;
     }
   }

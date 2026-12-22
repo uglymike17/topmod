@@ -35,6 +35,8 @@
 #include <cstdio>
 #include <cstring>
 
+using namespace std;
+
 namespace DLFL {
 
 	typedef vector<Vector3d> Vector3dArray;

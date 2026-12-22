@@ -39,9 +39,9 @@
 using namespace DLFL;
 
 class TMPatch;
-typedef vector<TMPatch> TMPatchArray;
+typedef std::vector<TMPatch> TMPatchArray;
 typedef TMPatch* TMPatchPtr;
-typedef vector<TMPatchPtr> TMPatchPtrArray;
+typedef std::vector<TMPatchPtr> TMPatchPtrArray;
 
 // This stuff is to map the patches to the face vertices by index
 struct compare { 
@@ -382,7 +382,7 @@ public :
 	}
   }
   /* stuart - bezier export */
-  void printControlPoints( ostream &stream ) {
+  void printControlPoints( std::ostream &stream ) {
     for( int i = 0; i < patchsize; i++ ) {
       for( int j = 0; j < patchsize; j++ ) {
 	stream << "v "

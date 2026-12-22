@@ -350,15 +350,15 @@ class Matrix3x3 : public BaseObject
             }
        }
 
-     friend ostream& operator << (ostream& o, const Matrix3x3& mat)
+     friend std::ostream& operator << (std::ostream& o, const Matrix3x3& mat)
        {
-         o << "[ " << mat.row[0] << "," << endl
-           << "  " << mat.row[1] << "," << endl
-           << "  " << mat.row[2] << " ]" << endl;
+         o << "[ " << mat.row[0] << "," << std::endl
+           << "  " << mat.row[1] << "," << std::endl
+           << "  " << mat.row[2] << " ]" << std::endl;
          return o;
        }
 
-     friend istream& operator >> (istream& i, Matrix3x3& mat)
+     friend std::istream& operator >> (std::istream& i, Matrix3x3& mat)
        {
          char rowsep, dummy;
          i >> dummy >> mat.row[0] >> rowsep

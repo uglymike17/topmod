@@ -92,7 +92,7 @@
 #include <DLFLSubdiv.hh>
 
 typedef StringStream * StringStreamPtr;
-typedef list<StringStreamPtr> StringStreamPtrList;
+typedef std::list<StringStreamPtr> StringStreamPtrList;
 
 class TopModPreferences;
 

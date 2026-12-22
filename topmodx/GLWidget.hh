@@ -268,7 +268,7 @@ public :
 	
 	void selectInverseFaces(){
 		DLFLFacePtrArray fparray;
-		vector<DLFLFacePtr>::iterator it;
+		std::vector<DLFLFacePtr>::iterator it;
 		object->getFaces(fparray);
 		for (it = fparray.begin(); it != fparray.end(); it++){
 			if (!isSelected(*it)){
@@ -281,7 +281,7 @@ public :
 
 	void selectInverseEdges(){
 		DLFLEdgePtrArray eparray;
-		vector<DLFLEdgePtr>::iterator it;
+		std::vector<DLFLEdgePtr>::iterator it;
 		object->getEdges(eparray);
 		for (it = eparray.begin(); it != eparray.end(); it++){
 			if (!isSelected(*it)){
@@ -294,7 +294,7 @@ public :
 
 	void selectInverseVertices(){
 		DLFLVertexPtrArray vparray;
-		vector<DLFLVertexPtr>::iterator it;
+		std::vector<DLFLVertexPtr>::iterator it;
 		object->getVertices(vparray);
 		for (it = vparray.begin(); it != vparray.end(); it++){
 			if (!isSelected(*it)){
@@ -726,7 +726,7 @@ void clearSelectedCorners(void) {
 }
 
 void clearSelectedFace(DLFLFacePtr fp){
-	vector<DLFLFacePtr>::iterator fiterator;
+	std::vector<DLFLFacePtr>::iterator fiterator;
 	for(fiterator = object->sel_fptr_array.begin(); fiterator != object->sel_fptr_array.end(); fiterator++) {
 		if (fp == *fiterator){
 			// delete fp;
@@ -737,7 +737,7 @@ void clearSelectedFace(DLFLFacePtr fp){
 }
 
 void clearSelectedEdge(DLFLEdgePtr ep){
-	vector<DLFLEdgePtr>::iterator it;
+	std::vector<DLFLEdgePtr>::iterator it;
 	for(it = object->sel_eptr_array.begin(); it != object->sel_eptr_array.end(); it++) {
 		if (ep == *it){
 			object->sel_eptr_array.erase(it);
@@ -747,7 +747,7 @@ void clearSelectedEdge(DLFLEdgePtr ep){
 }
 
 void clearSelectedVertex(DLFLVertexPtr vp){
-	vector<DLFLVertexPtr>::iterator it;
+	std::vector<DLFLVertexPtr>::iterator it;
 	for(it = object->sel_vptr_array.begin(); it != object->sel_vptr_array.end(); it++) {
 		if (vp == *it){
 			object->sel_vptr_array.erase(it);
@@ -757,7 +757,7 @@ void clearSelectedVertex(DLFLVertexPtr vp){
 }
 
 void clearSelectedFaceVertex(DLFLFaceVertexPtr fvp){
-	vector<DLFLFaceVertexPtr>::iterator it;
+	std::vector<DLFLFaceVertexPtr>::iterator it;
 	for(it = object->sel_fvptr_array.begin(); it != object->sel_fvptr_array.end(); it++) {
 		if (fvp == *it){
 			object->sel_fvptr_array.erase(it);

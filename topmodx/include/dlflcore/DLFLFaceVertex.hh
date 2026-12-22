@@ -112,7 +112,7 @@ namespace DLFL {
     DLFLFaceVertexPtr copy( ) const;
 
     // Dump contents of this object
-    void dump(ostream& o) const;
+    void dump(std::ostream& o) const;
 
     // Average 2 facevertexes
     // Average the coordinates, normals, color and texture coordinates
@@ -284,16 +284,16 @@ namespace DLFL {
     void print(bool printadjacent = false) const;
 
     void printPointers( ) const {
-      cout << "DLFLFaceVertex : " << vertex << ", " << epEPtr << ", " << fpFPtr << ";"
-	   << "< " << fvpPrev << ", " << fvpNext << " >" << endl;
+      std::cout << "DLFLFaceVertex : " << vertex << ", " << epEPtr << ", " << fpFPtr << ";"
+	   << "< " << fvpPrev << ", " << fvpNext << " >" << std::endl;
     };
 
     // Write this face vertex in DLFL format and set it's index value
-    void writeDLFL(ostream& o, uint newindex);
+    void writeDLFL(std::ostream& o, uint newindex);
 
     /* Read normal, texcoord and color info for this face vertex from an input stream
      * in DLFL format. Returns the vertex index */
-    uint readDLFL(istream& i);
+    uint readDLFL(std::istream& i);
 
     /*
     // "Render" this vertex. Simple calls the render() function for the vertex pointer

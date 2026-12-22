@@ -41,6 +41,8 @@
 #include "DLFLEdge.hh"
 #include "DLFLFaceVertex.hh"
 #include "DLFLVertex.hh"
+
+using namespace std;
 //#include "TMPatchFace.hh"
 
 namespace DLFL {

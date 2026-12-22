@@ -416,13 +416,13 @@ class Quaternion : public BaseObject
        }
      
         //--- Insertion and extraction operators ---//
-     friend ostream& operator << (ostream& o, const Quaternion& quat)
+     friend std::ostream& operator << (std::ostream& o, const Quaternion& quat)
        {
          o << "{ " << quat.v3Vec << "," << quat.dScalar << " }";
          return o;
        }
 
-     friend istream& operator >> (istream& i, Quaternion& quat)
+     friend std::istream& operator >> (std::istream& i, Quaternion& quat)
        {
          char c;
          i >> c >> quat.v3Vec >> c >> quat.dScalar >> c;

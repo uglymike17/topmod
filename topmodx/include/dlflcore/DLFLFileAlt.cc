@@ -34,6 +34,8 @@
 #include "DLFLObject.hh"
 #include <cstdio>
 
+using namespace std;
+
 namespace DLFL {
 
   struct Corner {

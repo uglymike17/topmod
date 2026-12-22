@@ -40,6 +40,8 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 
+using namespace std;
+
 typedef DLFL::DLFLFaceVertex Corner;
 typedef DLFL::DLFLFaceVertexPtr CornerPtr;
 typedef DLFL::DLFLFaceVertexPtrArray CornerPtrArray;

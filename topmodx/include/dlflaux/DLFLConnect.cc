@@ -38,6 +38,8 @@
 #include <DLFLCore.hh>
 #include <DLFLCoreExt.hh>
 
+using namespace std;
+
 namespace DLFL {
 
   void connectEdges( DLFLObjectPtr obj, DLFLEdgePtr eptr1, DLFLFacePtr fptr1,

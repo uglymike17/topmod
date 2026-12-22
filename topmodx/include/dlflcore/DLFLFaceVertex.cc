@@ -40,6 +40,8 @@
 #include "DLFLFaceVertex.hh"
 #include "DLFLFace.hh"
 
+using namespace std;
+
 namespace DLFL {
 
   uint DLFLFaceVertex::suLastID = 0;

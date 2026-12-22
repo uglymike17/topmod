@@ -329,7 +329,7 @@ class Vector2d : public BaseObject
 
         // I/O Stream operators
 
-     friend istream& operator >> (istream& i, Vector2d& vec) // Extraction operator
+     friend std::istream& operator >> (std::istream& i, Vector2d& vec) // Extraction operator
        {
             // Separating character can be anything
             // If only 1 number is there in the input stream before reaching EOL
@@ -346,21 +346,21 @@ class Vector2d : public BaseObject
          return i;
        }
 
-     friend ostream& operator << (ostream& o, const Vector2d& vec) // Insertion operator
+     friend std::ostream& operator << (std::ostream& o, const Vector2d& vec) // Insertion operator
        {
             // User can set precision from 0 to 6
-         o << setiosflags(ios::fixed) << setiosflags(ios::showpoint);
+         o << std::setiosflags(std::ios::fixed) << std::setiosflags(std::ios::showpoint);
 
          std::streamsize oldprec = o.precision();
-         if ( oldprec < 0 ) o << setprecision(0);
-         if ( oldprec > 6 ) o << setprecision(6);
+         if ( oldprec < 0 ) o << std::setprecision(0);
+         if ( oldprec > 6 ) o << std::setprecision(6);
 
          o << "["
            << vec.elem[0] << ' '
            << vec.elem[1]
            << "]";
          
-         o << setprecision(oldprec);
+         o << std::setprecision(oldprec);
          return o;
        }
 };

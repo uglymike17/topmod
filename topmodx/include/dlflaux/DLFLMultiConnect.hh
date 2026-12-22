@@ -160,15 +160,15 @@ namespace DLFL {
 
     void print(void) const {
       if ( ep1 && ep2 )
-	cout << "{" << ep1->getID() << "," << (ep1->getOtherFacePointer(fp1))->getID() << "}"
+	std::cout << "{" << ep1->getID() << "," << (ep1->getOtherFacePointer(fp1))->getID() << "}"
 	     << " <--> "
 	     << "{" << ep2->getID() << "," << (ep2->getOtherFacePointer(fp2))->getID() << "}"
-	     << " : " << mpdist << "," << planarity << "," << normal << endl;
+	     << " : " << mpdist << "," << planarity << "," << normal << std::endl;
     }
   };
 
-  typedef vector<HalfEdgePair> HalfEdgePairArray;
-  typedef list<HalfEdgePair> HalfEdgePairList;
+  typedef std::vector<HalfEdgePair> HalfEdgePairArray;
+  typedef std::list<HalfEdgePair> HalfEdgePairList;
 
   // a struct for a Plane to simplify storage and access
   struct Plane {
@@ -204,8 +204,8 @@ namespace DLFL {
     }
   };
 
-  typedef vector<Plane> PlaneArray;
-  typedef vector<PlaneArray> PlaneArrayArray;
+  typedef std::vector<Plane> PlaneArray;
+  typedef std::vector<PlaneArray> PlaneArrayArray;
 
   void tripleConnectFaces( DLFLObjectPtr obj, DLFLFacePtr fp1, DLFLFacePtr fp2, DLFLFacePtr fp3);
   void multiConnectFaces( DLFLObjectPtr obj, DLFLFacePtrArray fp);

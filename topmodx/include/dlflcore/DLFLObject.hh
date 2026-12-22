@@ -122,8 +122,8 @@ public :
 
   // What gets removed has often just been added, so search from the end of the list
   template <class T>
-  static void removeFromList( list<T>& items, T item ) {
-    typename list<T>::iterator i = items.end();
+  static void removeFromList( std::list<T>& items, T item ) {
+    typename std::list<T>::iterator i = items.end();
     while ( i != items.begin() ) {
       if ( *(--i) == item ) { items.erase(i); return; }
     }
@@ -208,7 +208,7 @@ private :
 public :
 
   // Dump contents of this object
-  void dump(ostream& o) const;
+  void dump(std::ostream& o) const;
 
   //--- Query Functions ---//
 
@@ -296,15 +296,15 @@ public :
   //--- Terminal printing functions : useful for debugging ---//
   void print( ) const {
     // Print a summary of the DLFLObject
-    cout << "Number of vertices : " << vertex_list.size() << endl;
-    cout << "Number of faces : " << face_list.size() << endl;
-    cout << "Number of edges : " << edge_list.size() << endl;
-    cout << "Number of materials : " << matl_list.size() << endl;
-    cout << "Genus : " << genus() << endl;
+    std::cout << "Number of vertices : " << vertex_list.size() << std::endl;
+    std::cout << "Number of faces : " << face_list.size() << std::endl;
+    std::cout << "Number of edges : " << edge_list.size() << std::endl;
+    std::cout << "Number of materials : " << matl_list.size() << std::endl;
+    std::cout << "Genus : " << genus() << std::endl;
   };
 
   void printVertexList( ) const {
-    cout << "Vertex List" << endl;
+    std::cout << "Vertex List" << std::endl;
     DLFLVertexPtrList::const_iterator first = vertex_list.begin(), last = vertex_list.end();
     while ( first != last ) {
       (*first)->print();
@@ -313,7 +313,7 @@ public :
   };
 
   void printEdgeList( ) const {
-    cout << "Edge List" << endl;
+    std::cout << "Edge List" << std::endl;
     DLFLEdgePtrList::const_iterator first = edge_list.begin(), last = edge_list.end();
     while ( first != last ) {
       (*first)->print();
@@ -322,17 +322,17 @@ public :
   };
 
   void printFaceList( ) const {
-    cout << "Face List" << endl;
+    std::cout << "Face List" << std::endl;
     
     DLFLFacePtrList::const_iterator first = face_list.begin(), last = face_list.end();
     while ( first != last ) {
-      cout << *(*first) << endl;
+      std::cout << *(*first) << std::endl;
       ++first;
       }
   };
      
   void printFaces( ) const {
-    cout << "Faces" << endl;
+    std::cout << "Faces" << std::endl;
 
     DLFLFacePtrList::const_iterator first = face_list.begin(), last = face_list.end();
     while ( first != last ) {
@@ -524,22 +524,22 @@ public :
   // Compute the bounding box for this object
   void boundingBox(Vector3d& min, Vector3d& max) const;
   bool boundaryWalkID( uint faceId );
-	void walk( uint faceId, vector<int> &verts, vector<int> &edges );
+	void walk( uint faceId, std::vector<int> &verts, std::vector<int> &edges );
   //vector<int> vertWalk( uint faceId );
   //vector<int> edgeWalk( uint faceId );
   void boundaryWalk(uint face_index);
   void vertexTrace(uint vertex_index);
 
-  void readObject( istream& i, istream &imtl );
-  void readObjectAlt( istream& i );
-  void readDLFL( istream& i, istream &imtl , bool clearold = true );
-	bool readMTL( istream &i);
-	bool writeMTL( ostream& o )  const;
+  void readObject( std::istream& i, std::istream &imtl );
+  void readObjectAlt( std::istream& i );
+  void readDLFL( std::istream& i, std::istream &imtl , bool clearold = true );
+	bool readMTL( std::istream &i);
+	bool writeMTL( std::ostream& o )  const;
 	
-  void writeObject( ostream& o, ostream &omtl , bool with_normals = true, bool with_tex_coords = true ) const;
-  void writeDLFL(ostream& o, ostream &omtl, bool reverse_faces = false) const;
-  void writeSTL(ostream& o) const;
-  void writeLG3d(ostream& o, bool select = false) const ; //!< added by dave - for LiveGraphics3D support to embed 3d models into html
+  void writeObject( std::ostream& o, std::ostream &omtl , bool with_normals = true, bool with_tex_coords = true ) const;
+  void writeDLFL(std::ostream& o, std::ostream &omtl, bool reverse_faces = false) const;
+  void writeSTL(std::ostream& o) const;
+  void writeLG3d(std::ostream& o, bool select = false) const ; //!< added by dave - for LiveGraphics3D support to embed 3d models into html
   inline void setFilename( const char *filename ) { 
     // if( mFilename) { delete [] mFilename; mFilename = NULL; }
     // mFilename = filename; 

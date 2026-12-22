@@ -77,8 +77,8 @@ namespace DLFL {
     };
      
 
-    typedef vector<InputVertex> InputVertexArray;
-    typedef list<InputVertex> InputVertexList;
+    typedef std::vector<InputVertex> InputVertexArray;
+    typedef std::list<InputVertex> InputVertexList;
      
     InputVertexArray vertices; // Input vertices for hull construction
      

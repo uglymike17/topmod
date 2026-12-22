@@ -35,6 +35,8 @@
 #include "DLFLSubdiv.hh"
 #include <DLFLCore.hh>
 
+using namespace std;
+
 namespace DLFL {
 
   void createDual(const DLFLObjectPtr obj, bool accurate) {
