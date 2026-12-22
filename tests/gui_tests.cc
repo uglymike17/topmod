@@ -54,6 +54,14 @@ class GuiTests : public QObject {
     QCoreApplication::processEvents();
   }
 
+  // The tools ask the keyboard for Shift, not the mouse event
+  void shiftClick(QPoint p) {
+    QTest::keyPress(view, Qt::Key_Shift, Qt::ShiftModifier);
+    QTest::mouseClick(view, Qt::LeftButton, Qt::ShiftModifier, p);
+    QTest::keyRelease(view, Qt::Key_Shift);
+    QCoreApplication::processEvents();
+  }
+
   // Each way of drawing: the keys 1 to 7
   bool drawsEachWay() {
     bool ok = true;
@@ -174,6 +182,18 @@ private slots:
     // Before counting: saving to count says "File saved"
     QVERIFY2(statusBar()->currentMessage().contains("face"), qPrintable(statusBar()->currentMessage()));
     QCOMPARE(counts().faces, 6);
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // Shift and a click add to the selection. The view took every click with
+  // Shift for the camera, which moves with the middle button only.
+  void shiftClickAddsToTheSelection() {
+    window->setMode(MainWindow::SelectFace);
+    click(middle() + QPoint(-20, 15));
+    shiftClick(middle() + QPoint(20, 15));
+    QCOMPARE(view->numSelectedFaces(), size_t(2));
+    click(middle() + QPoint(0, -25));
+    QCOMPARE(view->numSelectedFaces(), size_t(1));
     window->setMode(MainWindow::NormalMode);
   }
 

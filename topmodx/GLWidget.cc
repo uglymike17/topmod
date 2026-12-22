@@ -1051,10 +1051,13 @@ void GLWidget::wheelEvent(QWheelEvent *event) {
   // 	repaint();
   // }
 }
+// The camera moves with the middle button, and Shift with it pans. A click
+// with Shift and the left button goes on to the window, where it adds to the
+// selection.
 void GLWidget::mousePressEvent(QMouseEvent *event) {
 	
   if ( event->buttons() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
+       QApplication::keyboardModifiers() & Qt::AltModifier ) {
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();
   }	
@@ -1127,7 +1130,7 @@ void GLWidget::mousePressEvent(QMouseEvent *event) {
 // this has been modified for the QT interface, so it handles focus automatically
 void GLWidget::mouseMoveEvent(QMouseEvent *event) {	
   if ( event->buttons() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
+       QApplication::keyboardModifiers() & Qt::AltModifier ) {
     mCamera->HandleMouseMotion(event->position().x(), event->position().y(), width(), height() );
     repaint();
   }	
@@ -1156,7 +1159,7 @@ void GLWidget::mouseMoveEvent(QMouseEvent *event) {
 
 void GLWidget::mouseReleaseEvent(QMouseEvent *event) {
   if ( event->button() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
+       QApplication::keyboardModifiers() & Qt::AltModifier ) {
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();	
   }	
