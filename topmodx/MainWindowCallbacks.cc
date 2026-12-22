@@ -1091,7 +1091,7 @@ void MainWindow::subdivideCubicPentagonal(void) // Cubic Pentagonal remeshing sc
 	MainWindow::clearSelected();
 	QString cmd( "subdivide(\"pentagon\",");
 	cmd += QString().setNum(MainWindow::pentagonal_offset) + QString(")");
-	cmd += QString("\ndual()\ndual()");
+	cmd += QString("\ndual(True)\ndual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1105,9 +1105,9 @@ void MainWindow::subdivideDualPentagonal(void) // Dual-Pentagonal subdivision
 	active->recomputePatches();
 	active->recomputeNormals();
 	MainWindow::clearSelected();
-	QString cmd( "dual()\nsubdivide(\"pentagon\",");
+	QString cmd( "dual(True)\nsubdivide(\"pentagon\",");
 	cmd += QString().setNum(MainWindow::pentagonal_offset) + QString(")");
-	cmd += QString("\ndual()");
+	cmd += QString("\ndual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1133,9 +1133,9 @@ void MainWindow::subdivideDualPentagonPreserving(void) // Dual Pentagon preservi
 	active->recomputePatches();
 	active->recomputeNormals();
 	MainWindow::clearSelected();
-	QString cmd( "dual()\nsubdivide(\"pentagon-preserve\",");
+	QString cmd( "dual(True)\nsubdivide(\"pentagon-preserve\",");
 	cmd += QString().setNum(MainWindow::pentagonal_scale) + QString(")");
-	cmd += QString("\ndual()");
+	cmd += QString("\ndual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1149,10 +1149,10 @@ void MainWindow::subdivideDualHexagonPreserving(void) // Dual Hexagon Preserving
 	active->recomputePatches();
 	active->recomputeNormals();
 	MainWindow::clearSelected();
-	QString cmd( "dual()\nsubdivide(\"root4\",");
+	QString cmd( "dual(True)\nsubdivide(\"root4\",");
 	cmd += QString().setNum(MainWindow::weight_factor) + QString(",");
 	cmd += QString().setNum(MainWindow::twist_factor) + QString(")");
-	cmd += QString("\ndual()");
+	cmd += QString("\ndual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1167,9 +1167,9 @@ void MainWindow::subdivideRoot3(void)                     // Root-3 remeshing
 	active->recomputeNormals();
 	MainWindow::clearSelected();
 
-	QString cmd = QString("dual()\n");
+	QString cmd = QString("dual(True)\n");
 	cmd += QString("subdivide(\"honeycomb\")\n");
-	cmd += QString("dual()");
+	cmd += QString("dual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1196,9 +1196,9 @@ void MainWindow::subdivideDualLoop(void)          // Dual of Loop subdivision
 	active->recomputeNormals();
 	MainWindow::clearSelected();
 
-	QString cmd = QString("dual()\n");
+	QString cmd = QString("dual(True)\n");
 	cmd += QString("subdivide(\"loop\")\n");
-	cmd += QString("dual()");
+	cmd += QString("dual(True)");
 	emit echoCommand( cmd );
 }
 
@@ -1213,11 +1213,11 @@ void MainWindow::subdivide1264(void)                      // 12-6-4 remeshing
 	active->recomputeNormals();
 	MainWindow::clearSelected();
 
-	QString cmd = QString("dual()\ndual()\n");
+	QString cmd = QString("dual(True)\n");
 	cmd += QString("subdivide(\"dual-12.6.4\",")
 		+ QString().setNum(MainWindow::dual1264_scale_factor) 
 		+ QString(")\n");
-	cmd += QString("dual()");
+	cmd += QString("dual(True)");
 	emit echoCommand(cmd);
 }
 
@@ -1259,9 +1259,9 @@ void MainWindow::subdivideDualCheckerBoard(void) // Dual Checker board remeshing
 	active->recomputePatches();
 	active->recomputeNormals();
 	MainWindow::clearSelected();
-	QString cmd("dual()\nsubdivide(\"checker\",");
+	QString cmd("dual(True)\nsubdivide(\"checker\",");
 	cmd += QString().setNum(MainWindow::checkerboard_thickness);
-	cmd += QString(")\ndual()");
+	cmd += QString(")\ndual(True)");
 	emit echoCommand(cmd);
 }
 
@@ -1463,7 +1463,7 @@ void MainWindow::createDual(void)                       // Create dual object
 	active->recomputeNormals();
 	MainWindow::clearSelected();
 
-	QString cmd = QString("dual()");
+	QString cmd = QString(MainWindow::accurate_dual ? "dual(True)" : "dual(False)");
 	emit echoCommand( cmd );
 }
 

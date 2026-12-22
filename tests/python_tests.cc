@@ -695,12 +695,15 @@ private slots:
     QTest::newRow("simplest") << WindowTool([](Window *w) { w->subdivideSimplest(); }) << "";
     QTest::newRow("vertex-cut") << WindowTool([](Window *w) { Window::vertex_cutting_offset = 0.15; w->subdivideVertexCutting(); }) << "";
     QTest::newRow("pentagon") << WindowTool([](Window *w) { Window::pentagonal_offset = 0.1; w->subdividePentagonal(); }) << "";
+    QTest::newRow("cubic pentagonal") << WindowTool([](Window *w) { Window::pentagonal_offset = 0.1; w->subdivideCubicPentagonal(); }) << "";
+    QTest::newRow("dual pentagonal") << WindowTool([](Window *w) { Window::pentagonal_offset = 0.1; w->subdivideDualPentagonal(); }) << "";
     QTest::newRow("pentagon-preserve") << WindowTool([](Window *w) { Window::pentagonal_scale = 0.6; w->subdividePentagonPreserving(); }) << "";
     QTest::newRow("dual pentagon-preserve") << WindowTool([](Window *w) { Window::pentagonal_scale = 0.6; w->subdivideDualPentagonPreserving(); }) << "";
     QTest::newRow("dual hexagon-preserve") << WindowTool([](Window *w) { Window::weight_factor = 0.2; Window::twist_factor = 0.1; w->subdivideDualHexagonPreserving(); }) << "";
     QTest::newRow("root3") << WindowTool([](Window *w) { w->subdivideRoot3(); }) << "";
     QTest::newRow("loop") << WindowTool([](Window *w) { w->subdivideLoop(); }) << "";
     QTest::newRow("dual loop") << WindowTool([](Window *w) { w->subdivideDualLoop(); }) << "";
+    QTest::newRow("12.6.4") << WindowTool([](Window *w) { Window::dual1264_scale_factor = 0.6; w->subdivide1264(); }) << "";
     QTest::newRow("dual-12.6.4") << WindowTool([](Window *w) { Window::dual1264_scale_factor = 0.6; w->subdivideDual1264(); }) << "";
     QTest::newRow("checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideCheckerBoard(); }) << "";
     QTest::newRow("dual checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideDualCheckerBoard(); }) << "";
