@@ -720,6 +720,17 @@ private slots:
     QTest::newRow("allfaces") << WindowTool([](Window *w) { w->globalStellate(); }) << "";
     QTest::newRow("dual") << WindowTool([](Window *w) { w->createDual(); }) << "";
     QTest::newRow("dual, not accurate") << WindowTool([](Window *w) { Window::accurate_dual = false; w->createDual(); }) << "";
+    QTest::newRow("rind") << WindowTool([](Window *w) {
+      Window::crust_thickness = 0.3;
+      w->select(*w->mesh().beginFace());
+      w->select(*std::next(w->mesh().beginFace(), 2));
+      w->createCrust2(false);
+    }) << "ff";
+    QTest::newRow("rind with scaling") << WindowTool([](Window *w) {
+      Window::crust_scale_factor = 0.7;
+      w->select(*w->mesh().beginFace());
+      w->createCrust2(true);
+    }) << "f";
     QTest::newRow("insertEdge") << WindowTool([](Window *w) {
       DLFLFacePtr fp = *w->mesh().beginFace();
       w->setMode(MainWindow::InsertEdge);

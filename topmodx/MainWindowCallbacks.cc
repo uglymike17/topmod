@@ -1485,10 +1485,14 @@ void MainWindow::createCrust(bool use_scaling)        // Create a crust
 //this function will tag all currently selected faces with the FTHole type
 //when the user presses the rind modeling button, and it will punch out all those faces
 void MainWindow::createCrust2(bool use_scaling) {
-	// DLFLFacePtrArray::iterator first, last;
-	vector<DLFLFacePtr>::iterator it;
-
-	QString facelist("[");
+	// The faces to punch, by the IDs they have before the crust, as rind()
+	// takes them
+	DLFLFacePtrArray holes;
+	if ( active->numSelectedFaces() >= 1 && active->getSelectedFace(0) )
+		holes = active->getSelectedFaces();
+	QStringList facelist;
+	for ( DLFLFacePtr fp : holes )
+		facelist << QString().setNum(fp->getID());
 
 	undoPush();
 	setModified(true);
@@ -1498,25 +1502,19 @@ void MainWindow::createCrust2(bool use_scaling) {
 		DLFL::createCrust(&object,MainWindow::crust_thickness);
 	active->recomputePatches();
 	active->recomputeNormals();
-	if ( active->numSelectedFaces() >= 1 ) {
-		DLFLFacePtrArray sfptrarr = active->getSelectedFaces();
-		if ( sfptrarr[0] ) {
-			for(it = sfptrarr.begin(); it != sfptrarr.end(); it++) {
-				(*it)->setType(FTHole);
-				facelist += QString().setNum((*it)->getID()) + QString(",");
-			}
-			facelist += QString("]");
-			DLFL::punchHoles(&object);
-		}
+	if ( !holes.empty() ) {
+		for ( DLFLFacePtr fp : holes )
+			fp->setType(FTHole);
+		DLFL::punchHoles(&object);
 	}
 	active->recomputePatches();
 	active->recomputeNormals();
 	active->clearSelectedFaces();
 	redraw();
 
-	QString cmd = QString("rind(") + 
-		facelist + QString(",True,") + 
-		QString::number(MainWindow::crust_thickness) +
+	QString cmd = QString("rind([") + facelist.join(",") + QString("],") +
+		QString(use_scaling ? "True," : "False,") +
+		QString::number(use_scaling ? MainWindow::crust_scale_factor : MainWindow::crust_thickness) +
 		QString(")");
 	emit echoCommand( cmd );
 }
