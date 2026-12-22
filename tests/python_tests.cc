@@ -747,6 +747,12 @@ private slots:
       w->getActive()->setSelectedEdge(*w->mesh().beginEdge());
       w->release();
     }) << "e";
+    QTest::newRow("subdivideEdge") << WindowTool([](Window *w) {
+      Window::num_e_subdivs = 3;
+      w->setMode(MainWindow::SubdivideEdge);
+      w->getActive()->setSelectedEdge(*w->mesh().beginEdge());
+      w->release();
+    }) << "-e";
     QTest::newRow("collapseEdge") << WindowTool([](Window *w) {
       w->setMode(MainWindow::CollapseEdge);
       w->getActive()->setSelectedEdge(*w->mesh().beginEdge());

@@ -3190,6 +3190,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "subdivideEdge(" );
+									cmd += QString().setNum(num_e_subdivs) + QString(",");
 									cmd += QString().setNum(septr->getID()) + QString(")");
 									emit echoCommand(cmd);
 #endif
