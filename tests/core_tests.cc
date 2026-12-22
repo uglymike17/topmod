@@ -320,6 +320,18 @@ void addTests(Tests& tests) {
     checkCounts(*m, 9, 16, 9, "stellate");
   };
 
+  // Multi-connect makes a crust and connects each outer face with the inner one.
+  // Every file that included DLFLCrust.hh had its own copy of the crust arrays,
+  // so the multi-connect found them empty and left only the crust.
+  TEST(multi_connect_crust) {
+    Mesh m = load("cube.obj"); multiConnectCrust(m.get());
+    checkCounts(*m, 40, 96, 48, "multi-connect crust");
+    checkMesh(*m, "multi-connect crust");
+    m = load("cube.obj"); modifiedMultiConnectCrust(m.get());
+    checkCounts(*m, 64, 144, 72, "modified multi-connect crust");
+    checkMesh(*m, "modified multi-connect crust");
+  };
+
   // Joining two opposite faces of a cube makes a ring
   TEST(add_handle) {
     Mesh m = load("cube.obj");

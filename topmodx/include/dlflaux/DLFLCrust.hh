@@ -33,8 +33,10 @@
 
 namespace DLFL {
 
-  static DLFLFacePtrArray crustfp1;
-  static DLFLFacePtrArray crustfp2;
+  // The faces of the last crust: crustfp1[i] on the outer shell, crustfp2[i]
+  // the one facing it on the inner shell. One copy for all files.
+  inline DLFLFacePtrArray crustfp1;
+  inline DLFLFacePtrArray crustfp2;
 
   /*
     Create a crust for this object.
