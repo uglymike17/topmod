@@ -144,6 +144,14 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 
 	while ( ffirst != flast ) {
 		fp = (*ffirst); ++ffirst;
+		// In a damaged mesh, with faces whose corners are in the wrong order, some
+		// corners have no edge. Such a face gets no patches.
+		bool allEdges = true;
+		DLFLFaceVertexPtrArray corners;
+		fp->getCorners(corners);
+		for ( DLFLFaceVertexPtr c : corners )
+			if ( c->getEdgePtr() == NULL ) allEdges = false;
+		if ( !allEdges ) continue;
 		pfp = new TMPatchFace(patchsize);
 		pfp->setDLFLFace(fp); 
 		pfp->createPatches(patchMap);
@@ -163,7 +171,7 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 		pp1 = getPatchPtr(patchMap,fvp1); pp2 = getPatchPtr(patchMap,fvp2);
 
 		if( pp1 == NULL || pp2 == NULL )
-			return;
+			continue;
 
 		p00 = pp1->getControlPoint(2,0); 
 		p01 = pp2->getControlPoint(2,0);
@@ -188,6 +196,12 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 		if ( vp->valence() == 4 ) {
 			DLFLFaceVertexPtrArray vcorners;
 			vp->getOrderedCorners(vcorners);
+			// In a damaged mesh: not all four corners are found, or have patches
+			if ( vcorners.size() != 4 ) continue;
+			bool allPatches = true;
+			for ( int i = 0; i < 4; ++i )
+				if ( getPatchPtr(patchMap,vcorners[i]) == NULL ) allPatches = false;
+			if ( !allPatches ) continue;
 			pp1 = getPatchPtr(patchMap,vcorners[0]); pp2 = getPatchPtr(patchMap,vcorners[2]);
 
 			p00 = pp1->getControlPoint(1,0); p01 = pp2->getControlPoint(1,0);

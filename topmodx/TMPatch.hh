@@ -59,7 +59,7 @@ static void setPatchPtr( TMPatchMap &map, TMPatchPtr p, DLFLFaceVertexPtr fvp ) 
 static TMPatchPtr getPatchPtr( TMPatchMap &map, DLFLFaceVertexPtr fvp )  {
   std::map<DLFLFaceVertexPtr, TMPatchPtr, compare>::iterator it;
   it = map.find(fvp);
-  return (*it).second;
+  return it != map.end() ? (*it).second : NULL;
 };
 
 static bool destroyPatchMap( TMPatchMap &map ) { 

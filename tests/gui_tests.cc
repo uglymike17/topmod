@@ -44,6 +44,17 @@ class GuiTests : public QObject {
     QCoreApplication::processEvents();
   }
 
+  // Each way of drawing: the keys 1 to 7
+  bool drawsEachWay() {
+    bool ok = true;
+    for ( int key = Qt::Key_1; key <= Qt::Key_7; key++ ) {
+      for ( QAction *action : window->findChildren<QAction*>() )
+        if ( action->shortcut() == QKeySequence(key) ) action->trigger();
+      if ( view->grabFramebuffer().isNull() ) ok = false;
+    }
+    return ok;
+  }
+
 private slots:
   void initTestCase() {
     QStandardPaths::setTestModeEnabled(true);
@@ -169,6 +180,24 @@ private slots:
     QCOMPARE(counts().faces, c.faces);
   }
 
+  // The models that come with the program, as File > Open loads them
+  void opensTheModels_data() {
+    QTest::addColumn<QString>("name");
+    const QDir models(TOPMOD_MODELS);
+    const QStringList names = models.entryList({ "*.obj" }, QDir::Files, QDir::Name);
+    QVERIFY(!names.isEmpty());
+    for ( const QString& name : names ) QTest::newRow(qPrintable(name)) << models.filePath(name);
+  }
+
+  void opensTheModels() {
+    QFETCH(QString, name);
+    window->openFile(name);
+    const Counts c = countsIn(name);
+    QVERIFY(c.faces > 0);
+    QCOMPARE(counts().faces, c.faces);
+    QVERIFY(drawsEachWay());
+  }
+
   void reportsAFailedSave() {
     // Closes the message box that has to appear
     bool told = false;
@@ -185,11 +214,7 @@ private slots:
   // Each way of drawing, with everything switched on
   void renderers() {
     window->makeWireframe();
-    for ( int key = Qt::Key_1; key <= Qt::Key_7; key++ ) {
-      for ( QAction *action : window->findChildren<QAction*>() )
-        if ( action->shortcut() == QKeySequence(key) ) action->trigger();
-      QVERIFY(!view->grabFramebuffer().isNull());
-    }
+    QVERIFY(drawsEachWay());
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
     QVERIFY(!view->grabFramebuffer().isNull());
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
