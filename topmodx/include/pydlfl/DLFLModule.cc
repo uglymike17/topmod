@@ -827,7 +827,7 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		int fa = fvpa->getFaceID();
 		int va = fvpa->getVertexID();
 		int fd = fvpb->getFaceID();
-		int vd = fvpa->getVertexID();
+		int vd = fvpb->getVertexID();
 
 		fvpa = fvpa->next();
 		fvpb = fvpb->next();
@@ -835,7 +835,7 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		int fc = fvpa->getFaceID();
 		int vc = fvpa->getVertexID();
 		int fb = fvpb->getFaceID();
-		int vb = fvpa->getVertexID();
+		int vb = fvpb->getVertexID();
 
 		double length = ep->length();
 

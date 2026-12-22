@@ -46,7 +46,7 @@ class PythonTests : public QObject {
   // raises, or whatever else it shows: the lines of the history that start
   // with "# ", without the command itself
   QString errorOf(const QString& command) {
-    QString code = "try:\n  " + command + "\nexcept error as e:\n  print('dlfl.error:', e)\n";
+    QString code = "try:\n  " + QString(command).replace("\n", "\n  ") + "\nexcept error as e:\n  print('dlfl.error:', e)\n";
     code.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
     QStringList shown;
     for ( const QString& line : run("exec(\"" + code + "\")").split('\n') )
@@ -202,6 +202,20 @@ private slots:
     QVERIFY2(out.isEmpty(), qPrintable(out));
     QCOMPARE(vertices(), 9);
     QCOMPARE(faces(), 6);
+  }
+
+  // The four corners of edgeInfo() are corners of the model: A and D at the
+  // two ends of the edge, B and C after them on their faces
+  void edgeInfoGivesItsCorners() {
+    const QString out = errorOf(
+      "for e in edges(False):\n"
+      "    i = edgeInfo(e)\n"
+      "    for c in 'ABCD': cornerInfo(i['corner' + c])\n"
+      "    assert i['cornerA'][1] != i['cornerD'][1], i\n"
+      "    assert i['cornerB'][1] == i['cornerA'][1] and i['cornerC'][1] == i['cornerD'][1], i\n"
+      "    assert next(i['cornerA']) == i['cornerC'] and next(i['cornerD']) == i['cornerB'], i\n"
+      "print('checked', len(edges(False)))");
+    QCOMPARE(out, QString("checked 12"));
   }
 
   // Without the window and before load(), there is no model to change
