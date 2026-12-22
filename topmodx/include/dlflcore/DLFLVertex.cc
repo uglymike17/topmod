@@ -182,6 +182,8 @@ namespace DLFL {
     // Output all edges incident on this DLFLVertex in the specific rotation order
 
     // Pick a DLFLFaceVertex from the list - first one
+    // A vertex without faces, as in a file with only points, has no corners
+    if ( fvpList.empty() ) return;
     DLFLFaceVertexPtr fvptr1 = fvpList.front();
 
     if ( fvptr1 == NULL ) return;
@@ -306,6 +308,8 @@ namespace DLFL {
     // Get the face vertices associated with this vertex in the clockwise rotation order
     fvparray.clear();
 
+    // A vertex without faces, as in a file with only points, has no corners
+    if ( fvpList.empty() ) return;
     DLFLFaceVertexPtr fvpstart = fvpList.front();
     if ( fvpstart == NULL ) return;
 
@@ -337,6 +341,7 @@ namespace DLFL {
     // Get the aux coords of face vertices associated with this vertex in the clockwise rotation order
     coords.clear();
 
+    if ( fvpList.empty() ) return;
     DLFLFaceVertexPtr fvpstart = fvpList.front();
     if ( fvpstart == NULL ) return;
 

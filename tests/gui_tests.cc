@@ -198,6 +198,19 @@ private slots:
     QVERIFY(drawsEachWay());
   }
 
+  // A file from File > Save Patches holds only points and curved surfaces, no
+  // faces. Opening one crashed the release build.
+  void opensSavedPatches() {
+    const QString name = dir.filePath("patches.obj");
+    window->writePatchOBJ(QFile::encodeName(name).constData());
+    const Counts c = countsIn(name);
+    QVERIFY(c.vertices > 0);
+    QCOMPARE(c.faces, 0);
+    window->openFile(name);
+    QCOMPARE(counts().faces, 0);
+    QVERIFY(drawsEachWay());
+  }
+
   void reportsAFailedSave() {
     // Closes the message box that has to appear
     bool told = false;

@@ -20,6 +20,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
 #include <iterator>
 #include <map>
@@ -172,6 +173,25 @@ void addTests(Tests& tests) {
     checkCounts(*load("cube.obj"), 8, 12, 6, "cube");
     checkCounts(*load("dodecahedron.obj"), 20, 30, 12, "dodecahedron");
     checkCounts(*load("soccerball.obj"), 60, 90, 32, "soccerball");
+  };
+
+  // A file with points only, as File > Save Patches writes them: the vertices
+  // have no corners
+  TEST(points_only) {
+    {
+      std::ofstream file("points.obj");
+      file << "g patches\nv 0 0 0\nv 1 0 0\nv 0 1 0\ncstype bezier\ndeg 3 3\nend\n";
+    }
+    Mesh m( readObjectFile("points.obj") );
+    if ( !m ) { fail("can't read points.obj"); return; }
+    checkCounts(*m, 3, 0, 0, "points only");
+    for (auto it = m->beginVertex(); it != m->endVertex(); ++it) {
+      DLFLFaceVertexPtrArray corners;
+      Vector3dArray coords;
+      (*it)->getOrderedCorners(corners);
+      (*it)->getOrderedCornerAuxCoords(coords);
+      check(corners.empty() && coords.empty(), "points only: a vertex has corners");
+    }
   };
 
   // The walk around a vertex, used for the patches. In the damaged models it used
