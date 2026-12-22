@@ -113,13 +113,7 @@ namespace DLFL {
 		}
 
 		// cedges now contains all the candidate edges
-		cout << "Candidate edges : ";
 		DLFLEdgePtrList::iterator epfirst, eplast;
-		epfirst = cedges.begin(); eplast = cedges.end();
-		while ( epfirst != eplast ) {
-			cout << (*epfirst)->getID() << " "; ++epfirst;
-		}
-		cout << endl;
 
 		/*
 		Find all possible connections among the candidate edges
@@ -168,27 +162,15 @@ namespace DLFL {
 		}
 	}
 
-	cout << "Possible connections" << endl;
-	for (int i=0; i < (int)heparray.size(); ++i) {
-		heparray[i].print();
-	}
-
 		// Sort heparray according to distance. Use STL stable_sort algorithm
 	stable_sort(heparray.begin(), heparray.end(), greater_than);
 
-	cout << "Possible connections: reverse sorted" << endl;
-	for (int i=0; i < (int)heparray.size(); ++i) {
-		heparray[i].print();
-	}
-
-	cout << "Making Connections" << endl;
 		// Go through heparray and start making connections. Once a connection is
 		// made, remove all other HalfEdgePairs which contain already connected edges
 		// NOTE: Traversal is from the end of the array.
 	HalfEdgePair hep;
 	while ( !heparray.empty() ) {
 		hep = heparray.back(); heparray.pop_back();
-		hep.print();
 			// Make connection
 
 		connectEdges( obj, 

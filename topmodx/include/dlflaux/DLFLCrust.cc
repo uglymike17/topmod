@@ -255,7 +255,6 @@ namespace DLFL {
   
     if ( index > crust_num_old_faces ) index -= crust_num_old_faces;
     if ( index >= crustfp1.size() ) {
-      cout << "Index out of range " << index << endl;
       return; // This refers to one of the newly created faces
     }
     fp1 = crustfp1[index]; fp2 = crustfp2[index];

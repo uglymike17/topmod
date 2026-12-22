@@ -1009,7 +1009,6 @@ namespace DLFL {
 				n1 = normalized(v1-v0);
 				n2 = normalized(v2-v0);
 				n1n2 = n1*n2;
-				std::cout << n1n2 << "\n";
 				if (n1n2 == -1){
 					n3 = normalized(fp->geomCentroid()-v0);
 					// x = t;

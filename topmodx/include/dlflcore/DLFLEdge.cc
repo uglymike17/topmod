@@ -213,7 +213,6 @@ namespace DLFL {
     // If either of the edges are self loops, there is NO intersection
     if ( ep1->isSelfLoop() || ep2->isSelfLoop() )
       {
-	cout << "Self loop" << endl;
 	return false;
       }
     bool intersects = false;

@@ -2925,8 +2925,6 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 				case EditVertex :       // brianb
 					is_editing = false;
 					if ( active->numSelectedVertices() >= 1 )	{
-						DLFLVertexPtr vp = active->getSelectedVertex(0);
-						vp->print();
 						// active->clearSelectedVertices();
 						// num_sel_verts = 0;
 						redraw();
@@ -3108,8 +3106,6 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 				case SelectCorner :
 					if ( active->numSelectedCorners() >= 1 )
 						{
-							DLFLFaceVertexPtr fvp = active->getSelectedFaceVertex(0);
-							fvp->print();
 							active->clearSelectedCorners();
 							active->clearSelectedFaces();
 							num_sel_faceverts = 0; // num_sel_faces = 0;

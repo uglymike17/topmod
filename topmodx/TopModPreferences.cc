@@ -497,7 +497,6 @@ void TopModPreferences::setupMain(){
 	//default save directory
 	mSaveDirectoryLabel = new QLabel(tr("Default Save Directory"),this);
 	mSaveDirectoryLineEdit = new QLineEdit(this);
-	std::cout << mSaveDirectory.toLatin1().data() << "\n";
 	mSaveDirectoryLineEdit->setText(mSaveDirectory);
 	connect(mSaveDirectoryLineEdit, SIGNAL(textEdited(QString)),((MainWindow*)mParent), SLOT(setSaveDirectory(QString)));
 	connect(mSaveDirectoryLineEdit, SIGNAL(editingFinished()),((MainWindow*)mParent), SLOT(checkSaveDirectory()));
