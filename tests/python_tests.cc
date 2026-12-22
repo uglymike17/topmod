@@ -486,6 +486,12 @@ private slots:
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
   }
 
+  // printObject() prints in the history, as print() does
+  void printObjectShowsInTheHistory() {
+    QCOMPARE(errorOf("printObject()"), QString("Number of vertices : 8\nNumber of faces : 6\nNumber of edges : 12\n"
+                                               "Number of materials : 1\nGenus : 0"));
+  }
+
   void centroidOfVertices() {
     QCOMPARE(errorOf("print('%.3f %.3f %.3f' % centroid(verts(False)))"), QString("0.000 0.000 0.000"));
     QCOMPARE(errorOf("v = verts(False)[0]; print(centroid([v]) == vertexInfo(v)['coords'])"), QString("True"));

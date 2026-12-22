@@ -812,7 +812,11 @@ dlfl_print_object(PyObject *self, PyObject *args) {
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
     return NULL;
-  obj->print();
+  // Through Python's sys.stdout, so that the script editor shows it
+  PySys_FormatStdout("Number of vertices : %zu\nNumber of faces : %zu\nNumber of edges : %zu\n"
+                     "Number of materials : %zu\nGenus : %lld\n",
+                     obj->num_vertices(), obj->num_faces(), obj->num_edges(),
+                     obj->num_materials(), obj->genus());
   Py_RETURN_NONE;
 }
 
