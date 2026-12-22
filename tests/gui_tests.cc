@@ -44,6 +44,8 @@ class GuiTests : public QObject {
     return c;
   }
 
+  QStatusBar *statusBar() { return static_cast<QMainWindow*>(window)->statusBar(); }
+
   // The center of the cube, or of what was made from it, is in the middle
   QPoint middle() { return view->rect().center(); }
 
@@ -158,6 +160,20 @@ private slots:
     }
     QCOMPARE(faces, 3);
     QCOMPARE(corners, 12);
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // Delete Selected deletes edges and vertices. A face can't be deleted on its
+  // own, and the status bar says so instead of doing nothing.
+  void saysAFaceCantBeDeleted() {
+    window->setMode(MainWindow::SelectFace);
+    click(middle() + QPoint(0, -25));
+    QCOMPARE(view->numSelectedFaces(), size_t(1));
+    statusBar()->clearMessage();
+    window->deleteSelected();
+    // Before counting: saving to count says "File saved"
+    QVERIFY2(statusBar()->currentMessage().contains("face"), qPrintable(statusBar()->currentMessage()));
+    QCOMPARE(counts().faces, 6);
     window->setMode(MainWindow::NormalMode);
   }
 

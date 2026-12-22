@@ -1775,6 +1775,9 @@ void MainWindow::deleteSelected(){
 			redraw();
 		break;
 		case MaskFaces:
+		// Deleting a face would leave a hole, which the mesh can't have
+		if ( active->numSelectedFaces() > 0 )
+			statusBar()->showMessage(tr("A face can't be deleted on its own: delete its edges or vertices instead"), 5000);
 		// sfptrarr = active->getSelectedFaces();
 		// if ( sfptrarr[0] ) {
 		// 	undoPush();
