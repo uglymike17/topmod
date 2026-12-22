@@ -312,10 +312,13 @@ namespace DLFL {
     fvparray.reserve(fvpList.size());
     DLFLFaceVertexPtr fvp = fvpstart;
 
+    // In a damaged mesh, with faces whose corners are in the wrong order, the
+    // walk leaves this vertex or never gets back to the start. It can't have
+    // more steps than there are corners.
     do {
       fvparray.push_back(fvp);
       fvp = fvp->vnext();
-    } while ( fvp != fvpstart );
+    } while ( fvp != fvpstart && fvp->vertex == this && fvparray.size() < fvpList.size() );
   }
 
 
@@ -340,10 +343,11 @@ namespace DLFL {
     coords.reserve(fvpList.size());
     DLFLFaceVertexPtr fvp = fvpstart;
 
+    // The same walk as in getOrderedFaceVertices, so both give the same corners
     do {
       coords.push_back(fvp->getAuxCoords());
       fvp = fvp->vnext();
-    } while ( fvp != fvpstart );
+    } while ( fvp != fvpstart && fvp->vertex == this && coords.size() < fvpList.size() );
   }
 
 

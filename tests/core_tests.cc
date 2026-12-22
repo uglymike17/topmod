@@ -16,10 +16,12 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -170,6 +172,45 @@ void addTests(Tests& tests) {
     checkCounts(*load("cube.obj"), 8, 12, 6, "cube");
     checkCounts(*load("dodecahedron.obj"), 20, 30, 12, "dodecahedron");
     checkCounts(*load("soccerball.obj"), 60, 90, 32, "soccerball");
+  };
+
+  // The walk around a vertex, used for the patches. In the damaged models it used
+  // to go on until the memory ran out, which crashed the program on opening them.
+  TEST(walk_around_vertices) {
+    std::vector<const char*> names(std::begin(models), std::end(models));
+    names.insert(names.end(), std::begin(damaged), std::end(damaged));
+    for (const char* name : names) {
+      Mesh m = load(name);
+      const bool sound = std::find(std::begin(damaged), std::end(damaged), std::string(name)) == std::end(damaged);
+      for (auto it = m->beginVertex(); it != m->endVertex(); ++it) {
+        DLFLVertexPtr v = *it;
+        DLFLFaceVertexPtrArray corners;
+        Vector3dArray coords;
+        v->getOrderedCorners(corners);
+        v->getOrderedCornerAuxCoords(coords);
+        check(corners.size() <= v->valence(), std::string(name) + ": walk around a vertex is too long");
+        check(coords.size() == corners.size(), std::string(name) + ": the two walks around a vertex differ");
+        for (DLFLFaceVertexPtr c : corners)
+          check(c->vertex == v, std::string(name) + ": walk around a vertex left it");
+        if ( sound )
+          check(corners.size() == v->valence() && std::set<DLFLFaceVertexPtr>(corners.begin(), corners.end()).size() == corners.size(),
+                std::string(name) + ": walk around a vertex misses corners");
+      }
+      // One step around the vertex, from every corner. In the damaged models this
+      // crashed the release build.
+      for (auto it = m->beginFace(); it != m->endFace(); ++it) {
+        DLFLFaceVertexPtr head = (*it)->front(), c = head;
+        if ( !head ) continue;
+        do {
+          DLFLFaceVertexPtr n = c->vnext(), p = c->vprev();
+          check(n != NULL && p != NULL, std::string(name) + ": no corner next to a corner");
+          if ( sound && n && p )
+            check(n->vertex == c->vertex && p->vertex == c->vertex && n->vprev() == c,
+                  std::string(name) + ": the corners next to a corner are wrong");
+          c = c->next();
+        } while ( c != head );
+      }
+    }
   };
 
   TEST(find_by_id) {

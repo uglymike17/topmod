@@ -325,21 +325,25 @@ namespace DLFL {
     fpFPtr->deleteFaceVertexPtr(this);
   }
 
+  // Both stay at this corner when there is no next or previous one. In a damaged
+  // mesh, with faces whose corners are in the wrong order, an edge can lack the
+  // other corner.
   DLFLFaceVertexPtr DLFLFaceVertex::vnext( ) {
     DLFLFaceVertexPtr vn = this;
     if ( epEPtr )
       {
-	vn = epEPtr->getOtherFaceVertexPtr(vn);
-	vn = vn->next();
+	DLFLFaceVertexPtr other = epEPtr->getOtherFaceVertexPtr(vn);
+	if ( other ) vn = other->next();
       }
     return vn;
   }
 
   DLFLFaceVertexPtr DLFLFaceVertex::vprev( ) {
     DLFLFaceVertexPtr vn = this;
-    if ( epEPtr ) {
-      vn = vn->prev();
-      vn = vn->epEPtr->getOtherFaceVertexPtr(vn);
+    DLFLFaceVertexPtr p = prev();
+    if ( epEPtr && p && p->epEPtr ) {
+      DLFLFaceVertexPtr other = p->epEPtr->getOtherFaceVertexPtr(p);
+      if ( other ) vn = other;
     }
     return vn;
   }
