@@ -223,6 +223,25 @@ private slots:
 
   // The four corners of edgeInfo() are corners of the model: A and D at the
   // two ends of the edge, B and C after them on their faces
+  // The points and normals of the info functions, on the cube around 0
+  void infoGivesThePoints() {
+    const QString script =
+      "bad = []\n"
+      "for e in edges(False):\n"
+      "  i = edgeInfo(e)\n"
+      "  a = vertexInfo(i['cornerA'][1])['coords']\n"
+      "  d = vertexInfo(i['cornerD'][1])['coords']\n"
+      "  if any(abs(i['midpoint'][k] - (a[k] + d[k]) / 2) > 1e-9 for k in range(3)): bad.append(('midpoint', e))\n"
+      "  if abs(sum(n * n for n in i['normal']) - 1) > 1e-9: bad.append(('edge normal', e))\n"
+      "for f in faces(False):\n"
+      "  i = faceInfo(f)\n"
+      "  c, n = i['centroid'], i['normal']\n"
+      "  if sum(1 for x in c if abs(x) > 1e-9) != 1: bad.append(('centroid', f))\n"
+      "  if abs(sum(x * x for x in n) - 1) > 1e-9 or sum(c[k] * n[k] for k in range(3)) <= 0: bad.append(('face normal', f))\n"
+      "print(bad or 'ok')";
+    QCOMPARE(errorOf(script), QString("ok"));
+  }
+
   void edgeInfoGivesItsCorners() {
     const QString out = errorOf(
       "for e in edges(False):\n"

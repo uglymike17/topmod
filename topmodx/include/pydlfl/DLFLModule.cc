@@ -781,7 +781,7 @@ static PyObject *dlfl_vertexInfo(PyObject *self, PyObject *args) {
 	if( !vp )
 		return NULL;
 
-	const double *coords = (vp->getCoords()).getCArray();
+	const Vector3d coords = vp->getCoords();
 	int valence = (int)vp->valence();
 	const char* type;
 	switch( vp->getType() ) {
@@ -833,8 +833,8 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		DLFL::DLFLEdgePtr ep = findEdge(obj, id);
 		if( !ep )
 			return NULL;
-		const double *midpoint = (ep->getMidPoint()).getCArray();
-		const double *normal = (ep->getNormal()).getCArray();
+		const Vector3d midpoint = ep->getMidPoint();
+		const Vector3d normal = ep->getNormal();
 
 		CornerPtr fvpa, fvpb;
 		ep->getFaceVertexPointers( fvpa, fvpb );
@@ -887,8 +887,8 @@ static PyObject *dlfl_faceInfo(PyObject *self, PyObject *args) {
 		DLFL::DLFLFacePtr fp = findFace(obj, id);
 		if( !fp )
 			return NULL;
-		const double *centroid = (fp->geomCentroid()).getCArray();
-		const double *normal = (fp->getNormal(true)).getCArray();
+		const Vector3d centroid = fp->geomCentroid();
+		const Vector3d normal = fp->getNormal(true);
 
 		const char* type;
 		switch( fp->getType() ) {
