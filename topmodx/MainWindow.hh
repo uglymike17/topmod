@@ -1159,11 +1159,12 @@ public slots:
 	// Global operations (don't require selection)
 
 #ifdef WITH_PYTHON
-	// run after an operation is done via python
-	void recomputeAll() { 
+	// After each run of a script, also one that failed halfway
+	void scriptFinished() {
 		active->recomputePatches();
 		active->recomputeNormals();
-	};
+		redraw();
+	}
 #endif
 
 	// void recomputeNormals();

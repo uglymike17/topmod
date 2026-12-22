@@ -151,136 +151,133 @@ DLFLScriptEditor::~DLFLScriptEditor( ) {
 		PyDLFL::setObject( NULL );
 }
 
-void DLFLScriptEditor::executeCommand( ) {
-	// grab the command typed
-  QString command = mCommandEdit->toPlainText();
+// Runs a script as the Python prompt runs a line, so that a single
+// expression shows its value. What the script prints and any error, with
+// its line, come back as text. exit() ends the script but never TopMod, and
+// input() finds no input instead of waiting.
+static const char *runnerSource =
+"import sys, io, linecache, traceback\n"
+"def run(source, name, namespace):\n"
+"    out = io.StringIO()\n"
+"    saved = sys.stdin, sys.stdout, sys.stderr\n"
+"    sys.stdin, sys.stdout, sys.stderr = io.StringIO(), out, out\n"
+"    linecache.cache[name] = (len(source), None, source.splitlines(True), name)\n"
+"    try:\n"
+"        try:\n"
+"            code = compile(source, name, 'eval')\n"
+"        except SyntaxError:\n"
+"            code = None\n"
+"        if code is None:\n"
+"            exec(compile(source, name, 'exec'), namespace)\n"
+"        else:\n"
+"            sys.displayhook(eval(code, namespace))\n"
+"    except SystemExit as e:\n"
+"        if e.code is not None and e.code != 0:\n"
+"            print(e.code)\n"
+"        print('exit() ends the script; TopMod stays open')\n"
+"    except BaseException as e:\n"
+"        traceback.print_exception(type(e), e, e.__traceback__.tb_next)\n"
+"    finally:\n"
+"        sys.stdin, sys.stdout, sys.stderr = saved\n"
+"        linecache.cache.pop(name, None)\n"
+"    return out.getvalue().encode('utf-8', 'backslashreplace')\n";
 
-  if( mCommandEdit->textCursor().hasSelection() ) {
-		// if some text was selected, then only execute that as the command
-    command = mCommandEdit->textCursor().selection().toPlainText();
-  }
-  
-	// split up entered code by line
-  QStringList cmdList = command.split('\n',Qt::SkipEmptyParts);
-  QStringList resultList;
+// run() above. Python stays until the program ends, and so does this.
+static PyObject *runner = NULL;
 
-  QString result;
+static PyObject *makeRunner( ) {
+	PyObject *globals = PyDict_New( );
+	if( !globals )
+		return NULL;
+	PyObject *function = NULL;
+	if( PyDict_SetItemString( globals, "__builtins__", PyEval_GetBuiltins() ) == 0 ) {
+		PyObject *result = PyRun_String( runnerSource, Py_file_input, globals, globals );
+		if( result ) {
+			function = PyDict_GetItemString( globals, "run" ); // borrowed
+			Py_XINCREF( function );
+		}
+		Py_XDECREF( result );
+	}
+	Py_DECREF( globals );
+	return function;
+}
 
-  mHistoryBox->moveCursor( QTextCursor::End );
+// The pending Python error as text, which it clears. PyErr_Print() is never
+// used, because it ends the whole program on SystemExit.
+static QString pythonError( ) {
+	PyObject *type, *value, *trace;
+	PyErr_Fetch( &type, &value, &trace );
+	QString text( "unknown error" );
+	PyObject *str = value ? PyObject_Str( value ) : NULL;
+	const char *utf8 = str ? PyUnicode_AsUTF8( str ) : NULL;
+	if( utf8 )
+		text = QString::fromUtf8( utf8 );
+	Py_XDECREF( str );
+	Py_XDECREF( type );
+	Py_XDECREF( value );
+	Py_XDECREF( trace );
+	PyErr_Clear( );
+	return text;
+}
 
-  if( !command.isEmpty() ) {
-    emit makingChange(); // for undo push
+QString DLFLScriptEditor::run( const QByteArray &source, const QString &name ) {
+	if( !runner || !mHaveModule )
+		return tr( "Python is not running" );
 
-    if( Py_IsInitialized() && mHaveModule ) {
-			PyDLFL::setObject( mObject );
-			// load() reads the file into the window's model
-			PyDLFL::setLoader( [this]( const std::string &fileName, bool read ) {
-				const QString why = mLoader ? mLoader( QString::fromUtf8( fileName.c_str() ), read ) : tr( "This window can't load a file" );
-				return why.toUtf8().toStdString();
-			} );
-			// Grab __main__ dictionary
-			PyObject *main_dict = PyModule_GetDict( PyImport_AddModule("__main__") );
+	PyDLFL::setObject( mObject );
+	PyDLFL::setLoader( [this]( const std::string &fileName, bool read ) {
+		const QString why = mLoader ? mLoader( QString::fromUtf8( fileName.c_str() ), read ) : tr( "This window can't load a file" );
+		return why.toUtf8().toStdString();
+	} );
+	// The window keeps the model for undo
+	emit makingChange( );
 
-			// Into main_dict: from dlfl import *
-			PyRun_SimpleString( "from dlfl import *" );
+	QString output;
+	PyObject *main = PyImport_AddModule( "__main__" ); // borrowed
+	PyObject *globals = main ? PyModule_GetDict( main ) : NULL; // borrowed
+	const QByteArray utf8Name = name.toUtf8();
+	PyObject *result = globals ? PyObject_CallFunction( runner, "s#sO", source.constData(), Py_ssize_t( source.size() ),
+		utf8Name.constData(), globals ) : NULL;
+	if( result && PyBytes_Check( result ) )
+		output = QString::fromUtf8( PyBytes_AsString( result ), int( PyBytes_Size( result ) ) );
+	else
+		output = tr( "The script could not run: %1" ).arg( pythonError() );
+	Py_XDECREF( result );
 
-			// Run this to redirect python stdout
-      PyRun_SimpleString( "import sys, __main__" );
-      PyRun_SimpleString( "__main__.mio = MyIO()" );
-      PyRun_SimpleString( "sys.stdout = __main__.mio" );
-			// Loop through each line of code looking for block statements
-      for(int i = 0; i < cmdList.size(); i++ ) {
-				QString si = cmdList.at(i);
-				if( si.endsWith(":") ) { 
-					// then it is a block statement
-					int j = i+1;
-					while( j < cmdList.size() && (cmdList.at(j).startsWith("\t") || cmdList.at(j).startsWith(" ")) ) {
-						/*// If it begins with a space figure out if we're in the same indentation level
-						if( cmdList.at(j).startsWith(" ") ) {
-							QRegularExpression rx("(^[ ])([ ])*");
-							int pos = rx.indexIn( cmdList.at(j) );
-							QStringList list = rx.capturedTexts();
-							
-							}*/
+	PyDLFL::setLoader( nullptr );
+	// Show the model, also when the script failed halfway
+	emit cmdExecuted( );
+	return output;
+}
 
-						// keep going until the tab indent level goes back out
-						QString sj = cmdList.at(j);
-						si += QString("\n")+sj;
-						cmdList.removeAt(j);
-					}
-					// update with new multiline command
-					cmdList.replace(i,si);
-				}
-				// Clear out stdout
-				PyRun_SimpleString( "__main__.mio.clear()" );
-
-				// ** Run The Command
-				const QByteArray cmd = cmdList.at(i).toUtf8();
-				PyObject *rstring = PyRun_String( cmd.constData(), Py_file_input, main_dict, main_dict );
-				// Grab the result from redirected stdout class into a global variable
-				PyRun_SimpleString( "__main__.__result = __main__.mio.s" );
-
-				if( rstring != NULL ) {
-					// resultObject1 has any possible result from running the command
-					PyObject *resultObject1 = PyObject_Str( rstring );
-					// resultObject2 has any possible thing printed to stdout from running the command
-					PyObject *resultObject2 = PyDict_GetItemString( main_dict, "__result" );
-					if( resultObject1 != NULL && resultObject2 != NULL ) {
-						const char *string1 = PyUnicode_AsUTF8( resultObject1 );
-						const char *string2 = PyUnicode_AsUTF8( PyObject_Str(resultObject2) );
-						result = QString( string1 );
-						// Go for string1 first, if nothing then try string2
-						if( result.isEmpty() || result == "" || result == "None" )
-							result = QString( string2 );
-						Py_DECREF( resultObject1 );
-						Py_DECREF( resultObject2 );
-					}
-					Py_DECREF( rstring );
-					emit cmdExecuted();
-				} else {
-					// There was an error with the command
-					// Print the error message
-					PyObject *object, *data, *traceback;
-					PyErr_Fetch( &object, &data, &traceback );
-					PyObject * traceStr = PyObject_Str( data );
-					const char *string = PyUnicode_AsUTF8( traceStr );
-					result = QString( string ) + QString("  "); // the spaces b/c I chop(2) later
-				}
-				resultList << result; // append result to resultList
-      } // for loop
-			PyDLFL::setLoader( nullptr );
-    } // end Py_IsInitialized
-    emit addToHistory(command);
-  } else { // enter when command.isEmpty() == true
-    command = QString("");
-    result = QString("");
-  }
-
-	// Now create the output for the history window
-  for(int i = 0; i < cmdList.size(); i++ ) {
-		// print each command
-    mHistoryBox->insertPlainText( "\n" + cmdList.at(i) );
-    if( i < resultList.size() ) {
-			// followed by all the items in it's result list
-      QString res = resultList.at(i);
-      if( !res.isEmpty() && res != QString("None") ) { // don't print if None
-				res.replace("\n", "\n# "); // print as a comment at each line for copy/paste ease
-				res.chop(2);
-				mHistoryBox->insertPlainText( "\n# "+ res ); // # is a comment in python
-      }
-    }
-  }
-	mHistoryBox->insertPlainText("\n");
-	
-	// If the user highlighted to execute only a portion of the command
-	// then don't erase, otherwise do:
-  if( !mCommandEdit->textCursor().hasSelection() ) {
-		clearInput( );
-  }
-
+// The script in the history, and below it what it printed, as comments
+void DLFLScriptEditor::showRun( const QString &script, const QString &output ) {
+	QString text = "\n" + script;
+	while( text.endsWith( '\n' ) )
+		text.chop( 1 );
+	QStringList lines = output.split( '\n' );
+	if( !lines.isEmpty() && lines.last().isEmpty() )
+		lines.removeLast( );
+	for( const QString &line : lines )
+		text += "\n# " + line; // # is a comment in python, for copy and paste
+	mHistoryBox->moveCursor( QTextCursor::End );
+	mHistoryBox->insertPlainText( text + "\n" );
 	// Make sure history window is scrolled all the way down to latest command
-  QScrollBar *vBar = mHistoryBox->verticalScrollBar();
-  vBar->triggerAction(QAbstractSlider::SliderToMaximum);
+	mHistoryBox->verticalScrollBar()->triggerAction( QAbstractSlider::SliderToMaximum );
+}
+
+void DLFLScriptEditor::executeCommand( ) {
+	// The whole text runs as one script; or only the part that is selected
+	const bool selection = mCommandEdit->textCursor().hasSelection();
+	const QString command = selection ? mCommandEdit->textCursor().selection().toPlainText() : mCommandEdit->toPlainText();
+	if( command.trimmed().isEmpty() )
+		return;
+
+	emit addToHistory( command );
+	showRun( command, run( command.toUtf8(), "<script>" ) );
+
+	if( !selection )
+		clearInput( );
 }
 
 void DLFLScriptEditor::echoCommand( QString cmd ) {
@@ -298,31 +295,21 @@ void DLFLScriptEditor::PyInit( ) {
     mHistoryBox->append( "# Python could not start: " + QString::fromStdString( error ) );
     return;
   }
-
-  if( Py_IsInitialized() ) {
-    PyRun_SimpleString( "import sys, __main__" );
-		loadDLFLModule( addToPath );
-
-		// Create a class to redirect sys.stdout to
-    PyRun_SimpleString( "class MyIO:\n\tdef __init__(self): self.s=\"\"\n\tdef write(self,x): self.s+=x\n\tdef clear(self): self.s=\"\"" );
-
-    if( mHaveModule ) {
-      // Tell the module we're working inside the GUI
-      PyDLFL::useGUI(true);
-    }
-
-    // Print out the standard version info and such
-    const char *version = Py_GetVersion( );
-    QString qversion(version);
-    mHistoryBox->append("Python " + qversion + "\n" );
-    if( mHaveModule )
-      mHistoryBox->append("from dlfl import *\n");
-    else {
-      mHistoryBox->append("# no dlfl python module found");
-      mHistoryBox->insertPlainText("\n");
-      PyErr_Print();
+  // Tell the module we're working inside the GUI
+  PyDLFL::useGUI( true );
+  loadDLFLModule( addToPath );
+  if( mHaveModule && !runner ) {
+    runner = makeRunner( );
+    if( !runner ) {
+      mHaveModule = false;
+      mHistoryBox->append( "# Scripts can't run: " + pythonError() );
     }
   }
+
+  // Print out the standard version info and such
+  mHistoryBox->append( "Python " + QString( Py_GetVersion() ) + "\n" );
+  if( mHaveModule )
+    mHistoryBox->append( "from dlfl import *\n" );
 }
 
 // A slot to pass the GUI object pointer to the DLFLModule
@@ -336,71 +323,55 @@ void DLFLScriptEditor::loadObject( DLFLObject *obj, QString fileName ) {
   mHistoryBox->insertPlainText( "\n" + command + "\n" );
 }
 
-static bool syspath_append( const char *dirname ) {
-	// Append a directory to the PYTHONHOME path for where to look for modules
-	PyObject *mod_sys, *dict, *path, *dir;
-	PyErr_Clear(  );
-	dir = Py_BuildValue( "s", dirname );
-	mod_sys = PyImport_ImportModule( "sys" );	/* new ref */
-	dict = PyModule_GetDict( mod_sys );	/* borrowed ref */
-	path = PyDict_GetItemString( dict, "path" );	/* borrowed ref */
-	if( !PyList_Check( path ) )
+// Appends a directory to where Python looks for modules
+static bool syspath_append( const QString &dirname ) {
+	PyObject *path = PySys_GetObject( "path" ); // borrowed
+	if( !path || !PyList_Check( path ) )
 		return false;
-	PyList_Append( path, dir );
-	if( PyErr_Occurred(  ) ) {
-		Py_FatalError( "could not build sys.path" );
-		return false;
-	}
-	Py_DECREF( mod_sys );
-	return true;
+	PyObject *dir = PyUnicode_FromString( dirname.toUtf8().constData() );
+	const bool appended = dir && PyList_Append( path, dir ) == 0;
+	Py_XDECREF( dir );
+	if( !appended )
+		PyErr_Clear( );
+	return appended;
 }
 
 void DLFLScriptEditor::loadDLFLModule( QString newPath ) {
-	if( !syspath_append( newPath.toLocal8Bit().constData() ) )
+	if( !Py_IsInitialized() )
 		return;
-	if( !mHaveModule && Py_IsInitialized() ) {
-		PyObject *module = PyImport_ImportModule("dlfl");
-		mHaveModule = module != NULL;
-		Py_XDECREF( module );
+	syspath_append( newPath );
+	if( mHaveModule )
+		return;
+	// The commands are there in every script, as after "from dlfl import *"
+	PyObject *main = PyImport_AddModule( "__main__" ); // borrowed
+	PyObject *globals = main ? PyModule_GetDict( main ) : NULL; // borrowed
+	PyObject *result = globals ? PyRun_String( "import sys\nfrom dlfl import *\n", Py_file_input, globals, globals ) : NULL;
+	mHaveModule = result != NULL;
+	Py_XDECREF( result );
+	if( !mHaveModule )
+		mHistoryBox->append( "# no dlfl python module found: " + pythonError() );
+}
+
+void DLFLScriptEditor::runFile( const QString &fileName ) {
+	const QString title = QString("# Run ") + fileName;
+	emit addToHistory( title );
+	QFile file( fileName );
+	if( !file.open( QIODevice::ReadOnly ) ) {
+		showRun( title, tr( "Can't read %1" ).arg( QDir::toNativeSeparators( fileName ) ) );
+		return;
 	}
+	const QByteArray source = file.readAll( );
+	showRun( title, run( source, fileName ) );
 }
 
 void DLFLScriptEditor::execFile( ) {
-	if( !Py_IsInitialized() )
-		return;
-	// Grab __main__ dictionary
-	PyObject *main_dict = PyModule_GetDict( PyImport_AddModule("__main__") );
-
 	QString filename = 
 		QFileDialog::getOpenFileName(this,
 																 tr("Exec File"),
 																 "$HOME",
 																 tr("Python Files (*.py);;All Files (*)"));
-	QString error("");
-
-	if( !filename.isEmpty() ) {
-		QString execfileString = QString("# Run ") + filename;
-		QFile file( filename );
-		if( main_dict != NULL && file.open( QIODevice::ReadOnly ) ) {
-			const QByteArray cmd = file.readAll();
-			PyDLFL::setObject( mObject );
-			PyRun_SimpleString( "from dlfl import *" );
-			PyObject *rstring = PyRun_String( cmd.constData(), Py_file_input, main_dict, main_dict );
-			if( rstring == NULL ) {
-				// There was an error with the command
-				// Print the error message
-				PyObject *object, *data, *traceback;
-				PyErr_Fetch( &object, &data, &traceback );
-				PyObject * traceStr = PyObject_Str( data );
-				const char *string = PyUnicode_AsUTF8( traceStr );
-				error = QString("# ") + QString(string);
-			}
-			Py_XDECREF( rstring );
-			emit addToHistory(execfileString);
-			echoCommand( execfileString );
-			if( !error.isEmpty() ) { echoCommand( error ); }
-		}
-	}
+	if( !filename.isEmpty() )
+		runFile( filename );
 }
 
 void DLFLScriptEditor::openFile( ) {

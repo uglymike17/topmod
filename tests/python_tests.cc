@@ -27,6 +27,16 @@ public:
   DLFLObject& mesh() { return object; }
 };
 
+// Counts how often a widget paints
+class PaintCounter : public QObject {
+public:
+  int count = 0;
+  explicit PaintCounter(QWidget *widget) { widget->installEventFilter(this); }
+  bool eventFilter(QObject *, QEvent *event) override {
+    if ( event->type() == QEvent::Paint ) count++;
+    return false;
+  }
+};
 
 class PythonTests : public QObject {
   Q_OBJECT
@@ -430,6 +440,58 @@ private slots:
     QCOMPARE(error, QString("error: There is no model: load() one first"));
   }
 
+  // The whole text runs as one script, so that blocks, blank lines and
+  // lines that go on work as in a file
+  void runsTheWholeTextAsOneScript() {
+    const QString out = run("n = 0\nfor f in faces(False):\n\n    n += 1\nif n == 6:\n    print('six',\n          n)\nelse:\n    print('not six')\n");
+    QVERIFY2(out.endsWith("\n# six 6\n"), qPrintable(out));
+  }
+
+  // A single expression shows its value, as at the Python prompt
+  void showsTheValueOfAnExpression() {
+    QCOMPARE(run("1 + 1"), QString("\n1 + 1\n# 2\n"));
+    QCOMPARE(run("'cube'"), QString("\n'cube'\n# 'cube'\n"));
+    QCOMPARE(run("x = 3"), QString("\nx = 3\n"));
+    QCOMPARE(run("x * 2"), QString("\nx * 2\n# 6\n"));
+    QCOMPARE(run("len(faces(False))"), QString("\nlen(faces(False))\n# 6\n"));
+    QCOMPARE(run("None"), QString("\nNone\n"));
+  }
+
+  // An error shows in the history with its line, and the script stops there
+  void showsErrorsWithTheirLine() {
+    const QString out = run("a = 1\nb = 2\nfaceInfo(999999)\nprint('after')\n");
+    QVERIFY2(out.contains("line 3"), qPrintable(out));
+    QVERIFY2(out.contains("\n# dlfl.error: There is no face 999999\n"), qPrintable(out));
+    QVERIFY2(!out.contains("# after"), qPrintable(out));
+    const QString syntax = run("a = 1\nif a\n  print(a)\n");
+    QVERIFY2(syntax.contains("line 2") && syntax.contains("# SyntaxError"), qPrintable(syntax));
+    QCOMPARE(run("1 + 1"), QString("\n1 + 1\n# 2\n"));
+  }
+
+  // exit() ends the script, never TopMod, and input() doesn't wait
+  void exitEndsOnlyTheScript_data() {
+    QTest::addColumn<QString>("script");
+    QTest::newRow("exit") << "exit()";
+    QTest::newRow("quit") << "quit()";
+    QTest::newRow("sys.exit") << "import sys\nsys.exit(0)";
+    QTest::newRow("SystemExit") << "raise SystemExit";
+  }
+
+  void exitEndsOnlyTheScript() {
+    QFETCH(QString, script);
+    const QString out = run(script + "\nprint('after')\n");
+    QVERIFY2(out.endsWith("\n# exit() ends the script; TopMod stays open\n"), qPrintable(out));
+    QVERIFY2(!out.contains("# after"), qPrintable(out));
+    QCOMPARE(run("1 + 1"), QString("\n1 + 1\n# 2\n"));
+  }
+
+  void exitShowsItsMessage() {
+    const QString out = run("import sys\nsys.exit('bye')");
+    QVERIFY2(out.endsWith("\n# bye\n# exit() ends the script; TopMod stays open\n"), qPrintable(out));
+    const QString input = run("input()");
+    QVERIFY2(input.contains("# EOFError"), qPrintable(input));
+  }
+
   // load() reads the file into the window, in the same undo step as the
   // rest of the script
   void loadAsksTheWindow() {
@@ -454,6 +516,39 @@ private slots:
              qPrintable(errorOf("load(r'" + text + "')")));
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());
+  }
+
+  // After a run the view draws the model again, also when the script failed
+  // halfway
+  void redrawsAfterAFailure() {
+    PaintCounter paints(window->getActive());
+    QTest::qWait(100);
+    paints.count = 0;
+    const QString out = run("subdivide('catmull-clark')\nfaceInfo(999999)\n");
+    QVERIFY2(out.contains("dlfl.error"), qPrintable(out));
+    QCOMPARE(faces(), 24);
+    QTRY_VERIFY(paints.count > 0);
+  }
+
+  // Execute File runs a file in the same way, and names it in its errors
+  void runsAFile() {
+    const QString name = dir.filePath("script.py");
+    QFile file(name);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("subdivide('catmull-clark')\nfaceInfo(999999)\n");
+    file.close();
+    const QString before = history->toPlainText();
+    editor->runFile(name);
+    const QString out = history->toPlainText().mid(before.size());
+    QVERIFY2(out.startsWith("\n# Run " + name + "\n"), qPrintable(out));
+    QVERIFY2(out.contains("File \"" + name + "\", line 2"), qPrintable(out));
+    QVERIFY2(out.contains("\n# dlfl.error: There is no face 999999\n"), qPrintable(out));
+    QCOMPARE(faces(), 24);
+    window->undo();
+    QCOMPARE(faces(), 6);
+
+    editor->runFile(dir.filePath("missing.py"));
+    QVERIFY(history->toPlainText().endsWith("\n# Can't read " + QDir::toNativeSeparators(dir.filePath("missing.py")) + "\n"));
   }
 
   // Save Output saves the history, not the input

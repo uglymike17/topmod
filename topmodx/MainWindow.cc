@@ -299,8 +299,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	connect( this, SIGNAL(loadedObject(DLFLObject*,QString)),mScriptEditor, SLOT(loadObject(DLFLObject*,QString)) );
 	connect( this, SIGNAL(echoCommand(QString)),mScriptEditor, SLOT(echoCommand(QString)) );
 	connect( mScriptEditor, SIGNAL(makingChange()), this, SLOT(undoPush()) );
-	connect( mScriptEditor, SIGNAL(cmdExecuted()), this, SLOT(recomputeAll()) );
-	connect( mScriptEditor, SIGNAL(cmdExecuted()), this->getActive(), SLOT(update()) );
+	connect( mScriptEditor, SIGNAL(cmdExecuted()), this, SLOT(scriptFinished()) );
 	// load() in a script: like File > Open, but it gives what is wrong instead
 	// of showing it, and the run of the script keeps the undo step. The model
 	// stays marked as changed, because the rest of the script may change it.

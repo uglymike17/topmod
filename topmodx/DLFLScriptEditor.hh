@@ -66,8 +66,13 @@ public:
 	using Loader = std::function<QString(const QString &fileName, bool read)>;
 	void setLoader( Loader loader ) { mLoader = loader; }
 
+	// Runs a Python file, as Execute File does
+	void runFile( const QString &fileName );
+
 signals :
-  void makingChange( ); // for undo push
+  // Before each run of a script, for undo
+  void makingChange( );
+  // After each run, to show the model again
   void cmdExecuted( );
   void addToHistory( const QString& item );
 private slots :
@@ -111,6 +116,9 @@ private :
   QColor mInputBgColor;
 
   void PyInit();
+  // Runs a script and gives what it printed, and the error if any
+  QString run( const QByteArray &source, const QString &name );
+  void showRun( const QString &script, const QString &output );
   Loader mLoader;
   // Whether "import dlfl" worked
   bool mHaveModule;
