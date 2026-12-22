@@ -259,7 +259,8 @@ namespace DLFL {
     DLFLFaceVertexPtr fvp1,fvp2;
     DLFLEdgePtrArray eparray1, eparray2;
   
-    if ( index > crust_num_old_faces ) index -= crust_num_old_faces;
+    // The inner faces come after the outer ones
+    if ( index >= crust_num_old_faces ) index -= crust_num_old_faces;
     if ( index >= crust_num_old_faces ) { // the size of crustfp1
       return; // This refers to one of the newly created faces
     }

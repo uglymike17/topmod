@@ -333,6 +333,21 @@ void addTests(Tests& tests) {
     checkMesh(*m, "modified multi-connect crust");
   };
 
+  // A hole through a crust, from a face of the outer shell or of the inner one.
+  // The inner faces come after the outer ones, and the first inner face did
+  // nothing.
+  TEST(crust_holes) {
+    const int faces = 6;
+    for (int which : { 0, faces - 1, faces, 2*faces - 1 }) {
+      Mesh m = load("cube.obj");
+      createCrust(m.get(), 0.1);
+      checkCounts(*m, 16, 24, 12, "crust");
+      cmMakeHole(m.get(), *std::next(m->beginFace(), which));
+      checkCounts(*m, 16, 28, 14, "hole from face " + std::to_string(which));
+      checkMesh(*m, "hole from face " + std::to_string(which));
+    }
+  };
+
   // The hull starts from three points that are not on one line. It used to give
   // up when the first three were.
   TEST(convex_hull_starts_off_a_line) {
