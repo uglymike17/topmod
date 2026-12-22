@@ -622,7 +622,7 @@ void RemeshingMode::setupDual(){
 	mDualLayout->setHorizontalSpacing(1);
 	
 	dualFasterCheckBox = new QCheckBox(tr("Use Faster Method"));					
-	connect(dualFasterCheckBox, SIGNAL(stateChanged(int)), ((MainWindow*)mParent),SLOT(toggleAccurateDualFlag(int)) );
+	connectCheckState(dualFasterCheckBox, ((MainWindow*)mParent), &MainWindow::toggleAccurateDualFlag);
 	mDualLayout->addWidget(dualFasterCheckBox,0,0);
 	//create crust button
 	dualCreateButton = new QPushButton(tr("Create Dual"), this);
@@ -909,7 +909,7 @@ void RemeshingMode::setupFourConversion(){
 	dooSabinCheckBox = new QCheckBox(tr("Check for multiple edges"));
 	mDooSabinLayout->addWidget(dooSabinCheckBox,0,0);
 	//connect the checkbox
-	connect(dooSabinCheckBox, SIGNAL(stateChanged(int)), ((MainWindow*)mParent),SLOT(toggleDooSabinEdgeFlag(int)) );
+	connectCheckState(dooSabinCheckBox, ((MainWindow*)mParent), &MainWindow::toggleDooSabinEdgeFlag);
 	dooSabinCreateButton = new QPushButton(tr("Perform Remeshing"), this);
 	connect(dooSabinCreateButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
 	mDooSabinLayout->addWidget(dooSabinCreateButton,1,0);
@@ -1462,7 +1462,7 @@ void RemeshingMode::setupMiscellaneous(){
 	mSubdivideFaceLayout->setHorizontalSpacing(1);
 	// mSubdivideFaceLayout->setMargin(0);
 	subdivideFaceCheckBox = new QCheckBox(tr("Use Quads (off -> triangles)"));
-	connect(subdivideFaceCheckBox, SIGNAL(stateChanged(int)), ((MainWindow*)mParent),SLOT(toggleUseQuadsFlag(int)) );
+	connectCheckState(subdivideFaceCheckBox, ((MainWindow*)mParent), &MainWindow::toggleUseQuadsFlag);
 	mSubdivideFaceLayout->addWidget(subdivideFaceCheckBox,0,0);
 	subdivideFaceCheckBox->setChecked(true);
 	subdivideFaceButton = new QPushButton(tr("Subdivide Selected Faces"), this);

@@ -458,7 +458,7 @@ void HighgenusMode::setupAddHandleSI(){
 	//symmetric weights checkbox
 	addHandleSISymmetricWeightsCheckBox = new QCheckBox(tr("Symmetric Weights"),this);
 	addHandleSISymmetricWeightsCheckBox->setChecked(Qt::Checked);
-	connect(addHandleSISymmetricWeightsCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleSymmetricWeightsFlag(int)));
+	connectCheckState(addHandleSISymmetricWeightsCheckBox, this, &HighgenusMode::toggleSymmetricWeightsFlag);
 	mAddHandleSILayout->addWidget(addHandleSISymmetricWeightsCheckBox,3,0,1,2);
 	//weight 2 - must be disabled when the checkbox is unchecked...
 	addHandleSIWeight2Label = new QLabel(this);
@@ -516,7 +516,7 @@ void HighgenusMode::setupRindModelingScaling(){
 	//symmetric weights checkbox
 	rindModelingScalingCleanupCheckBox = new QCheckBox(tr("Cleanup when peeling"),this);
 	rindModelingScalingCleanupCheckBox->setChecked(Qt::Unchecked);
-	connect(rindModelingScalingCleanupCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleCrustCleanupFlag(int)));
+	connectCheckState(rindModelingScalingCleanupCheckBox, this, &HighgenusMode::toggleCrustCleanupFlag);
 	mRindModelingScalingLayout->addWidget(rindModelingScalingCleanupCheckBox,1,0,1,2);
 	//create crust button
 	rindModelingScalingCreateCrustButton = new QPushButton(tr("Create Crust"), this);
@@ -543,7 +543,7 @@ void HighgenusMode::setupRindModelingThickness(){
 	//symmetric weights checkbox
 	rindModelingThicknessCleanupCheckBox = new QCheckBox(tr("Cleanup when peeling"),this);
 	rindModelingThicknessCleanupCheckBox->setChecked(Qt::Unchecked);
-	connect(rindModelingThicknessCleanupCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleCrustCleanupFlag(int)));
+	connectCheckState(rindModelingThicknessCleanupCheckBox, this, &HighgenusMode::toggleCrustCleanupFlag);
 	mRindModelingThicknessLayout->addWidget(rindModelingThicknessCleanupCheckBox, 1,0,1,2);
 	//create crust button
 	rindModelingThicknessCreateButton = new QPushButton(tr("Create Crust"), this);
@@ -571,7 +571,7 @@ void HighgenusMode::setupWireframeModeling(){
 	//split 2 valence checkbox
 	wireframeSplitCheckBox = new QCheckBox(tr("Split Valence-2 Vertices"),this);
 	wireframeSplitCheckBox->setChecked(Qt::Checked);
-	connect(wireframeSplitCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleWireframeSplit(int)));
+	connectCheckState(wireframeSplitCheckBox, this, &HighgenusMode::toggleWireframeSplit);
 	mWireframeModelingLayout->addWidget(wireframeSplitCheckBox,1,0,1,2);
 	
 	//create wireframe button
@@ -602,7 +602,7 @@ void HighgenusMode::setupWireframeModeling2(){
 	//split 2 valence checkbox
 	wireframe2SplitCheckBox = new QCheckBox(tr("Split Valence-2 Vertices"),this);
 	wireframe2SplitCheckBox->setChecked(Qt::Checked);
-	connect(wireframe2SplitCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleWireframeSplit(int)));
+	connectCheckState(wireframe2SplitCheckBox, this, &HighgenusMode::toggleWireframeSplit);
 	mWireframeModeling2Layout->addWidget(wireframe2SplitCheckBox,2,0,1,2);
 	
 	//create wireframe button
@@ -709,7 +709,7 @@ void HighgenusMode::setupMultiFaceHandle(){
 
 	//use max. offsets
 	multiFaceHandleMaxOffsetsCheckBox = new QCheckBox(tr("Use max offsets"),this);
-	connect(multiFaceHandleMaxOffsetsCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleMultiFaceHandleUseMaxOffsetFlag(int)));
+	connectCheckState(multiFaceHandleMaxOffsetsCheckBox, this, &HighgenusMode::toggleMultiFaceHandleUseMaxOffsetFlag);
 	mMultiFaceAlgorithmLayout->addWidget(multiFaceHandleMaxOffsetsCheckBox,2,0,1,2);
 	multiFaceAlgorithmGroupBox->setLayout(mMultiFaceAlgorithmLayout);
 	
@@ -782,7 +782,7 @@ void HighgenusMode::setupMengerSponge(){
 	connect(mengerSpongeThresholdSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent), SLOT(changeMengerSpongeCollapseThreshold(double)));
 	//fractional thickness checkbox
 	mengerSpongFractionalThicknessCheckBox = new QCheckBox(tr("Fractional Thickness"),this);
-	connect(mengerSpongFractionalThicknessCheckBox, SIGNAL(stateChanged(int)), ((MainWindow*)mParent), SLOT(toggleMengerSpongeFractionalThicknessFlag(int)));
+	connectCheckState(mengerSpongFractionalThicknessCheckBox, ((MainWindow*)mParent), &MainWindow::toggleMengerSpongeFractionalThicknessFlag);
 	mMengerSpongeLayout->addWidget(mengerSpongFractionalThicknessCheckBox,2,0,1,2);
 	//create menger sponge button
 	mengerSpongeButton = new QPushButton(tr("Create Menger Sponge"), this);

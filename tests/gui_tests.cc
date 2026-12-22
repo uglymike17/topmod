@@ -61,6 +61,8 @@ private slots:
   void initTestCase() {
     QStandardPaths::setTestModeEnabled(true);
     QVERIFY(dir.isValid());
+    // A connection Qt rejects or warns about (shown by Qt's debug libraries)
+    QTest::failOnWarning(QRegularExpression("QObject::connect"));
     window = new MainWindow();
     view = window->getActive();
     window->resize(1000, 800);

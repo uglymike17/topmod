@@ -296,7 +296,7 @@ void ConicalMode::setupCutbyEdge(){
 
 	cutbyEdgeGlobalCheckBox = new QCheckBox(tr("Global Cut"),this);
 	cutbyEdgeGlobalCheckBox->setChecked(Qt::Unchecked);
-	connect(cutbyEdgeGlobalCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleGlobalCut(int)));
+	connectCheckState(cutbyEdgeGlobalCheckBox, this, &ConicalMode::toggleGlobalCut);
 	mCutbyEdgeLayout->addWidget(cutbyEdgeGlobalCheckBox, 1,0,1,2);
 
 	performCuttingEdgeButton = new QPushButton(tr("Perform Cutting"), this);
@@ -365,7 +365,7 @@ void ConicalMode::setupCutbyVertex(){
 
 	cutbyVertexGlobalCheckBox = new QCheckBox(tr("Global Cut"),this);
 	cutbyVertexGlobalCheckBox->setChecked(Qt::Unchecked);
-	connect(cutbyVertexGlobalCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleGlobalCut(int)));
+	connectCheckState(cutbyVertexGlobalCheckBox, this, &ConicalMode::toggleGlobalCut);
 	mCutbyVertexLayout->addWidget(cutbyVertexGlobalCheckBox, 1,0,1,2);
 
 	performCuttingVertexButton = new QPushButton(tr("Perform Cutting"), this);
@@ -508,7 +508,7 @@ void ConicalMode::setupCutbyFace(){
 
 	cutbyFaceGlobalCheckBox = new QCheckBox(tr("Global Cut"),this);
 	cutbyFaceGlobalCheckBox->setChecked(Qt::Unchecked);
-	connect(cutbyFaceGlobalCheckBox, SIGNAL(stateChanged(int)), this, SLOT(toggleGlobalCut(int)));
+	connectCheckState(cutbyFaceGlobalCheckBox, this, &ConicalMode::toggleGlobalCut);
 	mCutbyFaceLayout->addWidget(cutbyFaceGlobalCheckBox, 1,0,1,2);
 
 	performCuttingFaceButton = new QPushButton(tr("Perform Cutting"), this);

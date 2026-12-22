@@ -1738,7 +1738,7 @@ void MainWindow::createStartupDialog(){
 	//show on startup? checkbox
 	mShowStartupDialogAtStartupCheckBox = new QCheckBox(tr("Show this dialog at startup"));
 	mShowStartupDialogAtStartupCheckBox->setChecked(mShowStartupDialogAtStartup);
-	connect(mShowStartupDialogAtStartupCheckBox,SIGNAL(stateChanged(int)),this,SLOT(setShowStartupDialogAtStartup(int)));
+	connectCheckState(mShowStartupDialogAtStartupCheckBox, this, &MainWindow::setShowStartupDialogAtStartup);
 	mStartupDialogLayout->addWidget(mShowStartupDialogAtStartupCheckBox,5,0);
 	
 	//download quicktime link label

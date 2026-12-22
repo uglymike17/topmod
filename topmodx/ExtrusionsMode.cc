@@ -473,7 +473,7 @@ void ExtrusionsMode::setupDodecahedralExtrude(){
 	connect(dodecahedralSegmentsSpinBox, SIGNAL(valueChanged(double)),this, SLOT(setSegments(double)));	
 	//mesh flat edges checkbox
 	hexagonalizeCheckBox = new QCheckBox(tr("Hexagonalize"),this);
-	connect(hexagonalizeCheckBox, SIGNAL(stateChanged(int)),((MainWindow*)mParent), SLOT(toggleHexagonalizeDodecaExtrudeFlag(int)));
+	connectCheckState(hexagonalizeCheckBox, ((MainWindow*)mParent), &MainWindow::toggleHexagonalizeDodecaExtrudeFlag);
 	
 	mDodecahedralExtrudeLayout->addWidget(hexagonalizeCheckBox,5,1);
 
@@ -553,7 +553,7 @@ void ExtrusionsMode::setupOctahedralExtrude(){
 	connect(octahedralSegmentsSpinBox, SIGNAL(valueChanged(double)),this, SLOT(setSegments(double)));
 	//mesh flat edges checkbox
 	meshFlatEdgesCheckBox = new QCheckBox(tr("Mesh Flat Edges"),this);
-	connect(meshFlatEdgesCheckBox, SIGNAL(stateChanged(int)), ((MainWindow*)mParent), SLOT(toggleDualMeshEdgesFlag(int)));
+	connectCheckState(meshFlatEdgesCheckBox, ((MainWindow*)mParent), &MainWindow::toggleDualMeshEdgesFlag);
 
 	mOctahedralExtrudeLayout->addWidget(meshFlatEdgesCheckBox,4,1);
 	

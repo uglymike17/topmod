@@ -112,6 +112,14 @@ class QMenuBar;
 
 using namespace DLFL;
 
+// Calls slot with the check state of box, as QCheckBox::stateChanged(int)
+// did. Qt 6.7 deprecated that signal, and its replacement doesn't exist in
+// older versions.
+template <class Receiver>
+inline void connectCheckState(QCheckBox *box, Receiver *receiver, void (Receiver::*slot)(int)) {
+	QObject::connect(box, &QCheckBox::toggled, receiver, [box, receiver, slot]() { (receiver->*slot)(box->checkState()); });
+}
+
 /*!
 	\file MainWindow.hh
 	\brief Definition of the MainWindow class

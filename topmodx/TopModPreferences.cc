@@ -477,7 +477,7 @@ void TopModPreferences::setupMain(){
 	//auto save toggle
 	mAutoSaveCheckBox = new QCheckBox(tr("Auto Save:"), this);
 	mAutoSaveCheckBox->setChecked(mAutoSave);
-	connect(mAutoSaveCheckBox, SIGNAL(stateChanged(int)),((MainWindow*)mParent), SLOT(setAutoSave(int)));
+	connectCheckState(mAutoSaveCheckBox, ((MainWindow*)mParent), &MainWindow::setAutoSave);
 	mMainLayout->addWidget(mAutoSaveCheckBox,3,0);
 	
 	//auto save delay in minutes
@@ -487,7 +487,7 @@ void TopModPreferences::setupMain(){
 	//incremental save toggle
 	mIncrementalSaveCheckBox = new QCheckBox(tr("Incremental Save:"), this);
 	mIncrementalSaveCheckBox->setChecked(mIncrementalSave);
-	connect(mIncrementalSaveCheckBox, SIGNAL(stateChanged(int)),((MainWindow*)mParent), SLOT(setIncrementalSave(int)));
+	connectCheckState(mIncrementalSaveCheckBox, ((MainWindow*)mParent), &MainWindow::setIncrementalSave);
 	mMainLayout->addWidget(mIncrementalSaveCheckBox,5,0);
 
 	//max incremental save files on disk
@@ -506,13 +506,13 @@ void TopModPreferences::setupMain(){
 	//command completer word typing toggle
 	mCommandCompleterIndexToggle  = new QCheckBox(tr("Command Completer\nSingle Word Completion"), this);
 	mCommandCompleterIndexToggle->setChecked(mCommandCompleterIndex);
-	connect(mCommandCompleterIndexToggle, SIGNAL(stateChanged(int)),((MainWindow*)mParent), SLOT(setCommandCompleterIndexToggle(int)));
+	connectCheckState(mCommandCompleterIndexToggle, ((MainWindow*)mParent), &MainWindow::setCommandCompleterIndexToggle);
 	mMainLayout->addWidget(mCommandCompleterIndexToggle,9,0);
 
 	//single click extrude word typing toggle
 	mSingleClickExtrudeCheckBox  = new QCheckBox(tr("Single Click Extrusions"), this);
 	mSingleClickExtrudeCheckBox->setChecked(mSingleClickExtrude);
-	connect(mSingleClickExtrudeCheckBox, SIGNAL(stateChanged(int)),((MainWindow*)mParent), SLOT(setSingleClickExtrude(int)));
+	connectCheckState(mSingleClickExtrudeCheckBox, ((MainWindow*)mParent), &MainWindow::setSingleClickExtrude);
 	mMainLayout->addWidget(mSingleClickExtrudeCheckBox,10,0);
 	
 	mMainLayout->setRowStretch(11,2);

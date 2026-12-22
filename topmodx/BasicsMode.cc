@@ -293,8 +293,7 @@ void BasicsMode::setupDeleteEdge() {
 	
 	//cleanup checkbox
 	cleanupDeleteEdgeCheckBox = new QCheckBox(tr("Cleanup"),this);
-	connect(cleanupDeleteEdgeCheckBox, SIGNAL(stateChanged(int)),
-          ((MainWindow*)mParent), SLOT(toggleDeleteEdgeCleanupFlag(int)));
+	connectCheckState(cleanupDeleteEdgeCheckBox, ((MainWindow*)mParent), &MainWindow::toggleDeleteEdgeCleanupFlag);
 	mDeleteEdgeLayout->addWidget(cleanupDeleteEdgeCheckBox,0,0);	
 	
 	mDeleteEdgeLayout->setRowStretch(1,1);
