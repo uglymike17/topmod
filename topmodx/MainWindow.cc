@@ -3130,13 +3130,8 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 									cmd += QString().setNum(sfvptr2->getFaceID()) + QString(",");
 									cmd += QString().setNum(sfvptr2->getVertexID()) + QString("))");
 									emit echoCommand(cmd);
-									if( Py_IsInitialized() ) {
-										PyRun_SimpleString( "from dlfl import *");
-										PyRun_SimpleString( cmd.toLocal8Bit().constData() );
-									}
-#else
-									DLFL::insertEdge(&object,sfvptr1,sfvptr2,false,mptr);
 #endif
+									DLFL::insertEdge(&object,sfvptr1,sfvptr2,false,mptr);
 									active->clearSelectedFaces();
 									active->clearSelectedCorners();
 									num_sel_faceverts = 0; // num_sel_faces = 0;
