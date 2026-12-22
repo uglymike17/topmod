@@ -179,6 +179,21 @@ class PythonTests : public QObject {
     return { &Window::doo_sabin_check, &Window::accurate_dual, &Window::delete_edge_cleanup };
   }
 
+  // Runs one of the example scripts in topmodx/scripts, as Execute File
+  // does, and returns what the history shows of it
+  QString runScript(const QString& name) {
+    const QString before = history->toPlainText();
+    editor->runFile(QString(TOPMOD_SCRIPTS) + "/" + name);
+    return history->toPlainText().mid(before.size());
+  }
+
+
+  // Whether the history shows an error
+  static bool hasError(const QString& shown) {
+    static const QRegularExpression error("^# (Traceback|\\S*(Error|error|Exception)\\b)", QRegularExpression::MultilineOption);
+    return shown.contains(error);
+  }
+
 private slots:
   void initTestCase() {
     QStandardPaths::setTestModeEnabled(true);
@@ -805,11 +820,23 @@ private slots:
     command = renumber(command, kinds, before, ids());
     // A command may show what it returns, but no error
     const QString out = run(command);
-    static const QRegularExpression error("^# (Traceback|\\S*(Error|error|Exception)\\b)", QRegularExpression::MultilineOption);
-    QVERIFY2(!out.contains(error), qPrintable(out));
+    QVERIFY2(!hasError(out), qPrintable(out));
     QCOMPARE(faces(), toolFaces);
     QCOMPARE(points(), toolPoints);
   }
+  // dooSabin.py remeshes the model as the Doo-Sabin scheme does
+  void dooSabinScript() {
+    QVERIFY(!hasError(run("subdivide('doo-sabin')")));
+    const QStringList remeshed = points();
+    const int remeshedFaces = faces();
+    window->setModified(false);
+    window->loadCube();
+    const QString out = runScript("dooSabin.py");
+    QVERIFY2(!hasError(out), qPrintable(out));
+    QCOMPARE(faces(), remeshedFaces);
+    QCOMPARE(points(), remeshed);
+  }
+
 };
 
 int main(int argc, char **argv) {
