@@ -1852,7 +1852,10 @@ void MainWindow::newFile(){
 	
 	if (maybeSave()){
 		clearUndoList();
-		object.destroy();
+		// As a new object: destroy() would also remove the default material
+		object.reset();
+		// The patches point into the old mesh
+		active->recomputePatches();
 		active->redraw();
   	}
 	else return;
