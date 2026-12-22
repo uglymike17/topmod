@@ -154,6 +154,17 @@ void addTests(Tests& tests) {
     }
   };
 
+  // A vertex on its own, as createPointSphere makes it, can be removed again.
+  // Its one corner counted as an edge, so that nothing was removed.
+  TEST(remove_point_sphere) {
+    DLFLObject o;
+    DLFLFaceVertexPtr a = o.createPointSphere(Vector3d(0, 0, 0));
+    o.createPointSphere(Vector3d(1, 0, 0));
+    checkCounts(o, 2, 0, 2, "two point spheres");
+    o.removePointSphere(a);
+    checkCounts(o, 1, 0, 1, "one removed");
+  };
+
   // The walk around a vertex, used for the patches. In the damaged models it used
   // to go on until the memory ran out, which crashed the program on opening them.
   TEST(walk_around_vertices) {

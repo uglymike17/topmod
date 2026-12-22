@@ -275,15 +275,15 @@ namespace DLFL {
 			DLFLVertexPtr vp = fvp->getVertexPtr( );
 			DLFLFacePtr fp = fvp->getFacePtr( );
 
-			if( vp->numEdges() > 0 )
+			// The point sphere itself is the one corner of the vertex
+			if( vp->numEdges() > 1 )
 				return;
 
 			removeVertex( vp );
 			delete vp;
+			// This deletes fvp too
 			removeFace( fp );
 			delete fp;
-
-			delete fvp;
 		}
 	}
 
