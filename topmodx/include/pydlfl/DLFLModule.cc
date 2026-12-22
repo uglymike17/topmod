@@ -31,7 +31,9 @@
 *
 */
 
-#include <Python.h>
+// Python comes first
+#include "PythonInclude.hh"
+#include "DLFLModule.hh"
 
 #include <DLFLCore.hh>
 #include <DLFLExtrude.hh>
@@ -195,7 +197,7 @@ static PyObject *DLFLError;
 static bool usingGUI = false;
 
 // Pointer to the current object that we are editing
-DLFL::DLFLObject *currObj = 0;
+static DLFL::DLFLObject *currObj = 0;
 static DLFL::DLFLObjectPtrArray objArray;
 
 /**
@@ -206,7 +208,7 @@ static PyObject *
 dlfl_load_obj(PyObject *self, PyObject *args)
 {
   char *filename;
-  int size;
+  Py_ssize_t size;
   int objId = -1;
 
   if( !PyArg_ParseTuple(args, "s#", &filename, &size) )
@@ -217,7 +219,7 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     objArray.push_back( currObj );
 
     if( currObj )
-      objId = objArray.size()-1; //currObj->getID();
+      objId = (int)objArray.size()-1; //currObj->getID();
   }
   return Py_BuildValue("i", objId );
 }
@@ -237,7 +239,6 @@ dlfl_kill_obj(PyObject *self, PyObject *args)
 
   DLFL::DLFLObjectPtrArray::iterator it = objArray.begin();
   for( int i = 0; i < idx; i++) { it++; }
-  DLFL::DLFLObjectPtr obj = objArray[idx];
 
   /*if( currObj == obj ) {
     if( objArray.size() > 1 )
@@ -260,7 +261,7 @@ dlfl_switch_obj(PyObject *self, PyObject *args)
     return NULL;
   
  int objId = idx;
-  if( idx < 0 || idx >= objArray.size() ) {
+  if( idx < 0 || idx >= (int)objArray.size() ) {
     objId = -1;
   } else {
     currObj = objArray[idx];
@@ -271,7 +272,7 @@ dlfl_switch_obj(PyObject *self, PyObject *args)
 static PyObject *
 dlfl_save_obj(PyObject *self, PyObject *args)
 {
-  char *filename; int size;
+  char *filename; Py_ssize_t size;
   if( !PyArg_ParseTuple(args, "s#", &filename, &size) )
     filename = NULL;
 
@@ -373,7 +374,7 @@ dlfl_subdivide_edge(PyObject *self, PyObject *args)
     vector<int> verts = DLFL::subdivideEdgeID( currObj, numDivs, edgeId );
     PyObject *vert;
     PyObject *list = PyList_New(verts.size());
-    for( int i = 0; i < verts.size(); i++) {
+    for( int i = 0; i < (int)verts.size(); i++) {
       vert = Py_BuildValue("i", verts[i]);
       PyList_SetItem(list, i, vert);
     }
@@ -421,7 +422,7 @@ static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
 	bool bothNew = false;
 	if( !PyArg_ParseTuple(args, "O!|b", &PyList_Type, &list, &bothNew) )
 		return NULL;
-	int size = PyList_Size(list);
+	Py_ssize_t size = PyList_Size(list);
 	if( size < 0 )
 		return NULL;
 
@@ -638,7 +639,7 @@ static PyObject *dlfl_corner_walk(PyObject *self, PyObject *args) {
 	currObj->walk( faceId, verts, edges );
 
   list = PyList_New(verts.size());
-  for( int i = 0; i < verts.size(); i++) {
+  for( int i = 0; i < (int)verts.size(); i++) {
     corner = Py_BuildValue("(ii)", faceId, verts[i]);
     PyList_SetItem(list, i, corner);
   }
@@ -662,12 +663,12 @@ static PyObject *dlfl_walk(PyObject *self, PyObject *args) {
   currObj->walk( faceId, verts, edges );
 
 	vlist = PyList_New(verts.size());
-	for( int i = 0; i < verts.size(); i++ ) {
-		PyList_SetItem(vlist, i, PyInt_FromLong(verts[i]));
+	for( int i = 0; i < (int)verts.size(); i++ ) {
+		PyList_SetItem(vlist, i, PyLong_FromLong(verts[i]));
 	}
   elist = PyList_New(edges.size());
-  for( int i = 0; i < edges.size(); i++) {
-    PyList_SetItem(elist, i, PyInt_FromLong(edges[i]));
+  for( int i = 0; i < (int)edges.size(); i++) {
+    PyList_SetItem(elist, i, PyLong_FromLong(edges[i]));
   }
 
   PyObject *ret = Py_BuildValue("OO", vlist, elist);
@@ -782,7 +783,7 @@ static PyObject *dlfl_vertexInfo(PyObject *self, PyObject *args) {
 	}
 
 	const double *coords = (vp->getCoords()).getCArray();
-	int valence = vp->valence();
+	int valence = (int)vp->valence();
 	DLFL::DLFLVertexType vt = vp->getType();
 	const char* type;
 
@@ -1057,7 +1058,7 @@ dlfl_extrude(PyObject *self, PyObject *args) {
 			    "cubical" };
 
   char* extrudeType;
-  int size, faceid;
+  Py_ssize_t size; int faceid;
   double dist = 2.0; int num = 1; double rotTwist = 0.0; double sf = 1.0; bool boolean = false;
   if( !PyArg_ParseTuple(args, "s#i|diddb", &extrudeType, &size, &faceid, 
 			&dist, &num, &rotTwist, &sf, &boolean ) )
@@ -1148,7 +1149,7 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
 														"root3"};
 
   char* subdivType;
-  int size;
+  Py_ssize_t size;
   double attrb1 = 0, attrb2 = 0; 
   bool battrb1 = false, battrb2 = false; 
   int argc = PyArg_ParseTuple(args, "s#|ddbb", &subdivType, &size, &attrb1, &attrb2 );
@@ -1205,7 +1206,7 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
       DLFL::dooSabinSubdivideBCNew( currObj, attrb1, attrb2 ); // no defaults
       break;
     case 10 : // corner-cut
-      DLFL::cornerCuttingSubdivide( currObj, attrb1 );
+      DLFL::cornerCuttingSubdivide( currObj, (float)attrb1 );
       break;
     case 11 : // modified-corner-cut
       DLFL::modifiedCornerCuttingSubdivide( currObj, attrb1 );
@@ -1284,21 +1285,20 @@ static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 	bool usequads = true;
 
 	DLFL::DLFLFacePtrArray faces;
-	DLFL::DLFLFacePtrArray::iterator it;
 
 	PyObject *list, *faceid;
 
 	if( !PyArg_ParseTuple( args, "O!|b", &PyList_Type, &list, &usequads ) )
 		return NULL;
 
-	int size = PyList_Size(list);
+	Py_ssize_t size = PyList_Size(list);
 
 	if( currObj && size > 0 ) {
 
 		for( int i = 0; i < size; i++ ) {
 			faceid = PyList_GetItem(list,i);
-			if( !PyInt_Check(faceid) ) break;
-			uint id = (uint) PyInt_AsLong(faceid);
+			if( !PyLong_Check(faceid) ) break;
+			uint id = (uint) PyLong_AsLong(faceid);
 			DLFL::DLFLFacePtr fp = currObj->findFace( id );
 			if(fp) { faces.push_back(fp); }
 		}
@@ -1356,7 +1356,7 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 
 	DLFL::DLFLFacePtr fp1, fp2;
 	DLFL::DLFLFaceVertexPtr fvp1, fvp2;
-	char* dual = 0; int size;
+	char* dual = 0; Py_ssize_t size;
 
 	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis#", &f1, &v1, &f2, &v2, &numsegs, &maxconn, &dual, &size) )
 		return NULL;
@@ -1405,7 +1405,7 @@ static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 	char *type;
-	int size;
+	Py_ssize_t size;
 	int f1, f2, v1, v2;
 	int numsegs, maxconn=-1, numtwists=0;
 	double wt1, wt2; // weights
@@ -1447,14 +1447,14 @@ static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 	if( !PyArg_ParseTuple( args, "O!bd|d", &PyList_Type, &list, &useScaling, &thickScale, &uniform ) )
 		return NULL;
 
-	int size = PyList_Size(list);
+	Py_ssize_t size = PyList_Size(list);
 
 	if( currObj && size > 0 ) {
 
 		for( int i = 0; i < size; i++ ) {
 			faceid = PyList_GetItem(list,i);
-			if( !PyInt_Check(faceid) ) break;
-			uint id = (uint) PyInt_AsLong(faceid);
+			if( !PyLong_Check(faceid) ) break;
+			uint id = (uint) PyLong_AsLong(faceid);
 			DLFL::DLFLFacePtr fp = currObj->findFace( id );
 			if(fp) { faces.push_back(fp); }
 		}
@@ -1553,7 +1553,7 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 	double x,y,z;
 	if( !PyArg_ParseTuple(args, "O!(ddd)|b", &PyList_Type, &list, &x, &y, &z, &relative) )
 		return NULL;
-	int size = PyList_Size(list);
+	Py_ssize_t size = PyList_Size(list);
 	if( size < 0 )
 		return NULL;
 
@@ -1562,8 +1562,8 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 		DLFL::DLFLVertexPtrArray vparray;
 		for( int i = 0; i < size; i++ ) {
 			id = PyList_GetItem(list, i);
-			if( !PyInt_Check(id) ) break;
-			int vid = PyInt_AsLong( id );
+			if( !PyLong_Check(id) ) break;
+			int vid = PyLong_AsLong( id );
 			DLFL::DLFLVertexPtr vp = currObj->findVertex(vid);
 			if( vp )
 				vparray.push_back(vp);
@@ -1581,49 +1581,64 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 	return Py_None;
 }
 
-/* C API Stuff */
-//static void **PyDLFL_API;
-
-#define NUM_C_API_FUNCS 2
-
-static void
-PyDLFL_UsingGUI( bool ugui ) 
-{ 
-  usingGUI = true;
-}
-
-static void
-PyDLFL_PassObject( DLFL::DLFLObject* obj )
-{
-  currObj = obj;
-}
-
 /**
  * Initialize
  */
 
-PyMODINIT_FUNC initdlfl(void)
-{
-	PyObject *dlfl;
-	static void *PyDLFL_API[NUM_C_API_FUNCS];
+static struct PyModuleDef dlflModule = {
+	PyModuleDef_HEAD_INIT,
+	"dlfl",                                  // m_name
+	"Commands that change the TopMod model", // m_doc
+	-1,                                      // m_size
+	DLFLMethods,                             // m_methods
+	NULL,                                    // m_slots
+	NULL,                                    // m_traverse
+	NULL,                                    // m_clear
+	NULL                                     // m_free
+};
 
-	dlfl = Py_InitModule("dlfl", DLFLMethods);
+static PyObject *initModule(void)
+{
+	PyObject *dlfl = PyModule_Create(&dlflModule);
+	if( !dlfl )
+		return NULL;
 
 	DLFLError = PyErr_NewException("dlfl.error", NULL, NULL);
-	Py_INCREF(DLFLError);
-	PyModule_AddObject(dlfl, "error", DLFLError);
-
-	PyObject *dlflDict = PyModule_GetDict(dlfl); 
-
-	/* Initialize the C API pointer array */ 
-	PyDLFL_API[0] = (void *)PyDLFL_UsingGUI; 
-	PyDLFL_API[1] = (void *)PyDLFL_PassObject;
-	/* Create a CObject containing the API pointer array's address */ 
-	PyObject *c_api_object = PyCObject_FromVoidPtr((void *)PyDLFL_API, NULL); 
-	if (c_api_object != NULL) { 
-		/* Create a name for this object in the module’s namespace */ 
-		PyDict_SetItemString(dlflDict, "_C_API", c_api_object); 
-		Py_DECREF(c_api_object); 
+	if( !DLFLError || PyModule_AddObjectRef(dlfl, "error", DLFLError) < 0 ) {
+		Py_CLEAR(DLFLError);
+		Py_DECREF(dlfl);
+		return NULL;
 	}
+	return dlfl;
 }
 
+namespace PyDLFL {
+
+	bool start(std::string *error) {
+		if( Py_IsInitialized() )
+			return true;
+		if( PyImport_AppendInittab("dlfl", initModule) < 0 ) {
+			if( error ) *error = "The dlfl module could not be added to Python";
+			return false;
+		}
+		PyConfig config;
+		PyConfig_InitPythonConfig(&config);
+		// Ctrl+C belongs to TopMod, not to Python
+		config.install_signal_handlers = 0;
+		config.parse_argv = 0;
+		PyStatus status = Py_InitializeFromConfig(&config);
+		PyConfig_Clear(&config);
+		if( PyStatus_Exception(status) ) {
+			if( error ) *error = status.err_msg ? status.err_msg : "Python could not start";
+			return false;
+		}
+		return true;
+	}
+
+	void useGUI(bool gui) { usingGUI = gui; }
+
+	void setObject(DLFL::DLFLObject *obj) { currObj = obj; }
+
+	DLFL::DLFLObject *object() { return currObj; }
+
+} // namespace PyDLFL
