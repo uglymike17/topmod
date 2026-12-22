@@ -57,7 +57,7 @@ void DLFLLocator::render(void)
   else
     glColor3f(1.0,0.0,0.0);     // X Axis - Red
   glBegin(GL_LINES);
-    glVertex3f(coords[0],coords[1],coords[2]); glVertex3f(coords[0]+2,coords[1],coords[2]);
+    glVertex3d(coords[0],coords[1],coords[2]); glVertex3d(coords[0]+2,coords[1],coords[2]);
   glEnd();
   // glPushMatrix();
   //   glTranslatef(coords[0]+2,coords[1],coords[2]);
@@ -73,7 +73,7 @@ void DLFLLocator::render(void)
   else
     glColor3f(0.0,1.0,0.0);     // Y Axis - Green
   glBegin(GL_LINES);
-    glVertex3f(coords[0],coords[1],coords[2]); glVertex3f(coords[0],coords[1]+2,coords[2]);
+    glVertex3d(coords[0],coords[1],coords[2]); glVertex3d(coords[0],coords[1]+2,coords[2]);
   glEnd();
   // glPushMatrix();
   //   glTranslatef(coords[0],coords[1]+2,coords[2]);
@@ -89,7 +89,7 @@ void DLFLLocator::render(void)
   else
     glColor3f(0.0,0.0,1.0);     // Z Axis - Blue
   glBegin(GL_LINES);
-    glVertex3f(coords[0],coords[1],coords[2]); glVertex3f(coords[0],coords[1],coords[2]+2);
+    glVertex3d(coords[0],coords[1],coords[2]); glVertex3d(coords[0],coords[1],coords[2]+2);
   glEnd();
   // glPushMatrix();
   //   glTranslatef(coords[0],coords[1],coords[2]+2);

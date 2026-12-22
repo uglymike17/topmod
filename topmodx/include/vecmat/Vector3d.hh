@@ -375,7 +375,7 @@ class Vector3d : public BaseObject
             // User can set precision from 0 to 6
          o << setiosflags(ios::fixed) << setiosflags(ios::showpoint);
 
-         int oldprec = o.precision();
+         std::streamsize oldprec = o.precision();
          if ( oldprec < 0 ) o << setprecision(0);
          if ( oldprec > 6 ) o << setprecision(6);
 

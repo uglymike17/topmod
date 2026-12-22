@@ -139,7 +139,7 @@ namespace DLFL {
       Vector3d new_pos = vertexptr->coords; // This is the old position
 
       Vector3d buffer1,buffer2; 
-      float t, deltat; int m; 
+      double t, deltat; int m; 
       m=100; t=0.3;deltat=t/(1.1*m); 
       for (int j=0; j <m; ++j) {
 	t-=deltat; 

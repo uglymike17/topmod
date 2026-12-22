@@ -1229,13 +1229,13 @@ namespace DLFL {
     return o;
   }
 
-	float DLFLFace::getArea(){
+	double DLFLFace::getArea(){
 		updateCentroid();
 
 		vector<DLFLEdgePtr>::iterator eit;
 		DLFLEdgePtrArray eptrarray;
 		
-		float area = 0;
+		double area = 0;
 		//get the edges for the current face
 		getEdges(eptrarray);
 		for(eit = eptrarray.begin(); eit != eptrarray.end(); eit++){

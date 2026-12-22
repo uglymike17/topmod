@@ -115,7 +115,7 @@ void OrthoCamera::DrawGrid(int size, int spacing){
   Vector3d RIGHT = normalized(UP%looking);
   glDisable(GL_LIGHTING);
   glBegin(GL_LINES);
-	  glColor3f(.7,.7,.7);
+	  glColor3f(.7f,.7f,.7f);
 		for(int i=-size;i<=size;i+=spacing){
 			Vector3d p1 = i*RIGHT+size*UP;
 			Vector3d p2 = i*RIGHT-size*UP;
@@ -235,7 +235,7 @@ void PerspCamera::DrawGrid(int size, int spacing) {
 	glDisable(GL_LIGHTING);
   glBegin(GL_LINES);
   for(int i=-size;i<=size;i+=spacing){
-	  glColor3f(.7,.7,.7);
+	  glColor3f(.7f,.7f,.7f);
 		glVertex3f(i,0,size);
 		glVertex3f(i,0,-size);
 		glVertex3f(-size,0,i);
@@ -286,7 +286,7 @@ void PerspCamera::HandleMouseMotion(int x, int y,int WinX, int WinY) {
             AXIS = normalized((x-MOUSE[0])*UP + (y-MOUSE[1])*RIGHT);
 
             Vector3d RtRot = normalized(AXIS%looking);
-            float omega = -.005;
+            float omega = -.005f;
             float mouseDist = sqrt((x-MOUSE[0])*(x-MOUSE[0])+(y-MOUSE[1])*(y-MOUSE[1]));
             EYE = looking*cos(omega*mouseDist)+norm(looking)*RtRot*sin(omega*mouseDist);
             EYE=EYE+CENTER;

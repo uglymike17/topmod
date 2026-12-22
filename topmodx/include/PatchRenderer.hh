@@ -68,7 +68,7 @@ public :
   virtual void drawPatchOverlays( TMPatchObjectPtr patch_object ) {
     if ( gr->drawWireframe ) {
       glColor3d(0.0,0.0,0.0);
-      glLineWidth(.8);
+      glLineWidth(.8f);
       glDepthRange(0.0,1.0-0.0005);
       patch_object->renderWireframePatches();
     }

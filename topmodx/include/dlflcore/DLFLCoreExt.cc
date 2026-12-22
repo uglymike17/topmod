@@ -84,7 +84,7 @@ namespace DLFL {
     Vector3d cen;
     for (size_t i=poly.size(); i-- > 0; )
       cen += poly[i];
-    cen /= poly.size();
+    cen /= double(poly.size());
     return cen;
   }
 
@@ -398,7 +398,7 @@ namespace DLFL {
 	normal += p0 % p1;
 	p0 = p1;
       }
-      centroid /= num;
+      centroid /= double(num);
       normalize(normal);
     }
   }

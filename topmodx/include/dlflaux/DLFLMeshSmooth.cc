@@ -106,7 +106,7 @@ namespace DLFL {
 	averagenormal+=n_array[i];
 	    
       }
-      average/=num_faces; normalize(averagenormal);
+      average/=double(num_faces); normalize(averagenormal);
       Vector3d new_pos = vertexptr->coords; // This is the old position
 
       new_pos+=(average-new_pos)-((average-new_pos)*averagenormal)*averagenormal;

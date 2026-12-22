@@ -641,7 +641,7 @@ namespace DLFL {
 					// vpcen += (*it)->getMidPoint(true);
 					vpcen += (*it)->getOtherVertexPointer(vpNew)->coords;
 				}
-				vpcen /= eparr.size();
+				vpcen /= double(eparr.size());
 
 				newpos = (vpNew->coords - vpcen)*scale_factor*2 + vpcen;
 				// newpos = vpNew->coords - scale*normal;
@@ -673,7 +673,7 @@ namespace DLFL {
     Vector3dArray vertlist, edge_connect_normals,temp_vertlist, temp_chface_vertlist;
 
     int count = 0, edgeID, min_edge_id, index; size_t numFvps=0;
-    float angle, cosT1, T1, L;
+    double angle, cosT1, T1, L;
     size_t num_original_edges, numVerts;
     Vector3d zeroVec(0,0,0), Xaxis(1,0,0), Yaxis(0,1,0), vec,PonAxs,vec1, Ndir1, Ndir2,VListVec;
 
@@ -709,7 +709,7 @@ namespace DLFL {
       fvparray.clear();
 
       vp->getFaceVertices(fvparray);
-      float length;
+      double length;
       if ( fvparray.size() != 1 ) {
 	tmpfvptr = fvparray[0];
 	numFvps = fvparray.size();
@@ -1116,7 +1116,7 @@ namespace DLFL {
 	void selectFacesByArea(DLFLObjectPtr obj, DLFLFacePtr fptr, DLFLFacePtrArray &fparray, float delta ){
 		fparray.clear();
 		DLFLFacePtrList::iterator fl_first=obj->beginFace(), fl_last = obj->endFace();
-		float area = fptr->getArea();
+		double area = fptr->getArea();
 		while ( fl_first != fl_last )	{
 			if ( (*fl_first)->getArea() <= (area+delta) && (*fl_first)->getArea() >= (area-delta) ) fparray.push_back(*fl_first);
 			fl_first++;

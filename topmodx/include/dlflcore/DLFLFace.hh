@@ -448,7 +448,7 @@ namespace DLFL {
      
     void updateMaterial(void);
 
-		float getArea();
+		double getArea();
 
     //--- Rendering subroutines ---//
 

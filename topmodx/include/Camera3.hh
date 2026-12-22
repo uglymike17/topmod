@@ -139,8 +139,8 @@ class PerspCamera : public Camera
 {
 
 public:
-	PerspCamera():Camera(),FOV(60),nearplane(0.1),farplane(500){};
-	PerspCamera(Vector3d eye, Vector3d center, Vector3d up):Camera(eye,center,up),FOV(60),nearplane(0.1),farplane(500){};
+	PerspCamera():Camera(),FOV(60),nearplane(0.1f),farplane(500){};
+	PerspCamera(Vector3d eye, Vector3d center, Vector3d up):Camera(eye,center,up),FOV(60),nearplane(0.1f),farplane(500){};
 	PerspCamera(Vector3d eye, Vector3d center, Vector3d up, float fov, float n, float f):Camera(eye,center,up),FOV(fov),nearplane(n),farplane(f){};
 	~PerspCamera(){};
 	

@@ -308,7 +308,7 @@ inline int sign(int x)
 
 inline float sign(float x)
 {
-  return ( (x < 0.0) ? -1.0 : ((x > 0.0) ? 1.0 : 0.0) );
+  return ( (x < 0.0f) ? -1.0f : ((x > 0.0f) ? 1.0f : 0.0f) );
 }
 
 inline double sign(double x)

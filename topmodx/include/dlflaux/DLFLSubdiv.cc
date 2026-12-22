@@ -954,7 +954,7 @@ namespace DLFL {
     Vector3dArray vertex_coords, new_vertex_coords;
     Vector3d p;
     Vector3d v0, v1, v2, n1, n2, n3, v0hat;
-    float n1n2,x,t;
+    float n1n2; double x,t;
     size_t num_old_verts, num_old_faces, num_old_edges;
     size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
@@ -1009,7 +1009,7 @@ namespace DLFL {
 				}
 				n1 = normalized(v1-v0);
 				n2 = normalized(v2-v0);
-				n1n2 = n1*n2;
+				n1n2 = float(n1*n2); // float on purpose: the rounding lets nearly opposite edges count as -1 below
 				if (n1n2 == -1){
 					n3 = normalized(fp->geomCentroid()-v0);
 					// x = t;
@@ -1129,7 +1129,7 @@ namespace DLFL {
     Vector3dArray vertex_coords, new_vertex_coords;
     Vector3d p;
     Vector3d v0, v1, v2, n1, n2, v0hat;
-    float x;
+    double x;
     size_t num_old_verts, num_old_faces, num_old_edges;
     size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
@@ -2089,7 +2089,7 @@ namespace DLFL {
       newpos.reset();
       for (size_t i = 0; i < num_faceVertice; i++)
 				newpos += fvparray[i]->next()->getVertexCoords();
-      newpos = newpos/num_faceVertice;
+      newpos = newpos/double(num_faceVertice);
       oldpos = vp->getCoords();
       newpos = length* oldpos + (1-length)* newpos;
 
@@ -2175,7 +2175,7 @@ namespace DLFL {
       newpos.reset();
       for (size_t i = 0; i < num_faceVertice; i++)
 				newpos += fvparray[i]->next()->getVertexCoords();
-      newpos = newpos/num_faceVertice;
+      newpos = newpos/double(num_faceVertice);
       oldpos = vp->getCoords();
       newpos = length* oldpos + (1-length)* newpos;
 			

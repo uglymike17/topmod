@@ -198,7 +198,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fp) {
 		cen[i] = fp[i]->geomCentroid();
 		cen_cen += cen[i];
 	}
-	cen_cen /= num_faces;
+	cen_cen /= double(num_faces);
 
 	DLFLEdgePtrList cedges; // Use linked list, not array, to simplify erase operations
 	DLFLFacePtrList cfaces; // Faces for candidate edges (we need half-edges to connect)
@@ -466,7 +466,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 		return;
 	}
 
-	global_centroid /= num_sel_faces;
+	global_centroid /= double(num_sel_faces);
 
 	adj_vect.resize(num_sel_faces);
 	adj_dist.resize(num_sel_faces);

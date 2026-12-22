@@ -71,7 +71,7 @@ int MainWindow::drag_starty = 0;
 bool MainWindow::is_editing = false;
 
 //face area - dave
-float MainWindow::face_area_tolerance = 0.05;
+float MainWindow::face_area_tolerance = 0.05f;
 //face color tolerance
 float MainWindow::face_color_tolerance = 0.00;
 

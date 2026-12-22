@@ -93,11 +93,11 @@ protected :
   DLFLRenderer() {
 		// mWireframeThickness(0.1);mSilhouetteThickness(8.0);mVertexThickness(5.0);mFaceCentroidThickness(5.0);mNormalThickness(1.0);mNormalLength(0.5)
 		DLFLRenderer::antialiasing = false; 
-    DLFLRenderer::mWireframeColor.setRgbF(0.0,0.0,0.0,0.9);
-    DLFLRenderer::mSilhouetteColor.setRgbF(0.0,0.0,0.0,0.8);
-    DLFLRenderer::mVertexColor.setRgbF(0.5,1.0,0.0,0.9);
-		DLFLRenderer::mFaceCentroidColor.setRgbF(0.5,0.0,0.0,0.9);
-		DLFLRenderer::mNormalColor.setRgbF(0.5,0.0,0.0,0.9);
+    DLFLRenderer::mWireframeColor.setRgbF(0.0f,0.0f,0.0f,0.9f);
+    DLFLRenderer::mSilhouetteColor.setRgbF(0.0f,0.0f,0.0f,0.8f);
+    DLFLRenderer::mVertexColor.setRgbF(0.5f,1.0f,0.0f,0.9f);
+		DLFLRenderer::mFaceCentroidColor.setRgbF(0.5f,0.0f,0.0f,0.9f);
+		DLFLRenderer::mNormalColor.setRgbF(0.5f,0.0f,0.0f,0.9f);
     render_flags = 0;
     // reverse_object = 0;
     gr = GeometryRenderer::instance( );

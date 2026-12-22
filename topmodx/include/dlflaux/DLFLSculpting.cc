@@ -87,7 +87,7 @@ namespace DLFL {
 		//slice object uniformly
 		int SLICENUM[3] = {1,1,1};
 		int DUAL = 1;
-		float EPS = 0.001;
+		double EPS = 0.001;
 
 		obj->reset();
 		Vector3d step = (cvmax - cvmin + Vector3d(2*EPS,2*EPS,2*EPS));
@@ -100,11 +100,11 @@ namespace DLFL {
 		step[2]-=1; 
 		*/
 
-		float x=cvmin[0]-EPS;
+		double x=cvmin[0]-EPS;
 		for(int ix = 0; ix<SLICENUM[0]; ix++){
-			float y=cvmin[1]-EPS;
+			double y=cvmin[1]-EPS;
 			for(int iy = 0; iy<SLICENUM[1]; iy++){	
-				float z=cvmin[2]-EPS;
+				double z=cvmin[2]-EPS;
 				for(int iz = 0; iz<SLICENUM[2]; iz++){
 					Vector3dArray coords;
 
@@ -211,8 +211,8 @@ namespace DLFL {
 			ep->getVertexPointers(vp1,vp2);
 			p1 = vp1->getCoords();
 			p2 = vp2->getCoords();
-			float d1 = normal*(p1 - P0);
-			float d2 = normal*(p2 - P0);
+			double d1 = normal*(p1 - P0);
+			double d2 = normal*(p2 - P0);
 
 			//if both vertices of the edge are on (+) side
 			if ((d1>0)&&(d2>0))
@@ -229,7 +229,7 @@ namespace DLFL {
 	//make planar
 				pnew = vnew->getCoords();
 				Vector3d ne = normalized(p2-p1);
-				float t = ( normal * ( P0 - pnew) ) / (normal * ne);
+				double t = ( normal * ( P0 - pnew) ) / (normal * ne);
 				vnew->setCoords(pnew + ne*t);		
 
 				vnew->getFaceVertices(corner_list);	
@@ -262,7 +262,7 @@ namespace DLFL {
 		if (vp->isvisited) return;
 		vp->isvisited = 1;
 		Vector3d p1 = vp->getCoords();
-		float d1 = normal*(p1 - P0);
+		double d1 = normal*(p1 - P0);
 		//if (d1<0) return;
 		DLFLEdgePtrArray vedges;
 		if (vp){
@@ -279,7 +279,7 @@ namespace DLFL {
 			 	ep->getVertexPointers(evp1,evp2);
 				vp2 = (vp==evp1)?evp2:evp1;
 				Vector3d p2 = vp2->getCoords();
-				float d2 = normal*(p2 - P0);
+				double d2 = normal*(p2 - P0);
 
 				//if both vertices of the edge are on (+) side
 				if ((d1>0)&&(d2>0)){
@@ -309,7 +309,7 @@ namespace DLFL {
 					//make planar
 					Vector3d pnew = vnew->getCoords();
 					Vector3d ne = normalized(p2-p1);
-					float t = ( normal * ( P0 - pnew) ) / (normal * ne);
+					double t = ( normal * ( P0 - pnew) ) / (normal * ne);
 					vnew->setCoords(pnew + ne*t);
 					DLFLFaceVertexPtrArray fvlist;
 					vnew->getFaceVertices(fvlist);	
@@ -581,11 +581,11 @@ namespace DLFL {
 
 				norms[cutcount] = fp->computeNormal();
 				locs[cutcount] = mid;
-				float dmax = -999;
+				double dmax = -999;
 				DLFLVertexPtr svp = NULL;
 				for(size_t j=0;j<fverts.size();j++){
 					DLFLVertexPtr vp = fverts.at(j);
-					float d = norms[cutcount]*(vp->getCoords() - mid);
+					double d = norms[cutcount]*(vp->getCoords() - mid);
 				// printf("d:%f\n",d);
 					if (d>dmax){
 						dmax = d;
@@ -684,11 +684,11 @@ namespace DLFL {
 
 					norms[cutcount] = (*fit)->computeNormal();
 					locs[cutcount] = mid;
-					float dmax = -999;
+					double dmax = -999;
 					DLFLVertexPtr svp = NULL;
 					for(size_t j=0;j<fverts.size();j++){
 						DLFLVertexPtr vp = fverts.at(j);
-						float d = norms[cutcount]*(vp->getCoords() - mid);
+						double d = norms[cutcount]*(vp->getCoords() - mid);
 				// printf("d:%f\n",d);
 						if (d>dmax){
 							dmax = d;

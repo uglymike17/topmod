@@ -259,11 +259,11 @@ void GLWidget::paintGL(){
     glEnd();
     glDisable(GL_LINE_STIPPLE);
     glBegin(GL_LINES);
-    glColor3f(0.6,0.25,0.25);                     // X Axis - Red
+    glColor3f(0.6f,0.25f,0.25f);                     // X Axis - Red
     glVertex3f(0,0,0); glVertex3f(10,0,0);
-    glColor3f(0.25,0.6,0.25);                     // Z Axis - Green
+    glColor3f(0.25f,0.6f,0.25f);                     // Z Axis - Green
     glVertex3f(0,0,0); glVertex3f(0,0,10);
-    glColor3f(0.25,0.25,0.6);                     // Y Axis - Blue
+    glColor3f(0.25f,0.25f,0.6f);                     // Y Axis - Blue
     glVertex3f(0,0,0); glVertex3f(0,10,0);
     glEnd();
     glLineWidth(3.0);
