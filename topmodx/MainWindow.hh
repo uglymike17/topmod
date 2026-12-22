@@ -1244,7 +1244,7 @@ public slots:
 
 	// File handling
 	void openFile(); 
-	void openFile(QString fileName);
+	bool openFile(QString fileName);
 	bool saveFile(QString fileName);
 	void newFile();
 	bool saveFile(bool with_normals=true, bool with_tex_coords=true);

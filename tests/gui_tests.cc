@@ -217,15 +217,26 @@ private slots:
   }
 
   // A file from File > Save Patches holds only points and curved surfaces, no
-  // faces. Opening one crashed the release build.
-  void opensSavedPatches() {
+  // faces. Opening one crashed the release build, then gave an empty window.
+  // Now TopMod says why it can't open it and keeps the model it has.
+  void refusesSavedPatches() {
     const QString name = dir.filePath("patches.obj");
     window->writePatchOBJ(QFile::encodeName(name).constData());
     const Counts c = countsIn(name);
     QVERIFY(c.vertices > 0);
     QCOMPARE(c.faces, 0);
-    window->openFile(name);
-    QCOMPARE(counts().faces, 0);
+    const Counts before = counts();
+    QVERIFY(before.faces > 0);
+    QString told;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, this, [&told]() {
+      if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) { told = box->text(); box->close(); }
+    });
+    timer.start(50);
+    QVERIFY(!window->openFile(name));
+    QVERIFY2(told.contains("curved surfaces"), qPrintable(told));
+    QCOMPARE(counts().faces, before.faces);
+    QCOMPARE(counts().vertices, before.vertices);
     QVERIFY(drawsEachWay());
   }
 

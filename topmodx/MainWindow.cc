@@ -1878,7 +1878,7 @@ bool MainWindow::maybeSave() {
 }
 
 void MainWindow::loadFile(QString fileName) {
-	openFile(fileName);
+	if ( !openFile(fileName) ) return;
 	this->setCurrentFile(fileName);
 	statusBar()->showMessage(tr("File loaded"), 2000);
 }
@@ -1892,11 +1892,31 @@ bool MainWindow::saveFile(QString fileName) {
 	return writeFile(fileName, true, true);
 }
 
-void MainWindow::openFile(QString fileName){
+// True for an OBJ file with curved surfaces but no polygons, such as the
+// patches that TopMod exports
+static bool onlyCurvedSurfaces(const QString& fileName) {
+	if ( !fileName.endsWith(".obj", Qt::CaseInsensitive) ) return false;
+	QFile file(fileName);
+	if ( !file.open(QIODevice::ReadOnly | QIODevice::Text) ) return false;
+	bool surfaces = false;
+	while ( !file.atEnd() ) {
+		const QByteArray word = file.readLine().simplified().split(' ').first();
+		if ( word == "f" || word == "fo" ) return false;
+		if ( word == "surf" ) surfaces = true;
+	}
+	return surfaces;
+}
+
+bool MainWindow::openFile(QString fileName){
 	QFileInfo info(fileName);
 	if ( !info.isFile() || !info.isReadable() ) {
 		QMessageBox::warning(this, tr("TopMod"), tr("Can't open %1").arg(QDir::toNativeSeparators(fileName)));
-		return;
+		return false;
+	}
+	if ( onlyCurvedSurfaces(fileName) ) {
+		QMessageBox::warning(this, tr("TopMod"), tr("%1 holds only curved surfaces, such as the patches TopMod exports. "
+			"TopMod can open only models made of polygons.").arg(QDir::toNativeSeparators(fileName)));
+		return false;
 	}
 	if (!curFile.isEmpty())
 		undoPush();
@@ -1916,6 +1936,7 @@ void MainWindow::openFile(QString fileName){
 	active->createPatchObject( );
 	active->recomputeNormals();
 	active->redraw();
+	return true;
 }
 
 void MainWindow::about() {
