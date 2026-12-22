@@ -2676,103 +2676,103 @@ void MainWindow::getRightClickMenu(){
 	//add generic items for now to test it out
 	
 	switch (mode){
-		NormalMode :
+		case NormalMode:
 		// mRightClickMenu->addAction(createWireframeAct);
 		break;
-		SelectVertex :
+		case SelectVertex:
 		break;
-		SelectEdge :
+		case SelectEdge:
 		mRightClickMenu->addAction(mSubdivideSelectedEdgesAct);
 		break;
-		SelectFace :
+		case SelectFace:
 		mRightClickMenu->addAction(mSubdivideSelectedFacesAct);
 		mRightClickMenu->addAction(mPaintSelectedFacesAct);
 		break;
-		SelectCorner :
+		case SelectCorner:
 		break;
-		MultiSelectVertex :
+		case MultiSelectVertex:
 		break;
-		MultiSelectEdge :
+		case MultiSelectEdge:
 		mRightClickMenu->addAction(mSubdivideSelectedEdgesAct);
 		break;
-		MultiSelectFace :
+		case MultiSelectFace:
 		mRightClickMenu->addAction(mSubdivideSelectedFacesAct);
 		mRightClickMenu->addAction(mPaintSelectedFacesAct);
 		break;
-		MultiSelectCorner :
+		case MultiSelectCorner:
 		break;
-		InsertEdge :
+		case InsertEdge:
 		break;
-		DeleteEdge :
+		case DeleteEdge:
 		break;
-		SubdivideEdge :
+		case SubdivideEdge:
 		break;
-		CollapseEdge :
+		case CollapseEdge:
 		mRightClickMenu->addAction(mSubdivideSelectedEdgesAct);
 		mRightClickMenu->addAction(mCollapseSelectedEdgesAct);
 		break;
-		SpliceCorners :
+		case SpliceCorners:
 		break;
-		ConnectEdges :
+		case ConnectEdges:
 		mRightClickMenu->addAction(mSubdivideSelectedEdgesAct);
 		mRightClickMenu->addAction(mCollapseSelectedEdgesAct);
 		break;
-		ExtrudeFace :
-		ExtrudeFaceDS :
-		ExtrudeDualFace :
-		ExtrudeFaceDodeca :
-		ExtrudeFaceIcosa :
-		ExtrudeMultipleFaces :
-		StellateFace :
-		DoubleStellateFace  :
-		ExtrudeFaceDome :
+		case ExtrudeFace:
+		case ExtrudeFaceDS:
+		case ExtrudeDualFace:
+		case ExtrudeFaceDodeca:
+		case ExtrudeFaceIcosa:
+		case ExtrudeMultipleFaces:
+		case StellateFace:
+		case DoubleStellateFace:
+		case ExtrudeFaceDome:
 		mRightClickMenu->addAction(mPerformExtrusionAct);
 		mRightClickMenu->addAction(mSubdivideSelectedFacesAct);
 		mRightClickMenu->addAction(mPaintSelectedFacesAct);
 		break;
-		ConnectFaceVertices :
-		ConnectFaces :
-		BezierConnectFaces :
-		HermiteConnectFaces :
+		case ConnectFaceVertices:
+		case ConnectFaces:
+		case BezierConnectFaces:
+		case HermiteConnectFaces:
 		mRightClickMenu->addMenu(mHighgenusMode->getMenu());
 		break;
-		ReorderFace :
+		case ReorderFace:
 		break;
-		SubdivideFace :
+		case SubdivideFace:
 		mRightClickMenu->addAction(mSubdivideSelectedFacesAct);
 		break;
-		CrustModeling :
+		case CrustModeling:
 		mRightClickMenu->addAction(createCrustThicknessAct);
 		mRightClickMenu->addAction(createCrustScalingAct);
 		mRightClickMenu->addSeparator();
 		break;
-		CutEdge :
-		CutVertex :
-		CutFace  :
+		case CutEdge:
+		case CutVertex:
+		case CutFace:
 		mRightClickMenu->addAction(mPerformCuttingAct);
 		mRightClickMenu->addSeparator();
 		break;
-		TruncateEdge :
+		case TruncateEdge:
 		break;
-		MarkEdge :
+		case MarkEdge:
 		break;
-		MarkVertex :
+		case MarkVertex:
 		break;
-		ConvexHullMode :
+		case ConvexHullMode:
 		break;
-		EditVertex :
+		case EditVertex:
 		break;
-		SelectEdgeLoop :
-		SelectEdgeRing :
+		case SelectEdgeLoop:
+		case SelectEdgeRing:
 		mRightClickMenu->addAction(mSubdivideSelectedEdgesAct);
 		mRightClickMenu->addAction(mCollapseSelectedEdgesAct);
 		// mRightClickMenu->addAction(mDeleteSelectedAct);
 		break;
-		SelectFaceLoop :
+		case SelectFaceLoop:
 		// SelectSimilarFaces :
-		SelectFacesByArea:
-		SelectFacesByColor:
-		SelectCheckerboard :	
+		case SelectFacesByArea:
+		case SelectFacesByColor:
+		case SelectCheckerboard:
 		mRightClickMenu->addAction(mSubdivideSelectedFacesAct);
 		mRightClickMenu->addAction(mPaintSelectedFacesAct);
 		break;

@@ -108,6 +108,34 @@ private slots:
     QCOMPARE(view->numSelectedFaces(), 1);
   }
 
+  // The right mouse button opens a menu with the actions for the current mode.
+  // The switch that picks them used to lack its case labels, so the menu had
+  // the general actions only.
+  QStringList rightClickMenu() {
+    QTest::mousePress(view, Qt::RightButton, Qt::NoModifier, middle());
+    QStringList texts;
+    if ( QMenu *menu = qobject_cast<QMenu*>(QApplication::activePopupWidget()) ) {
+      for ( QAction *action : menu->actions() ) texts << action->text().remove('&');
+      menu->close();
+    }
+    QTest::mouseRelease(view, Qt::RightButton, Qt::NoModifier, middle());
+    return texts;
+  }
+
+  void offersTheModesActions() {
+    window->setMode(MainWindow::NormalMode);
+    const QStringList normal = rightClickMenu();
+    QVERIFY(normal.contains("Select All"));
+    QVERIFY(!normal.contains("Subdivide Selected Faces"));
+    window->setMode(MainWindow::SelectFace);
+    const QStringList faces = rightClickMenu();
+    QVERIFY(faces.contains("Subdivide Selected Faces"));
+    QVERIFY(faces.contains("Paint Selected Faces"));
+    window->setMode(MainWindow::SelectEdge);
+    QVERIFY(rightClickMenu().contains("Subdivide Selected Edges"));
+    window->setMode(MainWindow::NormalMode);
+  }
+
   void picksManyAtOnce() {
     // More hits than fit in the first buffer: 2048
     for ( int i = 0; i < 4; i++ ) window->subdivideCatmullClark();
