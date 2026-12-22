@@ -443,7 +443,7 @@ protected :
 	StringStreamPtrList redoList;                 //!< List for Redo
 	StringStreamPtrList undoMtlList;                 //!< Mtl List for Undo
 	StringStreamPtrList redoMtlList;                 //!< Mtl List for Redo
-	int undolimit;                                //!< Limit for undo
+	size_t undolimit;                              //!< Limit for undo
 	bool useUndo;            											//!< Flag to indicate if undo will be used
 
 	void initialize(int x, int y, int w, int h, DLFLRendererPtr rp);	//!< Initialize the viewports, etc.

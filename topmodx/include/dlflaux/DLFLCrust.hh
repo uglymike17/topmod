@@ -64,7 +64,7 @@ namespace DLFL {
   void cmMakeHole(DLFLObjectPtr obj, DLFLFacePtr fp, bool cleanup = true );
   void createCrustForWireframe(DLFLObjectPtr obj, double thickness = 0.1 );
   void createCrustForWireframe2(DLFLObjectPtr obj, double scale_factor = 0.1 );
-  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness = 0.1, int numSides = 4);
+  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness = 0.1, uint numSides = 4);
 	void tagMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr);
 	void selectMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr, DLFLFacePtrArray &fparray);
 	void selectMatchingEdges(DLFLObjectPtr obj, DLFLEdgePtr eptr, DLFLEdgePtrArray &eparray);

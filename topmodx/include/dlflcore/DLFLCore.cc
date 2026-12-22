@@ -285,7 +285,7 @@ namespace DLFL {
 
     DLFLFacePtrArray fpa = deleteEdge( obj, eptr, cleanup );
 		if( fpa.size() > 0 ) {
-			for( int i=0; i < fpa.size(); i++ )
+			for( size_t i=0; i < fpa.size(); i++ )
 				faceids.push_back( fpa[i]->getID() );
 		}
 		return faceids;
@@ -978,7 +978,7 @@ namespace DLFL {
     // First go through all edges and find out ones which have to be deleted.
     // If we do deletion on the fly, some normal computation could be affected
     // causing errors
-    for (int i=0; i < edges.size(); ++i) {
+    for (size_t i=0; i < edges.size(); ++i) {
       edge = edges[i];
       edge->getFacePointers(fp1,fp2);
 

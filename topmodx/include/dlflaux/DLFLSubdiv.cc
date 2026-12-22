@@ -104,7 +104,7 @@ namespace DLFL {
     while ( vfirst != vlast && count < num_old_verts ) {
       vp = (*vfirst); ++vfirst; ++count;
       vp->getFaceVertices(fvparray);
-      for (int i=0; i < fvparray.size(); ++i)
+      for (size_t i=0; i < fvparray.size(); ++i)
 				insertEdge(obj,fvparray[i]->prev(),fvparray[i]->next());
     }
   }
@@ -162,12 +162,12 @@ namespace DLFL {
     while ( count < num_old_verts ) {
       vp = (*vfirst); ++vfirst; ++count;
       vp->getFaceVertices(fvparray);
-      for (int i=0; i < fvparray.size(); ++i) {
+      for (size_t i=0; i < fvparray.size(); ++i) {
 				fvp = fvparray[i];
 				insertEdgeCoFacial(obj,fvp->prev(),fvp->next());
       }
       vp->getEdges(eparray);
-      for (int i=0; i < eparray.size(); ++i) {
+      for (size_t i=0; i < eparray.size(); ++i) {
 				ep = eparray[i];
 				ovp = ep->getOtherVertexPointer(vp);
 				if ( ovp->getType() != VTNewPoint ) deleteEdge(obj,ep);
@@ -385,7 +385,7 @@ namespace DLFL {
     }
 
     // Go through fvplist1 and fvplist2 and insert edges between corresponding face-vertices
-    for (int i=0; i < fvplist1.size(); ++i) {
+    for (size_t i=0; i < fvplist1.size(); ++i) {
       if ( fvplist1[i] != NULL && fvplist2[i] != NULL )
 				insertEdge(obj,fvplist1[i],fvplist2[i]);
       else
@@ -1522,7 +1522,7 @@ namespace DLFL {
 			if( vp != NULL )
 				vp->getFaceVertices(fvparray);
 
-      for (int i=0; i < fvparray.size(); ++i) {
+      for (size_t i=0; i < fvparray.size(); ++i) {
 				fvp = fvparray[i];
 				faceindex = (fvp->getFacePtr())->getID() - fistart;
 				fvplist[connindex] = fvp; vplist[connindex] = psarray[faceindex];
@@ -2208,7 +2208,7 @@ namespace DLFL {
   
       faceptr->getEdges(edges);
       endpoints.resize(edges.size(),NULL);
-      for (int i=0; i < edges.size(); ++i) {
+      for (size_t i=0; i < edges.size(); ++i) {
 				vp = subdivideEdge(obj,edges[i]);
 				if( vp != NULL)
 					endpoints[i] = vp->getFaceVertexInFace(faceptr);
@@ -2225,7 +2225,7 @@ namespace DLFL {
 
     // Insert edges between corner in centroid and corners in the endpoints array
     // NOTE: Make sure centroid corner is specified first in the insertEdge call
-    for (int i=0; i < endpoints.size(); ++i) {
+    for (size_t i=0; i < endpoints.size(); ++i) {
       insertEdge(obj,cenfvp,endpoints[i]);
     }
   }
@@ -2263,14 +2263,14 @@ namespace DLFL {
       DLFLFacePtr faceptr;
       DLFLEdgePtrList eptypereset; // List of edges whose type has to be reset
       DLFLFaceVertexPtrList fvptypereset; // List of corners whose type has to be reset
-      for (int i=0; i < fparray.size(); ++i) {
+      for (size_t i=0; i < fparray.size(); ++i) {
 				faceptr = fparray[i];
 
 				// Subdivide all edges in this face, set type of new vertex when subdividing.
 				// If an edge is a new edge, then we will not subdivide that edge
 				// since it was created as a result of a previous edge subdivision
 				faceptr->getEdges(edges);
-				for (int i=0; i < edges.size(); ++i) {
+				for (size_t i=0; i < edges.size(); ++i) {
 					if ( edges[i]->getType() != ETNew ) {
 						vp = subdivideEdge(obj,edges[i],true);
 						if( vp != NULL ) {
@@ -2294,7 +2294,7 @@ namespace DLFL {
 				// Insert edges between corner in centroid and the new corners in face
 				// NOTE: Make sure centroid corner is specified first in the insertEdge call
 				faceptr->getCorners(corners);
-				for (int i=0; i < corners.size(); ++i) {
+				for (size_t i=0; i < corners.size(); ++i) {
 					if ( corners[i]->getType() == FVTNew ) {
 						// Reset the type of the corner as well as the vertex
 						// Get both edges related to this corner and add them
@@ -2319,7 +2319,7 @@ namespace DLFL {
       }
     } else {
       // Go through list and subdivide each face
-      for (int i=0; i < fparray.size(); ++i) {
+      for (size_t i=0; i < fparray.size(); ++i) {
 				subdivideFace(obj, fparray[i],false);
       }
     }
@@ -2361,7 +2361,7 @@ namespace DLFL {
 				// If an edge is a new edge, then we will not subdivide that edge
 				// since it was created as a result of a previous edge subdivision
 				faceptr->getEdges(edges);
-				for (int i=0; i < edges.size(); ++i) {
+				for (size_t i=0; i < edges.size(); ++i) {
 					if ( edges[i]->getType() != ETNew ) {
 						vp = subdivideEdge(obj,edges[i],true);
 						if( vp != NULL ) {
@@ -2385,7 +2385,7 @@ namespace DLFL {
 				// Insert edges between corner in centroid and the new corners in face
 				// NOTE: Make sure centroid corner is specified first in the insertEdge call
 				faceptr->getCorners(corners);
-				for (int i=0; i < corners.size(); ++i) {
+				for (size_t i=0; i < corners.size(); ++i) {
 					if ( corners[i]->getType() == FVTNew ) {
 						// Reset the type of the corner as well as the vertex
 						// Get both edges related to this corner and add them

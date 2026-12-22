@@ -41,8 +41,8 @@ namespace DLFL {
 
   long DLFLConvexHull::remove = 1;               // Edge needs to be removed
   long DLFLConvexHull::border = 2;                  // Edge is a border edge
-  long DLFLConvexHull::visible = 1;        // Face is visible from new point
-  long DLFLConvexHull::invisible = 2;    // Face is invisible from new point
+  unsigned long DLFLConvexHull::visible = 1;        // Face is visible from new point
+  unsigned long DLFLConvexHull::invisible = 2;    // Face is invisible from new point
 
   // Are the 3 given points colinear?
   bool DLFLConvexHull::colinear(const Vector3d& p1, const Vector3d& p2, const Vector3d& p3) {
@@ -231,7 +231,7 @@ namespace DLFL {
     // Go through list of InputVertices and add ones which have not been processed yet
     InputVertex iv;
     bool retval = true; // Tells us if any vertex is inside convex hull
-    for (int i=0; i < vertices.size(); ++i) {
+    for (size_t i=0; i < vertices.size(); ++i) {
       iv = vertices[i];
       if ( !iv.processed ) {
 	iv.index = vertices[i].index; // Esan
@@ -247,7 +247,7 @@ namespace DLFL {
   bool DLFLConvexHull::createHull(const Vector3dArray& p) {
     reset(); // Inherited from DLFLObject class
     vertices.clear(); vertices.resize(p.size());
-    for (int i=0; i < p.size(); ++i) {
+    for (size_t i=0; i < p.size(); ++i) {
       vertices[i].point = p[i];
       vertices[i].index = i;
       vertices[i].processed = false;

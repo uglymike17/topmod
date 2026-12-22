@@ -678,7 +678,7 @@ namespace DLFL {
 
 	void DLFLObject::writeLG3d(ostream& o, bool selected) const {
 
-		Vector3dArray coords; int i=0, j=0;		
+		Vector3dArray coords; size_t i=0, j=0;		
 		if (selected){
 			vector<DLFLFacePtr>::const_iterator ff = this->sel_fptr_array.begin(), 
 																		fl = this->sel_fptr_array.end();
@@ -763,7 +763,7 @@ namespace DLFL {
 		// {
 			DLFLFacePtrList::const_iterator ff = face_list.begin(); 
 			DLFLFacePtrList::const_iterator fl = face_list.end();
-			Vector3dArray coords; int i=0;
+			Vector3dArray coords; size_t i=0;
 			
 			o << "solid ascii\n";
 			while ( ff != fl ) {

@@ -153,10 +153,10 @@ namespace DLFL {
     while ( first != last ) {
       (*first)->getCorners(corners);
 
-      for (int i=0; i < corners.size(); ++i) {
+      for (size_t i=0; i < corners.size(); ++i) {
 				flag[i] = int(corners[i]->texcoord[0]);
       }
-      for (int i=0; i < corners.size(); ++i) {
+      for (size_t i=0; i < corners.size(); ++i) {
 				u = (float)( n*flag[0] + flag[1]  + (int)( ((i+1)%4) / 2 ) ) / (n*n);
 
 				// Subtract from 1.0 since image origin is at top-left, instead of bottom-left

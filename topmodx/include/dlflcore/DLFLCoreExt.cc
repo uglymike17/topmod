@@ -33,6 +33,7 @@
 
 
 #include "DLFLCoreExt.hh"
+#include <algorithm>
 
 namespace DLFL {
 
@@ -330,20 +331,18 @@ namespace DLFL {
   // Linearly interpolate between 2 given sets of numbers using given parameter
   // Will do interpolation only upto smaller of 2 given arrays
   void linearInterpolate(const DoubleArray& start, const DoubleArray& end, DoubleArray& inter, double t) {
-    int n = start.size();
-    if ( end.size() < n ) n = end.size();
+    const size_t n = std::min(start.size(), end.size());
 
-    for (int i=0; i < n; ++i)
+    for (size_t i=0; i < n; ++i)
       inter[i] = start[i]*(1.0-t) + end[i]*t;
   }
 
   // Linearly interpolate between 2 given sets of Vector3ds using given parameter
   // Will do interpolation only upto smaller of 2 given arrays
   void linearInterpolate(const Vector3dArray& start, const Vector3dArray& end, Vector3dArray& inter, double t) {
-    int n = start.size();
-    if ( end.size() < n ) n = end.size();
+    const size_t n = std::min(start.size(), end.size());
 
-    for (int i=0; i < n; ++i)
+    for (size_t i=0; i < n; ++i)
       inter[i] = start[i]*(1.0-t) + end[i]*t;
   }
 
@@ -394,7 +393,7 @@ namespace DLFL {
     if ( num > 2 ) {
       Vector3d p0,p1;
       p0 = p[num-1];
-      for (int i=0; i < p.size(); ++i) {
+      for (size_t i=0; i < p.size(); ++i) {
 	p1 = p[i]; centroid += p1;
 	normal += p0 % p1;
 	p0 = p1;

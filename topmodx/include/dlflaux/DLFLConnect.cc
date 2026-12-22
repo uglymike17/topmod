@@ -393,13 +393,13 @@ namespace DLFL {
     // is greater than pi, subtract 2pi from all angles in second polygon
     // to avoid more than 1 twist
     if ( (angle2[0] - angle1[0]) > M_PI ) {
-      for (int i=0; i < angle2.size(); ++i)
+      for (size_t i=0; i < angle2.size(); ++i)
 				angle2[i] -= 2.0*M_PI;
     }
 
     // If we want any extra twists, add multiples of 2pi to second polygon angles
     if ( numtwists > 0 ) {
-      for (int i=0; i < angle2.size(); ++i)
+      for (size_t i=0; i < angle2.size(); ++i)
 				angle2[i] += 2.0*M_PI*numtwists;
     }
        

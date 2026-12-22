@@ -656,7 +656,7 @@ void EditorCompletion::showCompletion( const QStringList &choices )
       maxWidth = itemMaxWidth;
   }
 
-  for(unsigned i = 0; i < d->completionListBox->count(); ++i) {
+  for(int i = 0; i < d->completionListBox->count(); ++i) {
     ChoiceItem *item = static_cast<ChoiceItem *>(d->completionListBox->item(i));
     item->setMinNameWidth(maxWidth);
   }

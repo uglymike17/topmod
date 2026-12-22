@@ -110,7 +110,7 @@ void TMPatchObject::updateForPatches( DLFLObjectPtr obj ) {
             
     DLFLFaceVertexPtrArray fvp;
     vp->getOrderedCorners(fvp);
-    for (int i=0; i < fvp.size(); ++i) 
+    for (size_t i=0; i < fvp.size(); ++i) 
       fvp[i]->setDS2Coord0(p[i]);
   }
 }

@@ -63,7 +63,7 @@ namespace DLFL {
       while( vcount < num_old_verts ) {
 	vp = (*vpfirst); ++vpfirst; ++vcount;
 	vp->getEdges(eparray);
-	for (int i=0; i < eparray.size(); ++i)
+	for (size_t i=0; i < eparray.size(); ++i)
 	  deleteEdge(obj,eparray[i],true);
       }
 

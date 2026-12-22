@@ -94,7 +94,7 @@ namespace DLFL {
 				for(int iz = 0; iz<SLICENUM[2]; iz++){
 					Vector3dArray coords;
 
-					for(int i=0;i<ovarray.size();i++)
+					for(size_t i=0;i<ovarray.size();i++)
 						if ( (ovarray.at(i)[0]  > x)&&(ovarray.at(i)[0]  < x+step[0]+EPS) && 
 						(ovarray.at(i)[1]  > y)&&(ovarray.at(i)[1]  < y+step[1]+EPS) &&
 						(ovarray.at(i)[2]  > z)&&(ovarray.at(i)[2]  < z+step[2]+EPS) ) 
@@ -129,7 +129,7 @@ namespace DLFL {
 		convexhull->getVertices(cverts);
 		float fmax=9999999, fmin = -9999999;
 		Vector3d cvmin(fmax,fmax,fmax),cvmax(fmin,fmin,fmin);
-		for(int i=0;i<ovarray.size();i++){
+		for(size_t i=0;i<ovarray.size();i++){
 			Vector3d v = ovarray.at(i);
 			for(int j=0;j<3;j++){
 				if (v[j]<cvmin[j]) cvmin[j] = v[j];
@@ -165,7 +165,7 @@ namespace DLFL {
 		fvp1 = fp1->firstVertex(); fvp2 = fp2->firstVertex();
 		connectFaces(cube,fvp1,fvp2);
 
-		for(int j=0;j<cverts.size();j++){
+		for(size_t j=0;j<cverts.size();j++){
 			//printf("processing %d of %d\n",j+1,cverts.size());
 			// (j==cverts.size()) return;	
 			DLFLVertexPtr vp= cverts.at(j);
@@ -192,7 +192,7 @@ namespace DLFL {
 		obj->getEdges(edges);
 
 		//check interssection of all edges w slicing plane	
-		for(int i=0; i<edges.size();i++){
+		for(size_t i=0; i<edges.size();i++){
 			ep = edges.at(i);	
 			ep->getVertexPointers(vp1,vp2);
 			p1 = vp1->getCoords();
@@ -225,9 +225,9 @@ namespace DLFL {
 		}
 		DLFLFaceVertexPtr cp1,cp2;
 
-		for(int i =0; i<newcorners.size();i++){
+		for(size_t i =0; i<newcorners.size();i++){
 			cp1 = newcorners.at(i);
-			for(int j =0; j<newcorners.size();j++){
+			for(size_t j =0; j<newcorners.size();j++){
 				if (i==j) continue;
 				cp2 = newcorners.at(j);
 				if (cp1->getFacePtr()==cp2->getFacePtr()){
@@ -237,7 +237,7 @@ namespace DLFL {
 			}
 		}
 
-		for(int i=0;i<edgestodel.size();i++)
+		for(size_t i=0;i<edgestodel.size();i++)
 			deleteEdge(obj,edgestodel.at(i));
 
 		edgestodel.clear();
@@ -314,10 +314,10 @@ namespace DLFL {
 		obj->getVertices(verts);
 		obj->getEdges(edges);
 
-		for(int i=0;i<verts.size();i++)
+		for(size_t i=0;i<verts.size();i++)
 			verts.at(i)->isvisited=0;
 		
-		for(int i=0;i<edges.size();i++)
+		for(size_t i=0;i<edges.size();i++)
 			edges.at(i)->isvisited=0;
 
 		int size = obj->num_edges();
@@ -442,7 +442,7 @@ namespace DLFL {
 				v =(j)?v2:v1;
 				DLFLEdgePtrArray vedges;
 				v->getEdges(vedges);
-				for(int k=0;k<vedges.size();k++){
+				for(size_t k=0;k<vedges.size();k++){
 					DLFLEdgePtr ve = vedges.at(k);
 					if (ve==e) continue;
 					DLFLVertexPtr ev1,ev2;
@@ -492,7 +492,7 @@ namespace DLFL {
 			int vnum=0;
 			Vector3d * vlocs = new Vector3d[vp->valence()];
 
-			for(int k=0;k<vedges.size();k++){
+			for(size_t k=0;k<vedges.size();k++){
 
 				DLFLEdgePtr ve = vedges.at(k);
 				DLFLVertexPtr ev1,ev2;
@@ -531,19 +531,19 @@ namespace DLFL {
 				int vnum=0;
 				fp->getCorners(fcorners);
 
-				for(int j=0;j<fcorners.size();j++){
+				for(size_t j=0;j<fcorners.size();j++){
 					DLFLFaceVertexPtr fv = fcorners.at(j);
 					fverts.push_back(fv->getVertexPtr());
 				}
 
 				Vector3d * vlocs = new Vector3d[fverts.size()*10];
 
-				for(int j=0;j<fverts.size();j++){
+				for(size_t j=0;j<fverts.size();j++){
 					v = fverts.at(j);
 					DLFLEdgePtrArray vedges;
 					v->getEdges(vedges);
 
-					for(int k=0;k<vedges.size();k++){
+					for(size_t k=0;k<vedges.size();k++){
 						DLFLEdgePtr ve = vedges.at(k);
 						DLFLFacePtr ef1,ef2;
 						ve->getFacePointers(ef1,ef2);
@@ -569,7 +569,7 @@ namespace DLFL {
 				locs[cutcount] = mid;
 				float dmax = -999;
 				DLFLVertexPtr svp;
-				for(int j=0;j<fverts.size();j++){
+				for(size_t j=0;j<fverts.size();j++){
 					DLFLVertexPtr vp = fverts.at(j);
 					float d = norms[cutcount]*(vp->getCoords() - mid);
 				// printf("d:%f\n",d);
@@ -635,19 +635,19 @@ namespace DLFL {
 					int vnum=0;
 					(*fit)->getCorners(fcorners);
 
-					for(int j=0;j<fcorners.size();j++){
+					for(size_t j=0;j<fcorners.size();j++){
 						DLFLFaceVertexPtr fv = fcorners.at(j);
 						fverts.push_back(fv->getVertexPtr());
 					}
 
 					Vector3d * vlocs = new Vector3d[fverts.size()*10];
 
-					for(int j=0;j<fverts.size();j++){
+					for(size_t j=0;j<fverts.size();j++){
 						v = fverts.at(j);
 						DLFLEdgePtrArray vedges;
 						v->getEdges(vedges);
 
-						for(int k=0;k<vedges.size();k++){
+						for(size_t k=0;k<vedges.size();k++){
 							DLFLEdgePtr ve = vedges.at(k);
 							DLFLFacePtr ef1,ef2;
 							ve->getFacePointers(ef1,ef2);
@@ -672,7 +672,7 @@ namespace DLFL {
 					locs[cutcount] = mid;
 					float dmax = -999;
 					DLFLVertexPtr svp;
-					for(int j=0;j<fverts.size();j++){
+					for(size_t j=0;j<fverts.size();j++){
 						DLFLVertexPtr vp = fverts.at(j);
 						float d = norms[cutcount]*(vp->getCoords() - mid);
 				// printf("d:%f\n",d);
@@ -864,7 +864,7 @@ namespace DLFL {
 		DLFLEdgePtrArray vedges;
 		DLFLEdgePtr ep;
 		vp->getEdges(vedges);
-		for(int j=0;j<vedges.size();j++){
+		for(size_t j=0;j<vedges.size();j++){
 			ep = vedges.at(j);
 			if (ep->isdummy) return 1;
 		}
@@ -905,10 +905,10 @@ namespace DLFL {
 		}
 		else {
 			obj->getVertices(verts);
-			for(int i=0;i<verts.size();i++){
+			for(size_t i=0;i<verts.size();i++){
 				vp = verts.at(i);
 				vp->getEdges(vedges);
-				for(int j=0;j<vedges.size();j++){
+				for(size_t j=0;j<vedges.size();j++){
 					ep = vedges.at(j);
 					if (ep->isdummy) continue;
 					ep->getVertexPointers(vp1,vp2);

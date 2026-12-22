@@ -370,7 +370,7 @@ namespace DLFL {
     DLFLVertexPtr svp, evp;                              // Edge start and end vertices
     DLFLVertexPtr svp_prev, svp_next, evp_prev, evp_next; // previous and next vertices for each corner
     Corner scorner, ecorner;                             // Starting and ending corners
-    for (int j=0; j < faces.size(); ++j) {
+    for (size_t j=0; j < faces.size(); ++j) {
       face = faces[j];
       int size = face.corners.size();
       for (int k=0; k < size; ++k) {

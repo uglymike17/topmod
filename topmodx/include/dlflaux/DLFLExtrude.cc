@@ -364,24 +364,24 @@ namespace DLFL {
 			Vector3dArray oldverts,newverts;
 
 			fptr->getVertexCoords(oldverts);
-			uint numverts = oldverts.size();           // No. of vertices in original face
+			size_t numverts = oldverts.size();           // No. of vertices in original face
 
 			// New vertices will be computed using the twist factor
 			newverts.resize(numverts,d*ndir);
-			for (int i=0; i < numverts-1; ++i) {
+			for (size_t i=0; i < numverts-1; ++i) {
 				newverts[i] += (1.0-twist)*oldverts[i] + twist*oldverts[i+1];
 			}
 			newverts[numverts-1] += (1.0-twist)*oldverts[numverts-1] + twist*oldverts[0];
 
 			double coef;
 			Vector3d p;
-			for (int i=0; i < numverts; ++i) {
+			for (size_t i=0; i < numverts; ++i) {
 				p.reset();
-				for (int j=0; j < numverts; ++j) {
+				for (size_t j=0; j < numverts; ++j) {
 					if ( i == j ) 
 						coef = 0.25 + 5.0/(4.0*numverts);
 					else 
-						coef = ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/numverts) ) / (4.0*numverts);
+						coef = ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/numverts) ) / (4.0*numverts);
 					p += coef*newverts[j];
 				}
 				oldverts[i] = p;
@@ -573,7 +573,7 @@ namespace DLFL {
 		vp->getFaces(newfaces);
 
 		// Do zero-length stellation on new faces
-		for (int i=0; i < newfaces.size(); ++i) 
+		for (size_t i=0; i < newfaces.size(); ++i) 
 			stellateFace(obj,newfaces[i],0.0);
 
 		// Adjust position of centroid of original face - created by first stellation

@@ -43,8 +43,8 @@ namespace DLFL {
     // Bit flags for use during hull construction
     static long remove;                   // Edge needs to be removed
     static long border;                      // Edge is a border edge
-    static long visible;            // Face is visible from new point
-    static long invisible;        // Face is invisible from new point
+    static unsigned long visible;            // Face is visible from new point
+    static unsigned long invisible;        // Face is invisible from new point
 
     // Structure for storing the input vertices
     struct InputVertex {

@@ -51,12 +51,12 @@ Matrix3_3 Matrix4x4 :: cofactor(uint r, uint c) const
      }
   
   cfrow = 0;
-  for (int i=0; i < 4; ++i)
+  for (uint i=0; i < 4; ++i)
      {
        if ( i != r )
           {
             cfcol = 0;
-            for (int j=0; j < 4; ++j)
+            for (uint j=0; j < 4; ++j)
                if ( j != c ) cofrow[cfcol++] = row[i][j];
             cof[cfrow++] = cofrow;
           }

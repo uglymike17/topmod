@@ -114,7 +114,7 @@ namespace DLFL {
 				if ( uniform ) {
 				  avenormal = vp->getNormals(normals);
 				  mod_thickness = 0.0;
-				  for (int i=0; i < normals.size(); ++i)
+				  for (size_t i=0; i < normals.size(); ++i)
 				    mod_thickness += thickness/(avenormal*normals[i]);
 				  mod_thickness /= normals.size();
 				} else {
@@ -137,7 +137,7 @@ namespace DLFL {
 				if ( uniform ) {
 				  avenormal = vp->getNormals(normals);
 				  mod_thickness = 0.0;
-				  for (int i=0; i < normals.size(); ++i)
+				  for (size_t i=0; i < normals.size(); ++i)
 				    mod_thickness += thickness/(avenormal*normals[i]);
 				  mod_thickness /= normals.size();
 				}
@@ -254,7 +254,7 @@ namespace DLFL {
     DLFLEdgePtrArray eparray1, eparray2;
   
     if ( index > crust_num_old_faces ) index -= crust_num_old_faces;
-    if ( index >= crustfp1.size() ) {
+    if ( index < 0 || index >= crust_num_old_faces ) { // the size of crustfp1
       return; // This refers to one of the newly created faces
     }
     fp1 = crustfp1[index]; fp2 = crustfp2[index];
@@ -290,7 +290,7 @@ namespace DLFL {
 
 				    // Go through the edges obtained above and delete them
 				    // Point-spheres will be cleaned up by default
-				    for (int j=0; j < eparray.size(); ++j)
+				    for (size_t j=0; j < eparray.size(); ++j)
 				      deleteEdge(obj,eparray[j]);
 				  }
 				}
@@ -364,7 +364,7 @@ namespace DLFL {
 					if ( uniform ) {
 					  avenormal = vp->getNormals(normals);
 					  mod_thickness = 0.0;
-					  for (int i=0; i < normals.size(); ++i)
+					  for (size_t i=0; i < normals.size(); ++i)
 					    mod_thickness += thickness/(avenormal*normals[i]);
 					  mod_thickness /= normals.size();
 					} else {
@@ -650,7 +650,7 @@ namespace DLFL {
     if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
   }
 
-  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness, int numSides) {
+  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness, uint numSides) {
     if ( obj->num_edges() == 0 ) return;
     DLFLFacePtrArray edge_connect_fparray, temp_face_array;
     DLFLEdgePtrArray edge_array, temp_edge_ptr_array;
@@ -720,9 +720,9 @@ namespace DLFL {
 	length = -99999;	// the largest length for the vertex
 
 	//FIND THE LARGEST DISTANCE FORM THE VERTEX FOR THE NEW FACE TO BE PUT if 
-	for (int  i=0; i<fvparray.size(); i++) {  
+	for (size_t  i=0; i<fvparray.size(); i++) {  
 	  eptr_temp1 = (fvparray[i])->getEdgePtr();
-	  for (int  ii=0; ii<fvparray.size(); ii++) {
+	  for (size_t  ii=0; ii<fvparray.size(); ii++) {
 	    eptr_temp2 = (fvparray[ii])->getEdgePtr();
 	    if (eptr_temp1->getID() != eptr_temp2->getID()) {	 
 	      edgeVec1 = (eptr_temp1->getOtherVertexPointer(vp))->getCoords() - vp->getCoords();
@@ -740,7 +740,7 @@ namespace DLFL {
       }// valence 1
       else length = 0;
 
-      for (int i=0; i < fvparray.size(); i++) {
+      for (size_t i=0; i < fvparray.size(); i++) {
 	double projected_length;
 	eptr = (fvparray[i])->getEdgePtr();
 	edgeID = eptr->getID();
@@ -780,7 +780,7 @@ namespace DLFL {
 	dir = normalized(start_point -PonAxs );
 	start_point = PonAxs +  dir*thickness;
 	start_point = start_point -vp->getCoords() ;
-	for (int j=0; j < numSides; j++) {
+	for (uint j=0; j < numSides; j++) {
 	  //calculate new point
 	  angle = ((2*3.15)/numSides)*j;
 	  Quaternion rot;
@@ -829,7 +829,7 @@ namespace DLFL {
       if ( fvparray.size() == 1 ) { 
 	num_ch_faces = 1;
 	valOneFace->getCorners(corners);
-	for (int j = 0; j < corners.size(); j++) {
+	for (size_t j = 0; j < corners.size(); j++) {
 	  temp_vptr = corners[j]->getVertexPtr();
 	  temp_vptr->CHullIndex = j;
 	  temp_index = temp_vptr->CHullIndex;
@@ -847,7 +847,7 @@ namespace DLFL {
 	  for(int i =0 ; i < num_ch_faces ; i++) {
 	    chfp = chfparray[i];
 	    chfp->getCorners(corners);
-	    for (int j = 0; j < corners.size(); j++) {
+	    for (size_t j = 0; j < corners.size(); j++) {
 	      temp_vptr = corners[j]->getVertexPtr();
 	      temp_index = temp_vptr->CHullIndex;
 	      vparrayOrdered[temp_index] = temp_vptr;
@@ -858,7 +858,7 @@ namespace DLFL {
 
       //FACE MATCHING/////////////////////////////////////////
       if ( jointCreated ) {
-	for (int j=0; j < fvparray.size(); ++j) {
+	for (size_t j=0; j < fvparray.size(); ++j) {
 	  eptr = (fvparray[j])->getEdgePtr();
 	  edgeID = eptr->getID();
 	  index = 2*(edgeID -  min_edge_id);
@@ -877,14 +877,14 @@ namespace DLFL {
 		int ii;
 		ii = j;
 		VListPtr = vparrayOrdered[ii*numSides];  //first vertex of the face
-		for(int jj=0; jj < corners.size(); jj++) {
+		for(size_t jj=0; jj < corners.size(); jj++) {
 		  if ( VListPtr->getID() == corners[jj]->getVertexID() ) {  
 		    //match rest of the ch face verts with the vertlist
 		    if ( vparrayOrdered[ii*numSides + 1]->getID() ==
 			 (corners[jj]->next())->getVertexID() ) {
 		      //go in forward direction
 		      tmp_ch_fvp = (corners[jj]->next())->next();
-		      for (int kk=2; kk < numSides ; kk++) { // check rest
+		      for (uint kk=2; kk < numSides ; kk++) { // check rest
 			if ( vparrayOrdered[ii*numSides + kk]->getID() ==
 			     tmp_ch_fvp->getVertexID() )
 			  match = true;
@@ -895,7 +895,7 @@ namespace DLFL {
 			      (corners[jj]->prev())->getVertexID() ) {
 		      //go in reverse direction
 		      tmp_ch_fvp = (corners[jj]->prev())->prev();
-		      for(int kk=2; kk < numSides ; kk++) { //check rest
+		      for(uint kk=2; kk < numSides ; kk++) { //check rest
 			if ( vparrayOrdered[ii*numSides + kk]->getID() ==
 			     tmp_ch_fvp->getVertexID() )
 			  match = true;
@@ -941,10 +941,10 @@ namespace DLFL {
 
       if ( allFacesMatched && vertListSizeMatch && jointCreated ) {
 	// all faces shoud be matched now delete the edes that are not required
-	for (int i= 0; i < temp_face_array.size(); i++) {
+	for (size_t i= 0; i < temp_face_array.size(); i++) {
 	  temp_face_array[i]->getEdges(temp_edge_ptr_array);
 	  if ( temp_edge_ptr_array.size() == numSides ) {
-	    for (int j=0 ; j< numSides ; j++)
+	    for (uint j=0 ; j< numSides ; j++)
 	      temp_edge_ptr_array[j]->setType(ETdoNotDelete);
 	  }
 	  else {
@@ -966,9 +966,9 @@ namespace DLFL {
 	  DLFLEdgePtr eMinPtr;
 
 	  eLen = 999999;
-	  for (int i = 0; i < vparrayOrdered.size(); i++) {
+	  for (size_t i = 0; i < vparrayOrdered.size(); i++) {
 	    vparrayOrdered[i]->getEdges(temp_edge_ptr_array);
-	    for (int jj =0; jj < temp_edge_ptr_array.size(); jj++) {
+	    for (size_t jj =0; jj < temp_edge_ptr_array.size(); jj++) {
 	      temp_edge_ptr_array[jj]->getVertexPointers(vp1, vp2);
 
 	      while(vp1->CHullIndex >= numSides)
@@ -993,10 +993,10 @@ namespace DLFL {
 	    doSimilar = true;
 	  if (((Cindex1 % 2 == 0) && (Cindex2 % 2 != 0)) || ((Cindex1 % 2 != 0) && (Cindex2 % 2 == 0)))
 	    doSimilar = false;	
-	  for (int i = 0; i < vparrayOrdered.size(); i++) {
+	  for (size_t i = 0; i < vparrayOrdered.size(); i++) {
 	    vparrayOrdered[i]->getEdges(temp_edge_ptr_array);
 
-	    for (int j =0; j<temp_edge_ptr_array.size(); j++) {
+	    for (size_t j =0; j<temp_edge_ptr_array.size(); j++) {
 	      if (temp_edge_ptr_array[j]->getType() != ETdoNotDelete) {
 		temp_edge_ptr_array[j]->getVertexPointers(vp1, vp2);
 		if ( doSimilar ) {
@@ -1056,14 +1056,14 @@ namespace DLFL {
   void tagMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr) {
     DLFLFacePtrList::iterator fl_first=obj->beginFace(), fl_last = obj->endFace();
     DLFLFacePtr fp;
-    int facevalence = fptr->size();
+    uint facevalence = fptr->size();
     int index;
 
     // Look at only the outer crust
     while ( fl_first != fl_last ) {
       fp = (*fl_first); ++fl_first;
       index = fp->getID() - crust_min_face_id;
-      if ( index < crustfp1.size() ) {
+      if ( index >= 0 && index < crust_num_old_faces ) { // the size of crustfp1
 	if ( fp->size() == facevalence ) fp->setType(FTHole);
       }
       else {
