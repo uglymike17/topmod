@@ -77,6 +77,7 @@
 */
 
 #include <QDir>
+#include <QStandardPaths>
 #include <QFile>
 // #include "qtglogal.h"
 //typedef void* quintptr; // Has a previous declaration Qt 4.2
@@ -349,19 +350,10 @@ void QShortcutManager::unregisterAction(QAction *a)
 */
 QString QShortcutManager::file(const QString& lang)
 {
-	// return 	QDir::homePath()
-	// 		+ QDir::separator()
-	// 		+ "."
-	// 		+ QApplication::applicationName()
-	// 		+ QDir::separator()
-	// 		+ "shortcuts"
-	// 		+ QDir::separator()
-	// 		+ "shortcuts_"
-	// 		+ "en_us"
-	// 		+ ".xml";
-	
-	return "shortcuts_" + lang + ".xml";
-
+	// In the folder for the user's settings, not in the current folder
+	const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+	QDir().mkpath(dir);
+	return dir + "/shortcuts_" + lang + ".xml";
 }
 
 /*!

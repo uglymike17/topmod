@@ -242,6 +242,14 @@ private slots:
     QVERIFY(window->isModified());
   }
 
+  void keepsTheShortcutsInTheSettingsFolder() {
+    // main() runs the tests in an empty folder, and test mode keeps Qt away
+    // from the user's own settings folder
+    const QString name = "shortcuts_en_us.xml";
+    QVERIFY(!QFile::exists(QDir::current().filePath(name)));
+    QVERIFY(QFile::exists(QDir(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)).filePath(name)));
+  }
+
   // STL holds only triangles. The export writes a triangulated copy and leaves
   // the model, its undo list and its "modified" mark as they were.
   void exportsSTLWithoutChangingTheModel() {
@@ -301,9 +309,14 @@ int main(int argc, char **argv) {
   QTemporaryDir settings;
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+  const QString start = QDir::currentPath();
+  QTemporaryDir work;
+  QDir::setCurrent(work.path());
   QApplication app(argc, argv);
   GuiTests tests;
-  return QTest::qExec(&tests, argc, argv);
+  const int result = QTest::qExec(&tests, argc, argv);
+  QDir::setCurrent(start);
+  return result;
 }
 
 #include "gui_tests.moc"
