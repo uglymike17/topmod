@@ -42,6 +42,7 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 
+#include <algorithm>
 #include <climits>
 #include <cstring>
 #include <string>
@@ -207,6 +208,14 @@ static DLFL::DLFLObject *windowObj = 0;
 // The models that load() read without the window, by their IDs. A killed
 // one leaves a null pointer, so that the IDs of the others stay.
 static DLFL::DLFLObjectPtrArray objArray;
+// In the window: reads a file into the window's model
+static PyDLFL::Loader loader;
+
+// The ID of a model, as load() gives it
+static int modelId(DLFL::DLFLObjectPtr obj) {
+	DLFL::DLFLObjectPtrArray::iterator it = std::find(objArray.begin(), objArray.end(), obj);
+	return it == objArray.end() ? -1 : int(it - objArray.begin());
+}
 
 /**
  * Checks. Each one raises dlfl.error with a message when it fails, so that
@@ -326,6 +335,22 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     currObj = obj;
     objArray.push_back( currObj );
     objId = (int)objArray.size()-1;
+  } else {
+    // The window reads the file into its own model
+    if( !windowObj || !loader ) {
+      PyErr_SetString(DLFLError, "The window can't load a file now");
+      return NULL;
+    }
+    // First the window checks the file, so that a wrong one changes nothing
+    std::string error = loader( filename, false );
+    if( error.empty() )
+      error = loader( filename, true );
+    if( !error.empty() ) {
+      PyErr_SetString(DLFLError, error.c_str());
+      return NULL;
+    }
+    currObj = windowObj;
+    objId = modelId( windowObj );
   }
   return Py_BuildValue("i", objId );
 }
@@ -1468,10 +1493,19 @@ namespace PyDLFL {
 	void useGUI(bool gui) { usingGUI = gui; }
 
 	void setObject(DLFL::DLFLObject *obj) {
-		if( usingGUI )
+		if( usingGUI && obj != windowObj ) {
+			// The window's model has an ID too, so that switch() comes back to it
+			const int id = windowObj ? modelId( windowObj ) : -1;
+			if( id >= 0 )
+				objArray[id] = obj;
+			else if( obj )
+				objArray.push_back( obj );
 			windowObj = obj;
+		}
 		currObj = obj;
 	}
+
+	void setLoader(Loader read) { loader = read; }
 
 	DLFL::DLFLObject *object() { return currObj; }
 

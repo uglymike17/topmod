@@ -173,6 +173,11 @@ void DLFLScriptEditor::executeCommand( ) {
 
     if( Py_IsInitialized() && mHaveModule ) {
 			PyDLFL::setObject( mObject );
+			// load() reads the file into the window's model
+			PyDLFL::setLoader( [this]( const std::string &fileName, bool read ) {
+				const QString why = mLoader ? mLoader( QString::fromUtf8( fileName.c_str() ), read ) : tr( "This window can't load a file" );
+				return why.toUtf8().toStdString();
+			} );
 			// Grab __main__ dictionary
 			PyObject *main_dict = PyModule_GetDict( PyImport_AddModule("__main__") );
 
@@ -206,15 +211,6 @@ void DLFLScriptEditor::executeCommand( ) {
 					// update with new multiline command
 					cmdList.replace(i,si);
 				}
-				// Check if it is a load command (let TopMod handle this instead of Python)
-				if( cmdList.at(i).contains(QRegularExpression("\\bload\\("))) {
-					QStringList list = cmdList.at(i).split("\"", Qt::SkipEmptyParts);
-					cmdList.removeAt(i);
-					emit requestObject(list.at(1)); // 3 parts: load(, filename.obj, and )
-					emit cmdExecuted(); // print out in history window
-					continue;
-				}
-
 				// Clear out stdout
 				PyRun_SimpleString( "__main__.mio.clear()" );
 
@@ -252,6 +248,7 @@ void DLFLScriptEditor::executeCommand( ) {
 				}
 				resultList << result; // append result to resultList
       } // for loop
+			PyDLFL::setLoader( nullptr );
     } // end Py_IsInitialized
     emit addToHistory(command);
   } else { // enter when command.isEmpty() == true

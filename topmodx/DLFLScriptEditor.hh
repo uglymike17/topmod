@@ -37,6 +37,7 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <iostream>
+#include <functional>
 
 //class QLineEdit;
 class QTextEdit;
@@ -60,11 +61,15 @@ public:
   QColor& inputBgColor( ) { return mInputBgColor; };
 	void retranslateUi();
 
+	// Reads a file into the window's model, for load() in a script: as
+	// PyDLFL::Loader, but in Qt's text
+	using Loader = std::function<QString(const QString &fileName, bool read)>;
+	void setLoader( Loader loader ) { mLoader = loader; }
+
 signals :
   void makingChange( ); // for undo push
   void cmdExecuted( );
   void addToHistory( const QString& item );
-  void requestObject( QString fileName );
 private slots :
   void executeCommand( );
 	void echoCommand( QString cmd );
@@ -106,6 +111,7 @@ private :
   QColor mInputBgColor;
 
   void PyInit();
+  Loader mLoader;
   // Whether "import dlfl" worked
   bool mHaveModule;
   // The model of this window

@@ -301,7 +301,15 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	connect( mScriptEditor, SIGNAL(makingChange()), this, SLOT(undoPush()) );
 	connect( mScriptEditor, SIGNAL(cmdExecuted()), this, SLOT(recomputeAll()) );
 	connect( mScriptEditor, SIGNAL(cmdExecuted()), this->getActive(), SLOT(update()) );
-	connect( mScriptEditor, SIGNAL(requestObject(QString)), this, SLOT(openFile(QString)) );
+	// load() in a script: like File > Open, but it gives what is wrong instead
+	// of showing it, and the run of the script keeps the undo step. The model
+	// stays marked as changed, because the rest of the script may change it.
+	mScriptEditor->setLoader( [this]( const QString& fileName, bool read ) {
+		const QString why = cannotOpen( fileName );
+		if ( why.isEmpty() && read )
+			readFile( fileName );
+		return why;
+	} );
 #endif
 
 
@@ -1903,25 +1911,40 @@ static bool onlyCurvedSurfaces(const QString& fileName) {
 	return surfaces;
 }
 
-bool MainWindow::openFile(QString fileName){
+QString MainWindow::cannotOpen(const QString& fileName) {
 	QFileInfo info(fileName);
-	if ( !info.isFile() || !info.isReadable() ) {
-		QMessageBox::warning(this, tr("TopMod"), tr("Can't open %1").arg(QDir::toNativeSeparators(fileName)));
-		return false;
-	}
-	if ( onlyCurvedSurfaces(fileName) ) {
-		QMessageBox::warning(this, tr("TopMod"), tr("%1 holds only curved surfaces, such as the patches TopMod exports. "
-			"TopMod can open only models made of polygons.").arg(QDir::toNativeSeparators(fileName)));
-		return false;
-	}
-	if (!curFile.isEmpty())
-		undoPush();
+	const QString name = QDir::toNativeSeparators(fileName);
+	if ( !info.isFile() || !info.isReadable() )
+		return tr("Can't open %1").arg(name);
+	const QString suffix = info.suffix().toLower();
+	if ( suffix != "obj" && suffix != "dlfl" )
+		return tr("TopMod opens only .obj and .dlfl files, not %1").arg(name);
+	if ( onlyCurvedSurfaces(fileName) )
+		return tr("%1 holds only curved surfaces, such as the patches TopMod exports. "
+			"TopMod can open only models made of polygons.").arg(name);
+	return QString();
+}
+
+void MainWindow::readFile(const QString& fileName) {
+	QFileInfo info(fileName);
 	mWasPrimitive = false;
 	mIsPrimitive = false;
 
 	mSaveDirectory = info.absolutePath();
 	setCurrentFile(fileName);
 	readObject(QFile::encodeName(info.absoluteFilePath()).constData(), QFile::encodeName(materialFile(info.absoluteFilePath())).constData());
+	active->createPatchObject( );
+}
+
+bool MainWindow::openFile(QString fileName){
+	const QString why = cannotOpen(fileName);
+	if ( !why.isEmpty() ) {
+		QMessageBox::warning(this, tr("TopMod"), why);
+		return false;
+	}
+	if (!curFile.isEmpty())
+		undoPush();
+	readFile(fileName);
 
 #ifdef WITH_PYTHON
 	// Emit and send to python script editor
@@ -1929,7 +1952,6 @@ bool MainWindow::openFile(QString fileName){
 	if( obj )
 		emit loadedObject(obj,fileName);
 #endif
-	active->createPatchObject( );
 	active->recomputeNormals();
 	active->redraw();
 	return true;

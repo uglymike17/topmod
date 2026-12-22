@@ -527,6 +527,8 @@ public :
 	void setSelectionMask(SelectionMask m);							//!< set the current selection mask (verts, edges, faces, multiple?)
 	void setToolOptions(QWidget *optionsWidget);				//!< set the current tool option widget to be displayed in mToolOptionsDockWidget
 	void loadFile(QString fileName);										//!< load an OBJ or a DLFL file
+	QString cannotOpen(const QString& fileName);				//!< why a file can't be opened, or nothing
+	void readFile(const QString& fileName);							//!< read a file that cannotOpen() accepts
 	
 	/**
 	* \brief this will store pointers to the current mode's spinboxes so we can do keyboard interaction with them

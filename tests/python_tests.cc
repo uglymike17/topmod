@@ -27,6 +27,7 @@ public:
   DLFLObject& mesh() { return object; }
 };
 
+
 class PythonTests : public QObject {
   Q_OBJECT
 
@@ -198,8 +199,9 @@ private slots:
     QTest::newRow("rind") << "rind([999999], False, 0.1)" << "There is no face 999999";
     QTest::newRow("column") << "column(0.1, 2)" << "A column needs at least 4 sides, not 2";
     QTest::newRow("move") << "move([999999], (1, 0, 0))" << "There is no vertex 999999";
-    QTest::newRow("switch") << "switch(3)" << "There is no model 3";
-    QTest::newRow("kill") << "kill(0)" << "There is no model 0";
+    QTest::newRow("kill") << "kill(999)" << "There is no model 999";
+    QTest::newRow("kill the window's") << "kill(0)" << "The model of the window can't be killed";
+    QTest::newRow("switch") << "switch(999)" << "There is no model 999";
   }
 
   void saysWhatIsWrong() {
@@ -370,7 +372,8 @@ private slots:
   // kill() deletes a model that load() read, and leaves the window's model and
   // the IDs of the others alone
   void killLeavesTheWindowsModel() {
-    QVERIFY(errorOf("kill(0)").startsWith("dlfl.error: There is no model 0"));
+    // The window's model is model 0
+    QVERIFY(errorOf("kill(0)").startsWith("dlfl.error: The model of the window can't be killed"));
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
 
     const QString models = TOPMOD_MODELS;
@@ -387,7 +390,8 @@ private slots:
       "  raise Exception('%d faces, then %s' % (n, e))\n";
     QCOMPARE(errorOutsideTheWindow(qPrintable(script)),
              QString("Exception: 4 faces, then There is no model: load() one first"));
-    QCOMPARE(errorOutsideTheWindow("dlfl.switch(0)"), QString("error: There is no model 0"));
+    const QString killed = "a = dlfl.load(r'" + models + "/cube.obj')\ndlfl.kill(a)\ndlfl.switch(a)\n";
+    QVERIFY(errorOutsideTheWindow(qPrintable(killed)).startsWith("error: There is no model "));
     QCOMPARE(faces(), 6);
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
   }
@@ -424,6 +428,32 @@ private slots:
     QFETCH(QString, command);
     const QString error = errorOutsideTheWindow(qPrintable("dlfl." + command));
     QCOMPARE(error, QString("error: There is no model: load() one first"));
+  }
+
+  // load() reads the file into the window, in the same undo step as the
+  // rest of the script
+  void loadAsksTheWindow() {
+    const QString name = QString(TOPMOD_MODELS) + "/tetrahedron.obj";
+    const QString out = run("f = r'" + name + "'\nprint(load(f), len(faces(False)))\nsubdivide('catmull-clark')\n");
+    QVERIFY2(out.contains("\n# 0 4\n"), qPrintable(out));
+    QCOMPARE(faces(), 12);
+    QVERIFY(window->windowFilePath().endsWith("tetrahedron.obj") || window->windowTitle().contains("tetrahedron"));
+    window->undo();
+    QCOMPARE(faces(), 6);
+  }
+
+  void loadSaysWhatIsWrong() {
+    const QString missing = dir.filePath("none.obj");
+    QVERIFY(errorOf("load(r'" + missing + "')").startsWith("dlfl.error: Can't open " + QDir::toNativeSeparators(missing)));
+    const QString text = dir.filePath("notes.txt");
+    QFile file(text);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("v 0 0 0\n");
+    file.close();
+    QVERIFY2(errorOf("load(r'" + text + "')").startsWith("dlfl.error: TopMod opens only .obj and .dlfl files"),
+             qPrintable(errorOf("load(r'" + text + "')")));
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified());
   }
 
   // Save Output saves the history, not the input

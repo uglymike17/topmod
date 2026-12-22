@@ -6,6 +6,7 @@
 #ifndef _DLFL_MODULE_HH_
 #define _DLFL_MODULE_HH_
 
+#include <functional>
 #include <string>
 
 namespace DLFL { class DLFLObject; }
@@ -24,6 +25,12 @@ namespace PyDLFL {
   // The model the commands change. A null pointer means none.
   void setObject(DLFL::DLFLObject *obj);
   DLFL::DLFLObject *object();
+
+  // In the window, load() reads the file through this call: first with read
+  // false, to check the file, then with read true. It gives why the file
+  // can't be read, or an empty text. The file name and the text are UTF-8.
+  using Loader = std::function<std::string(const std::string &fileName, bool read)>;
+  void setLoader(Loader loader);
 
 } // namespace PyDLFL
 
