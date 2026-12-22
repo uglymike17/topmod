@@ -25,6 +25,12 @@ using MeshCall = std::function<void(DLFLObject*, DLFLFacePtr)>;
 class Window : public MainWindow {
 public:
   DLFLObject& mesh() { return object; }
+  // Selects a face as a click does
+  void select(DLFLFacePtr fp) {
+    getActive()->setSelectedFace(fp);
+    num_sel_faces = int(getActive()->numSelectedFaces());
+  }
+  static int selectedFaces() { return num_sel_faces; }
 };
 
 // Counts how often a widget paints
@@ -492,6 +498,20 @@ private slots:
     QVERIFY2(input.contains("# EOFError"), qPrintable(input));
   }
 
+  // One run is one undo step, and a run that changes nothing is none
+  void oneRunIsOneUndoStep() {
+    run("subdivide('catmull-clark')");
+    QCOMPARE(faces(), 24);
+    QVERIFY(window->isModified());
+    run("subdivide('catmull-clark')\nsubdivide('catmull-clark')");
+    QCOMPARE(faces(), 384);
+    run("print(len(faces(False)))");
+    window->undo();
+    QCOMPARE(faces(), 24);
+    window->undo();
+    QCOMPARE(faces(), 6);
+  }
+
   // load() reads the file into the window, in the same undo step as the
   // rest of the script
   void loadAsksTheWindow() {
@@ -516,6 +536,25 @@ private slots:
              qPrintable(errorOf("load(r'" + text + "')")));
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());
+  }
+
+  // A script that changes the mesh first clears the selection, which would
+  // point into the old mesh; a script that only reads it keeps it
+  void clearsTheSelectionBeforeAChange() {
+    GLWidget *view = window->getActive();
+    window->select(*window->mesh().beginFace());
+    QCOMPARE(run("len(faces())"), QString("\nlen(faces())\n# 1\n"));
+    QCOMPARE(view->numSelectedFaces(), size_t(1));
+    QCOMPARE(Window::selectedFaces(), 1);
+
+    run("move(verts(False)[:1], (0.1, 0, 0))");
+    QCOMPARE(view->numSelectedFaces(), size_t(0));
+
+    window->select(*window->mesh().beginFace());
+    run("subdivide('catmull-clark')");
+    QCOMPARE(view->numSelectedFaces(), size_t(0));
+    QCOMPARE(Window::selectedFaces(), 0);
+    view->grabFramebuffer();
   }
 
   // After a run the view draws the model again, also when the script failed

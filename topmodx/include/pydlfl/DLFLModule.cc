@@ -210,6 +210,18 @@ static DLFL::DLFLObject *windowObj = 0;
 static DLFL::DLFLObjectPtrArray objArray;
 // In the window: reads a file into the window's model
 static PyDLFL::Loader loader;
+// In the window: called once, just before a command first changes the
+// window's model, and then forgotten
+static std::function<void()> changeHook;
+
+// Every command calls this just before it changes the model
+static void changing(DLFL::DLFLObjectPtr obj) {
+	if( obj != windowObj || !changeHook )
+		return;
+	std::function<void()> hook = std::move(changeHook);
+	changeHook = nullptr;
+	hook();
+}
 
 // The ID of a model, as load() gives it
 static int modelId(DLFL::DLFLObjectPtr obj) {
@@ -343,8 +355,10 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     }
     // First the window checks the file, so that a wrong one changes nothing
     std::string error = loader( filename, false );
-    if( error.empty() )
+    if( error.empty() ) {
+      changing( windowObj );
       error = loader( filename, true );
+    }
     if( !error.empty() ) {
       PyErr_SetString(DLFLError, error.c_str());
       return NULL;
@@ -434,6 +448,7 @@ dlfl_insert_edge(PyObject *self, PyObject *args)
 
   uint f1 = faceId1, v1 = vertId1, f2 = faceId2, v2 = vertId2;
   uint f1b = 0, v1b = 0, f2b = 0, v2b = 0;
+  changing( obj );
   int edgeId = DLFL::insertEdge( obj, f1, v1, f2, v2, f1b, v1b, f2b, v2b, check, false );
   obj->clearSelected( );
 
@@ -450,6 +465,7 @@ dlfl_delete_edge(PyObject *self, PyObject *args)
   if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
+  changing( obj );
   std::vector<int> faceIds = DLFL::deleteEdgeID( obj, edgeId );
   obj->clearSelected( );
 	return intList(faceIds);
@@ -465,6 +481,7 @@ dlfl_collapse_edge(PyObject *self, PyObject *args)
   if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
+  changing( obj );
   int vertId = DLFL::collapseEdgeID( obj, edgeId );
   obj->clearSelected( );
   return Py_BuildValue("i", vertId );
@@ -486,6 +503,7 @@ dlfl_subdivide_edge(PyObject *self, PyObject *args)
     return NULL;
   }
 
+  changing( obj );
   std::vector<int> verts;
   if( divisions )
     verts = DLFL::subdivideEdgeID( obj, numDivs, edgeId );
@@ -511,6 +529,7 @@ static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
+	changing( obj );
 	DLFL::DLFLFaceVertexPtr fvp = obj->createPointSphere(Vector3d(x,y,z));
 	return Py_BuildValue("(ii)", fvp->getFaceID(), fvp->getVertexID() );
 }
@@ -531,6 +550,7 @@ static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args) {
 		PyErr_Format(DLFLError, "Vertex %d has edges: only a vertex on its own can be removed", vid);
 		return NULL;
 	}
+	changing( obj );
 	obj->removePointSphere( corners.front() );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -561,6 +581,7 @@ static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
 		return NULL;
 	}
 
+	changing( obj );
 	DLFL::DLFLFacePtrArray fpa = obj->createFace( varray, NULL, bothNew );
 	if( !bothNew )
 		obj->lastFace()->setType(DLFL::FTNew);
@@ -1045,6 +1066,7 @@ dlfl_extrude(PyObject *self, PyObject *args) {
   if( !fp )
     return NULL;
 
+  changing( obj );
   DLFL::DLFLFacePtr ofp = NULL;
   switch( kind ) {
   case Cubical: ofp = DLFL::extrudeFace( obj, fp, dist, num, rot, sf ); break;
@@ -1132,6 +1154,7 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
   if( !obj )
     return NULL;
 
+  changing( obj );
   scheme->run( obj, given >= 1 ? a : scheme->a, given >= 2 ? b : scheme->b );
   obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1150,6 +1173,7 @@ static PyObject *dlfl_subdivide_face(PyObject *self, PyObject *args) {
 	DLFL::DLFLFacePtr fp = findFace(obj, fid);
 	if( !fp )
 		return NULL;
+	changing( obj );
 	DLFL::subdivideFace( obj, fp, usequads );
 	obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1168,6 +1192,7 @@ static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 		return NULL;
 
 	if( !faces.empty() ) {
+		changing( obj );
 		DLFL::subdivideFaces( obj, faces, usequads );
 		obj->clearSelected( );
 	}
@@ -1183,6 +1208,7 @@ PyObject *dlfl_dual(PyObject *self, PyObject *args)
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
     return NULL;
+  changing( obj );
   DLFL::createDual( obj, accurate );
   obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1215,6 +1241,7 @@ static PyObject *dlfl_connectEdges(PyObject *self, PyObject *args) {
 	if( !edgeOnFace(obj, edgeId1, faceId1, e1, f1) || !edgeOnFace(obj, edgeId2, faceId2, e2, f2) )
 		return NULL;
 
+	changing( obj );
 	if( loopCheck )
 		DLFL::connectEdges( obj, e1, f1, e2, f2 );
 	else
@@ -1248,6 +1275,7 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 	if( !fvp2 )
 		return NULL;
 
+	changing( obj );
 	if( dual )
 		DLFL::dualConnectFaces( obj, fvp1, fvp2 );
 	else
@@ -1274,6 +1302,7 @@ static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
 	DLFL::DLFLFacePtr fp2 = fp1 ? findFace(obj, f2) : NULL;
 	if( !fp2 )
 		return NULL;
+	changing( obj );
 	DLFL::connectFaces( obj, fp1, fp2, numsegs );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -1305,6 +1334,7 @@ static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 	if( !fvp2 )
 		return NULL;
 
+	changing( obj );
 	if( hermite )
 		DLFL::hermiteConnectFaces( obj, fvp1, fvp2, numsegs, wt1, wt2, maxconn, numtwists );
 	else
@@ -1329,6 +1359,7 @@ static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 		return NULL;
 
 	if( !faces.empty() ) {
+		changing( obj );
 		if( useScaling ) {
 			DLFL::createCrustWithScaling( obj, thickScale );
 		} else {
@@ -1353,6 +1384,7 @@ static PyObject *dlfl_wireframe(PyObject *self, PyObject *args) {
 	if( !obj )
 		return NULL;
 	if( thickness != 0 ) {
+		changing( obj );
 		DLFL::makeWireframe( obj, thickness, split);
 		obj->clearSelected( );
 	}
@@ -1372,6 +1404,7 @@ static PyObject *dlfl_column(PyObject *self, PyObject *args) {
 		PyErr_Format(DLFLError, "A column needs at least 4 sides, not %d", segments);
 		return NULL;
 	}
+	changing( obj );
 	DLFL::makeWireframeWithColumns( obj, thickness, segments );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -1388,6 +1421,7 @@ static PyObject *dlfl_translate(PyObject *self, PyObject *args) {
 	Vector3d pos(x,y,z);
 	if( relative )
 		pos = obj->position + pos;
+	changing( obj );
 	obj->position = pos;
 	obj->transform();
 	Py_RETURN_NONE;
@@ -1400,6 +1434,7 @@ static PyObject *dlfl_scale(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
+	changing( obj );
 	obj->scale_factor = Vector3d(x,y,z);
 	obj->transform();
 	Py_RETURN_NONE;
@@ -1409,6 +1444,7 @@ static PyObject *dlfl_freezeTrans(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
+	changing( obj );
 	obj->freezeTransformations();
 	Py_RETURN_NONE;
 }
@@ -1426,6 +1462,7 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 	if( !vertexList(obj, list, vparray) )
 		return NULL;
 
+	changing( obj );
 	Vector3d vec = Vector3d(x,y,z);
 	for( DLFL::DLFLVertexPtr vp : vparray ) {
 		if( relative )
@@ -1506,6 +1543,8 @@ namespace PyDLFL {
 	}
 
 	void setLoader(Loader read) { loader = read; }
+
+	void setChangeHook(std::function<void()> hook) { changeHook = hook; }
 
 	DLFL::DLFLObject *object() { return currObj; }
 

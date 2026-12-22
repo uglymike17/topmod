@@ -70,7 +70,8 @@ public:
 	void runFile( const QString &fileName );
 
 signals :
-  // Before each run of a script, for undo
+  // Just before a script first changes the model: for undo, and to clear the
+  // selection. Once in each run.
   void makingChange( );
   // After each run, to show the model again
   void cmdExecuted( );

@@ -229,8 +229,9 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name ) {
 		const QString why = mLoader ? mLoader( QString::fromUtf8( fileName.c_str() ), read ) : tr( "This window can't load a file" );
 		return why.toUtf8().toStdString();
 	} );
-	// The window keeps the model for undo
-	emit makingChange( );
+	// The window keeps the model for undo and clears its selection, once,
+	// just before the script first changes the model
+	PyDLFL::setChangeHook( [this] { emit makingChange(); } );
 
 	QString output;
 	PyObject *main = PyImport_AddModule( "__main__" ); // borrowed
@@ -244,6 +245,7 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name ) {
 		output = tr( "The script could not run: %1" ).arg( pythonError() );
 	Py_XDECREF( result );
 
+	PyDLFL::setChangeHook( nullptr );
 	PyDLFL::setLoader( nullptr );
 	// Show the model, also when the script failed halfway
 	emit cmdExecuted( );

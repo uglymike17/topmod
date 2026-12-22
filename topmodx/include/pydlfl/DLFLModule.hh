@@ -32,6 +32,11 @@ namespace PyDLFL {
   using Loader = std::function<std::string(const std::string &fileName, bool read)>;
   void setLoader(Loader loader);
 
+  // In the window: called once, just before a command first changes the
+  // window's model, and then forgotten. The window keeps an undo step there
+  // and clears its selection; each run of a script sets the hook again.
+  void setChangeHook(std::function<void()> hook);
+
 } // namespace PyDLFL
 
 #endif // _DLFL_MODULE_HH_

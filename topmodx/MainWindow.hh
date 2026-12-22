@@ -1159,6 +1159,13 @@ public slots:
 	// Global operations (don't require selection)
 
 #ifdef WITH_PYTHON
+	// A script is about to change the model: keep it for undo, and forget the
+	// selection, which would point into the old mesh
+	void scriptChanging() {
+		clearSelected();
+		undoPush();
+		setModified(true);
+	}
 	// After each run of a script, also one that failed halfway
 	void scriptFinished() {
 		active->recomputePatches();
