@@ -49,6 +49,7 @@ void MainWindow::clearUndoList(void) {
 	}
   undoList.clear();
   undoMtlList.clear();
+  undoCrustList.clear();
 }
 
 void MainWindow::clearRedoList(void)
@@ -64,6 +65,7 @@ void MainWindow::clearRedoList(void)
 	}
 	redoList.clear();
 	redoMtlList.clear();
+	redoCrustList.clear();
 }
 
 void MainWindow::undoPush(void)
@@ -80,6 +82,7 @@ void MainWindow::undoPush(void)
 		delete temp; delete tempmtl;
 		undoList.pop_front();
 		undoMtlList.pop_front();
+		undoCrustList.pop_front();
   }
 
 	StringStreamPtr curobj = new StringStream;
@@ -90,6 +93,8 @@ void MainWindow::undoPush(void)
 	
 	undoList.push_back(curobj);
 	undoMtlList.push_back(curobjmtl);
+	// An undo reads the mesh back with new IDs: the crust is kept by place
+	undoCrustList.push_back(DLFL::crustPlaces(&object));
 	// Evertime a new operation is done, previous state is put into UndoList
 	// At the same time the redo list should be cleared, because we have
 	// nothing to redo immediately after an operation.
@@ -110,15 +115,18 @@ void MainWindow::undo(void) {
 
 		redoList.push_back(curobj);
 		redoMtlList.push_back(curobjmtl);
+		redoCrustList.push_back(DLFL::crustPlaces(&object));
 
 		StringStreamPtr oldobj = undoList.back();
 		StringStreamPtr oldobjmtl = undoMtlList.back();
 		
 		object.readDLFL(*oldobj,*oldobjmtl,true);
 		// object.readMTL(*oldobj,true);
+		DLFL::restoreCrust(&object, undoCrustList.back());
 
 		undoList.pop_back(); delete oldobj;
 		undoMtlList.pop_back(); delete oldobjmtl;
+		undoCrustList.pop_back();
 		
 		active->recomputePatches();
 		active->recomputeNormals();
@@ -147,12 +155,15 @@ void MainWindow::redo(void) {
 		object.writeDLFL(*curobj, *curobjmtl);
 		undoList.push_back(curobj);
 		undoMtlList.push_back(curobjmtl);
+		undoCrustList.push_back(DLFL::crustPlaces(&object));
 
 		StringStreamPtr newobj = redoList.back();
 		StringStreamPtr newobjmtl = redoMtlList.back();
 		object.readDLFL(*newobj, *newobjmtl);
+		DLFL::restoreCrust(&object, redoCrustList.back());
 		redoList.pop_back(); delete newobj;
 		redoMtlList.pop_back(); delete newobjmtl;
+		redoCrustList.pop_back();
 
 		active->recomputePatches();
 		active->recomputeNormals();

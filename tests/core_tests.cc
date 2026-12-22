@@ -348,6 +348,42 @@ void addTests(Tests& tests) {
     }
   };
 
+  // An undo step keeps the crust by the places of its faces in the list, as the
+  // mesh read back has new IDs. That needs the faces to come back in the same
+  // order.
+  TEST(crust_after_undo) {
+    Mesh m = load("cube.obj");
+    createCrust(m.get(), 0.1);
+    std::vector<Vector3d> order;
+    for (auto it = m->beginFace(); it != m->endFace(); ++it) order.push_back((*it)->geomCentroid());
+    std::stringstream snapshot, materials;
+    m->writeDLFL(snapshot, materials);
+    const CrustPlaces places = crustPlaces(m.get());
+    cmMakeHole(m.get(), firstFace(*m));
+    checkCounts(*m, 16, 28, 14, "hole");
+    m->readDLFL(snapshot, materials); // as an undo does
+    bool same = m->num_faces() == order.size();
+    size_t i = 0;
+    for (auto it = m->beginFace(); same && it != m->endFace(); ++it, ++i)
+      same = norm((*it)->geomCentroid() - order[i]) < 1e-9;
+    check(same, "the faces come back in another order");
+    restoreCrust(m.get(), places);
+    cmMakeHole(m.get(), firstFace(*m));
+    checkCounts(*m, 16, 28, 14, "hole after the undo");
+    checkMesh(*m, "hole after the undo");
+    // The opposite face: a ring. (Next to the first hole, the cleanup takes
+    // the second one away again.)
+    cmMakeHole(m.get(), *std::next(m->beginFace(), 5));
+    checkCounts(*m, 16, 32, 16, "second hole after the undo");
+    checkMesh(*m, "second hole after the undo");
+
+    // Another mesh isn't the one of these places
+    Mesh other = load("cube.obj");
+    restoreCrust(other.get(), places);
+    cmMakeHole(other.get(), firstFace(*other));
+    checkCounts(*other, 8, 12, 6, "no crust in another mesh");
+  };
+
   // The hull starts from three points that are not on one line. It used to give
   // up when the first three were.
   TEST(convex_hull_starts_off_a_line) {

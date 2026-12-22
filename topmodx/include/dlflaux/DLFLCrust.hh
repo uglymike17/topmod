@@ -31,6 +31,8 @@
 
 #include <DLFLObject.hh>
 
+#include <vector>
+
 namespace DLFL {
 
   // The faces of the last crust: crustfp1[i] on the outer shell, crustfp2[i]
@@ -56,7 +58,19 @@ namespace DLFL {
     w.r.t centroid of object.
   */
   void createCrustWithScaling(DLFLObjectPtr obj, double scale_factor = 0.9 );
+  // Connects a face of the crust with the one facing it on the other shell
   void cmMakeHole(DLFLObjectPtr obj, DLFLFacePtr fp, bool cleanup = true );
+
+  // The crust as places in the list of faces, to keep with an undo step. An undo
+  // reads the mesh back with its faces in the same order, but with new IDs.
+  struct CrustPlaces {
+    static const size_t none = size_t(-1);
+    size_t faces = 0;                  // in the mesh
+    std::vector<size_t> outer, inner;  // the place of crustfp1[i] and crustfp2[i], or none
+  };
+  CrustPlaces crustPlaces(DLFLObjectPtr obj);
+  // After an undo or a redo: the crust as it was in that step
+  void restoreCrust(DLFLObjectPtr obj, const CrustPlaces& places);
   void createCrustForWireframe(DLFLObjectPtr obj, double thickness = 0.1 );
   void createCrustForWireframe2(DLFLObjectPtr obj, double scale_factor = 0.1 );
   void createWireframeWithSegments(DLFLObjectPtr obj, double thickness = 0.1, uint numSides = 4);

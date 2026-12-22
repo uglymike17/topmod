@@ -443,6 +443,8 @@ protected :
 	StringStreamPtrList redoList;                 //!< List for Redo
 	StringStreamPtrList undoMtlList;                 //!< Mtl List for Undo
 	StringStreamPtrList redoMtlList;                 //!< Mtl List for Redo
+	std::list<DLFL::CrustPlaces> undoCrustList;    //!< The crust of each undo step, to punch holes into after an undo
+	std::list<DLFL::CrustPlaces> redoCrustList;    //!< The same for redo
 	size_t undolimit;                              //!< Limit for undo
 	bool useUndo;            											//!< Flag to indicate if undo will be used
 

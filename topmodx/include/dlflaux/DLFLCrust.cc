@@ -43,12 +43,70 @@
 #include "DLFLConnect.hh"
 #include "DLFLSubdiv.hh"
 
+#include <algorithm>
+#include <unordered_map>
+#include <utility>
+
 using namespace std;
 
 namespace DLFL {
 
   static size_t crust_num_old_faces;
-  static uint crust_min_face_id;
+
+  namespace {
+
+    // The IDs the crust faces had when they were made. A face of the crust is
+    // still there if the object has a face at its address with that ID: an ID
+    // is never used twice, an address may be.
+    std::vector<uint> crustid1, crustid2;
+
+    void rememberCrust() {
+      crustid1.assign(crustfp1.size(), 0); crustid2.assign(crustfp2.size(), 0);
+      for (size_t i=0; i < crustfp1.size() && i < crustfp2.size(); ++i) {
+        if ( crustfp1[i] ) crustid1[i] = crustfp1[i]->getID();
+        if ( crustfp2[i] ) crustid2[i] = crustfp2[i]->getID();
+      }
+    }
+
+    // The faces of the object, with their IDs
+    typedef std::unordered_map<DLFLFacePtr, uint> FaceIds;
+
+    FaceIds faceIds(DLFLObjectPtr obj) {
+      FaceIds faces;
+      for (DLFLFacePtrList::iterator it = obj->beginFace(); it != obj->endFace(); ++it)
+        faces[*it] = (*it)->getID();
+      return faces;
+    }
+
+    bool stillThere(const FaceIds& faces, DLFLFacePtr fp, uint id) {
+      FaceIds::const_iterator it = faces.find(fp);
+      return fp != NULL && it != faces.end() && it->second == id;
+    }
+
+    size_t crustSize() {
+      return std::min(std::min(crustfp1.size(), crustfp2.size()), std::min(crustid1.size(), crustid2.size()));
+    }
+
+    // Can a hole still be made between the two faces at this place?
+    bool bothThere(const FaceIds& faces, size_t i) {
+      return stillThere(faces, crustfp1[i], crustid1[i]) && stillThere(faces, crustfp2[i], crustid2[i]);
+    }
+
+    // The place of a face of the object in the crust arrays, on the outer or
+    // the inner shell, if a hole can be made there. Otherwise crustSize().
+    size_t crustIndex(const FaceIds& faces, DLFLFacePtr fp) {
+      const size_t n = crustSize();
+      FaceIds::const_iterator it = faces.find(fp);
+      if ( it == faces.end() ) return n;
+      for (size_t i=0; i < n; ++i)
+        if ( (crustfp1[i] == fp && crustid1[i] == it->second) || (crustfp2[i] == fp && crustid2[i] == it->second) )
+          return bothThere(faces, i) ? i : n;
+      return n;
+    }
+
+    void makeHole(DLFLObjectPtr obj, size_t index, bool cleanup);
+
+  } // namespace
 
   /*
     Create a crust for this object.
@@ -156,9 +214,7 @@ namespace DLFL {
 				vp->coords = newpos;
       }
     }
-    // Find and store the min. id for the face list
-    // An empty object has no first face
-    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
+    rememberCrust();
   }
 
   /*
@@ -247,23 +303,54 @@ namespace DLFL {
       }
     }
 
-    // Find and store the min. id for the face list
-    // An empty object has no first face
-    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
+    rememberCrust();
   }
 
+  // Finds the face in the crust arrays, rather than by its ID: after an undo
+  // the faces have new IDs, which don't count up from the first crust face.
   void cmMakeHole(DLFLObjectPtr obj, DLFLFacePtr fp, bool cleanup) {
-    if ( fp->getID() < crust_min_face_id ) return; // older than the crust
-    size_t index = fp->getID() - crust_min_face_id;
+    const FaceIds faces = faceIds(obj);
+    const size_t index = crustIndex(faces, fp);
+    if ( index < crustSize() ) makeHole(obj, index, cleanup);
+  }
+
+  CrustPlaces crustPlaces(DLFLObjectPtr obj) {
+    CrustPlaces places;
+    places.faces = obj->num_faces();
+    std::unordered_map<DLFLFacePtr, size_t> where;
+    size_t n = 0;
+    for (DLFLFacePtrList::iterator it = obj->beginFace(); it != obj->endFace(); ++it) where[*it] = n++;
+    const FaceIds faces = faceIds(obj);
+    const size_t size = crustSize();
+    places.outer.assign(size, CrustPlaces::none); places.inner.assign(size, CrustPlaces::none);
+    for (size_t i=0; i < size; ++i)
+      if ( bothThere(faces, i) ) { places.outer[i] = where[crustfp1[i]]; places.inner[i] = where[crustfp2[i]]; }
+    return places;
+  }
+
+  void restoreCrust(DLFLObjectPtr obj, const CrustPlaces& places) {
+    crustfp1.assign(places.outer.size(), NULL); crustfp2.assign(places.inner.size(), NULL);
+    // A mesh read back from an undo step has its faces in the order they were
+    // written. With another number of faces it isn't the mesh of these places.
+    if ( obj->num_faces() == places.faces && places.outer.size() == places.inner.size() ) {
+      const std::vector<DLFLFacePtr> faces(obj->beginFace(), obj->endFace());
+      for (size_t i=0; i < places.outer.size(); ++i)
+        if ( places.outer[i] < faces.size() && places.inner[i] < faces.size() ) {
+          crustfp1[i] = faces[places.outer[i]]; crustfp2[i] = faces[places.inner[i]];
+        }
+    }
+    crust_num_old_faces = crustfp1.size();
+    rememberCrust();
+  }
+
+  namespace {
+
+  // The two faces at this place in the crust arrays must still be there
+  void makeHole(DLFLObjectPtr obj, size_t index, bool cleanup) {
     DLFLFacePtr fp1,fp2;
     DLFLFaceVertexPtr fvp1,fvp2;
     DLFLEdgePtrArray eparray1, eparray2;
-  
-    // The inner faces come after the outer ones
-    if ( index >= crust_num_old_faces ) index -= crust_num_old_faces;
-    if ( index >= crust_num_old_faces ) { // the size of crustfp1
-      return; // This refers to one of the newly created faces
-    }
+
     fp1 = crustfp1[index]; fp2 = crustfp2[index];
     if ( fp1 != NULL && fp2 != NULL ) {
       fvp1 = fp1->firstVertex(); fvp2 = fp2->firstVertex();
@@ -306,6 +393,8 @@ namespace DLFL {
 		else cerr << "NULL pointers found" << endl;
 		
 	}
+
+  } // namespace
 
   void createCrustForWireframe(DLFLObjectPtr obj, double thickness) {
 	
@@ -493,9 +582,7 @@ namespace DLFL {
 		    
     }
 
-    // Find and store the min. id for the face list
-    // An empty object has no first face
-    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
+    rememberCrust();
   }
 
   void createCrustForWireframe2(DLFLObjectPtr obj, double scale_factor) {
@@ -652,9 +739,7 @@ namespace DLFL {
       }
     }
 
-    // Find and store the min. id for the face list
-    // An empty object has no first face
-    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
+    rememberCrust();
   }
 
   void createWireframeWithSegments(DLFLObjectPtr obj, double thickness, uint numSides) {
@@ -1061,21 +1146,12 @@ namespace DLFL {
   }
 
   void tagMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr) {
-    DLFLFacePtrList::iterator fl_first=obj->beginFace(), fl_last = obj->endFace();
-    DLFLFacePtr fp;
     uint facevalence = fptr->size();
+    const FaceIds faces = faceIds(obj);
 
-    // Look at only the outer crust
-    while ( fl_first != fl_last ) {
-      fp = (*fl_first); ++fl_first;
-      if ( fp->getID() >= crust_min_face_id && fp->getID() - crust_min_face_id < crust_num_old_faces ) { // the size of crustfp1
-	if ( fp->size() == facevalence ) fp->setType(FTHole);
-      }
-      else {
-	// We are done with outer surface
-	break;
-      }
-    }
+    // Look at only the outer crust, where a hole can still be made
+    for (size_t i=0; i < crustSize(); ++i)
+      if ( bothThere(faces, i) && crustfp1[i]->size() == facevalence ) crustfp1[i]->setType(FTHole);
   }
 
 	//selects all faces with same number of vertices as the face passed to the function
@@ -1151,11 +1227,17 @@ namespace DLFL {
       }
       ++fl_first;
     }
+    // Each hole takes two faces away, and makes new ones that are not in the crust
+    FaceIds faces = faceIds(obj);
     fl_first = hole_faces.begin(); fl_last = hole_faces.end();
     while ( fl_first != fl_last ) {
       fp = (*fl_first); ++fl_first;
+      if ( !faces.count(fp) ) continue; // gone with the hole of the face it faced
       fp->resetType();
-      cmMakeHole(obj, fp,true);
+      const size_t index = crustIndex(faces, fp);
+      if ( index >= crustSize() ) continue;
+      faces.erase(crustfp1[index]); faces.erase(crustfp2[index]);
+      makeHole(obj, index, true);
     }
   }
 

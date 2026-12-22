@@ -13,10 +13,16 @@
 #include <crtdbg.h>
 #endif
 
+// Reaches the mesh, which MainWindow keeps to itself
+class Window : public MainWindow {
+public:
+  DLFLObject& mesh() { return object; }
+};
+
 class GuiTests : public QObject {
   Q_OBJECT
 
-  MainWindow *window;
+  Window *window;
   GLWidget *view;
   QTemporaryDir dir;
 
@@ -63,7 +69,7 @@ private slots:
     QVERIFY(dir.isValid());
     // A connection Qt rejects or warns about (shown by Qt's debug libraries)
     QTest::failOnWarning(QRegularExpression("QObject::connect"));
-    window = new MainWindow();
+    window = new Window();
     view = window->getActive();
     window->resize(1000, 800);
     window->show();
@@ -106,6 +112,53 @@ private slots:
 
     click(middle() + QPoint(0, -25));
     QCOMPARE(view->numSelectedFaces(), 1);
+  }
+
+  // Crust mode punches a hole where the user clicks, also after an undo or a
+  // redo. Those read the mesh back with new IDs, and the holes stopped working.
+  void punchesHolesAfterAnUndo() {
+    const QPoint top = middle() + QPoint(0, -25);
+    window->crustModeling1();
+    QCOMPARE(counts().faces, 12);
+    click(top);
+    QCOMPARE(counts().faces, 14);
+    window->undo();
+    QCOMPARE(counts().faces, 12);
+    click(top);
+    QCOMPARE(counts().faces, 14);
+    window->undo();
+    window->redo();
+    QCOMPARE(counts().faces, 14);
+
+    // The face opposite the hole, so that the two make a ring: turn the view
+    // until the bottom of the cube shows
+    DLFLFacePtr bottom = nullptr;
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f )
+      if ( !bottom || (*f)->geomCentroid()[1] < bottom->geomCentroid()[1] ) bottom = *f;
+    QPoint at(-1, -1);
+    for ( int i = 0; i < 12 && at.x() < 0; i++ ) {
+      GLdouble model[16], proj[16], x, y, z; GLint area[4];
+      view->getView(model, proj, area);
+      const Vector3d c = bottom->geomCentroid();
+      gluProject(c[0], c[1], c[2], model, proj, area, &x, &y, &z);
+      if ( view->selectFace(qRound(x), qRound(y)) == bottom ) { at = QPoint(qRound(x), view->height() - qRound(y)); break; }
+      QTest::mousePress(view, Qt::MiddleButton, Qt::NoModifier, middle());
+      QMouseEvent move(QEvent::MouseMove, QPointF(middle() + QPoint(0, -40)), view->mapToGlobal(QPointF(middle() + QPoint(0, -40))),
+                       Qt::NoButton, Qt::MiddleButton, Qt::NoModifier);
+      QApplication::sendEvent(view, &move);
+      QTest::mouseRelease(view, Qt::MiddleButton, Qt::NoModifier, middle() + QPoint(0, -40));
+    }
+    QVERIFY2(at.x() >= 0, "the bottom of the cube doesn't show");
+    click(at);
+    QCOMPARE(counts().faces, 16);
+
+    // Before the crust there is nothing to punch a hole into
+    view->resetCamera();
+    window->undo(); window->undo(); window->undo();
+    QCOMPARE(counts().faces, 6);
+    click(top);
+    QCOMPARE(counts().faces, 6);
+    window->setMode(MainWindow::NormalMode);
   }
 
   // The right mouse button opens a menu with the actions for the current mode.
