@@ -220,15 +220,15 @@ DLFLEdgePtr MainWindow::edge_ring_start_edge = NULL;
 int MainWindow::incremental_save_count = 0;
 
 //paint bucket static color:
-QColor MainWindow::paint_bucket_color = QColor(0.5,0.5,0.5);
+QColor MainWindow::paint_bucket_color = QColor(Qt::black); // was written as QColor(0.5,0.5,0.5), which is black too
 
 
 /**
  * asdflkjasdf
  * asdfl;jkas;df
  **/
-MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionmask(MaskVertices), undoList(), undoMtlList(), redoList(), redoMtlList(), 
-																				 undolimit(20), useUndo(true), mIsModified(false), mIsPrimitive(false), mWasPrimitive(false), mSpinBoxMode(None) {
+MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionmask(MaskVertices), undoList(), redoList(), undoMtlList(), redoMtlList(), 
+																				 undolimit(20), useUndo(true), mSpinBoxMode(None), mIsModified(false), mIsPrimitive(false), mWasPrimitive(false) {
 																					
 																					
 	// i18n stuff
@@ -2620,6 +2620,8 @@ void MainWindow::doSelection(int x, int y) {
 		
 		
 		break;	
+	default: // no selection in the other modes
+		break;
 	};	
 	redraw();
 	// if ( svptr != NULL || septr != NULL || sfptr != NULL ) redraw();
@@ -3683,6 +3685,8 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 					case SelectionWindow:
 						active->hideSelectionWindow();
 					
+					break;
+					default: // nothing to finish in the other modes
 					break;
 				}//end switch (mode)
 

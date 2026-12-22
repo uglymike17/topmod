@@ -81,8 +81,8 @@ DLFLLocatorPtrArray GLWidget::sel_lptr_array;
 // exit(0); // could not create stereo context
 
 GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent ) 
-  : 	QOpenGLWidget(parent), /*viewport(w,h,v),*/ object(op), patchObject(NULL), renderer(rp), renderObject(true),
-	mRenderColor(color), mViewportColor(vcolor),/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mAntialiasing(true) { 
+  : 	QOpenGLWidget(parent), /*viewport(w,h,v),*/ mAntialiasing(true), renderObject(true), object(op), patchObject(NULL), renderer(rp),
+	/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mRenderColor(color), mViewportColor(vcolor) { 
   mParent = parent;
 
   mShowVertexIDs = false;
