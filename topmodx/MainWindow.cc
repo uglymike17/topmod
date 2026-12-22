@@ -3494,8 +3494,12 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 											active->recomputeNormals();
 										}
 									else
-										DLFL::cmMakeHole(&object,sfptr,crust_cleanup);
-									//                                                  active->recomputeNormals();
+										{
+											DLFL::cmMakeHole(&object,sfptr,crust_cleanup);
+											// The patches point into the faces that went
+											active->recomputePatches();
+											active->recomputeNormals();
+										}
 								}
 							active->clearSelectedFaces();
 							redraw();

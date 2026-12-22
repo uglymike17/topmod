@@ -161,6 +161,16 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // After a hole the patches pointed into the faces that went, and drawing
+  // them crashed
+  void drawsAfterAHole() {
+    window->crustModeling1();
+    click(middle() + QPoint(0, -25));
+    QCOMPARE(counts().faces, 14);
+    QVERIFY(drawsEachWay());
+    window->setMode(MainWindow::NormalMode);
+  }
+
   // The right mouse button opens a menu with the actions for the current mode.
   // The switch that picks them used to lack its case labels, so the menu had
   // the general actions only.
