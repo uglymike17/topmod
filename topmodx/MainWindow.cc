@@ -3258,6 +3258,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 					else if ( active->numSelectedFaces() == 1 )
 						{
 							num_sel_faces = 1;
+							statusBar()->showMessage(shiftHint(mode));
 						}
 					break;
 				case ConnectFaceVertices :
@@ -3906,8 +3907,21 @@ void MainWindow::redraw() {
 
 //--- Methods to perform various operations ---//
 
+// A click without Shift starts a new selection, so these tools take their
+// second click with Shift held
+QString MainWindow::shiftHint(Mode m) const {
+	switch ( m ) {
+	case ConnectFaces: return tr("Connect Faces: click a face, then hold Shift and click the second face");
+	default: return QString();
+	}
+}
+
 // Switch to specified operating mode
 void MainWindow::setMode(Mode m) {
+	// Say so for a tool that needs Shift; take the hint of the last one away
+	const QString hint = shiftHint(m), oldHint = shiftHint(mode);
+	if ( !hint.isEmpty() ) statusBar()->showMessage(hint);
+	else if ( !oldHint.isEmpty() && statusBar()->currentMessage() == oldHint ) statusBar()->clearMessage();
 	mode = m;
 	
 	switch ( mode )	{

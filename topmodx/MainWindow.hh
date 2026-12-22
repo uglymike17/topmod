@@ -522,6 +522,7 @@ public :
 	void destroyRenderers();														//!< delete memory allcated for the renderer pointers
 
 	void setMode(Mode m);																//!< Switch to specified operating mode
+	QString shiftHint(Mode m) const;										//!< What the status bar says for a tool that takes its second click with Shift
 	void setExtrusionMode(ExtrusionMode m);							//!< Switch to specified operating mode
 	Mode getMode(){ return mode; };											//!< returns the current operation mode enum... this needs to return a string eventually. don't know how to do that yet
 	void setRemeshingScheme(RemeshingScheme scheme);		//!< switch the current remeshing scheme

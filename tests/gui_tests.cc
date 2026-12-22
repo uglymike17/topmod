@@ -197,6 +197,20 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // Connect Faces takes the second face with Shift held. The status bar says so.
+  void connectFacesSaysToHoldShift() {
+    statusBar()->clearMessage();
+    window->setMode(MainWindow::ConnectFaces);
+    QVERIFY2(statusBar()->currentMessage().contains("Shift"), qPrintable(statusBar()->currentMessage()));
+    click(middle() + QPoint(-20, 15));
+    QVERIFY2(statusBar()->currentMessage().contains("Shift"), qPrintable(statusBar()->currentMessage()));
+    QCOMPARE(counts().faces, 6);
+    shiftClick(middle() + QPoint(20, 15));
+    // Two faces go, and a ring of four comes for each of the 10 segments
+    QCOMPARE(counts().faces, 6 - 2 + 4*10);
+    window->setMode(MainWindow::NormalMode);
+  }
+
   // Crust mode punches a hole where the user clicks, also after an undo or a
   // redo. Those read the mesh back with new IDs, and the holes stopped working.
   void punchesHolesAfterAnUndo() {
