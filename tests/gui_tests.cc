@@ -5,6 +5,8 @@
 #include <QtWidgets>
 #include <QSurfaceFormat>
 
+#include <cmath>
+
 #include "MainWindow.hh"
 
 #ifdef _MSC_VER
@@ -154,6 +156,22 @@ private slots:
     gluProject(vertex->getCoords()[0], vertex->getCoords()[1], vertex->getCoords()[2], model, proj, area, &x, &y, &z);
     // The mouse grabs one of the three axes, so it follows only along that one
     QVERIFY2(view->height() - y < from.y() - 2, "the vertex didn't move up");
+  }
+
+  // Dragging with the middle button turns the view, as in the original TopMod
+  void rotatesWithTheMiddleButton() {
+    GLdouble before[16], after[16], proj[16]; GLint area[4];
+    view->getView(before, proj, area);
+    const QPoint from = middle(), to = middle() + QPoint(60, 0);
+    QTest::mousePress(view, Qt::MiddleButton, Qt::NoModifier, from);
+    QMouseEvent move(QEvent::MouseMove, QPointF(to), view->mapToGlobal(QPointF(to)),
+                     Qt::NoButton, Qt::MiddleButton, Qt::NoModifier);
+    QApplication::sendEvent(view, &move);
+    QTest::mouseRelease(view, Qt::MiddleButton, Qt::NoModifier, to);
+    view->getView(after, proj, area);
+    double change = 0;
+    for ( int i = 0; i < 16; i++ ) change += std::fabs(after[i] - before[i]);
+    QVERIFY2(change > 0.1, "the view didn't turn");
   }
 
   void savesAndReloads_data() {
