@@ -242,6 +242,27 @@ private slots:
     QVERIFY(window->isModified());
   }
 
+  // STL holds only triangles. The export writes a triangulated copy and leaves
+  // the model, its undo list and its "modified" mark as they were.
+  void exportsSTLWithoutChangingTheModel() {
+    window->subdivideCatmullClark(); // 24 quads and one undo step
+    window->setModified(true);
+    const QString name = dir.filePath("cube.stl");
+    QVERIFY(window->saveFileSTL(name));
+    QVERIFY(window->isModified());
+
+    QFile file(name);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QByteArray stl = file.readAll();
+    const int facets = int(stl.count("facet normal"));
+    QCOMPARE(facets, 4*24); // each quad as 4 triangles
+    QCOMPARE(int(stl.count("vertex ")), 3*facets);
+
+    QCOMPARE(counts().faces, 24);
+    window->undo();
+    QCOMPARE(counts().faces, 6);
+  }
+
   // Each way of drawing, with everything switched on
   void renderers() {
     window->makeWireframe();

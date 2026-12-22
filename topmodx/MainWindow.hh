@@ -1268,6 +1268,7 @@ public slots:
 	bool saveFileLG3d( );
 	bool saveFileLG3dSelected();
 	bool saveFileSTL( );
+	bool saveFileSTL(QString fileName);
 	void writePatchOBJ(const char *filename);
 	void writeLG3d(const char *filename, bool selected = false);
 	void writeSTL(const char *filename);	
