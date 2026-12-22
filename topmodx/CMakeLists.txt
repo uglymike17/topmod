@@ -9,9 +9,13 @@ qt_standard_project_setup()
 
 # Not with AUTOUIC: the tests need to find these headers too
 qt_wrap_ui(ui_headers shortcutdialog.ui stylesheeteditor.ui)
+# Not with AUTORCC: in an object library, Visual Studio then compiles the file
+# into a folder per configuration, and the program and tests don't find it.
+qt_add_resources(resource_sources application.qrc)
 
 qt_add_library(topmodgui OBJECT
   ${ui_headers}
+  ${resource_sources}
   BasicsMode.cc BasicsMode.hh
   ColorDialog.hh
   CommandCompleter.cc CommandCompleter.hh
@@ -41,10 +45,8 @@ qt_add_library(topmodgui OBJECT
   include/Camera3.cc include/Camera3.hh
   qshortcutdialog.cc qshortcutdialog.hh
   qshortcutmanager.cc qshortcutmanager.hh
-  stylesheeteditor.cc stylesheeteditor.hh
-  application.qrc)
+  stylesheeteditor.cc stylesheeteditor.hh)
 
-set_target_properties(topmodgui PROPERTIES AUTORCC ON)
 target_include_directories(topmodgui PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} include/Graphics include/Light)
 target_link_libraries(topmodgui PUBLIC dlflaux OpenGL::GL OpenGL::GLU
