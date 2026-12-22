@@ -425,6 +425,36 @@ private slots:
     const QString error = errorOutsideTheWindow(qPrintable("dlfl." + command));
     QCOMPARE(error, QString("error: There is no model: load() one first"));
   }
+
+  // Save Output saves the history, not the input
+  void saveOutputSavesTheHistory() {
+    run("print('saved' + ' output')");
+    input->setPlainText("the input");
+    const QString name = dir.filePath("output.py");
+    QAction *save = nullptr;
+    for ( QAction *action : editor->findChildren<QAction*>() )
+      if ( action->text() == "Save Out&put" ) save = action;
+    QVERIFY(save);
+    QTimer answer;
+    QObject::connect(&answer, &QTimer::timeout, [&] {
+      if ( QFileDialog *dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget()) ) {
+        answer.stop();
+        // As a user types the name
+        QLineEdit *edit = dialog->findChild<QLineEdit*>("fileNameEdit");
+        QVERIFY(edit);
+        edit->setText(name);
+        static_cast<QDialog*>(dialog)->accept();
+      }
+    });
+    answer.start(50);
+    save->trigger();
+    QFile file(name);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString saved = QString::fromUtf8(file.readAll());
+    QVERIFY2(saved.contains("# saved output"), qPrintable(saved));
+    QVERIFY2(!saved.contains("the input"), qPrintable(saved));
+    input->clear();
+  }
 };
 
 int main(int argc, char **argv) {
@@ -445,6 +475,8 @@ int main(int argc, char **argv) {
   QTemporaryDir settings;
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+  // Dialogs that a test can answer
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   QApplication app(argc, argv);
   PythonTests tests;
   return QTest::qExec(&tests, argc, argv);

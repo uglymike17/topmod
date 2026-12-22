@@ -78,7 +78,7 @@ DLFLScriptEditor::DLFLScriptEditor( DLFLObjectPtr obj, QWidget *parent, Qt::Wind
 
 	mSaveOutput = new QAction(QIcon(":images/document-save-as.png"),tr("Save Out&put"), this);
 	mSaveOutput->setStatusTip(tr("Save the output window to a Python script"));
-	connect(mSaveOutput, SIGNAL(triggered()), this, SLOT(saveFile()));
+	connect(mSaveOutput, SIGNAL(triggered()), this, SLOT(saveOutput()));
 	mScriptMenu->addAction(mSaveOutput);
 
 	mClearHistory = new QAction(QIcon(":images/clear_scriptoutput.png"),tr("Clear &History"), this);
