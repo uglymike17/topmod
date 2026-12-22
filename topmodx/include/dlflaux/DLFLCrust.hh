@@ -64,7 +64,7 @@ namespace DLFL {
   // The crust as places in the list of faces, to keep with an undo step. An undo
   // reads the mesh back with its faces in the same order, but with new IDs.
   struct CrustPlaces {
-    static const size_t none = size_t(-1);
+    static constexpr size_t none = size_t(-1);
     size_t faces = 0;                  // in the mesh
     std::vector<size_t> outer, inner;  // the place of crustfp1[i] and crustfp2[i], or none
   };
