@@ -373,6 +373,13 @@ private slots:
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
   }
 
+  void centroidOfVertices() {
+    QCOMPARE(errorOf("print('%.3f %.3f %.3f' % centroid(verts(False)))"), QString("0.000 0.000 0.000"));
+    QCOMPARE(errorOf("v = verts(False)[0]; print(centroid([v]) == vertexInfo(v)['coords'])"), QString("True"));
+    QVERIFY(errorOf("centroid([])").startsWith("dlfl.error: No vertices"));
+    QVERIFY(errorOf("centroid([999999])").startsWith("dlfl.error: There is no vertex 999999"));
+  }
+
   // Text is UTF-8, also in the names of files
   void readsFileNamesAsUtf8() {
     const QString name = dir.filePath(QString::fromUtf8("w\xC3\xBCrfel.obj")); // würfel

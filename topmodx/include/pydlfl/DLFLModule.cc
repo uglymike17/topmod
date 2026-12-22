@@ -933,11 +933,26 @@ static PyObject *dlfl_cornerInfo(PyObject *self, PyObject *args) {
 																	 "type", type );
 }
 
+// centroid([vertex, ...]): the average of the points
 static PyObject *dlfl_centroid(PyObject *self, PyObject *args) {
+	PyObject *list;
+	if( !PyArg_ParseTuple(args, "O!", &PyList_Type, &list) )
+		return NULL;
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
-	Py_RETURN_NONE;
+	DLFL::DLFLVertexPtrArray verts;
+	if( !vertexList(obj, list, verts) )
+		return NULL;
+	if( verts.empty() ) {
+		PyErr_SetString(DLFLError, "No vertices to take the centroid of");
+		return NULL;
+	}
+	Vector3d sum;
+	for( DLFL::DLFLVertexPtr vp : verts )
+		sum += vp->getCoords();
+	sum /= double(verts.size());
+	return Py_BuildValue("(ddd)", sum[0], sum[1], sum[2]);
 }
 
  /* Auxiliary */
