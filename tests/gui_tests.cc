@@ -242,6 +242,22 @@ private slots:
     QVERIFY(window->isModified());
   }
 
+  // Display > Reverse Object: the drawing follows the check mark at once
+  void reversesTheObject() {
+    QAction *reverse = nullptr;
+    for ( QAction *action : window->findChildren<QAction*>() )
+      if ( action->text().remove('&') == "Reverse Object" ) reverse = action;
+    QVERIFY(reverse);
+    QVERIFY(!reverse->isChecked());
+    QVERIFY(!DLFLRenderer::isReversed());
+    for ( bool on : { true, false } ) {
+      reverse->trigger();
+      QCOMPARE(reverse->isChecked(), on);
+      QCOMPARE(DLFLRenderer::isReversed(), on);
+      QCOMPARE(GeometryRenderer::instance()->isReversed, on);
+    }
+  }
+
   void keepsTheShortcutsInTheSettingsFolder() {
     // main() runs the tests in an empty folder, and test mode keeps Qt away
     // from the user's own settings folder
