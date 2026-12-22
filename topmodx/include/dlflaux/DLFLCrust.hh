@@ -35,8 +35,6 @@ namespace DLFL {
 
   static DLFLFacePtrArray crustfp1;
   static DLFLFacePtrArray crustfp2;
-  static size_t crust_num_old_faces;
-  static uint crust_min_face_id;
 
   /*
     Create a crust for this object.

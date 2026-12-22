@@ -45,6 +45,9 @@
 
 namespace DLFL {
 
+  static size_t crust_num_old_faces;
+  static uint crust_min_face_id;
+
   /*
     Create a crust for this object.
     Creates an inner (outer if thickness is negative) surface

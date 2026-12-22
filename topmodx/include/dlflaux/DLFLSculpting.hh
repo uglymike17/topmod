@@ -33,19 +33,6 @@
 
 namespace DLFL {
 
-  static DLFLConvexHull * convexhull = NULL;
-
-  //new changes; these needs to be declared outside the function for local-cut
-  static DLFLVertexPtr * sverts;
-  static DLFLEdgePtr * sedges;
-  static int cutcount;
-	static DLFLFaceVertexPtr * newcorners;
-	static DLFLEdgePtr * edges2del;
-	// DLFLVertexPtr * sverts;
-	// DLFLEdgePtr * sedges;
-	// int cutcount;
-	static int e2dsize, ncsize;
-	
   void createConvexHull( DLFLObjectPtr obj );
 
   void createDualConvexHull( DLFLObjectPtr obj );
