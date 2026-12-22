@@ -65,9 +65,11 @@ void checkCounts(DLFLObject& o, int v, int e, int f, const std::string& what) {
         what + ": expected " + text(want) + ", got " + text(got));
 }
 
+// A name without a folder is one of the models that come with the program
 Mesh load(const std::string& name) {
-  Mesh m( readObjectFile((modelDir + "/" + name).c_str()) );
-  if ( !m ) { printf("  can't read %s/%s\n", modelDir.c_str(), name.c_str()); exit(2); }
+  const std::string path = name.find('/') == std::string::npos ? modelDir + "/" + name : name;
+  Mesh m( readObjectFile(path.c_str()) );
+  if ( !m ) { printf("  can't read %s\n", path.c_str()); exit(2); }
   return m;
 }
 
@@ -79,11 +81,13 @@ void checkMesh(DLFLObject& o, const std::string& what) {
 const char* const models[] = {
   "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj", "icosahedron.obj",
   "soccerball.obj", "sphericalcube.obj", "geodesicdome.obj",
-  "donuthexa1.obj", "genus3hexa1.obj", "buckminister.obj" };
+  "donuthexa1.obj", "genus3hexa1.obj", "buckminister.obj", "beveledcube.obj" };
 
-// In these two some faces have their corners in the wrong order, so they are not
-// proper closed surfaces
-const char* const damaged[] = { "beveledcube.obj", "soccerballdual.obj" };
+// These are not proper closed surfaces. In the old copy of beveledcube.obj four
+// faces have their corners in the wrong order; topmodx/objs has the repaired
+// one. soccerballdual.obj has two faces with two corners each, whose sides an
+// OBJ file can't tell apart from those of the faces next to them.
+const char* const damaged[] = { TOPMOD_TEST_DATA "/beveledcube.obj", "soccerballdual.obj" };
 
 typedef std::function<void(DLFLObject&)> Operation;
 
