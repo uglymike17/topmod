@@ -158,6 +158,33 @@ private slots:
     QCOMPARE(counts().faces, 10);
   }
 
+  // File > New with something selected. The selection pointed into the old
+  // mesh, so the next drawing used freed memory.
+  void newFileForgetsTheSelection_data() {
+    QTest::addColumn<int>("mode");
+    QTest::newRow("vertex") << int(MainWindow::SelectVertex);
+    QTest::newRow("edge") << int(MainWindow::SelectEdge);
+    QTest::newRow("face") << int(MainWindow::SelectFace);
+    QTest::newRow("corner") << int(MainWindow::SelectCorner);
+  }
+
+  void newFileForgetsTheSelection() {
+    QFETCH(int, mode);
+    window->setMode(MainWindow::Mode(mode));
+    click(mode == MainWindow::SelectFace || mode == MainWindow::SelectCorner ? middle() + QPoint(0, -25) : middle());
+    const size_t selected = view->numSelectedVertices() + view->numSelectedEdges()
+      + view->numSelectedFaces() + view->numSelectedCorners();
+    QVERIFY(selected > 0);
+    window->newFile();
+    QCOMPARE(counts().faces, 0);
+    QCOMPARE(int(view->numSelectedVertices()), 0);
+    QCOMPARE(int(view->numSelectedEdges()), 0);
+    QCOMPARE(int(view->numSelectedFaces()), 0);
+    QCOMPARE(int(view->numSelectedCorners()), 0);
+    QVERIFY(drawsEachWay());
+    window->setMode(MainWindow::NormalMode);
+  }
+
   void undoLimit() {
     // More steps than are kept
     for ( int i = 0; i < 30; i++ ) window->undoPush();

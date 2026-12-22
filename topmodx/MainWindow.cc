@@ -1854,6 +1854,8 @@ void MainWindow::newFile(){
 	
 	if (maybeSave()){
 		clearUndoList();
+		// The selection points into the mesh that is about to go
+		clearSelected();
 		// As a new object: destroy() would also remove the default material
 		object.reset();
 		// The patches point into the old mesh
