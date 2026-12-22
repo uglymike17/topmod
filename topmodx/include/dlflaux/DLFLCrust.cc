@@ -662,7 +662,7 @@ namespace DLFL {
 
     DLFLEdgePtr eptr = NULL, eptr_temp1, eptr_temp2;
     DLFLVertexPtr vp, temp_vptr, VListPtr, vp1, vp2;
-    DLFLFacePtr tmpfptr1, tmpfptr2, valOneFace;
+    DLFLFacePtr tmpfptr1, tmpfptr2, valOneFace = NULL;
     DLFLFaceVertexPtr tmpfvptr, tmp_ch_fvp, dirFvp1,dirFvp2;
 
     Vector3d edgeVector, xyz, dir, edgeVec1, edgeVec2, axis,start_point,faceNormal, P0,P1,P2, normal;
@@ -963,7 +963,7 @@ namespace DLFL {
 	  double eLen = 999999;
 	  int Cindex1, Cindex2;
 	  bool doSimilar;
-	  DLFLEdgePtr eMinPtr;
+	  DLFLEdgePtr eMinPtr = NULL;
 
 	  eLen = 999999;
 	  for (size_t i = 0; i < vparrayOrdered.size(); i++) {

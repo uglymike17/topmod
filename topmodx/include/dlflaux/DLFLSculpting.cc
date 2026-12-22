@@ -568,7 +568,7 @@ namespace DLFL {
 				norms[cutcount] = fp->computeNormal();
 				locs[cutcount] = mid;
 				float dmax = -999;
-				DLFLVertexPtr svp;
+				DLFLVertexPtr svp = NULL;
 				for(size_t j=0;j<fverts.size();j++){
 					DLFLVertexPtr vp = fverts.at(j);
 					float d = norms[cutcount]*(vp->getCoords() - mid);
@@ -671,7 +671,7 @@ namespace DLFL {
 					norms[cutcount] = (*fit)->computeNormal();
 					locs[cutcount] = mid;
 					float dmax = -999;
-					DLFLVertexPtr svp;
+					DLFLVertexPtr svp = NULL;
 					for(size_t j=0;j<fverts.size();j++){
 						DLFLVertexPtr vp = fverts.at(j);
 						float d = norms[cutcount]*(vp->getCoords() - mid);

@@ -1010,6 +1010,7 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 		if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 	// Find the faces adjacent to the edges which are of type FTNew
 	// These will be the inner faces
+			fp1 = NULL; fp2 = NULL;
 			eplist1[i]->getFacePointers(tfp1,tfp2);
 			if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 			else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
@@ -1020,7 +1021,7 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 			else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
 			else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-			connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
+			if ( fp1 && fp2 ) connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
 		} else {
 			cerr << "NULL pointers found! i = " << i << " "
 				<< eplist1[i] << " -- " << eplist2[i] << endl;

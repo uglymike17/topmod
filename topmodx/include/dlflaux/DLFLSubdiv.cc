@@ -779,6 +779,7 @@ namespace DLFL {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
+				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
@@ -789,7 +790,7 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
 				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-				connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2,check);
+				if ( fp1 && fp2 ) connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2,check);
       } else
 				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
@@ -918,6 +919,7 @@ namespace DLFL {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
+				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
@@ -928,7 +930,7 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
 				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
+				if ( fp1 && fp2 ) connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
 				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
@@ -1093,6 +1095,7 @@ namespace DLFL {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
+				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
@@ -1103,7 +1106,7 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
 				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
+				if ( fp1 && fp2 ) connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
 				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
@@ -1258,6 +1261,7 @@ namespace DLFL {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
+				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
@@ -1268,7 +1272,7 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
 				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
+				if ( fp1 && fp2 ) connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
 				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
@@ -2014,6 +2018,7 @@ namespace DLFL {
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
     for (int i=0; i < num_old_edges; ++i) {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
+				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew )
@@ -2029,7 +2034,7 @@ namespace DLFL {
 				else
 					cerr << i << " : " << "Face not found for half-edge!" << endl;
 
-				connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2);
+				if ( fp1 && fp2 ) connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
 				cerr << "NULL pointers found! i = " << i << " " << eplist1[i] << " -- " << eplist2[i] << endl;
     }	
