@@ -36,6 +36,7 @@
 #include "DLFLConvexHull.hh"
 #include "DLFLSubdiv.hh"
 #include <DLFLCore.hh>
+#include <utility>
 
 using namespace std;
 
@@ -92,11 +93,20 @@ namespace DLFL {
     size_t i;
     if ( numverts < 3 ) return false;
   
-    i=0; iv1 = vertices[i]; iv2 = vertices[i+1]; iv3 = vertices[i+2];
-    while ( DLFLConvexHull::colinear(iv1.point,iv2.point,iv3.point) ) {
-      i++;
-      if ( i+2 >= numverts ) return false; // All points are colinear
+    // The first triangle: the first point, the next one that isn't in the same
+    // place, and the next one that isn't on the line through those two
+    size_t second = 1;
+    while ( second < numverts && !isNonZero(normsqr(vertices[second].point - vertices[0].point)) ) ++second;
+    if ( second+1 >= numverts ) return false; // All points are on one line
+    size_t third = second+1;
+    while ( DLFLConvexHull::colinear(vertices[0].point,vertices[second].point,vertices[third].point) ) {
+      if ( ++third >= numverts ) return false; // All points are colinear
     }
+    // The code below takes them to be the points 0, 1 and 2. Each keeps its
+    // index, which says where it was in the input.
+    std::swap(vertices[1], vertices[second]);
+    std::swap(vertices[2], vertices[third]);
+    iv1 = vertices[0]; iv2 = vertices[1]; iv3 = vertices[2];
 
     // Set the processed flag for the 3 input vertices chosen for initial triangle
     vertices[0].processed = vertices[1].processed = vertices[2].processed = true;

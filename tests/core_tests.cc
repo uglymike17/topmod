@@ -10,6 +10,7 @@
 #include <DLFLCore.hh>
 #include <DLFLCast.hh>
 #include <DLFLConnect.hh>
+#include <DLFLConvexHull.hh>
 #include <DLFLCrust.hh>
 #include <DLFLDual.hh>
 #include <DLFLExtrude.hh>
@@ -330,6 +331,27 @@ void addTests(Tests& tests) {
     m = load("cube.obj"); modifiedMultiConnectCrust(m.get());
     checkCounts(*m, 64, 144, 72, "modified multi-connect crust");
     checkMesh(*m, "modified multi-connect crust");
+  };
+
+  // The hull starts from three points that are not on one line. It used to give
+  // up when the first three were.
+  TEST(convex_hull_starts_off_a_line) {
+    Vector3dArray points;
+    for (int i = 0; i < 8; i++) points.push_back(Vector3d(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1));
+    // The first point twice, so the first three are on a line
+    points.insert(points.begin(), points[0]);
+    DLFLConvexHull hull;
+    hull.createHull(points);
+    check(hull.num_vertices() == 8, "hull of a cube: " + text(countsOf(hull)));
+    check(euler(countsOf(hull)) == 2, "hull of a cube is a closed surface: " + text(countsOf(hull)));
+    checkMesh(hull, "hull of a cube");
+    Counts c = countsOf(hull);
+    // Its points are those of the cube
+    for (auto it = hull.beginVertex(); it != hull.endVertex(); ++it) {
+      const Vector3d& p = (*it)->getCoords();
+      check(std::fabs(std::fabs(p[0]) - 1) < 1e-9 && std::fabs(std::fabs(p[1]) - 1) < 1e-9 && std::fabs(std::fabs(p[2]) - 1) < 1e-9,
+            "hull point that isn't a corner of the cube, " + text(c));
+    }
   };
 
   // Joining two opposite faces of a cube makes a ring
