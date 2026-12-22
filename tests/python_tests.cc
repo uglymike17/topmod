@@ -837,6 +837,28 @@ private slots:
     QCOMPARE(points(), remeshed);
   }
 
+  // extrude.py extrudes as the cubical extrusion does, and in a wave
+  void extrudeScript() {
+    QVERIFY(!hasError(run("extrude('cubical', faces(False)[0], 0.5, 3, 0, 1)")));
+    const QStringList extruded = points();
+    const int extrudedFaces = faces();
+    window->setModified(false);
+    window->loadCube();
+    QString out = runScript("extrude.py");
+    QVERIFY2(!hasError(out), qPrintable(out));
+    out = run("top = myextrude(faces(False)[0], 0.5, 3)");
+    QVERIFY2(!hasError(out), qPrintable(out));
+    QCOMPARE(faces(), extrudedFaces);
+    QCOMPARE(points(), extruded);
+
+    window->setModified(false);
+    window->loadCube();
+    out = run("top = mywaveextrude(faces(False)[0], 0.2, 8)\nprint(len(edges(False)), faceInfo(top)['centroid'])");
+    QVERIFY2(out.endsWith("\n# 76 (0.0, 2.6, 0.0)\n"), qPrintable(out));
+    QCOMPARE(faces(), 6 + 4 * 8);
+    QCOMPARE(vertices(), 8 + 4 * 8);
+  }
+
 };
 
 int main(int argc, char **argv) {

@@ -1,37 +1,28 @@
+# Extrusions written with the commands of the dlfl module. Run it in
+# TopMod's script editor, then call the functions, for example:
+#   myextrude(faces(False)[0], 0.5, 3)
+#   mywaveextrude(faces(False)[0], 0.2, 8)
+
 from dlfl import *
 from math import *
 
-def scalarAdd(a,tuple):
-    if( len(tuple) < 3 ):
-        return
-    return (tuple[0]+a,tuple[1]+a,tuple[2]+a)
+def scalarAdd(a,t):
+    return (t[0]+a,t[1]+a,t[2]+a)
 
-def scalarMult(s,tuple):
-	if( len(tuple) < 3 ):
-		return
-	return (s*tuple[0],s*tuple[1],s*tuple[2])
+def scalarMult(s,t):
+    return (s*t[0],s*t[1],s*t[2])
 
 def vectorAdd(x,y):
-    if( len(x) < 3 or len(y) < 3 ):
-        return
     return (x[0]+y[0], x[1]+y[1], x[2]+y[2])
 
 def vectorMinus(x,y):
-    if( len(x) < 3 or len(y) < 3 ):
-        return
     return (x[0]-y[0], x[1]-y[1], x[2]-y[2])
-
-#def rotate(tuple,theta):
-#    if( len(tuple) != 3 ):
-#        return
 
 def connEdges(e1,f1,e2,f2):
     c1 = getCorner(e1,f1)
     c2 = getCorner(e2,f2)
     c1p = saveCorner(c1)
     c2p = saveCorner(c2)
-    if( c1 < 0 or c2 < 0 ):
-        return
     c1n = next(c1)
     c2n = next(c2)
     c1np = saveCorner(c1n)
@@ -45,68 +36,60 @@ def connEdges(e1,f1,e2,f2):
     if( next(c1n) != c2 and prev(c1n) != c2 ):
         e,c1n,c2,c3,c4 = insertEdge(c1n,c2,False)
 
+def facesOf(edge):
+    """The two faces on an edge"""
+    info = edgeInfo(edge)
+    return {info['cornerA'][0], info['cornerB'][0]}
+
+def connectFaces(oldface, newface):
+    """Connects the edges of a face with those of a copy of it. The first
+    connection makes the two faces one, so the next ones are on that face."""
+    vsoldface,esoldface = walk(oldface)
+    vsnewface,esnewface = walk(newface)
+    first = True
+    while len(esnewface) > 0 and len(esoldface) > 0:
+        enew = esnewface.pop(0)
+        eold = esoldface.pop()
+        if first:
+            fnew, fold = newface, oldface
+            first = False
+        else:
+            fnew = fold = (facesOf(enew) & facesOf(eold)).pop()
+        connEdges(enew,fnew,eold,fold)
+
 def myextrude( faceid, dist, segs ):
+    """Extrudes a face along its normal segs times, dist each time"""
     for i in range(segs):
         # Grab face normal
-        norm = faceInfo(faceid)['normal']
-        norm = scalarMult(dist,norm)
-    # Grab the vertices of the face
+        norm = scalarMult(dist, faceInfo(faceid)['normal'])
+        # Grab the vertices of the face
         vv,ee = walk(faceid)
         newvertexcoords = []
         for v in vv:
-            vcoord = vertexInfo(v)['coords']
-            vcoord = vectorAdd(vcoord,norm)
-            newvertexcoords += [vcoord]
+            newvertexcoords.append(vectorAdd(vertexInfo(v)['coords'], norm))
         f1,f2 = createFace(newvertexcoords)
-        vsoldface,esoldface = walk(faceid)
-        vsnewface,esnewface = walk(f2)
-        while len(esnewface) > 0 and len(esoldface) > 0:
-            enew = esnewface.pop(0)
-            eold = esoldface.pop()
-            einfo1 = edgeInfo(enew)
-            fnew = einfo1['cornerB'][0]
-            if( faceInfo(einfo1['cornerA'][0]) == "new"):
-                fnew = einfo1['cornerA'][0]
-            einfo2 = edgeInfo(eold)
-            fold = einfo2['cornerA'][0]
-            if( faceInfo(einfo2['cornerB'][0]) == "new"):
-                fnew = einfo2['cornerB'][0]
-            print enew, fnew, eold, fold
-            connEdges(enew,fnew,eold,fold)
+        connectFaces(faceid, f2)
         faceid = f1
     return faceid
 
 def mywaveextrude( faceid, dist, segs ):
-    currentface = faceid
+    """Extrudes a face like myextrude, but scales each copy by a wave"""
     faceinfo = faceInfo(faceid)
-    norm = faceinfo['normal']
+    normal = faceinfo['normal']
     centroid = faceinfo['centroid']
+    vv,ee = walk(faceid)
+    coords = [vertexInfo(v)['coords'] for v in vv]
     for i in range(segs):
-        # Grab face normal
         cdist = dist*(i+1)
-        norm = scalarMult(cdist,norm)
-        vv,ee = walk(faceid)
+        norm = scalarMult(cdist,normal)
         newvertexcoords = []
-        for v in vv:
-            vcoord = vertexInfo(v)['coords']
+        for vcoord in coords:
             vcoord = vectorMinus(vcoord,centroid)
             vcoord = scalarMult(0.5*sin(2.1*cdist)+1.1*cos(0.6*cdist),vcoord)
-            vcoord = vectorAdd(vcoord,centroid)            
+            vcoord = vectorAdd(vcoord,centroid)
             vcoord = vectorAdd(vcoord,norm)
-            newvertexcoords += [vcoord]
+            newvertexcoords.append(vcoord)
         f1,f2 = createFace(newvertexcoords)
-        vsoldface,esoldface = walk(currentface)
-        vsnewface,esnewface = walk(f2)
-        while len(esnewface) > 0 and len(esoldface) > 0:
-            enew = esnewface.pop(0)
-            eold = esoldface.pop()
-            einfo1 = edgeInfo(enew)
-            fnew = einfo1['cornerB'][0]
-            einfo2 = edgeInfo(eold)
-            fold = einfo2['cornerA'][0]
-            print enew, fnew, eold, fold
-            connEdges(enew,fnew,eold,fold)
-        return
-        currentFace = f1
-        norm = faceinfo['normal']
+        connectFaces(faceid, f2)
+        faceid = f1
     return faceid
