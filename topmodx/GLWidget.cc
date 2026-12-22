@@ -876,11 +876,24 @@ DLFLFacePtr GLWidget::deselectFaces(int mx, int my, int w, int h) {
   return hit ? DLFLObject::fparray[hit->index] : NULL;
 }
 
-// A corner of the given face
+// The corner of the given face nearest to the mouse on the screen. On a small
+// face all its corners are inside the pick area, and the one nearest in depth
+// is often not the one the user points at.
 DLFLFaceVertexPtr GLWidget::selectFaceVertex(DLFLFacePtr fp, int mx, int my, int w, int h) {
   std::vector<PickHit> hits = pick(mx,my,w,h, [fp]() { renderFaceVerticesForSelect(fp); });
-  const PickHit * hit = closest(hits);
-  return hit ? DLFLObject::fvparray[hit->index] : NULL;
+  GLdouble model[16], proj[16]; GLint view[4];
+  getView(model, proj, view);
+  DLFLFaceVertexPtr found = NULL;
+  double best = 0.0;
+  for ( const PickHit& hit : hits ) {
+    DLFLFaceVertexPtr corner = DLFLObject::fvparray[hit.index];
+    const Vector3d p = corner->getVertexCoords();
+    GLdouble x, y, z;
+    if ( gluProject(p[0], p[1], p[2], model, proj, view, &x, &y, &z) != GL_TRUE ) continue;
+    const double d = (x - mx)*(x - mx) + (y - my)*(y - my);
+    if ( !found || d < best ) { found = corner; best = d; }
+  }
+  return found;
 }
 
 // Draw the selected items

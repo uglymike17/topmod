@@ -374,8 +374,8 @@ class ToolTests : public QObject {
   }
 
   // Where to click for the target, or nothing if the model doesn't have it. On a
-  // small face all corners are close together, and picking takes the nearest one
-  // in depth: then it zooms in to tell two corners apart.
+  // small face all corners are close together on the screen: then it zooms in to
+  // tell two corners apart.
   QVector<QPoint> targets(Target target) {
     QVector<QPoint> points = targetsInView(target);
     for ( int i = 0; i < 4 && points.size() < (needsTwo(target) ? 2 : 1) && window->mesh().num_faces() > 0; i++ ) {

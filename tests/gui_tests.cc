@@ -114,6 +114,53 @@ private slots:
     QCOMPARE(view->numSelectedFaces(), 1);
   }
 
+  // A corner is picked by where it is on the screen. On a face as small as the
+  // pick area all corners are inside it, and picking took the nearest in depth.
+  void picksTheCornerUnderTheMouse() {
+    window->setMode(MainWindow::SelectCorner);
+    GLdouble model[16], proj[16]; GLint area[4];
+    // Where a point is on the screen, with y upwards as the picking takes it
+    auto screen = [&](const Vector3d& p) {
+      GLdouble x, y, z;
+      gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z);
+      return QPoint(qRound(x), qRound(y));
+    };
+    // Away from the cube, until it is about as large as the pick area
+    for ( int i = 0; i < 100; i++ ) {
+      view->getView(model, proj, area);
+      QRect box;
+      for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v )
+        box |= QRect(screen((*v)->getCoords()), QSize(1, 1));
+      if ( box.width() < 22 && box.height() < 22 ) break;
+      view->zoomOut();
+    }
+    int faces = 0, corners = 0;
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) {
+      const QPoint centre = screen((*f)->geomCentroid());
+      if ( view->selectFace(centre.x(), centre.y()) != *f ) continue; // turned away
+      faces++;
+      DLFLFaceVertexPtr head = (*f)->front(), corner = head;
+      do {
+        // Inside the face, close to the corner
+        const QPoint spot = screen((*f)->geomCentroid() + 0.7*(corner->getVertexCoords() - (*f)->geomCentroid()));
+        // The pick area holds every corner of the face, so that only the
+        // distance on the screen can tell them apart
+        DLFLFaceVertexPtr other = head;
+        do {
+          const QPoint d = screen(other->getVertexCoords()) - spot;
+          QVERIFY2(qAbs(d.x()) < 18 && qAbs(d.y()) < 18, "the face is too large for this test");
+          other = other->next();
+        } while ( other != head );
+        QCOMPARE(view->selectFaceVertex(*f, spot.x(), spot.y()), corner);
+        corners++;
+        corner = corner->next();
+      } while ( corner != head );
+    }
+    QCOMPARE(faces, 3);
+    QCOMPARE(corners, 12);
+    window->setMode(MainWindow::NormalMode);
+  }
+
   // Crust mode punches a hole where the user clicks, also after an undo or a
   // redo. Those read the mesh back with new IDs, and the holes stopped working.
   void punchesHolesAfterAnUndo() {
