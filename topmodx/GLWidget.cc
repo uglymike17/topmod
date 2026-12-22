@@ -448,25 +448,21 @@ void GLWidget::drawHUD(QPainter *painter){
     if (mSelectionMaskString == "Faces"){
       //show info about a selected face	
       if (numSelectedFaces() == 1) {
-	DLFLFacePtr fp = object->sel_fptr_array[0];
       }
     }
     if (mSelectionMaskString == "Edges"){
       //show info about a selected edge	
       if (numSelectedEdges() == 1) {
-	DLFLEdgePtr ep = object->sel_eptr_array[0];
       }			
     }
     if (mSelectionMaskString == "Vertices"){
       //show info about a selected vertex	
       if (numSelectedVertices() == 1) {
-	DLFLVertexPtr vp = object->sel_vptr_array[0];
       }
     }
     if (mSelectionMaskString == "Corners"){
       //show info about a selected corner	
       if (numSelectedCorners() == 1) {
-	DLFLFaceVertexPtr fvp = object->sel_fvptr_array[0];
 	// std::cout << fvp << "\n";
       }
     }

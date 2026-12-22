@@ -2034,11 +2034,6 @@ void MainWindow::toggleUndo(void) {
 }
 
 void MainWindow::doDrag(int x, int y) { // brianb
-	DLFLVertexPtr svptr = NULL;
-	DLFLEdgePtr septr = NULL;
-	DLFLFacePtr sfptr = NULL;
-	DLFLFaceVertexPtr sfvptr = NULL;
-	DLFLLocatorPtr slptr = NULL; // brianb
 
 	DLFLEdgePtrArray septrarr;
 	DLFLEdgePtrArray::iterator eit;
@@ -2059,7 +2054,6 @@ void MainWindow::doDrag(int x, int y) { // brianb
 
 	GLdouble modelMatrix[16], projMatrix[16];
 	GLint viewport[4];
-	GLint realy;
 	DLFLVertexPtr vptr;
 	// Viewport* viewp;
 
@@ -3223,7 +3217,6 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfvptr2 = active->getSelectedFaceVertex(1);
 							if ( sfvptr1 && sfvptr2 )
 								{
-									DLFLMaterialPtr mptr = sfvptr1->getFacePtr()->material();
 									undoPush();
 									setModified(true);
 									//object.spliceCorners(sfvptr1,sfvptr2);

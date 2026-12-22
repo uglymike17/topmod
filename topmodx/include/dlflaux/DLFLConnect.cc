@@ -52,10 +52,6 @@ namespace DLFL {
     if ( e1fvp1 == NULL || e2fvp1 == NULL ) return;
 
     e1fvp2 = e1fvp1->next(); e2fvp2 = e2fvp1->next();
-		int fid12 = e1fvp2->getFaceID();
-		int vid12 = e1fvp2->getVertexID();
-		int fid21 = e2fvp1->getFaceID();
-		int vid21 = e1fvp2->getVertexID();
 
     // Connect e1fvp1 and e2fvp2, e1fvp2 and e2fvp1
     if ( check ) {
@@ -425,8 +421,6 @@ namespace DLFL {
 
     // Multiply the normals by the weights for hermite interpolation
     n1 *= wt1; n2 *= wt2;
-    double curve_length = hermiteCurveLength(cen1,n1,cen2,n2,8*numsegs);
-    double segment_length = curve_length / double(numsegs);
 
 	double pinch_scaling=1;
 	double bubbleExp = (1/bubble);

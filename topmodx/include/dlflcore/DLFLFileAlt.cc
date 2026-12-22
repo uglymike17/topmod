@@ -121,17 +121,6 @@ namespace DLFL {
     }
   }
 
-  static void printFace(const Face& face) {
-    cout << "Face : ";
-    for (int i=0; i < face.corners.size(); ++i)
-      cout << "<"
-	   << face.corners[i].prev << ","
-	   << face.corners[i].index << ","
-	   << face.corners[i].next << ">"
-	   << "  ";
-    cout << endl;
-  }
-
   // Alternate versions of insertEdge subroutines which try to make sure original corners are always
   // together and are in the "back" face
   DLFLEdgePtr insertEdgeAltCoFacial( DLFLObjectPtr obj, 
@@ -418,7 +407,7 @@ namespace DLFL {
     EdgeList::iterator first, last;
     Edge edge;
     first = open_edges.begin(); last = open_edges.end();
-    int depth = 2, num=0;
+    int num=0;
     int size = open_edges.size();
     int psize = size;
     bool looping = false;
@@ -464,7 +453,7 @@ namespace DLFL {
       ++num;
       if ( num >= size ) {
 	//cout << psize << " " << size << endl;
-	depth++; size = open_edges.size();
+	size = open_edges.size();
 	num = 0;
 	// If we are getting into an infinte loop, set looping flag
 	// so backfacing corners will be used next time

@@ -660,22 +660,20 @@ namespace DLFL {
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLVertexPtrList::iterator vl_first, vl_last, vl_tempLast;
 
-    DLFLEdgePtr eptr = NULL,eptr_temp1,eptr_temp2, ep_temp;
-    DLFLVertexPtr  vp,newvptr,temp_vptr,VListPtr, vp1, vp2;
-    DLFLFacePtr tmpfptr1, fp1_temp, fp2_temp,tmpfptr2,valOneFace;
+    DLFLEdgePtr eptr = NULL, eptr_temp1, eptr_temp2;
+    DLFLVertexPtr vp, temp_vptr, VListPtr, vp1, vp2;
+    DLFLFacePtr tmpfptr1, tmpfptr2, valOneFace;
     DLFLFaceVertexPtr tmpfvptr, tmp_ch_fvp, dirFvp1,dirFvp2;
 
     Vector3d edgeVector, xyz, dir, edgeVec1, edgeVec2, axis,start_point,faceNormal, P0,P1,P2, normal;
     Vector3dArray vertlist, edge_connect_normals,temp_vertlist, temp_chface_vertlist;
 
     int count = 0,numFvps=0, edgeID, min_edge_id, index;
-    float angle,cosT1,cosT2,T1,T2,L,L1,L2;
+    float angle, cosT1, T1, L;
     int numVerts, num_original_edges;
     Vector3d zeroVec(0,0,0), Xaxis(1,0,0), Yaxis(0,1,0), vec,PonAxs,vec1, Ndir1, Ndir2,VListVec;
-    double A[3], B[3],C[3], D[3];
 
     bool match,jointCreated,vertListSizeMatch,allFacesMatched;
-    float dist1, dist, tolerence = 0.0001;
     StringStream dlflstream;
     StringStream mtlstream;
 
@@ -859,8 +857,6 @@ namespace DLFL {
       }
 
       //FACE MATCHING/////////////////////////////////////////
-      int num_matches=0;
-      double theta = 0;
       if ( jointCreated ) {
 	for (int j=0; j < fvparray.size(); ++j) {
 	  eptr = (fvparray[j])->getEdgePtr();
@@ -871,7 +867,6 @@ namespace DLFL {
 	    index += 1;
 
 	  sfpn = edge_connect_normals[index];
-	  num_matches=0;
 	  for (int i=0; i < num_ch_faces; ++i) {
 	    if ( fvparray.size() == 1 ) chfp = valOneFace;
 	    else chfp = chfparray[i];
@@ -921,7 +916,6 @@ namespace DLFL {
 		edge_connect_fparray[index] = chfp;
 		temp_face_array.push_back(chfp);
 		matched_face_indx.push_back(j);
-		num_matches++;
 	      }//if
 
 	    }//if
@@ -934,7 +928,6 @@ namespace DLFL {
 
       IntArray not_matched_array;
       DLFLEdgePtrArray temp_edge_del_array;
-      int ID , otherID;
       allFacesMatched = false;
       if ( vertListSizeMatch && jointCreated ) {
 	if ( matched_face_indx.size() != fvparray.size() )
@@ -968,7 +961,7 @@ namespace DLFL {
 	if ( fvparray.size() != 1 ) {
 	  DoubleArray edegLen;
 	  double eLen = 999999;
-	  int eInd, Cindex1, Cindex2;
+	  int Cindex1, Cindex2;
 	  bool doSimilar;
 	  DLFLEdgePtr eMinPtr;
 
@@ -1064,12 +1057,11 @@ namespace DLFL {
     DLFLFacePtrList::iterator fl_first=obj->beginFace(), fl_last = obj->endFace();
     DLFLFacePtr fp;
     int facevalence = fptr->size();
-    int count=0;
     int index;
 
     // Look at only the outer crust
     while ( fl_first != fl_last ) {
-      fp = (*fl_first); ++fl_first; ++count;
+      fp = (*fl_first); ++fl_first;
       index = fp->getID() - crust_min_face_id;
       if ( index < crustfp1.size() ) {
 	if ( fp->size() == facevalence ) fp->setType(FTHole);

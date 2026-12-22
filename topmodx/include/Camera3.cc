@@ -179,8 +179,6 @@ void OrthoCamera::HandleMouseMotion(int x, int y, int WinX, int WinY) {
   if(SHIFT_DOWN && MOUSEBUTTON == Qt::MiddleButton)	{
     Vector3d looking = EYE-CENTER;
     Vector3d RIGHT = normalized(UP%looking);
-    float dist = norm(looking);
-    float viewWidth = dist;
     float pixelToWorld = 2*zoom/WinY;
   
     if(MOUSEBUTTON==Qt::LeftButton) {
@@ -204,8 +202,6 @@ void OrthoCamera::HandleMouseMotion(int x, int y, int WinX, int WinY) {
 void OrthoCamera::HandleMouseWheel(int delta, int WinX, int WinY){
   
   Vector3d looking = EYE-CENTER;
-  float dist = norm(looking);
-  float viewWidth = dist;
   float pixelToWorld = 2*zoom/WinY;
   
   zoom-=(delta)*pixelToWorld;

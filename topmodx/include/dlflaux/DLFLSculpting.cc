@@ -140,7 +140,6 @@ namespace DLFL {
 		DLFLObjectPtr cube= new DLFLObject();
 		Vector3dArray verts;
 		Vector3d p;
-		double x = 0.5;
 
 		verts.resize(4);
 
@@ -187,13 +186,10 @@ namespace DLFL {
 		DLFLFaceVertexPtrArray corner_list, newcorners;
 
 		Vector3d p1, p2,pnew;
-		float d1, d2;
-		int c=0;
 
 		edgestodel.clear(); edges.clear();
 
 		obj->getEdges(edges);
-		float EPS = 0.000001;
 
 		//check interssection of all edges w slicing plane	
 		for(int i=0; i<edges.size();i++){
@@ -415,8 +411,6 @@ namespace DLFL {
 		DLFLFacePtrArray faces;
 
 		cutcount = 0;
-		int vcount = 0;
-		int num=0;
 
 		Vector3d * locs, * norms;
 		obj->getEdges(edges);
@@ -574,7 +568,7 @@ namespace DLFL {
 				norms[cutcount] = fp->computeNormal();
 				locs[cutcount] = mid;
 				float dmax = -999;
-				DLFLVertexPtr vp,svp;
+				DLFLVertexPtr svp;
 				for(int j=0;j<fverts.size();j++){
 					DLFLVertexPtr vp = fverts.at(j);
 					float d = norms[cutcount]*(vp->getCoords() - mid);
@@ -615,8 +609,6 @@ namespace DLFL {
 				DLFLFacePtrArray faces;
 
 				cutcount = 0;
-				int vcount = 0;
-				int num=0;
 
 				Vector3d * locs, * norms;
 				obj->getEdges(edges);
@@ -679,7 +671,7 @@ namespace DLFL {
 					norms[cutcount] = (*fit)->computeNormal();
 					locs[cutcount] = mid;
 					float dmax = -999;
-					DLFLVertexPtr vp,svp;
+					DLFLVertexPtr svp;
 					for(int j=0;j<fverts.size();j++){
 						DLFLVertexPtr vp = fverts.at(j);
 						float d = norms[cutcount]*(vp->getCoords() - mid);
@@ -716,8 +708,6 @@ namespace DLFL {
 		DLFLFacePtrArray faces;
 
 		cutcount = 0;
-		int vcount = 0;
-		int num=0;
 
 		Vector3d * locs, * norms;
 		obj->getEdges(edges);
@@ -808,8 +798,6 @@ namespace DLFL {
 		DLFLFacePtrArray faces;
 
 		cutcount = 0;
-		int vcount = 0;
-		int num=0;
 
 		Vector3d * locs, * norms;
 		obj->getEdges(edges);
@@ -893,7 +881,7 @@ namespace DLFL {
 		if(E){
 			obj->getEdges(edges);
 			//sort edge list from big to small
-			DLFLEdgePtr emax,e,etmp;
+			DLFLEdgePtr e;
 			int size = edges.size();
 			DLFLEdgePtrArray sorted(size);
 

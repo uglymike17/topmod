@@ -35,9 +35,7 @@
 
 void computeLighting( DLFLFacePtr fp, LightPtr lightptr ) {
   if ( fp->front() ) {
-    double Ka = fp->material()->Ka;
     double Kd = fp->material()->Kd;
-    double Ks = fp->material()->Ks;
 
 		RGBColor basecolor = fp->material()->color;
 		RGBColor fvcolor;

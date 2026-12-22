@@ -1127,7 +1127,7 @@ namespace DLFL {
     Vector3dArray vertex_coords, new_vertex_coords;
     Vector3d p;
     Vector3d v0, v1, v2, n1, n2, v0hat;
-    float n1n2,x,t;
+    float x;
     int num_old_faces, num_old_edges, num_old_verts;
     int num_faces, num_edges, num_verts;
     int eistart, edgeindex;
@@ -1161,7 +1161,6 @@ namespace DLFL {
       //double coef, alpha;
       //alpha = 12.0/16.0;
       for (int i=0; i < num_verts; ++i) {
-				t = scale/2.0;
 				v0 = vertex_coords[i];
 				if ( i > 0 ) 
 					v1 = vertex_coords[i-1];
@@ -1181,7 +1180,6 @@ namespace DLFL {
 				}
 				n1 = normalized(v1-v0);
 				n2 = normalized(v2-v0);
-				n1n2 = n1*n2;
 				// x = sqrt(t*t/(1.0-n1n2*n1n2));
 				x = scale;
 				// std::cout<< x << "\n";
@@ -2389,7 +2387,6 @@ namespace DLFL {
 				faceptr->getCorners(corners);
 				for (int i=0; i < corners.size(); ++i) {
 					if ( corners[i]->getType() == FVTNew ) {
-						DLFLFaceVertexType vt = corners[i]->getType();
 						// Reset the type of the corner as well as the vertex
 						// Get both edges related to this corner and add them
 						// to the list for resetting type later.

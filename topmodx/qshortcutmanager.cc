@@ -127,7 +127,6 @@ void QShortcutManager::applyAll()
 */
 void QShortcutManager::apply(const QString& s, const QString& t)
 {
-	QHash<QString, QString>::iterator i;
 	
 	#ifdef _DEBUG_
 	//qDebug("target = %s;", qPrintable(t));

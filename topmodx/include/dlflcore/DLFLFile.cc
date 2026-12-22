@@ -47,7 +47,6 @@ namespace DLFL {
 	static Vector2dArray texcoords;
 
 
-	static char *dname;
 
 	void DLFLObject::readObject(istream& i, istream &imtl) {
 		// std::cout << "reading obj file \n";
@@ -620,7 +619,6 @@ namespace DLFL {
 			return false;
 		}
 		// RGBColor color;
-		DLFLMaterialPtr mptr;
 		string mtlname;
 		
 		while ( i ) {

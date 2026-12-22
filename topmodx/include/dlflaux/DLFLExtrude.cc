@@ -874,7 +874,6 @@ namespace DLFL {
 	  Vector3d tempv;
 
 	  int vert_count=0;
-	  int num_verts = obj->num_vertices();
 	  int i;
 
 	  vl_first = obj->beginVertex();
@@ -1150,7 +1149,6 @@ namespace DLFL {
 	  double sf = 1;
 	  double ddiv3 = d / 3.0;
 	  double stellate_amount = 0;
-	  double center_to_vert;
 
 	  Vector3d center_sphere, center_sphere2;
 	  Vector3d center_normal;
@@ -1180,7 +1178,6 @@ namespace DLFL {
 	  exface = extrudeDualFace(obj, exface, ddiv3, rot, sf, false);
 	  exface->getEdges( ep_arr);
 	  vp = obj->lastVertex();
-	  center_to_vert = normsqr(vp->coords - center_sphere);
 	     // now have the radius of the shape sphere
 	  exface = extrudeFace(obj, exface, ddiv3*2.0);
 
@@ -1192,7 +1189,6 @@ namespace DLFL {
 			ep = (*el_first); ++el_first;
 			deleteEdge(obj, ep,true);
 		}
-	  bool started = false;
 	     // stellate the top faces
 	  exface->getEdges(ep_arr);
 	  el_first = ep_arr.begin(); el_last = ep_arr.end();
@@ -1209,7 +1205,6 @@ namespace DLFL {
 	    stellateFace(obj, otherface, stellate_amount/2.0);
 	  }
 	  //REPOSITIONING CALCULATIONS **************************************************************
-	  int num_verts = obj->num_vertices();
 	  int i;
 	  int vert_count=0;
 	  Vector3d tempv;
@@ -1452,7 +1447,6 @@ namespace DLFL {
 	DLFLFacePtr extrudeFaceCubOcta(DLFLObjectPtr obj, DLFLFacePtr fptr, double angle, double ex_dist1, double ex_dist2, double ex_dist3) {
 			// Cuboctahedral extrusion
 		DLFLFacePtr exface = fptr;
-		DLFLFacePtr otherface;
 		DLFLEdgePtrArray ep_arr;
 		DLFLVertexPtr vp;
 		DLFLVertexPtrList :: iterator vl_first, vl_last, vl_current, vl_ring_1, vl_ring_2, vl_ring_3;
@@ -1464,8 +1458,6 @@ namespace DLFL {
 		double rot = 0;
 		double sf = 1;
 		double ddiv3 = d / 3.0;
-		double stellate_amount;
-		double center_to_vert;
 
 		Vector3d center_sphere, center_sphere2;
 		Vector3d center_normal;
@@ -1499,7 +1491,6 @@ namespace DLFL {
 		exface = extrudeDualFace(obj, exface, ddiv3, rot, sf, false);
 		exface->getEdges( ep_arr);
 		vp = obj->lastVertex();
-		center_to_vert = normsqr(vp->coords - center_sphere);
 			// now have the radius of the shape sphere
 		exface = extrudeDualFace(obj, exface, ddiv3, rot, sf, false);
 
@@ -1512,7 +1503,6 @@ namespace DLFL {
 			deleteEdge(obj, ep,true);
 		}
 		//REPOSITIONING CALCULATIONS **************************************************************
-		int num_verts = obj->num_vertices();
 		int i;
 		int vert_count=0;
 
@@ -1537,7 +1527,6 @@ namespace DLFL {
 		Vector3d halfv, midpoint_tier2;
 
 		DLFLVertexPtrList :: iterator vl_temp;
-		int j, count;
 		//double alpha = -(116.57-90.)*M_PI/180.;
 		//alpha = -(50.)*M_PI/180.;
 		double alpha = -(angle)*M_PI/180.;
@@ -1614,7 +1603,6 @@ namespace DLFL {
 	DLFLFacePtr extrudeFaceSmallRhombiCubOcta(DLFLObjectPtr obj, DLFLFacePtr fptr, double angle, double ex_dist1, double ex_dist2, double ex_dist3) {
 	     // Cuboctahedral extrusion
 	  DLFLFacePtr exface = fptr;
-	  DLFLFacePtr otherface;
 	  DLFLEdgePtrArray ep_arr_1, ep_arr_2;
 	  DLFLVertexPtrList :: iterator vl_first, vl_last, vl_current, vl_ring_1, vl_ring_2, vl_ring_3;
 	  DLFLVertexPtrList :: iterator vl_ring_1_2, vl_ring_2_2;
@@ -1625,10 +1613,6 @@ namespace DLFL {
 	  int i;
 
 	  double d = 1;
-	  double rot = 0;
-	  double sf = 1;
-	  double ddiv3 = d / 3.0;
-	  double stellate_amount;
 
 	  DLFLVertexPtrArray base_vps(face_sides);
 
@@ -1694,7 +1678,6 @@ namespace DLFL {
 			subdivideEdge(obj, ep);
 	  }
 	  //REPOSITIONING CALCULATIONS **************************************************************
-	  int num_verts = obj->num_vertices();
 	  int vert_count=0;
 	  Vector3d tempv;
 	  vl_first = obj->beginVertex();
@@ -1729,7 +1712,6 @@ namespace DLFL {
 
 	  DLFLVertexPtrList::iterator vl_temp;
 	  DLFLVertexPtr vp2;
-	  int j, count;
 	  //double alpha = -(116.57-90.)*M_PI/180.;
 	  //alpha = -(50.)*M_PI/180.;
 	  double alpha = -(angle)*M_PI/180.;

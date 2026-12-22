@@ -491,10 +491,9 @@ namespace DLFL {
   void DLFLFace::updateNormal(void) {
     normal.reset();
     if ( head ) {
-      int num = 0;
       DLFLFaceVertexPtr current = head;
       do {
-				normal += current->computeNormal(); ++num;
+				normal += current->computeNormal();
 				current = current->next();
       } while ( current != head );
       normalize(normal);
