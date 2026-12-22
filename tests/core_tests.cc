@@ -1,0 +1,384 @@
+// Tests for the geometry core.
+//
+//   core_tests <test name> <directory with the sample .obj files>
+//
+// OP entries run a modeling operation on every sample model, with the default
+// settings of the GUI, and check that the result is a sound mesh.
+
+#include <DLFLCore.hh>
+#include <DLFLCast.hh>
+#include <DLFLConnect.hh>
+#include <DLFLCrust.hh>
+#include <DLFLDual.hh>
+#include <DLFLExtrude.hh>
+#include <DLFLMeshSmooth.hh>
+#include <DLFLMultiConnect.hh>
+#include <DLFLSculpting.hh>
+#include <DLFLSubdiv.hh>
+
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+
+#ifdef _MSC_VER
+#include <crtdbg.h>
+#endif
+
+using namespace DLFL;
+
+namespace {
+
+typedef std::unique_ptr<DLFLObject> Mesh;
+
+struct Counts { int v, e, f; };
+
+std::string modelDir;
+int failures = 0;
+
+void fail(const std::string& what) {
+  // One broken mesh can fail thousands of checks: the first few say enough
+  if ( ++failures <= 10 ) printf("  FAIL %s\n", what.c_str());
+}
+
+void check(bool ok, const std::string& what) { if ( !ok ) fail(what); }
+
+Counts countsOf(DLFLObject& o) {
+  Counts c = { (int)o.num_vertices(), (int)o.num_edges(), (int)o.num_faces() };
+  return c;
+}
+
+int euler(const Counts& c) { return c.v - c.e + c.f; }
+
+std::string text(const Counts& c) {
+  std::ostringstream s;
+  s << "V=" << c.v << " E=" << c.e << " F=" << c.f;
+  return s.str();
+}
+
+void checkCounts(DLFLObject& o, int v, int e, int f, const std::string& what) {
+  Counts want = { v, e, f }, got = countsOf(o);
+  check(got.v == v && got.e == e && got.f == f,
+        what + ": expected " + text(want) + ", got " + text(got));
+}
+
+Mesh load(const std::string& name) {
+  Mesh m( readObjectFile((modelDir + "/" + name).c_str()) );
+  if ( !m ) { printf("  can't read %s/%s\n", modelDir.c_str(), name.c_str()); exit(2); }
+  return m;
+}
+
+// Follows every pointer of the mesh structure and checks that they agree
+void checkMesh(DLFLObject& o, const std::string& what) {
+  std::set<DLFLVertexPtr> vertices(o.beginVertex(), o.endVertex());
+  std::set<DLFLEdgePtr> edges(o.beginEdge(), o.endEdge());
+  std::set<DLFLFacePtr> faces(o.beginFace(), o.endFace());
+  std::set<DLFLFaceVertexPtr> corners;
+  std::set<uint> cornerIds, edgeIds, faceIds;
+
+  // Finding something by its ID walks through the list, so with every ID known to
+  // be unique a sample is enough
+  const size_t sample = 50;
+
+  for (DLFLVertexPtr v : vertices)
+    check(std::isfinite(v->coords[0]) && std::isfinite(v->coords[1]) && std::isfinite(v->coords[2]),
+          what + ": vertex with an invalid position");
+
+  for (DLFLFacePtr f : faces) {
+    check(faceIds.insert(f->getID()).second, what + ": two faces share an ID");
+    if ( faceIds.size() <= sample )
+      check(o.findFace(f->getID()) == f, what + ": findFace returns another face");
+    DLFLFaceVertexPtr head = f->front(), c = head;
+    if ( !head ) { fail(what + ": face without corners"); continue; }
+    do {
+      if ( !corners.insert(c).second ) { fail(what + ": corner used twice"); break; }
+      cornerIds.insert(c->getID());
+      check(c->getFacePtr() == f, what + ": corner points to another face");
+      check(vertices.count(c->vertex) == 1, what + ": corner points to an unknown vertex");
+      check(c->next()->prev() == c, what + ": broken corner list");
+      // A vertex on its own is a face with one corner and no edge
+      if ( c->getEdgePtr() || c->next() != c )
+        check(edges.count(c->getEdgePtr()) == 1, what + ": corner points to an unknown edge");
+      c = c->next();
+    } while ( c != head );
+  }
+  check(cornerIds.size() == corners.size(), what + ": two corners share an ID");
+
+  for (DLFLEdgePtr e : edges) {
+    check(edgeIds.insert(e->getID()).second, what + ": two edges share an ID");
+    if ( edgeIds.size() <= sample )
+      check(o.findEdge(e->getID()) == e, what + ": findEdge returns another edge");
+    DLFLFaceVertexPtr a, b;
+    e->getCorners(a, b);
+    if ( !corners.count(a) || !corners.count(b) ) { fail(what + ": edge points to an unknown corner"); continue; }
+    check(a != b, what + ": edge has the same corner twice");
+    check(a->getEdgePtr() == e && b->getEdgePtr() == e, what + ": corner and edge disagree");
+    // The two sides of an edge run in opposite directions
+    check(a->vertex == b->next()->vertex && b->vertex == a->next()->vertex,
+          what + ": the two sides of an edge don't match");
+  }
+  check(euler(countsOf(o)) % 2 == 0, what + ": odd Euler characteristic, " + text(countsOf(o)));
+}
+
+// Closed surfaces that are small enough to run every operation on
+const char* const models[] = {
+  "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj", "icosahedron.obj",
+  "soccerball.obj", "sphericalcube.obj", "geodesicdome.obj",
+  "donuthexa1.obj", "genus3hexa1.obj", "buckminister.obj" };
+
+// In these two some faces have their corners in the wrong order, so they are not
+// proper closed surfaces
+const char* const damaged[] = { "beveledcube.obj", "soccerballdual.obj" };
+
+typedef std::function<void(DLFLObject&)> Operation;
+
+void runOnModels(bool keepsTopology, const Operation& op) {
+  for (const char* name : models) {
+    Mesh m = load(name);
+    Counts before = countsOf(*m);
+    printf("  %s\n", name); fflush(stdout);
+    op(*m);
+    checkMesh(*m, name);
+    if ( keepsTopology )
+      check(euler(countsOf(*m)) == euler(before),
+            std::string(name) + ": topology changed from " + text(before) + " to " + text(countsOf(*m)));
+  }
+}
+
+DLFLFacePtr firstFace(DLFLObject& o) { return *o.beginFace(); }
+
+typedef std::map<std::string, std::function<void()> > Tests;
+
+#define TEST(name) tests[#name] = []()
+#define OP(name, keepsTopology, call) \
+  tests[#name] = []() { runOnModels(keepsTopology, [](DLFLObject& o) { call; }); }
+
+const bool SAME = true, CHANGES = false;
+
+void addTests(Tests& tests) {
+  TEST(load_all) {
+    const char* const large[] = { "donuthexa3.obj", "genus3hexa3.obj" };
+    for (const char* name : models) checkMesh(*load(name), name);
+    for (const char* name : large) checkMesh(*load(name), name);
+    for (const char* name : damaged) load(name);
+    checkCounts(*load("cube.obj"), 8, 12, 6, "cube");
+    checkCounts(*load("dodecahedron.obj"), 20, 30, 12, "dodecahedron");
+    checkCounts(*load("soccerball.obj"), 60, 90, 32, "soccerball");
+  };
+
+  TEST(find_by_id) {
+    Mesh m = load("cube.obj");
+    // checkMesh covers finding what exists; this is about what doesn't
+    check(m->findFace(4000000000u) == NULL, "findFace for an unknown ID");
+    check(m->findEdge(4000000000u) == NULL, "findEdge for an unknown ID");
+    check(m->findFaceVertex(4000000000u) == NULL, "findFaceVertex for an unknown ID");
+    DLFLFaceVertexPtr corner = firstFace(*m)->front();
+    uint id = corner->getID();
+    check(m->findFaceVertex(id) == corner, "findFaceVertex");
+    // Scripts keep a corner by its ID across edits that change the faces
+    insertEdge(m.get(), corner, corner->next()->next());
+    check(m->findFaceVertex(id) == corner, "findFaceVertex after an edit");
+    checkMesh(*m, "after insertEdge");
+  };
+
+  TEST(save_and_reload) {
+    const char* const types[] = { "obj", "dlfl" };
+    for (const char* name : models) {
+      for (const char* type : types) {
+        Mesh m = load(name);
+        std::string file = std::string("saved_") + type + "." + type;
+        std::string what = std::string(name) + " as " + type;
+        check(writeObjectFile(m.get(), file.c_str()), what + ": save reported a failure");
+        Mesh again( readObjectFile(file.c_str()) );
+        if ( !again ) { fail(what + ": can't reload"); continue; }
+        Counts c = countsOf(*m);
+        checkCounts(*again, c.v, c.e, c.f, what);
+        checkMesh(*again, what);
+      }
+    }
+    Mesh m = load("cube.obj");
+    check(writeObjectFile(m.get(), "saved.stl"), "save as stl");
+    check(writeObjectFile(m.get(), "saved.m"), "save as m");
+    check(!writeObjectFile(m.get(), "no_such_directory/saved.obj"), "save to a missing directory");
+    check(!writeObjectFile(m.get(), "saved.xyz"), "save as an unknown type");
+    check(!writeObjectFile(m.get(), "saved"), "save without a type");
+    check(readObjectFile("no_such_file.obj") == NULL, "read a missing file");
+  };
+
+  // The GUI stores each undo step this way, also for a mesh without a file name
+  TEST(undo_snapshot) {
+    Mesh m = load("cube.obj");
+    std::stringstream first, firstMaterials;
+    m->writeDLFL(first, firstMaterials);
+    extrudeFace(m.get(), firstFace(*m), 2.0, 1, 0.0, 1.0);
+    checkCounts(*m, 12, 20, 10, "extruded cube");
+    m->readDLFL(first, firstMaterials);
+    checkCounts(*m, 8, 12, 6, "restored cube");
+    checkMesh(*m, "restored cube");
+
+    DLFLObject unnamed;
+    std::stringstream second, secondMaterials;
+    m->writeDLFL(second, secondMaterials);
+    unnamed.readDLFL(second, secondMaterials);
+    std::stringstream third, thirdMaterials;
+    unnamed.writeDLFL(third, thirdMaterials);
+    check(!third.fail(), "snapshot of a mesh without a file name");
+    unnamed.readDLFL(third, thirdMaterials);
+    checkCounts(unnamed, 8, 12, 6, "restored mesh without a file name");
+  };
+
+  TEST(empty_mesh) {
+    DLFLObject empty;
+    std::stringstream obj, dlfl, materials;
+    empty.writeObject(obj, materials);
+    empty.writeDLFL(dlfl, materials);
+    checkCounts(empty, 0, 0, 0, "empty mesh");
+  };
+
+  TEST(obj_variants) {
+    const std::string v = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\n";
+    const std::string f = "f 1 3 2\nf 1 2 4\nf 2 3 4\nf 1 4 3\n";
+    std::string windows = v + f;
+    for (size_t i = 0; (i = windows.find('\n', i)) != std::string::npos; i += 2) windows.replace(i, 1, "\r\n");
+    const std::string inputs[][2] = {
+      { "plain", v + f },
+      { "Windows line ends", windows },
+      { "no line end at the end", v + f.substr(0, f.size() - 1) },
+      { "trailing spaces", v + "f 1 3 2  \nf 1 2 4 \nf 2 3 4\t\nf 1 4 3 \n" },
+      { "texture and normal", v + "vt 0 0\nvn 0 0 1\nf 1/1/1 3/1/1 2/1/1\nf 1//1 2//1 4//1\nf 2/1 3/1 4/1\nf 1 4 3\n" },
+      { "a face with a bad vertex", v + f + "f 1 2 99\n" } };
+    for (const std::string* input : inputs) {
+      DLFLObject o;
+      std::istringstream in(input[1]);
+      std::ifstream noMaterials;
+      noMaterials.setstate(std::ios::failbit);
+      o.readObject(in, noMaterials);
+      checkCounts(o, 4, 6, 4, input[0]);
+      checkMesh(o, input[0]);
+    }
+  };
+
+  TEST(many_colors) {
+    std::string s = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\n";
+    for (int i = 0; i < 120; i++) s += "c " + std::to_string(i / 120.0) + " 0 0\n";
+    s += "f 1 3 2\nf 1 2 4\nf 2 3 4\nf 1 4 3\n";
+    DLFLObject o;
+    std::istringstream in(s);
+    std::ifstream noMaterials;
+    noMaterials.setstate(std::ios::failbit);
+    o.readObject(in, noMaterials);
+    check(o.num_materials() >= 100, "one material per color");
+    checkMesh(o, "many colors");
+  };
+
+  // Known results, worked out by hand for a cube
+  TEST(cube_counts) {
+    Mesh m = load("cube.obj"); createDual(m.get(), true);
+    checkCounts(*m, 6, 12, 8, "dual");
+    m = load("cube.obj"); catmullClarkSubdivide(m.get());
+    checkCounts(*m, 26, 48, 24, "Catmull-Clark");
+    m = load("cube.obj"); dooSabinSubdivide(m.get(), true);
+    checkCounts(*m, 24, 48, 26, "Doo-Sabin");
+    m = load("cube.obj"); triangulateAllFaces(m.get());
+    checkCounts(*m, 14, 36, 24, "triangulate"); // adds a vertex in each face
+    m = load("cube.obj"); extrudeFace(m.get(), firstFace(*m), 2.0, 3, 0.0, 1.0);
+    checkCounts(*m, 20, 36, 18, "extrude in 3 segments");
+    m = load("cube.obj"); stellateFace(m.get(), firstFace(*m), 1.0);
+    checkCounts(*m, 9, 16, 9, "stellate");
+  };
+
+  // Joining two opposite faces of a cube makes a ring
+  TEST(add_handle) {
+    Mesh m = load("cube.obj");
+    subdivideAllFaces(m.get());
+    int before = euler(countsOf(*m));
+    connectFaces(m.get(), firstFace(*m), *m->rbeginFace(), 1);
+    checkMesh(*m, "handle");
+    check(euler(countsOf(*m)) == before - 2, "a handle lowers the Euler characteristic by 2");
+  };
+
+  // Remeshing: a finer or different mesh of the same surface
+  OP(dual, SAME, createDual(&o, true));
+  OP(dual_fast, SAME, createDual(&o, false));
+  OP(loop, SAME, loopSubdivide(&o));
+  OP(checkerboard, SAME, checkerBoardRemeshing(&o, 0.33));
+  OP(simplest, SAME, simplestSubdivide(&o));
+  OP(vertex_cutting, SAME, vertexCuttingSubdivide(&o, 0.25));
+  OP(pentagonal, SAME, pentagonalSubdivide(&o, 0.0));
+  OP(pentagonal2, SAME, pentagonalSubdivide2(&o, 0.75));
+  OP(honeycomb, SAME, honeycombSubdivide(&o));
+  OP(doo_sabin, SAME, dooSabinSubdivide(&o, true));
+  OP(doo_sabin_bc, SAME, dooSabinSubdivideBC(&o, true));
+  OP(doo_sabin_bc_new, SAME, dooSabinSubdivideBCNew(&o, 1.0, 1.0));
+  OP(corner_cutting, SAME, cornerCuttingSubdivide(&o, 9.0f/16.0f));
+  OP(modified_corner_cutting, SAME, modifiedCornerCuttingSubdivide(&o, 0.25));
+  OP(root4, SAME, root4Subdivide(&o, 0.0, 0.0));
+  OP(catmull_clark, SAME, catmullClarkSubdivide(&o));
+  OP(star, SAME, starSubdivide(&o, 0.0));
+  OP(sqrt3, SAME, sqrt3Subdivide(&o));
+  OP(fractal, SAME, fractalSubdivide(&o, 1.0));
+  OP(stellate, SAME, stellateSubdivide(&o));
+  OP(two_stellate, SAME, twostellateSubdivide(&o, 0.0, 0.0));
+  OP(dome, SAME, domeSubdivide(&o, 1.0, 1.0));
+  OP(dual_1264, SAME, dual1264Subdivide(&o, 0.7));
+  OP(loop_style, SAME, loopStyleSubdivide(&o, 1.0));
+  OP(triangulate, SAME, triangulateAllFaces(&o));
+  OP(subdivide_faces, SAME, subdivideAllFaces(&o, true));
+  OP(subdivide_edges, SAME, subdivideAllEdges(&o, 2));
+  OP(smooth, SAME, meshsmooth(&o));
+  OP(spheralize, SAME, spheralize(&o));
+  OP(planarize, SAME, planarize(&o));
+
+  // Extrusions of a single face
+  OP(extrude, SAME, extrudeFace(&o, firstFace(o), 2.0, 2, 10.0, 0.8));
+  OP(extrude_doo_sabin, SAME, extrudeFaceDS(&o, firstFace(o), 2.0, 2, 0.0, 1.0));
+  OP(extrude_dual, SAME, extrudeDualFace(&o, firstFace(o), 2.0, 2, 0.0, 1.0, false));
+  OP(extrude_dodeca, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, false));
+  OP(extrude_dodeca_hex, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, true));
+  OP(extrude_icosa, SAME, extrudeFaceIcosa(&o, firstFace(o), 50.0, 2, 0.5, 0.7, 0.8));
+  OP(extrude_dome, SAME, extrudeFaceDome(&o, firstFace(o), 1.0, 0.0, 1.0));
+  OP(extrude_stellate, SAME, stellateFace(&o, firstFace(o), 2.0));
+  OP(extrude_double_stellate, SAME, doubleStellateFace(&o, firstFace(o), 2.0));
+
+  // Operations that make shells, holes and handles
+  OP(crust, CHANGES, createCrust(&o, 0.5));
+  OP(crust_scaled, CHANGES, createCrustWithScaling(&o, 0.9));
+  OP(crust_with_hole, CHANGES, createCrust(&o, 0.1); cmMakeHole(&o, firstFace(o)));
+  OP(wireframe, CHANGES, makeWireframe(&o, 0.25, true));
+  OP(wireframe2, CHANGES, makeWireframe2(&o, 0.25, 0.25, true));
+  OP(wireframe_columns, CHANGES, makeWireframeWithColumns(&o, 0.25, 4));
+  OP(sponge, CHANGES, createSponge(&o, 0.67, 0.0));
+  OP(convex_hull, CHANGES, createConvexHull(&o));
+  OP(dual_convex_hull, CHANGES, createDualConvexHull(&o));
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+#ifdef _MSC_VER
+  // Report a failed runtime check as text, instead of waiting for someone to
+  // close a message box
+  _set_abort_behavior(0, _WRITE_ABORT_MSG | _CALL_REPORTFAULT);
+  _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
+  _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
+  _CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
+  _CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+#endif
+  Tests tests;
+  addTests(tests);
+  if ( argc != 3 || !tests.count(argv[1]) ) {
+    printf("usage: core_tests <test> <model directory>\n\ntests:\n");
+    for (const Tests::value_type& t : tests) printf("  %s\n", t.first.c_str());
+    return 2;
+  }
+  modelDir = argv[2];
+  tests[argv[1]]();
+  if ( failures ) printf("%d checks failed\n", failures);
+  return failures ? 1 : 0;
+}

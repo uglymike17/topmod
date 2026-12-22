@@ -6,3 +6,8 @@
 # Autogen'd translation #
 #########################
 *.qm
+
+# CMake #
+#########
+build/
+CMakeUserPresets.json
