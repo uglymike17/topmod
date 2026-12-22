@@ -52,7 +52,8 @@ if(TOPMOD_GUI)
     set_target_properties(python_tests PROPERTIES AUTOMOC ON)
     target_link_libraries(python_tests PRIVATE topmodgui Qt6::Test)
     target_compile_definitions(python_tests PRIVATE TOPMOD_MODELS="${models}"
-      TOPMOD_SCRIPTS="${PROJECT_SOURCE_DIR}/topmodx/scripts")
+      TOPMOD_SCRIPTS="${PROJECT_SOURCE_DIR}/topmodx/scripts"
+      TOPMOD_REFERENCE="${PROJECT_SOURCE_DIR}/topmodx/include/pydlfl/CommandReference.html")
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"

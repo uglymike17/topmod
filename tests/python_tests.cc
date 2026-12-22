@@ -486,6 +486,19 @@ private slots:
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
   }
 
+  // CommandReference.html describes each function of the module, and no other
+  void referenceListsEveryCommand() {
+    QFile file(TOPMOD_REFERENCE);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QString page = QString::fromUtf8(file.readAll());
+    static const QRegularExpression entry("<a name=\"(\\w+)\"><span class=\"fn\">\\1</span>");
+    QStringList described;
+    for ( const QRegularExpressionMatch& m : entry.globalMatch(page) ) described << m.captured(1);
+    described.sort();
+    const QString functions = errorOf("import dlfl\nprint(' '.join(sorted(n for n in dir(dlfl) if callable(getattr(dlfl, n)) and n != 'error' and not n.startswith('_'))))");
+    QCOMPARE(described.join(' '), functions);
+  }
+
   // printObject() prints in the history, as print() does
   void printObjectShowsInTheHistory() {
     QCOMPARE(errorOf("printObject()"), QString("Number of vertices : 8\nNumber of faces : 6\nNumber of edges : 12\n"
