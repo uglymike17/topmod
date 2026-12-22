@@ -133,6 +133,7 @@ namespace DLFL {
   
   /* Create a DLFL object from an input stream which should contain
    * an object in OBJ format */
+  // The file names are in UTF-8, also on Windows
   DLFLObject* readObjectFile( const char* filename, const char *mtlfilename =NULL);
   bool writeObjectFile( DLFLObject *obj, const char* filename = NULL, const char *mtlfilename=NULL );
 

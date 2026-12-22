@@ -373,6 +373,17 @@ private slots:
     QCOMPARE(errorOf("print(len(faces(False)))"), QString("6"));
   }
 
+  // Text is UTF-8, also in the names of files
+  void readsFileNamesAsUtf8() {
+    const QString name = dir.filePath(QString::fromUtf8("w\xC3\xBCrfel.obj")); // würfel
+    QCOMPARE(errorOf("save(r'" + name + "')"), QString());
+    QVERIFY(QFile::exists(name));
+    const QString script = "dlfl.load(r'" + name + "')\nraise Exception(len(dlfl.faces()))\n";
+    QCOMPARE(errorOutsideTheWindow(script.toUtf8().constData()), QString("Exception: 6"));
+    // A name can't hold the character 0, which would end it early
+    QVERIFY(errorOf("save('a\\0b.obj')").contains("embedded null character"));
+  }
+
   // Without the window and before load(), there is no model to change
   void saysWhenThereIsNoModel_data() {
     QTest::addColumn<QString>("command");

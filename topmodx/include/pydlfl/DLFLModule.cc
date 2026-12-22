@@ -311,11 +311,10 @@ static PyObject *intList(const std::vector<int> &ids) {
 static PyObject *
 dlfl_load_obj(PyObject *self, PyObject *args)
 {
-  char *filename;
-  Py_ssize_t size;
+  const char *filename;
   int objId = -1;
 
-  if( !PyArg_ParseTuple(args, "s#", &filename, &size) )
+  if( !PyArg_ParseTuple(args, "s", &filename) )
     return NULL;
 
   if( !usingGUI ) {
@@ -375,8 +374,8 @@ dlfl_switch_obj(PyObject *self, PyObject *args)
 static PyObject *
 dlfl_save_obj(PyObject *self, PyObject *args)
 {
-  char *filename = NULL; Py_ssize_t size;
-  if( !PyArg_ParseTuple(args, "|s#", &filename, &size) )
+  const char *filename = NULL;
+  if( !PyArg_ParseTuple(args, "|s", &filename) )
     return NULL;
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
@@ -1189,9 +1188,9 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 	int f1, f2;
 	int numsegs = 1;
 	int maxconn = -1;
-	char* dual = 0; Py_ssize_t size;
+	const char* dual = 0;
 
-	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis#", &f1, &v1, &f2, &v2, &numsegs, &maxconn, &dual, &size) )
+	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis", &f1, &v1, &f2, &v2, &numsegs, &maxconn, &dual) )
 		return NULL;
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
@@ -1241,14 +1240,13 @@ static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
 }
 
 static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
-	char *type;
-	Py_ssize_t size;
+	const char *type;
 	int f1, f2, v1, v2;
 	// The same defaults as the tools in the window
 	int numsegs, maxconn=-1, numtwists=0;
 	double wt1 = 25.0, wt2 = 25.0; // weights
 
-	if( !PyArg_ParseTuple( args, "s#(ii)(ii)i|ddii", &type, &size, &f1, &v1, &f2, &v2, &numsegs, &wt1, &wt2, &maxconn, &numtwists ) )
+	if( !PyArg_ParseTuple( args, "s(ii)(ii)i|ddii", &type, &f1, &v1, &f2, &v2, &numsegs, &wt1, &wt2, &maxconn, &numtwists ) )
 		return NULL;
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )

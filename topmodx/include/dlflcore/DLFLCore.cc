@@ -38,6 +38,7 @@
 #include "DLFLCore.hh"
 #include <cmath>
 #include <cassert>
+#include <filesystem>
 
 using namespace std;
 
@@ -875,12 +876,12 @@ namespace DLFL {
   DLFLObjectPtr readObjectFile( const char* filename, const char *mtlfilename ) {
     if ( filename == NULL ) return NULL;
 
-    ifstream file( filename );
+    ifstream file( std::filesystem::u8path( filename ) );
     if ( !file ) return NULL;
 
     // Without a material file, hand over a stream that reads as missing
     ifstream mtlfile;
-    if ( mtlfilename != NULL ) mtlfile.open( mtlfilename );
+    if ( mtlfilename != NULL ) mtlfile.open( std::filesystem::u8path( mtlfilename ) );
     else mtlfile.setstate( ios::failbit );
 
     DLFLObjectPtr obj = new DLFLObject( );
@@ -909,12 +910,12 @@ namespace DLFL {
     bool isLG3d = strcasecmp(ext,".m") == 0, isStl = strcasecmp(ext,".stl") == 0;
     if ( !isObj && !isDlfl && !isLG3d && !isStl ) return false;
 
-    ofstream file( filename );
+    ofstream file( std::filesystem::u8path( filename ) );
     if ( !file ) return false;
 
     // Without a material file, hand over a stream that skips the materials
     ofstream mtlfile;
-    if ( mtlfilename != NULL ) mtlfile.open( mtlfilename );
+    if ( mtlfilename != NULL ) mtlfile.open( std::filesystem::u8path( mtlfilename ) );
     else mtlfile.setstate( ios::failbit );
 
     if ( isObj ) obj->writeObject( file, mtlfile, true, true );
