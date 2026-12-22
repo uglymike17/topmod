@@ -773,6 +773,8 @@ void clearSelectedFaceVertices(void) {
 		// Reset all selection lists
 void clearSelected(void) {
 	sel_lptr_array.clear(); // brianb
+	// The vertex being edited may be gone with the old mesh
+	resetLocator();
 	object->sel_vptr_array.clear();
 	object->sel_eptr_array.clear();
 	object->sel_fptr_array.clear();
