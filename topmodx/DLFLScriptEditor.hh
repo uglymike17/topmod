@@ -117,8 +117,9 @@ private :
   QColor mInputBgColor;
 
   void PyInit();
-  // Runs a script and gives what it printed, and the error if any
-  QString run( const QByteArray &source, const QString &name );
+  // Runs a script and gives what it printed, and the error if any. The name
+  // is that of the file if file is true.
+  QString run( const QByteArray &source, const QString &name, bool file = false );
   void showRun( const QString &script, const QString &output );
   Loader mLoader;
   // Whether "import dlfl" worked

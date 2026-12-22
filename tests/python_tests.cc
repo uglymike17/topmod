@@ -649,6 +649,21 @@ private slots:
     QVERIFY(history->toPlainText().endsWith("\n# Can't read " + QDir::toNativeSeparators(dir.filePath("missing.py")) + "\n"));
   }
 
+  // A file finds its own name in __file__ while it runs, as with
+  // "python file.py"
+  void aFileKnowsItsName() {
+    const QString name = dir.filePath("name.py");
+    QFile file(name);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("print('file:', __file__)\n");
+    file.close();
+    const QString before = history->toPlainText();
+    editor->runFile(name);
+    const QString out = history->toPlainText().mid(before.size());
+    QVERIFY2(out.endsWith("\n# file: " + name + "\n"), qPrintable(out));
+    QCOMPARE(run("'__file__' in globals()"), QString("\n'__file__' in globals()\n# False\n"));
+  }
+
   // Save Output saves the history, not the input
   void saveOutputSavesTheHistory() {
     run("print('saved' + ' output')");

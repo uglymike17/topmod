@@ -154,11 +154,15 @@ DLFLScriptEditor::~DLFLScriptEditor( ) {
 // Runs a script as the Python prompt runs a line, so that a single
 // expression shows its value. What the script prints and any error, with
 // its line, come back as text. exit() ends the script but never TopMod, and
-// input() finds no input instead of waiting.
+// input() finds no input instead of waiting. A file finds its own name in
+// __file__ while it runs, as with "python file.py".
 static const char *runnerSource =
 "import sys, io, linecache, traceback\n"
-"def run(source, name, namespace):\n"
+"def run(source, name, namespace, path):\n"
 "    out = io.StringIO()\n"
+"    if path:\n"
+"        before = namespace.get('__file__')\n"
+"        namespace['__file__'] = path\n"
 "    saved = sys.stdin, sys.stdout, sys.stderr\n"
 "    sys.stdin, sys.stdout, sys.stderr = io.StringIO(), out, out\n"
 "    linecache.cache[name] = (len(source), None, source.splitlines(True), name)\n"
@@ -180,6 +184,10 @@ static const char *runnerSource =
 "    finally:\n"
 "        sys.stdin, sys.stdout, sys.stderr = saved\n"
 "        linecache.cache.pop(name, None)\n"
+"        if path and before is None:\n"
+"            namespace.pop('__file__', None)\n"
+"        elif path:\n"
+"            namespace['__file__'] = before\n"
 "    return out.getvalue().encode('utf-8', 'backslashreplace')\n";
 
 // run() above. Python stays until the program ends, and so does this.
@@ -220,7 +228,7 @@ static QString pythonError( ) {
 	return text;
 }
 
-QString DLFLScriptEditor::run( const QByteArray &source, const QString &name ) {
+QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bool file ) {
 	if( !runner || !mHaveModule )
 		return tr( "Python is not running" );
 
@@ -237,8 +245,8 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name ) {
 	PyObject *main = PyImport_AddModule( "__main__" ); // borrowed
 	PyObject *globals = main ? PyModule_GetDict( main ) : NULL; // borrowed
 	const QByteArray utf8Name = name.toUtf8();
-	PyObject *result = globals ? PyObject_CallFunction( runner, "s#sO", source.constData(), Py_ssize_t( source.size() ),
-		utf8Name.constData(), globals ) : NULL;
+	PyObject *result = globals ? PyObject_CallFunction( runner, "s#sOs", source.constData(), Py_ssize_t( source.size() ),
+		utf8Name.constData(), globals, file ? utf8Name.constData() : "" ) : NULL;
 	if( result && PyBytes_Check( result ) )
 		output = QString::fromUtf8( PyBytes_AsString( result ), int( PyBytes_Size( result ) ) );
 	else
@@ -363,7 +371,7 @@ void DLFLScriptEditor::runFile( const QString &fileName ) {
 		return;
 	}
 	const QByteArray source = file.readAll( );
-	showRun( title, run( source, fileName ) );
+	showRun( title, run( source, fileName, true ) );
 }
 
 void DLFLScriptEditor::execFile( ) {
