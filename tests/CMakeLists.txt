@@ -23,10 +23,13 @@ if(TOPMOD_GUI)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%
   add_test(NAME gui.scaled COMMAND gui_tests)
-  # Qt and the graphics driver keep memory until the end; that isn't our leak
-  set_tests_properties(gui PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+  # Qt and the graphics driver keep memory until the end; that isn't our leak.
+  # Without a console, Qt on Windows sends the test results to the debugger
+  # only, and CTest would show nothing when a test fails.
+  set_tests_properties(gui PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1")
   set_tests_properties(gui.scaled PROPERTIES
-    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_SCALE_FACTOR=1.5")
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;QT_SCALE_FACTOR=1.5")
   set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
   if(WIN32)
     # The Qt DLLs are next to TopMod.exe, and Qt6Test.dll is in the Qt folder
