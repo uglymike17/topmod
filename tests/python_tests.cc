@@ -709,6 +709,7 @@ private slots:
     QTest::newRow("fractal") << WindowTool([](Window *w) { Window::fractal_offset = 0.5; w->subdivideFractal(); }) << "";
     QTest::newRow("stellate") << WindowTool([](Window *w) { w->subStellate1(); }) << "";
     QTest::newRow("double-stellate") << WindowTool([](Window *w) { Window::substellate_height = 0.2; Window::substellate_curve = 0.1; w->subStellate2(); }) << "";
+    QTest::newRow("dome") << WindowTool([](Window *w) { Window::domeLength_factor = 0.5; Window::domeScale_factor = 0.8; w->subdivideDome(); }) << "";
     QTest::newRow("doo-sabin-bc") << WindowTool([](Window *w) { w->subdivideDooSabinBC(); }) << "";
     QTest::newRow("doo-sabin-bc unchecked") << WindowTool([](Window *w) { Window::doo_sabin_check = false; w->subdivideDooSabinBC(); }) << "";
     QTest::newRow("doo-sabin-bc-new") << WindowTool([](Window *w) { Window::dooSabinBCnewScale_factor = 0.8; Window::dooSabinBCnewLength_factor = 0.6; w->subdivideDooSabinBCNew(); }) << "";

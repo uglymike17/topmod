@@ -1345,8 +1345,8 @@ void MainWindow::subdivideDome(void)                          // Bei & Cansin
 	MainWindow::clearSelected();
 
 	QString cmd = QString("subdivide(\"dome\",");
-	cmd += QString().setNum(MainWindow::substellate_height) + QString(",");
-	cmd += QString().setNum(MainWindow::substellate_curve) + QString(")");
+	cmd += QString().setNum(MainWindow::domeLength_factor) + QString(",");
+	cmd += QString().setNum(MainWindow::domeScale_factor) + QString(")");
 	emit echoCommand( cmd );
 }
 
