@@ -52,17 +52,17 @@ struct compare {
   
 typedef	std::map<DLFLFaceVertexPtr, TMPatchPtr, compare> TMPatchMap;
 
-static void setPatchPtr( TMPatchMap &map, TMPatchPtr p, DLFLFaceVertexPtr fvp ) {
+inline void setPatchPtr( TMPatchMap &map, TMPatchPtr p, DLFLFaceVertexPtr fvp ) {
   map[fvp] = p;
 };
 
-static TMPatchPtr getPatchPtr( TMPatchMap &map, DLFLFaceVertexPtr fvp )  {
+inline TMPatchPtr getPatchPtr( TMPatchMap &map, DLFLFaceVertexPtr fvp )  {
   std::map<DLFLFaceVertexPtr, TMPatchPtr, compare>::iterator it;
   it = map.find(fvp);
   return it != map.end() ? (*it).second : NULL;
 };
 
-static bool destroyPatchMap( TMPatchMap &map ) { 
+inline bool destroyPatchMap( TMPatchMap &map ) { 
  map.clear(); 
  return map.empty();
 };
@@ -156,7 +156,7 @@ public :
     if ( size != patchsize ) {
 			patchsize = size;
 			ctrlpts.resize(patchsize); ctrlptnormals.resize(patchsize); ctrlptcolors.resize(patchsize);
-			for (int i=0; i < ctrlpts.size(); ++i) {
+			for (size_t i=0; i < ctrlpts.size(); ++i) {
 					ctrlpts[i].resize(patchsize);
 					ctrlptnormals[i].resize(patchsize);
 					ctrlptcolors[i].resize(patchsize);

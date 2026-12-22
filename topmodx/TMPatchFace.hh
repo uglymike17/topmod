@@ -133,7 +133,7 @@ public :
      
   /* stuart - bezier export */ 
   int print( ostream &stream ) {
-    for( int i = 0; i < patcharray.size(); i++ ) {
+    for( size_t i = 0; i < patcharray.size(); i++ ) {
       patcharray[i].printControlPoints( stream );
       stream << std::endl;
     }

@@ -3983,7 +3983,6 @@ void MainWindow::setMode(Mode m) {
 		// set
 	break;
 	case NormalMode:
-		setSelectionMask(MainWindow::MaskNone);
 	default :
 		// Nothing to be done for other modes except clearing selection lists
 		setSelectionMask(MainWindow::MaskNone);									

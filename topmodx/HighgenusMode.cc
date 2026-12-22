@@ -457,7 +457,7 @@ void HighgenusMode::setupAddHandleSI(){
 	connect(addHandleSIWeight1SpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent), SLOT(changeWeight1(double)));
 	//symmetric weights checkbox
 	addHandleSISymmetricWeightsCheckBox = new QCheckBox(tr("Symmetric Weights"),this);
-	addHandleSISymmetricWeightsCheckBox->setChecked(Qt::Checked);
+	addHandleSISymmetricWeightsCheckBox->setChecked(true);
 	connectCheckState(addHandleSISymmetricWeightsCheckBox, this, &HighgenusMode::toggleSymmetricWeightsFlag);
 	mAddHandleSILayout->addWidget(addHandleSISymmetricWeightsCheckBox,3,0,1,2);
 	//weight 2 - must be disabled when the checkbox is unchecked...
@@ -515,7 +515,7 @@ void HighgenusMode::setupRindModelingScaling(){
 	connect(rindModelingScalingSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent), SLOT(changeCrustScaleFactor(double)));
 	//symmetric weights checkbox
 	rindModelingScalingCleanupCheckBox = new QCheckBox(tr("Cleanup when peeling"),this);
-	rindModelingScalingCleanupCheckBox->setChecked(Qt::Unchecked);
+	rindModelingScalingCleanupCheckBox->setChecked(false);
 	connectCheckState(rindModelingScalingCleanupCheckBox, this, &HighgenusMode::toggleCrustCleanupFlag);
 	mRindModelingScalingLayout->addWidget(rindModelingScalingCleanupCheckBox,1,0,1,2);
 	//create crust button
@@ -542,7 +542,7 @@ void HighgenusMode::setupRindModelingThickness(){
 	connect(rindModelingThicknessSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent), SLOT(changeCrustThickness(double)));
 	//symmetric weights checkbox
 	rindModelingThicknessCleanupCheckBox = new QCheckBox(tr("Cleanup when peeling"),this);
-	rindModelingThicknessCleanupCheckBox->setChecked(Qt::Unchecked);
+	rindModelingThicknessCleanupCheckBox->setChecked(false);
 	connectCheckState(rindModelingThicknessCleanupCheckBox, this, &HighgenusMode::toggleCrustCleanupFlag);
 	mRindModelingThicknessLayout->addWidget(rindModelingThicknessCleanupCheckBox, 1,0,1,2);
 	//create crust button
@@ -570,7 +570,7 @@ void HighgenusMode::setupWireframeModeling(){
 	
 	//split 2 valence checkbox
 	wireframeSplitCheckBox = new QCheckBox(tr("Split Valence-2 Vertices"),this);
-	wireframeSplitCheckBox->setChecked(Qt::Checked);
+	wireframeSplitCheckBox->setChecked(true);
 	connectCheckState(wireframeSplitCheckBox, this, &HighgenusMode::toggleWireframeSplit);
 	mWireframeModelingLayout->addWidget(wireframeSplitCheckBox,1,0,1,2);
 	
@@ -601,7 +601,7 @@ void HighgenusMode::setupWireframeModeling2(){
 	
 	//split 2 valence checkbox
 	wireframe2SplitCheckBox = new QCheckBox(tr("Split Valence-2 Vertices"),this);
-	wireframe2SplitCheckBox->setChecked(Qt::Checked);
+	wireframe2SplitCheckBox->setChecked(true);
 	connectCheckState(wireframe2SplitCheckBox, this, &HighgenusMode::toggleWireframeSplit);
 	mWireframeModeling2Layout->addWidget(wireframe2SplitCheckBox,2,0,1,2);
 	

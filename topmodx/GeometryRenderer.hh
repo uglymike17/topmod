@@ -89,11 +89,11 @@ private :
   //DLFLObjectPtr mObj;
 
   static GeometryRenderer *mInstance;
-  GeometryRenderer( ) : useMaterial(false), useColorable(false), useLighting(false), 
-				       useNormal(false), useTexture(false), antialiasing(false),
-							useOutline(false), drawFaceCentroids(false), drawVertices(false),
-							drawSilhouette(false),drawWireframe(true),
-				       drawFaceNormals(false), isReversed(false) {
+  GeometryRenderer( ) : useMaterial(false), useLighting(false), useColorable(false),
+				       useNormal(false), useTexture(false),
+							useOutline(false), drawWireframe(true), drawSilhouette(false),
+							drawVertices(false), drawFaceCentroids(false),
+				       drawFaceNormals(false), isReversed(false), antialiasing(false) {
     renderColor = new GLdouble[4];
   };
 };

@@ -491,7 +491,7 @@ public :
 		bool found = false;
 		if ( vp )
 		{
-			for (int i=0; i < sel_lptr_array.size(); ++i)
+			for (size_t i=0; i < sel_lptr_array.size(); ++i)
 				if ( sel_lptr_array[i] == vp )
 			{
 				found = true; break;
@@ -558,7 +558,7 @@ public :
 	{
 		if ( vp && index >= 0 )
 		{
-			if ( index < sel_lptr_array.size() ) sel_lptr_array[index] = vp;
+			if ( (uint) index < sel_lptr_array.size() ) sel_lptr_array[index] = vp;
 			else sel_lptr_array.push_back(vp);
 		}
 	}
@@ -643,7 +643,7 @@ public :
 
 	static DLFLLocatorPtr getSelectedLocator(int index) // brianb
 	{
-		if ( index < sel_lptr_array.size() ) return sel_lptr_array[index];
+		if ( (uint) index < sel_lptr_array.size() ) return sel_lptr_array[index];
 		return NULL;
 	}
 
@@ -844,9 +844,9 @@ DLFLVertexPtr selectVertex(int mx, int my, int w=30, int h=30);
 DLFLVertexPtrArray selectVertices(int mx, int my, int w=30, int h=30);
 DLFLEdgePtr selectEdge(int mx, int my, int w=10, int h=10);
 DLFLEdgePtrArray selectEdges(int mx, int my, int w=10, int h=10);
-DLFLFacePtr selectFace(int mx, int my, int w=2.5, int h=2.5);
-DLFLFacePtrArray selectFaces(int mx, int my, int w=2.5, int h=2.5);
-DLFLFacePtr deselectFaces(int mx, int my, int w=2.5, int h=2.5);
+DLFLFacePtr selectFace(int mx, int my, int w=2, int h=2);
+DLFLFacePtrArray selectFaces(int mx, int my, int w=2, int h=2);
+DLFLFacePtr deselectFaces(int mx, int my, int w=2, int h=2);
 // DLFLFacePtrArray selectFaces(int mx, int my);
 // DLFLFacePtrArray deselectFaces(int mx, int my);
 DLFLFaceVertexPtr selectFaceVertex(DLFLFacePtr fp, int mx, int my, int w=40, int h=40);

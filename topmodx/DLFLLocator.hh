@@ -117,8 +117,8 @@ class DLFLLocator
 
         // Copy constructor
      DLFLLocator(const DLFLLocator& dl)
-       : vtx(dl.vtx), coords(dl.coords), flags(dl.flags), uID(dl.uID), selectedAxis(dl.selectedAxis),
-         renderSelection(dl.renderSelection)
+       : coords(dl.coords), flags(dl.flags), vtx(dl.vtx), selectedAxis(dl.selectedAxis),
+         renderSelection(dl.renderSelection), uID(dl.uID)
        { }
 
         // Destructor

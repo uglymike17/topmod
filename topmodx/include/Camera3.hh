@@ -114,10 +114,10 @@ class OrthoCamera : public Camera
 
 public:
 	
-	OrthoCamera():zoom(5), Camera(){};
+	OrthoCamera():Camera(),zoom(5){};
 	OrthoCamera(unsigned char axis);
-	OrthoCamera(Vector3d eye, Vector3d center, Vector3d up):zoom(5),Camera(eye,center,up){};
-	OrthoCamera(Vector3d eye, Vector3d center, Vector3d up, float z):zoom(z),Camera(eye,center,up){};
+	OrthoCamera(Vector3d eye, Vector3d center, Vector3d up):Camera(eye,center,up),zoom(5){};
+	OrthoCamera(Vector3d eye, Vector3d center, Vector3d up, float z):Camera(eye,center,up),zoom(z){};
 	~OrthoCamera(){};
 
 	void SetZoom(float z){zoom=z;};
@@ -139,9 +139,9 @@ class PerspCamera : public Camera
 {
 
 public:
-	PerspCamera():FOV(60),nearplane(0.1),farplane(500),Camera(){};
-	PerspCamera(Vector3d eye, Vector3d center, Vector3d up):FOV(60),nearplane(0.1),farplane(500),Camera(eye,center,up){};
-	PerspCamera(Vector3d eye, Vector3d center, Vector3d up, float fov, float n, float f):FOV(fov),nearplane(n),farplane(f),Camera(eye,center,up){};
+	PerspCamera():Camera(),FOV(60),nearplane(0.1),farplane(500){};
+	PerspCamera(Vector3d eye, Vector3d center, Vector3d up):Camera(eye,center,up),FOV(60),nearplane(0.1),farplane(500){};
+	PerspCamera(Vector3d eye, Vector3d center, Vector3d up, float fov, float n, float f):Camera(eye,center,up),FOV(fov),nearplane(n),farplane(f){};
 	~PerspCamera(){};
 	
 	virtual void DrawGrid(int size=10, int spacing=1);
