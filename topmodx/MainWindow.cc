@@ -1866,9 +1866,8 @@ bool MainWindow::maybeSave() {
 		int ret = QMessageBox::warning(this, tr("TopMod"),
 																	 tr("The document has been modified.\n"
 																			"Do you want to save your changes?"),
-																	 QMessageBox::Yes | QMessageBox::Default,
-																	 QMessageBox::No,
-																	 QMessageBox::Cancel | QMessageBox::Escape);
+																	 QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
+																	 QMessageBox::Yes);
 		if (ret == QMessageBox::Yes)
 			return this->saveFile();
 		else if (ret == QMessageBox::Cancel)

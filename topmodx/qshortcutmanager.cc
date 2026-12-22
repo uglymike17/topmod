@@ -138,7 +138,7 @@ void QShortcutManager::apply(const QString& s, const QString& t)
 	QString name = l.takeAt(l.count() - 1);
 	QString context = l.join("/");
 	
-	if ( s.count() )
+	if ( s.size() )
 	{
 		if ( m_shortcuts.contains(s) )
 		{
@@ -313,7 +313,7 @@ void QShortcutManager::registerAction(QAction *a, const QString& cxt, const QStr
 	if ( sh.isEmpty() && !m_shortcuts.contains(def) )
 		sh = def;
 	
-	if ( sh.count() )
+	if ( sh.size() )
 	{
 		e.setAttribute("shortcut", sh);
 		m_shortcuts[sh] = cxt + "/" + a->text();

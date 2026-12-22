@@ -248,8 +248,6 @@ static QStringList modToString(Qt::KeyboardModifiers k)
 		l << QShortcut::tr("Alt");
 	if ( k & Qt::MetaModifier )
 		l << QShortcut::tr("Meta");
-	if ( k & Qt::KeypadModifier )
-		;
 	
 	return l;
 }
@@ -294,6 +292,8 @@ class ShortcutGetter : public QDialog {
 			vbox->addLayout(hbox);
 		}
 		
+		using QDialog::exec;
+
 		QString exec(const QString& s)
 		{
 			bStop = false;
@@ -327,10 +327,10 @@ class ShortcutGetter : public QDialog {
 					key = keyToString(k->key());
 					mods = modToString(k->modifiers());
 					
-					if ( key.count() || mods.count() )
+					if ( key.size() || mods.size() )
 					{
 						
-						if ( key.count() && !lKeys.contains(key) )
+						if ( key.size() && !lKeys.contains(key) )
 							lKeys << key;
 						
 						foreach ( key, mods )
