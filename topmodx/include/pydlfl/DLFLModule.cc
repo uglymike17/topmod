@@ -282,7 +282,7 @@ dlfl_save_obj(PyObject *self, PyObject *args)
   else
     wrote = false;
 
-  return Py_BuildValue( "b", wrote );
+  return PyBool_FromLong( wrote );
 }
 
 /**
@@ -297,9 +297,9 @@ dlfl_insert_edge(PyObject *self, PyObject *args)
   uint faceId2, faceId2b;
   uint vertId2, vertId2b;
   int edgeId = -1;
-	bool check = true;
+	int check = 1;
 
-  if( !PyArg_ParseTuple(args, "(ii)(ii)|b", &faceId1, &vertId1, &faceId2, &vertId2, &check) )
+  if( !PyArg_ParseTuple(args, "(ii)(ii)|p", &faceId1, &vertId1, &faceId2, &vertId2, &check) )
     return NULL;
 
   if( currObj ) {
@@ -419,8 +419,8 @@ static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
 	PyObject *list, *tuple, *coord;
-	bool bothNew = false;
-	if( !PyArg_ParseTuple(args, "O!|b", &PyList_Type, &list, &bothNew) )
+	int bothNew = 0;
+	if( !PyArg_ParseTuple(args, "O!|p", &PyList_Type, &list, &bothNew) )
 		return NULL;
 	Py_ssize_t size = PyList_Size(list);
 	if( size < 0 )
@@ -464,10 +464,10 @@ dlfl_faces(PyObject *self, PyObject *args)
     return Py_None;
   }
 
-  bool selected = false;
+  int selected = 0;
   if( usingGUI ) {
-    selected = true;
-    if( !PyArg_ParseTuple(args, "|b", &selected ) )
+    selected = 1;
+    if( !PyArg_ParseTuple(args, "|p", &selected ) )
       return NULL;
   }
 
@@ -500,10 +500,10 @@ dlfl_edges(PyObject *self, PyObject *args)
     return Py_None;
   }
 
-  bool selected = false;
+  int selected = 0;
   if( usingGUI ) {
-    selected = true;
-    if( !PyArg_ParseTuple(args, "|b", &selected ) )
+    selected = 1;
+    if( !PyArg_ParseTuple(args, "|p", &selected ) )
       return NULL;
   }
 
@@ -536,10 +536,10 @@ dlfl_verts(PyObject *self, PyObject *args)
     return Py_None;
   }
 
-  bool selected = false;
+  int selected = 0;
   if( usingGUI ) {
-    selected = true;
-    if( !PyArg_ParseTuple(args, "|b", &selected ) )
+    selected = 1;
+    if( !PyArg_ParseTuple(args, "|p", &selected ) )
       return NULL;
   }
 
@@ -572,10 +572,10 @@ dlfl_corners(PyObject *self, PyObject *args)
     return Py_None;
   }
 
-  bool selected = false;
+  int selected = 0;
   if( usingGUI ) {
-    selected = true;
-    if( !PyArg_ParseTuple(args, "|b", &selected ) )
+    selected = 1;
+    if( !PyArg_ParseTuple(args, "|p", &selected ) )
       return NULL;
   }
 
@@ -1059,8 +1059,8 @@ dlfl_extrude(PyObject *self, PyObject *args) {
 
   char* extrudeType;
   Py_ssize_t size; int faceid;
-  double dist = 2.0; int num = 1; double rotTwist = 0.0; double sf = 1.0; bool boolean = false;
-  if( !PyArg_ParseTuple(args, "s#i|diddb", &extrudeType, &size, &faceid, 
+  double dist = 2.0; int num = 1; double rotTwist = 0.0; double sf = 1.0; int boolean = 0;
+  if( !PyArg_ParseTuple(args, "s#i|diddp", &extrudeType, &size, &faceid, 
 			&dist, &num, &rotTwist, &sf, &boolean ) )
     return NULL;
 
@@ -1264,9 +1264,9 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_subdivide_face(PyObject *self, PyObject *args) {
   int fid;
-  bool usequads = true;
+  int usequads = 1;
 
-  if( !PyArg_ParseTuple(args, "i|b", &fid, &usequads) )
+  if( !PyArg_ParseTuple(args, "i|p", &fid, &usequads) )
     return NULL;
 
   if( currObj ) {
@@ -1282,13 +1282,13 @@ static PyObject *dlfl_subdivide_face(PyObject *self, PyObject *args) {
 }
 
 static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) { 
-	bool usequads = true;
+	int usequads = 1;
 
 	DLFL::DLFLFacePtrArray faces;
 
 	PyObject *list, *faceid;
 
-	if( !PyArg_ParseTuple( args, "O!|b", &PyList_Type, &list, &usequads ) )
+	if( !PyArg_ParseTuple( args, "O!|p", &PyList_Type, &list, &usequads ) )
 		return NULL;
 
 	Py_ssize_t size = PyList_Size(list);
@@ -1313,8 +1313,9 @@ static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 static 
 PyObject *dlfl_dual(PyObject *self, PyObject *args) 
 {
-  bool accurate = false;
-  PyArg_ParseTuple(args, "|b", &accurate);
+  int accurate = 0;
+  if( !PyArg_ParseTuple(args, "|p", &accurate) )
+    return NULL;
   if( currObj ) {
     DLFL::createDual( currObj, accurate );
     currObj->clearSelected( );
@@ -1326,9 +1327,9 @@ PyObject *dlfl_dual(PyObject *self, PyObject *args)
 static PyObject *dlfl_connectEdges(PyObject *self, PyObject *args) { 
 	int edgeId1, edgeId2;
 	int faceId1, faceId2;
-	bool loopCheck = false;
+	int loopCheck = 0;
 
-	if( !PyArg_ParseTuple(args, "(ii)(ii)|b", &edgeId1, &faceId1, &edgeId2, &faceId2, &loopCheck ) )
+	if( !PyArg_ParseTuple(args, "(ii)(ii)|p", &edgeId1, &faceId1, &edgeId2, &faceId2, &loopCheck ) )
 		return NULL;
 
 	DLFL::DLFLEdgePtr e1 = currObj->findEdge(edgeId1);
@@ -1435,16 +1436,16 @@ static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 }
 
 static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) { 
-	bool useScaling;
+	int useScaling;
 	double thickScale; // thickness if useScaling is false, else scaleFactor
-	bool uniform = true;
+	int uniform = 1;
 
 	DLFL::DLFLFacePtrArray faces;
 	DLFL::DLFLFacePtrArray::iterator it;
 
 	PyObject *list, *faceid;
 
-	if( !PyArg_ParseTuple( args, "O!bd|d", &PyList_Type, &list, &useScaling, &thickScale, &uniform ) )
+	if( !PyArg_ParseTuple( args, "O!pd|p", &PyList_Type, &list, &useScaling, &thickScale, &uniform ) )
 		return NULL;
 
 	Py_ssize_t size = PyList_Size(list);
@@ -1476,9 +1477,9 @@ static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_wireframe(PyObject *self, PyObject *args) {
 	double thickness = 0.1;
-	bool split = true;
+	int split = 1;
 
-	if( !PyArg_ParseTuple(args, "d|b", &thickness, &split) )
+	if( !PyArg_ParseTuple(args, "d|p", &thickness, &split) )
 		return NULL;
 
 	if( currObj && thickness != 0 )
@@ -1510,8 +1511,8 @@ static PyObject *dlfl_column(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_translate(PyObject *self, PyObject *args) { 
 	double x,y,z;
-	bool relative = true;
-	if( !PyArg_ParseTuple(args, "(ddd)|b", &x, &y, &z, &relative) )
+	int relative = 1;
+	if( !PyArg_ParseTuple(args, "(ddd)|p", &x, &y, &z, &relative) )
 		return NULL;
 	if( currObj ) {
 		Vector3d pos(x,y,z);
@@ -1549,9 +1550,9 @@ static PyObject *dlfl_freezeTrans(PyObject *self, PyObject *args) {
 
 static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 	PyObject *list, *id;
-	bool relative = true;
+	int relative = 1;
 	double x,y,z;
-	if( !PyArg_ParseTuple(args, "O!(ddd)|b", &PyList_Type, &list, &x, &y, &z, &relative) )
+	if( !PyArg_ParseTuple(args, "O!(ddd)|p", &PyList_Type, &list, &x, &y, &z, &relative) )
 		return NULL;
 	Py_ssize_t size = PyList_Size(list);
 	if( size < 0 )

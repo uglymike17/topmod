@@ -85,6 +85,15 @@ private slots:
     const QString out = run("print(len(faces(False)))");
     QVERIFY2(out.contains("6"), qPrintable(out));
   }
+
+  // A true or false value may be anything Python can tell true from false
+  void takesAnyTruthValue() {
+    const QString out = run("dual(None)");
+    QVERIFY2(!out.contains("Error"), qPrintable(out));
+    QCOMPARE(faces(), 8);
+    run("subdivideFace(faces(False)[0], [])"); // one triangle into three
+    QCOMPARE(faces(), 8 - 1 + 3);
+  }
 };
 
 int main(int argc, char **argv) {
