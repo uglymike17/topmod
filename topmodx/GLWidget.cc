@@ -82,7 +82,7 @@ DLFLLocatorPtrArray GLWidget::sel_lptr_array;
 
 GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent ) 
   : 	QOpenGLWidget(parent), /*viewport(w,h,v),*/ object(op), patchObject(NULL), renderer(rp), renderObject(true),
-	mRenderColor(color), mViewportColor(vcolor),/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mUseGPU(false), mAntialiasing(true) { 
+	mRenderColor(color), mViewportColor(vcolor),/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mAntialiasing(true) { 
   mParent = parent;
 
   mShowVertexIDs = false;
@@ -172,11 +172,6 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
 }
 
 GLWidget::~GLWidget(){ 
-#ifdef GPU_OK
-  cgDestroyProgram(cg->vertProgram);
-  cgDestroyProgram(cg->fragProgram);
-  cgDestroyContext(cg->context );
-#endif
 }
 
 void GLWidget::redraw() {
@@ -208,115 +203,9 @@ void GLWidget::initializeGL( ) {
   plight.intensity = 2.0;
 	
   mGlobalAmbient = QColor(0,0,0);
-	
-  //enable gl lighting for use with cg functions
-#ifdef GPU_OK
-  enableGLLights();
-#endif
-
-#ifdef GPU_OK
-  if (mUseGPU)
-    initCg();
-#endif
-	
 }
 
-#ifdef GPU_OK
-void GLWidget::enableGLLights(){
-  // plight.warmcolor.r, plight.warmcolor.g, plight.warmcolor.b 
-	
-  // ENABLE THE LIGHTING
-  // glPushMatrix(); {
-  //     glMatrixMode( GL_MODELVIEW);
-  //     glLoadIdentity();
-  //     GLfloat lmodel_ambient[] = {0.8,0.8,0.8,1.0};
-  //     GLfloat lmodel_diffuse[] = {0.8,0.7,0.5,1.0};
-  //     GLfloat lmodel_specular[] = {0.0,0.0,0.0,1.0};
-  //     GLfloat spotDir[]=	{0.0,-1.0,0.0};
-  // 	GLfloat light_position[] = { plight.position[0], plight.position[1], plight.position[1], 1.0 }; //{ -1.0, 30.0, 5.0, 1.0 };
-  // 
-  //     glLightfv(GL_LIGHT0, GL_SPOT_DIRECTION, spotDir);
-  //     glLightfv(GL_LIGHT0, GL_AMBIENT, lmodel_ambient);
-  //     glLightfv(GL_LIGHT0, GL_DIFFUSE, lmodel_diffuse);
-  //     glLightfv(GL_LIGHT0, GL_SPECULAR, lmodel_specular);
-  //     glLightfv(GL_LIGHT0, GL_POSITION, light_position);
-  //     //GLfloat lmodel_diffuse2[] = {0.4,0.4,0.4,1.0};
-  //     //glLightfv(GL_LIGHT1, GL_DIFFUSE, lmodel_diffuse);
-  //     //glLightfv(GL_LIGHT1, GL_POSITION, light_position2);  
-  //   } glPopMatrix();
-  //   glEnable(GL_LIGHT0);
-  //glEnable(GL_LIGHT1);
- 
-}
-#endif
 
-#ifdef GPU_OK
-
-void GLWidget::initCg( ) {
-  if (mUseGPU){
-    cg = CgData::instance();
-    // Create Context
-    cg->context = cgCreateContext( );
-    checkForCgError("creating context");
-    // Vertex Profile
-    cg->vertProfile = cgGLGetLatestProfile( CG_GL_VERTEX );
-    cgGLSetOptimalOptions( cg->vertProfile );
-    checkForCgError("selecting vertex profile");
-    // Frag Profile
-    cg->fragProfile = cgGLGetLatestProfile( CG_GL_FRAGMENT );
-    cgGLSetOptimalOptions( cg->fragProfile );	
-    checkForCgError("selecting fragment profile");
-    // Vertex Program
-    char *programName = new char[256];
-    sprintf( programName, "%s", "vertShader.cg" );
-    cg->vertProgram = cgCreateProgramFromFile( cg->context, CG_SOURCE, programName, cg->vertProfile, NULL, NULL );
-    checkForCgError("creating vertex program from file");
-    // Fragment Program
-    sprintf( programName, "%s", "fragShader.cg" );
-    cg->fragProgram = cgCreateProgramFromFile( cg->context, CG_SOURCE, programName, cg->fragProfile, NULL, NULL );
-    checkForCgError("creating fragment program from file");
-    delete [] programName;
-    programName = 0;
-
-    // Bind Variables to Cg Parameters
-    cg->camToWorld = cgGetNamedParameter( cg->vertProgram, "camToWorld");
-    cg->camToWorldIT = cgGetNamedParameter( cg->vertProgram, "camToWorldIT");
-    cg->worldToLight = cgGetNamedParameter( cg->vertProgram, "worldToLight");
-    // cg->texture = cgGetNamedParameter( cg->fProgram, "texture");
-    // cg->shadowMap = cgGetNamedParameter( cg->fProgram, "shadowMap" );
-    // cg->renderToTexSize = cgGetNamedParameter( cg->fProgram, "renderToTexSize" );
-    // cg->objectID = cgGetNamedParameter( cg->fProgram, "objectID" );
-    // checkCgError( cg->context, 5 );
-
-    cg->attenDegrees = cgGetNamedParameter( cg->fragProgram, "attenDegrees" );
-    cg->eyePosition = cgGetNamedParameter( cg->vertProgram, "eyePosition" );
-
-    // cg->velocity = cgGetNamedParameter( cg->vertProgram, "velocity" );
-    // cg->objCenter = cgGetNamedParameter( cg->vertProgram, "objCenter" );
-		
-    //from book
-    cg->globalAmbient = cgGetNamedParameter( cg->vertProgram, "globalAmbient" );
-		
-    //lighting
-    cg->lightWarmColor = cgGetNamedParameter( cg->vertProgram, "lightWarmColor" );
-    cg->lightCoolColor = cgGetNamedParameter( cg->vertProgram, "lightCoolColor" );
-    cg->lightIntensity = cgGetNamedParameter( cg->vertProgram, "lightIntensity" );
-    cg->lightPosition  = cgGetNamedParameter( cg->vertProgram, "lightPosition" );
-    //object material
-    cg->Kd = cgGetNamedParameter( cg->vertProgram, "Kd" );
-    cg->Ka = cgGetNamedParameter( cg->vertProgram, "Ka" );
-    cg->Ks = cgGetNamedParameter( cg->vertProgram, "Ks" );
-    cg->basecolor = cgGetNamedParameter( cg->vertProgram, "basecolor" );
-    cg->shininess = cgGetNamedParameter( cg->vertProgram, "shininess" );
-
-    cgGLLoadProgram( cg->vertProgram );
-    checkForCgError("loading vertex program");
-    cgGLLoadProgram( cg->fragProgram );
-    checkForCgError("loading fragment program");
-  }
-}
-
-#endif // GPU_OK
 
 // Draws with fixed-function OpenGL, which only works while no shader is in use.
 // QPainter uses shaders, so the two are kept apart: first the scene, then the
@@ -382,58 +271,11 @@ void GLWidget::paintGL(){
   glDepthRange(0,1);
 	
   if ( renderer ) {
-#ifdef GPU_OK
-    if (mUseGPU){
-      cgGLBindProgram( cg->vertProgram );
-      checkForCgError("binding vertex program");
-      cgGLBindProgram( cg->fragProgram );
-      checkForCgError("binding fragment program");
-	
-      cgGLEnableProfile( cg->vertProfile );
-      checkForCgError("enabling vertex profile");
-      cgGLEnableProfile( cg->fragProfile );
-      checkForCgError("enabling fragment profile");
-	
-      //set cg parameters here
-		
-      //global ambient light
-      cgGLSetParameter3f(cg->globalAmbient, mGlobalAmbient.redF(), mGlobalAmbient.greenF(), mGlobalAmbient.blueF() );
-      //send lighing info
-      cgGLSetParameter3f(cg->lightWarmColor, plight.warmcolor.r, plight.warmcolor.g, plight.warmcolor.b );
-      cgGLSetParameter3f(cg->lightCoolColor, plight.coolcolor.r, plight.coolcolor.g, plight.coolcolor.b );
-      cgGLSetParameter1f(cg->lightIntensity, plight.intensity);
-      cgGLSetParameter3f(cg->lightPosition, plight.position[0], plight.position[1], plight.position[2] );
-      //object material
-      cgSetParameter3f(cg->basecolor, 0.0, 0.0, 0.0);		
-      cgSetParameter3f(cg->Ka, mRenderColor.redF(), mRenderColor.greenF(), mRenderColor.blueF());
-      cgSetParameter3f(cg->Kd, 0.0, 0.0, 0.0);
-      cgSetParameter3f(cg->Ks, 1.0, 1.0, 1.0);
-      cgSetParameter1f(cg->shininess, 50);
-			  
-      // lookThruLight( );
-      // glViewport(0,0,texRenderSize,texRenderSize);
-      //     glMatrixMode(GL_PROJECTION);
-      //     glLoadIdentity();
-      //     // gluPerspective( spotAtten*2, 1, NEAR, FAR );
-      //     //glOrtho( -50, 50, -50, 50, NEAR, FAR );
-      //     glMatrixMode( GL_MODELVIEW);
-      //     glLoadIdentity();
-      //     gluLookAt(light_position[0],light_position[1],light_position[2],0.0f,0.0f,0.0f,0,0,1);
-      //glTranslatef(-light_position[0],-light_position[2],-light_position[1]);
-      //glRotatef(90,1,0,0);	
-    }
-#endif // GPU_OK
     if (renderObject){
       if(patchObject) 
 	renderer->render(patchObject);
       renderer->render(object);
     }
-#ifdef GPU_OK
-    if (mUseGPU){
-      cgGLDisableProfile( cg->vertProfile );
-      cgGLDisableProfile( cg->fragProfile );
-    }
-#endif // GPU_OK
   }
   // Adjust the depthrange so selected items are shown clearly
   glDepthRange(0,1-0.0005-0.0005);
@@ -1344,12 +1186,12 @@ void erase_dlp(DLFLLocatorPtr lp)  { delete lp; } // brianb
 void GLWidget::recomputeNormals(void)     // Recompute normals and lighting
 {
   object->computeNormals();
-  computeLighting( object, patchObject, &plight, mUseGPU);
+  computeLighting( object, patchObject, &plight);
 }
 
 void GLWidget::recomputeLighting(void)                // Recompute lighting
 {
-  computeLighting( object, patchObject, &plight, mUseGPU);
+  computeLighting( object, patchObject, &plight);
 }
 
 void GLWidget::recomputePatches(void) // Recompute the patches for patch rendering

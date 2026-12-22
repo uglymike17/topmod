@@ -676,9 +676,6 @@ private:
 	QAction *showGridAct;
 	QAction *showHUDAct;
 	QAction *showCoordinateAxesAct;
-	#ifdef GPU_OK
-	QAction *mUseGPUAct;
-	#endif
 	QAction *mAntialiasingAct;
 
 	QAction *mShowFaceCentroidsAct;

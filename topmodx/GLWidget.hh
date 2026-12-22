@@ -58,11 +58,7 @@
 #include <AmbientLight.hh>
 
 #include "Camera3.hh"
-#include "CgData.hh"
 
-#ifdef GPU_OK
-using namespace Cg;
-#endif // GPU_OK
 
 using namespace DLFL;
 
@@ -141,15 +137,6 @@ public :
 		this->repaint();
 	}
 
-	#ifdef GPU_OK
-	void toggleGPU(){
-		if (renderer)
-			renderer->toggleGPU();
-		mUseGPU = !mUseGPU;
-		recomputeLighting();
-		repaint();
-	}
-	#endif
 
 	void toggleAntialiasing(){
 		// std::cout<< mAntialiasing << "\n";
@@ -363,11 +350,6 @@ public :
 
 	void setupViewport(int width, int height);
 
-	#ifdef GPU_OK
-		void enableGLLights(); //gl lighting for use in cg shaders
-	  CgData *cg;
-	  void initCg( );
-	#endif // GPU_OK
 
 	// void showEvent(QShowEvent *event);
 
@@ -384,7 +366,6 @@ public :
 	bool mShowHUD;
 	bool mShowBrush;
 	bool mShowSelectionWindow;
-	bool mUseGPU;
 	bool mAntialiasing;
 	int mBrushStartX;
 	

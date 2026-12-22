@@ -30,12 +30,8 @@
 #define _GEOMETRY_RENDERER_H_
 
 #include <DLFLObject.hh>
-#include "CgData.hh"
 
 
-#ifdef GPU_OK
-using namespace Cg;
-#endif // GPU_OK
 
 using namespace DLFL;
 
@@ -80,7 +76,6 @@ public :
   bool drawFaceCentroids;
   bool drawFaceNormals;
   bool isReversed;
-  bool useGPU;
 	bool antialiasing;
 
   bool drawPatchWireframe;
@@ -94,11 +89,11 @@ private :
   //DLFLObjectPtr mObj;
 
   static GeometryRenderer *mInstance;
-  GeometryRenderer( bool gpu = false) : useMaterial(false), useColorable(false), useLighting(false), 
+  GeometryRenderer( ) : useMaterial(false), useColorable(false), useLighting(false), 
 				       useNormal(false), useTexture(false), antialiasing(false),
 							useOutline(false), drawFaceCentroids(false), drawVertices(false),
 							drawSilhouette(false),drawWireframe(true),
-				       drawFaceNormals(false), isReversed(false), useGPU(gpu) {
+				       drawFaceNormals(false), isReversed(false) {
     renderColor = new GLdouble[4];
   };
 };

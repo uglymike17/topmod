@@ -33,7 +33,7 @@
 
 #include "DLFLLighting.hh"
 
-void computeLighting( DLFLFacePtr fp, LightPtr lightptr, bool usegpu ) {
+void computeLighting( DLFLFacePtr fp, LightPtr lightptr ) {
   if ( fp->front() ) {
     double Ka = fp->material()->Ka;
     double Kd = fp->material()->Kd;
@@ -47,18 +47,8 @@ void computeLighting( DLFLFacePtr fp, LightPtr lightptr, bool usegpu ) {
     normal = current->getNormal();
     pos = current->getVertexCoords();
 		
-		#ifdef GPU_OK
-		if (usegpu){
-			fvcolor = RGBColor(0,0,0);
-		}
-		else {
-    	fvcolor = lightptr->illuminate(pos,normal)*Kd;
-	    fvcolor += (1.0-Kd)*basecolor;
-		}
-		#else
   	fvcolor = lightptr->illuminate(pos,normal)*Kd;
     fvcolor += (1.0-Kd)*basecolor;		
-		#endif
     current->color = fvcolor;
 
     current = current->next();
@@ -66,19 +56,8 @@ void computeLighting( DLFLFacePtr fp, LightPtr lightptr, bool usegpu ) {
       normal = current->getNormal();
       pos = current->getVertexCoords();
 
-      #ifdef GPU_OK
-			if (usegpu){
-				// cgSetParameter3f(CgData::instance()->Kd, basecolor.r, basecolor.g, basecolor.b);
-				fvcolor = RGBColor(0,0,0);
-			}
-			else {
-	    	fvcolor = lightptr->illuminate(pos,normal)*Kd;
-		    fvcolor += (1.0-Kd)*basecolor;
-			}
-			#else
     	fvcolor = lightptr->illuminate(pos,normal)*Kd;
 	    fvcolor += (1.0-Kd)*basecolor;
-			#endif
     	current->color = fvcolor;
 
 			// current->color = RGBColor(((double)rand() / ((double)(RAND_MAX)+(double)(1)) ),
@@ -90,8 +69,7 @@ void computeLighting( DLFLFacePtr fp, LightPtr lightptr, bool usegpu ) {
   }
 }
 
-void computeLighting(DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr, bool usegpu) {
-		// std::cout<< "usegpu = " << usegpu << "\n";
+void computeLighting(DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr) {
 	// int patchsize = (po)?po->list().size():0;
 	// 
 	// QProgressDialog *progress = new QProgressDialog("Computing Lighting...", "Cancel", 0, obj->num_faces() + patchsize);
@@ -107,7 +85,7 @@ void computeLighting(DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr, 
 		// QApplication::processEvents();
 		
     faceptr = (*first);
-    computeLighting(faceptr,lightptr, usegpu);
+    computeLighting(faceptr,lightptr);
     ++first;
   }
   if( po ) {

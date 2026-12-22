@@ -674,15 +674,6 @@ void MainWindow::createActions() {
 	connect(showHUDAct, SIGNAL(triggered()), this->getActive(), SLOT(toggleHUD()));
 	mActionListWidget->addAction(showHUDAct);
 
-	#ifdef GPU_OK
-	mUseGPUAct = new QAction(tr("&Use GPU Shading"), this);
-	mUseGPUAct->setCheckable(true);
-	mUseGPUAct->setChecked(true);	
-	sm->registerAction(mUseGPUAct, "Display Menu", "L");
-	mUseGPUAct->setStatusTip(tr("Use GPU Shading"));
-	connect(mUseGPUAct, SIGNAL(triggered()), this->getActive(), SLOT(toggleGPU()));
-	mActionListWidget->addAction(mUseGPUAct);
-	#endif
 	
 	mAntialiasingAct = new QAction(tr("Toggle &Antialiasing"), this);
 	mAntialiasingAct->setCheckable(true);
@@ -1399,9 +1390,6 @@ void MainWindow::createMenus(){
 	mDisplayMenu->addAction(showCoordinateAxesAct);
 	// mDisplayMenu->addAction(showGridAct); //removed for now 
 	mDisplayMenu->addAction(showHUDAct);
-	#ifdef GPU_OK
-	mDisplayMenu->addAction(mUseGPUAct);
-	#endif
 	mDisplayMenu->addAction(mAntialiasingAct);
 	mDisplayMenu->addAction(objectOrientationAct);
 	mDisplayMenu->addAction(mShowNormalsAct);
@@ -5125,10 +5113,6 @@ void MainWindow::retranslateUi() {
 	mShowFaceCentroidsAct->setText(tr("Show &Face Centroids"));
 	showHUDAct->setText(tr("Show &Heads Up Display"));
 	showHUDAct->setStatusTip(tr("Show the Heads Up Display"));
-	#ifdef GPU_OK
-	mUseGPUAct->setText(tr("&Use GPU Shading"));
-	mUseGPUAct->setStatusTip(tr("Use GPU Shading"));
-	#endif
 	mAntialiasingAct->setText(tr("Toggle &Antialiasing"));
 	mAntialiasingAct->setStatusTip(tr("Toggle Antialiasing"));
 
