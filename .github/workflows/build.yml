@@ -22,8 +22,13 @@ jobs:
         with:
           version: 6.8.3
           cache: true
+      # For the script editor: a Python from python.org, which has no debug
+      # library. The Debug build must do without it.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       # Compiler warnings fail the build here only, not on your own machine.
-      - run: cmake --preset msvc -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - run: cmake --preset msvc -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPython3_ROOT_DIR=$env:pythonLocation"
       - run: cmake --build --preset msvc-${{ matrix.config }} --parallel
       # This machine has no graphics card, so the tests use the software OpenGL
       # that comes with Qt. The program itself doesn't need this step.
@@ -31,19 +36,23 @@ jobs:
       - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
 
   linux:
-    name: Linux (GCC, ${{ matrix.preset }})
+    name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        preset: [linux, linux-check]
+        include:
+          - { preset: linux, python: "ON" }
+          - { preset: linux-check, python: "ON" }
+          # Without the script editor, and without Python installed
+          - { preset: linux, python: "OFF" }
     steps:
       - uses: actions/checkout@v5
       - run: >
           sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
           qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
-          xvfb libgl1-mesa-dri
+          xvfb libgl1-mesa-dri ${{ matrix.python == 'ON' && 'python3-dev' || '' }}
       # Compiler warnings fail the build here only, not on your own machine.
-      - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_PYTHON=${{ matrix.python }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
