@@ -1,6 +1,10 @@
 // The script editor and the dlfl module, run in the window as a user would:
 // type a script, press Ctrl+Return, and look at the history and the model.
 
+// Python comes first
+#include "PythonInclude.hh"
+#include "DLFLModule.hh"
+
 #include <QtTest>
 #include <QtWidgets>
 #include <QSurfaceFormat>
@@ -36,6 +40,47 @@ class PythonTests : public QObject {
     QCoreApplication::processEvents();
     const QString after = history->toPlainText();
     return after.startsWith(before) ? after.mid(before.size()) : after;
+  }
+
+  // Runs a command in the script editor and returns the dlfl.error it
+  // raises, or whatever else it shows: the lines of the history that start
+  // with "# ", without the command itself
+  QString errorOf(const QString& command) {
+    QString code = "try:\n  " + command + "\nexcept error as e:\n  print('dlfl.error:', e)\n";
+    code.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
+    QStringList shown;
+    for ( const QString& line : run("exec(\"" + code + "\")").split('\n') )
+      if ( line.startsWith("# ") ) shown << line.mid(2);
+    return shown.join('\n');
+  }
+
+  // Runs Python without the script editor, as without the window, and
+  // returns the error, or an empty text
+  static QString errorOutsideTheWindow(const char *code) {
+    PyDLFL::useGUI(false);
+    DLFL::DLFLObject *window = PyDLFL::object();
+    PyDLFL::setObject(nullptr);
+    PyObject *globals = PyDict_New();
+    PyDict_SetItemString(globals, "__builtins__", PyEval_GetBuiltins());
+    PyObject *dlfl = PyImport_ImportModule("dlfl");
+    PyDict_SetItemString(globals, "dlfl", dlfl);
+    Py_XDECREF(dlfl);
+    PyObject *result = PyRun_String(code, Py_file_input, globals, globals);
+    QString error;
+    if ( !result ) {
+      PyObject *type, *value, *trace;
+      PyErr_Fetch(&type, &value, &trace);
+      PyObject *name = PyObject_GetAttrString(type, "__name__");
+      PyObject *text = PyObject_Str(value);
+      error = QString::fromUtf8(PyUnicode_AsUTF8(name)) + ": " + QString::fromUtf8(PyUnicode_AsUTF8(text));
+      Py_XDECREF(name); Py_XDECREF(text);
+      Py_XDECREF(type); Py_XDECREF(value); Py_XDECREF(trace);
+    }
+    Py_XDECREF(result);
+    Py_DECREF(globals);
+    PyDLFL::setObject(window);
+    PyDLFL::useGUI(true);
+    return error;
   }
 
   int faces() { return int(window->mesh().num_faces()); }
@@ -93,6 +138,86 @@ private slots:
     QCOMPARE(faces(), 8);
     run("subdivideFace(faces(False)[0], [])"); // one triangle into three
     QCOMPARE(faces(), 8 - 1 + 3);
+  }
+
+  // A wrong ID or name raises dlfl.error, and the model stays as it was
+  void saysWhatIsWrong_data() {
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<QString>("error");
+    const QString f = "faces(False)[0]", e = "edges(False)[0]", v = "verts(False)[0]";
+    const QString c = "corners(False)[0]", d = "corners(False)[-1]";
+    QTest::newRow("deleteEdge") << "deleteEdge(999999)" << "There is no edge 999999";
+    QTest::newRow("collapseEdge") << "collapseEdge(-1)" << "There is no edge -1";
+    QTest::newRow("subdivideEdge") << "subdivideEdge(999999)" << "There is no edge 999999";
+    QTest::newRow("subdivideEdge into 1") << "subdivideEdge(1, " + e + ")" << "An edge can't be divided into 1 pieces";
+    QTest::newRow("insertEdge") << "insertEdge((999999, 0), " + c + ")" << "There is no face 999999";
+    QTest::newRow("insertEdge vertex") << "insertEdge((" + f + ", 999999), " + c + ")" << "has no corner at vertex 999999";
+    QTest::newRow("removeVertex") << "removeVertex(999999)" << "There is no vertex 999999";
+    QTest::newRow("removeVertex with edges") << "removeVertex(" + v + ")" << "has edges: only a vertex on its own can be removed";
+    QTest::newRow("createFace") << "createFace([(0,0,0), (1,0,0)])" << "A face needs at least 3 points";
+    QTest::newRow("walk") << "walk(999999)" << "There is no face 999999";
+    QTest::newRow("cornerWalk") << "cornerWalk(999999)" << "There is no face 999999";
+    QTest::newRow("next") << "next((999999, 0))" << "There is no face 999999";
+    QTest::newRow("prev") << "prev((" + f + ", 999999))" << "has no corner at vertex 999999";
+    QTest::newRow("getCorner") << "getCorner(999999, " + f + ")" << "There is no edge 999999";
+    QTest::newRow("getCorner off the face") << "getCorner(cornerInfo(" + d + ")['edge'], " + f + ")" << "is not on face";
+    QTest::newRow("saveCorner") << "saveCorner((999999, 0))" << "There is no face 999999";
+    QTest::newRow("restoreCorner") << "restoreCorner(999999)" << "There is no corner 999999";
+    QTest::newRow("vertexInfo") << "vertexInfo(999999)" << "There is no vertex 999999";
+    QTest::newRow("vertexEdges") << "vertexEdges(999999)" << "There is no vertex 999999";
+    QTest::newRow("edgeInfo") << "edgeInfo(999999)" << "There is no edge 999999";
+    QTest::newRow("faceInfo") << "faceInfo(999999)" << "There is no face 999999";
+    QTest::newRow("cornerInfo") << "cornerInfo((999999, 0))" << "There is no face 999999";
+    QTest::newRow("extrude") << "extrude('cubical', 999999)" << "There is no face 999999";
+    QTest::newRow("subdivideFace") << "subdivideFace(999999)" << "There is no face 999999";
+    QTest::newRow("subdivideFaces") << "subdivideFaces([" + f + ", 999999])" << "There is no face 999999";
+    QTest::newRow("connectEdges") << "connectEdges((999999, " + f + "), (" + e + ", " + f + "))" << "There is no edge 999999";
+    QTest::newRow("connectCorners") << "connectCorners(" + c + ", (999999, 0))" << "There is no face 999999";
+    QTest::newRow("connectCorners way") << "connectCorners(" + c + ", " + d + ", 1, -1, 'duel')" << "Unknown way to connect: \"duel\"";
+    QTest::newRow("connectFaces") << "connectFaces(" + f + ", 999999)" << "There is no face 999999";
+    QTest::newRow("connectFaces segments") << "connectFaces(" + f + ", faces(False)[1], 0)" << "Can't connect with 0 segments";
+    QTest::newRow("addHandle") << "addHandle('spline', " + c + ", " + d + ", 5)" << "Unknown handle \"spline\"";
+    QTest::newRow("addHandle corner") << "addHandle('bezier', " + c + ", (999999, 0), 5)" << "There is no face 999999";
+    QTest::newRow("rind") << "rind([999999], False, 0.1)" << "There is no face 999999";
+    QTest::newRow("column") << "column(0.1, 2)" << "A column needs at least 4 sides, not 2";
+    QTest::newRow("move") << "move([999999], (1, 0, 0))" << "There is no vertex 999999";
+    QTest::newRow("switch") << "switch(3)" << "There is no model 3";
+    QTest::newRow("kill") << "kill(0)" << "There is no model 0";
+  }
+
+  void saysWhatIsWrong() {
+    QFETCH(QString, command);
+    QFETCH(QString, error);
+    const QString out = errorOf(command);
+    QVERIFY2(out.startsWith("dlfl.error: ") && out.contains(error), qPrintable(out));
+    QCOMPARE(faces(), 6);
+    QCOMPARE(vertices(), 8);
+  }
+
+  // The checks let through what is right
+  void doesWhatIsRight() {
+    QVERIFY(errorOf("print(len(subdivideEdge(edges(False)[0])))").contains("1"));
+    QCOMPARE(vertices(), 9);
+    const QString out = errorOf("v = createVertex((5, 0, 0))[1]; removeVertex(v)");
+    QVERIFY2(out.isEmpty(), qPrintable(out));
+    QCOMPARE(vertices(), 9);
+    QCOMPARE(faces(), 6);
+  }
+
+  // Without the window and before load(), there is no model to change
+  void saysWhenThereIsNoModel_data() {
+    QTest::addColumn<QString>("command");
+    for ( const char *command : { "faces()", "edges()", "verts()", "corners()", "dual()",
+                                  "subdivide('loop')", "printObject()", "save('x.obj')",
+                                  "translate((1, 0, 0))", "freezeTrans()", "wireframe()",
+                                  "insertEdge((0, 0), (1, 1))", "vertexInfo(0)" } )
+      QTest::newRow(command) << QString(command);
+  }
+
+  void saysWhenThereIsNoModel() {
+    QFETCH(QString, command);
+    const QString error = errorOutsideTheWindow(qPrintable("dlfl." + command));
+    QCOMPARE(error, QString("error: There is no model: load() one first"));
   }
 };
 

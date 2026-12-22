@@ -42,6 +42,8 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 
+#include <climits>
+
 using namespace std;
 
 typedef DLFL::DLFLFaceVertex Corner;
@@ -201,6 +203,102 @@ static DLFL::DLFLObject *currObj = 0;
 static DLFL::DLFLObjectPtrArray objArray;
 
 /**
+ * Checks. Each one raises dlfl.error with a message when it fails, so that
+ * a command can simply return NULL then.
+ */
+
+// The model the commands work on
+static DLFL::DLFLObjectPtr model() {
+	if( !currObj )
+		PyErr_SetString(DLFLError, usingGUI ? "There is no model" : "There is no model: load() one first");
+	return currObj;
+}
+
+static DLFL::DLFLFacePtr findFace(DLFL::DLFLObjectPtr obj, int id) {
+	DLFL::DLFLFacePtr fp = id >= 0 ? obj->findFace(id) : NULL;
+	if( !fp )
+		PyErr_Format(DLFLError, "There is no face %d", id);
+	return fp;
+}
+
+static DLFL::DLFLEdgePtr findEdge(DLFL::DLFLObjectPtr obj, int id) {
+	DLFL::DLFLEdgePtr ep = id >= 0 ? obj->findEdge(id) : NULL;
+	if( !ep )
+		PyErr_Format(DLFLError, "There is no edge %d", id);
+	return ep;
+}
+
+static DLFL::DLFLVertexPtr findVertex(DLFL::DLFLObjectPtr obj, int id) {
+	DLFL::DLFLVertexPtr vp = id >= 0 ? obj->findVertex(id) : NULL;
+	if( !vp )
+		PyErr_Format(DLFLError, "There is no vertex %d", id);
+	return vp;
+}
+
+// A corner, given as (face ID, vertex ID)
+static CornerPtr findCorner(DLFL::DLFLObjectPtr obj, int faceId, int vertId) {
+	DLFL::DLFLFacePtr fp = findFace(obj, faceId);
+	if( !fp )
+		return NULL;
+	CornerPtr fvp = vertId >= 0 ? fp->findFaceVertex(vertId) : NULL;
+	if( !fvp )
+		PyErr_Format(DLFLError, "Face %d has no corner at vertex %d", faceId, vertId);
+	return fvp;
+}
+
+// An ID out of a list of IDs
+static bool listId(PyObject *list, Py_ssize_t i, const char *what, int &id) {
+	PyObject *item = PyList_GetItem(list, i);
+	if( !PyLong_Check(item) ) {
+		PyErr_Format(PyExc_TypeError, "Item %zd of the list is not a %s ID", i, what);
+		return false;
+	}
+	long value = PyLong_AsLong(item);
+	if( value == -1 && PyErr_Occurred() )
+		return false;
+	id = value < INT_MIN || value > INT_MAX ? -1 : int(value);
+	return true;
+}
+
+// The faces of a list of face IDs
+static bool faceList(DLFL::DLFLObjectPtr obj, PyObject *list, DLFL::DLFLFacePtrArray &faces) {
+	for( Py_ssize_t i = 0; i < PyList_Size(list); i++ ) {
+		int id;
+		if( !listId(list, i, "face", id) )
+			return false;
+		DLFL::DLFLFacePtr fp = findFace(obj, id);
+		if( !fp )
+			return false;
+		faces.push_back(fp);
+	}
+	return true;
+}
+
+// The vertices of a list of vertex IDs
+static bool vertexList(DLFL::DLFLObjectPtr obj, PyObject *list, DLFL::DLFLVertexPtrArray &verts) {
+	for( Py_ssize_t i = 0; i < PyList_Size(list); i++ ) {
+		int id;
+		if( !listId(list, i, "vertex", id) )
+			return false;
+		DLFL::DLFLVertexPtr vp = findVertex(obj, id);
+		if( !vp )
+			return false;
+		verts.push_back(vp);
+	}
+	return true;
+}
+
+// A Python list of numbers
+static PyObject *intList(const std::vector<int> &ids) {
+	PyObject *list = PyList_New(ids.size());
+	if( !list )
+		return NULL;
+	for( size_t i = 0; i < ids.size(); i++ )
+		PyList_SET_ITEM(list, i, PyLong_FromLong(ids[i]));
+	return list;
+}
+
+/**
  *  Load/Save Files
  */
 
@@ -215,74 +313,70 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     return NULL;
 
   if( !usingGUI ) {
-    currObj = DLFL::readObjectFile( filename );
+    DLFL::DLFLObjectPtr obj = DLFL::readObjectFile( filename );
+    if( !obj ) {
+      PyErr_Format(DLFLError, "Could not read %s", filename);
+      return NULL;
+    }
+    currObj = obj;
     objArray.push_back( currObj );
-
-    if( currObj )
-      objId = (int)objArray.size()-1; //currObj->getID();
+    objId = (int)objArray.size()-1;
   }
   return Py_BuildValue("i", objId );
 }
-/*
-static PyObject *
-dlfl_query_obj(PyObject *self, PyObject *args)
-{
-  return Py_BuildValue("i", usingGUI );
+
+// The index of a model that load() read
+static bool modelIndex(PyObject *args, int &idx) {
+  if( !PyArg_ParseTuple(args, "i", &idx) )
+    return false;
+  if( idx < 0 || idx >= (int)objArray.size() ) {
+    PyErr_Format(DLFLError, "There is no model %d", idx);
+    return false;
+  }
+  return true;
 }
-*/
+
 static PyObject *
 dlfl_kill_obj(PyObject *self, PyObject *args)
 {
   int idx;
-  if( !PyArg_ParseTuple(args, "i", &idx) )
+  if( !modelIndex(args, idx) )
     return NULL;
 
-  DLFL::DLFLObjectPtrArray::iterator it = objArray.begin();
-  for( int i = 0; i < idx; i++) { it++; }
-
-  /*if( currObj == obj ) {
-    if( objArray.size() > 1 )
-    currObj = objArray[objArray.size()-1];
-    else
-    }*/
-
-  objArray.erase( it );
+  objArray.erase( objArray.begin() + idx );
   currObj = NULL;
 
-  Py_INCREF(Py_None);
-  return Py_None;
+  Py_RETURN_NONE;
 }
 
 static PyObject *
 dlfl_switch_obj(PyObject *self, PyObject *args)
 {
   int idx;
-  if( !PyArg_ParseTuple(args, "i", &idx) )
+  if( !modelIndex(args, idx) )
     return NULL;
-  
- int objId = idx;
-  if( idx < 0 || idx >= (int)objArray.size() ) {
-    objId = -1;
-  } else {
-    currObj = objArray[idx];
-  }
-  return Py_BuildValue("i", objId );
+  currObj = objArray[idx];
+  return Py_BuildValue("i", idx );
 }
 
 static PyObject *
 dlfl_save_obj(PyObject *self, PyObject *args)
 {
-  char *filename; Py_ssize_t size;
-  if( !PyArg_ParseTuple(args, "s#", &filename, &size) )
-    filename = NULL;
-
-  bool wrote;
-  if( currObj )
-    wrote = DLFL::writeObjectFile( currObj, filename );
-  else
-    wrote = false;
-
-  return PyBool_FromLong( wrote );
+  char *filename = NULL; Py_ssize_t size;
+  if( !PyArg_ParseTuple(args, "|s#", &filename, &size) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
+  if( !filename && !obj->getFilename() ) {
+    PyErr_SetString(DLFLError, "The model has no file name yet: give one");
+    return NULL;
+  }
+  if( !DLFL::writeObjectFile( obj, filename ) ) {
+    PyErr_Format(DLFLError, "Could not write %s", filename ? filename : obj->getFilename());
+    return NULL;
+  }
+  Py_RETURN_TRUE;
 }
 
 /**
@@ -292,99 +386,76 @@ dlfl_save_obj(PyObject *self, PyObject *args)
 static PyObject *
 dlfl_insert_edge(PyObject *self, PyObject *args)
 {
-  uint faceId1, faceId1b;
-  uint vertId1, vertId1b;
-  uint faceId2, faceId2b;
-  uint vertId2, vertId2b;
-  int edgeId = -1;
-	int check = 1;
+  int faceId1, vertId1, faceId2, vertId2;
+  int check = 1;
 
   if( !PyArg_ParseTuple(args, "(ii)(ii)|p", &faceId1, &vertId1, &faceId2, &vertId2, &check) )
     return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findCorner(obj, faceId1, vertId1) || !findCorner(obj, faceId2, vertId2) )
+    return NULL;
 
-  if( currObj ) {
-    edgeId = DLFL::insertEdge( currObj, 
-															 faceId1, vertId1, faceId2, vertId2, 
-															 faceId1b, vertId1b, faceId2b, vertId2b, 
-															 check, false );
-    currObj->clearSelected( );
-  }
+  uint f1 = faceId1, v1 = vertId1, f2 = faceId2, v2 = vertId2;
+  uint f1b = 0, v1b = 0, f2b = 0, v2b = 0;
+  int edgeId = DLFL::insertEdge( obj, f1, v1, f2, v2, f1b, v1b, f2b, v2b, check, false );
+  obj->clearSelected( );
 
-  return Py_BuildValue("i,(ii)(ii)(ii)(ii)", edgeId, 
-											 faceId1, vertId1, faceId2, vertId2,
-											 faceId1b, vertId1b, faceId2b, vertId2b );
+  return Py_BuildValue("i,(ii)(ii)(ii)(ii)", edgeId, f1, v1, f2, v2, f1b, v1b, f2b, v2b );
 }
 
 static PyObject *
 dlfl_delete_edge(PyObject *self, PyObject *args)
 {
 	int edgeId;
-	std::vector<int> faceIds;
-
   if( !PyArg_ParseTuple(args, "i", &edgeId) )
     return NULL;
-  if( !currObj )
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
-  if( currObj ) {
-    faceIds = DLFL::deleteEdgeID( currObj, edgeId );
-    currObj->clearSelected( );
-  }
-
-	PyObject *face;
-	PyObject *list = PyList_New(faceIds.size());
-	for( int i = 0; i < (int)faceIds.size(); i++ ) {
-		face = Py_BuildValue("i", faceIds[i] );
-		PyList_SetItem(list, i, face);
-	}
-
-	Py_INCREF(list);
-	return list;
+  std::vector<int> faceIds = DLFL::deleteEdgeID( obj, edgeId );
+  obj->clearSelected( );
+	return intList(faceIds);
 }
 
 static PyObject *
 dlfl_collapse_edge(PyObject *self, PyObject *args)
 {
   int edgeId;
-
   if( !PyArg_ParseTuple(args, "i", &edgeId) )
     return NULL;
-  if( !currObj )
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
-  int vertId = DLFL::collapseEdgeID( currObj, edgeId );
-  currObj->clearSelected( );
-
+  int vertId = DLFL::collapseEdgeID( obj, edgeId );
+  obj->clearSelected( );
   return Py_BuildValue("i", vertId );
 }
 
+// subdivideEdge(edge) or subdivideEdge(divisions, edge)
 static PyObject *
 dlfl_subdivide_edge(PyObject *self, PyObject *args)
 {
-  int edgeId, numDivs;
-
-  if( !currObj )
+  int edgeId, numDivs = 2;
+  const bool divisions = PyTuple_Size(args) > 1;
+  if( divisions ? !PyArg_ParseTuple(args, "ii", &numDivs, &edgeId) : !PyArg_ParseTuple(args, "i", &edgeId) )
     return NULL;
-
-  if( PyArg_ParseTuple(args, "i", &edgeId) ) {
-    int vertId = DLFL::subdivideEdgeID( currObj, edgeId );
-    currObj->clearSelected( );
-    return Py_BuildValue("[i]", vertId );
-  } else if( PyArg_ParseTuple(args, "ii", &numDivs, &edgeId ) ) {
-    vector<int> verts = DLFL::subdivideEdgeID( currObj, numDivs, edgeId );
-    PyObject *vert;
-    PyObject *list = PyList_New(verts.size());
-    for( int i = 0; i < (int)verts.size(); i++) {
-      vert = Py_BuildValue("i", verts[i]);
-      PyList_SetItem(list, i, vert);
-    }
-    currObj->clearSelected( );
-    Py_INCREF(list);
-    return list;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findEdge(obj, edgeId) )
+    return NULL;
+  if( numDivs < 2 ) {
+    PyErr_Format(DLFLError, "An edge can't be divided into %d pieces", numDivs);
+    return NULL;
   }
 
-  Py_INCREF(Py_None);
-  return Py_None;
+  std::vector<int> verts;
+  if( divisions )
+    verts = DLFL::subdivideEdgeID( obj, numDivs, edgeId );
+  else
+    verts.push_back( DLFL::subdivideEdgeID( obj, edgeId ) );
+  obj->clearSelected( );
+  return intList(verts);
 }
 
 
@@ -398,481 +469,356 @@ static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args) {
 		if( currObj == NULL )
 			currObj = new DLFL::DLFLObject;
 	}
-	//uint *fvid = DLFL::createVertex( x, y, z, currObj );
-	DLFL::DLFLFaceVertexPtr fvp = currObj->createPointSphere(Vector3d(x,y,z));
-	uint fid = fvp->getFaceID();//fvid[0];
-	uint vid = fvp->getVertexID();//fvid[1];
-	//delete fvid; fvid = 0;
-	//uint oid = currObj->getID();
-  return Py_BuildValue("(ii)", fid, vid );
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLFaceVertexPtr fvp = obj->createPointSphere(Vector3d(x,y,z));
+	return Py_BuildValue("(ii)", fvp->getFaceID(), fvp->getVertexID() );
 }
 
+// Only a vertex without edges, as createVertex() makes it
 static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args) {
-	uint vid, fid;
-	if( !PyArg_ParseTuple(args, "(ii)", &vid, &fid) )
+	int vid;
+	if( !PyArg_ParseTuple(args, "i", &vid) )
 		return NULL;
-	DLFL::removeVertex( currObj, vid, fid );
-
-  Py_INCREF(Py_None);
-  return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLVertexPtr vp = findVertex(obj, vid);
+	if( !vp )
+		return NULL;
+	DLFL::DLFLFaceVertexPtrList corners = vp->getFaceVertexList();
+	if( corners.size() != 1 || corners.front()->getEdgePtr() != NULL ) {
+		PyErr_Format(DLFLError, "Vertex %d has edges: only a vertex on its own can be removed", vid);
+		return NULL;
+	}
+	obj->removePointSphere( corners.front() );
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
-	PyObject *list, *tuple, *coord;
+	PyObject *list;
 	int bothNew = 0;
 	if( !PyArg_ParseTuple(args, "O!|p", &PyList_Type, &list, &bothNew) )
 		return NULL;
-	Py_ssize_t size = PyList_Size(list);
-	if( size < 0 )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
 		return NULL;
 
-	Vector3d vec;
 	std::vector<Vector3d> varray;
-	for( int i = 0; i < size; i++ ) {
-		tuple = PyList_GetItem(list, i);
-		if(!PyTuple_Check(tuple)) continue;
-		if(PyTuple_Size(tuple) != 3) continue;
-		for( int j = 0; j < 3; j++ ) {
-			coord = PyTuple_GetItem(tuple, j);
-			if( !PyFloat_Check(coord) ) break;
-			vec[j] = PyFloat_AsDouble( coord );
+	for( Py_ssize_t i = 0; i < PyList_Size(list); i++ ) {
+		PyObject *tuple = PyList_GetItem(list, i);
+		Vector3d vec;
+		if( !PyArg_ParseTuple(tuple, "ddd", &vec[0], &vec[1], &vec[2]) ) {
+			PyErr_Clear();
+			PyErr_Format(PyExc_TypeError, "Item %zd of the list is not a point (x, y, z)", i);
+			return NULL;
 		}
 		varray.push_back(vec);
 	}
-
-	DLFL::DLFLFacePtrArray fpa;
-	fpa = currObj->createFace( varray, NULL, bothNew );
-	
-	if( !bothNew )
-		currObj->lastFace()->setType(DLFL::FTNew);
-
-	if( fpa.size() == 2 ) {
-		return Py_BuildValue( "ii", fpa[0]->getID(), fpa[1]->getID() );
+	if( varray.size() < 3 ) {
+		PyErr_SetString(DLFLError, "A face needs at least 3 points");
+		return NULL;
 	}
 
-	Py_INCREF(Py_None);
-	return Py_None;
+	DLFL::DLFLFacePtrArray fpa = obj->createFace( varray, NULL, bothNew );
+	if( !bothNew )
+		obj->lastFace()->setType(DLFL::FTNew);
+	obj->clearSelected( );
+
+	if( fpa.size() == 2 )
+		return Py_BuildValue( "ii", fpa[0]->getID(), fpa[1]->getID() );
+	Py_RETURN_NONE;
 }
 
 /* Mesh Identification Helpers (Verts,Edges,Faces, FaceVertices ) */
 
+// In the window, the selected ones by default; else all
+static bool selectedOnly(PyObject *args, int &selected) {
+  selected = usingGUI;
+  return PyArg_ParseTuple(args, "|p", &selected );
+}
+
 static PyObject *
 dlfl_faces(PyObject *self, PyObject *args)
 {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
+  int selected;
+  if( !selectedOnly(args, selected) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
 
-  int selected = 0;
-  if( usingGUI ) {
-    selected = 1;
-    if( !PyArg_ParseTuple(args, "|p", &selected ) )
-      return NULL;
-  }
-
-  PyObject *flist=0, *face=0;
-  if(selected) {
-    DLFL::DLFLFacePtrArray fpa = currObj->sel_fptr_array;
-    flist = PyList_New(fpa.size());
-    for( int i = 0; i < (int)fpa.size(); i++ ) {
-      face = Py_BuildValue("i", fpa[i]->getID());
-      PyList_SetItem(flist, i, face);
-    }
+  std::vector<int> ids;
+  if( selected ) {
+    for( DLFL::DLFLFacePtr fp : obj->sel_fptr_array )
+      ids.push_back(fp->getID());
   } else {
-    DLFL::DLFLFacePtrList fpl = currObj->getFaceList();
-    DLFL::DLFLFacePtrList::iterator it; int i;
-    flist = PyList_New(fpl.size());
-    for( i = 0, it = fpl.begin(); it != fpl.end(); i++, it++ ) {
-      face = Py_BuildValue("i", (*it)->getID());
-      PyList_SetItem(flist, i, face);
-    }
+    for( DLFL::DLFLFacePtr fp : obj->getFaceList() )
+      ids.push_back(fp->getID());
   }
-  Py_INCREF(flist);
-  return flist;
+  return intList(ids);
 }
 
 static PyObject *
 dlfl_edges(PyObject *self, PyObject *args)
 {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
+  int selected;
+  if( !selectedOnly(args, selected) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
 
-  int selected = 0;
-  if( usingGUI ) {
-    selected = 1;
-    if( !PyArg_ParseTuple(args, "|p", &selected ) )
-      return NULL;
-  }
-
-  PyObject *elist=0, *edge=0;
-  if(selected) {
-    DLFL::DLFLEdgePtrArray epa = currObj->sel_eptr_array;
-    elist = PyList_New(epa.size());
-    for( int i = 0; i < (int)epa.size(); i++ ) {
-      edge = Py_BuildValue("i", epa[i]->getID());
-      PyList_SetItem(elist, i, edge);
-    }
+  std::vector<int> ids;
+  if( selected ) {
+    for( DLFL::DLFLEdgePtr ep : obj->sel_eptr_array )
+      ids.push_back(ep->getID());
   } else {
-    DLFL::DLFLEdgePtrList epl = currObj->getEdgeList();
-    DLFL::DLFLEdgePtrList::iterator it; int i;
-    elist = PyList_New(epl.size());
-    for( i = 0, it = epl.begin(); it != epl.end(); i++, it++ ) {
-      edge = Py_BuildValue("i", (*it)->getID());
-      PyList_SetItem(elist, i, edge);
-    }
+    for( DLFL::DLFLEdgePtr ep : obj->getEdgeList() )
+      ids.push_back(ep->getID());
   }
-  Py_INCREF(elist);
-  return elist;
+  return intList(ids);
 }
 
 static PyObject *
 dlfl_verts(PyObject *self, PyObject *args)
 {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
+  int selected;
+  if( !selectedOnly(args, selected) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
 
-  int selected = 0;
-  if( usingGUI ) {
-    selected = 1;
-    if( !PyArg_ParseTuple(args, "|p", &selected ) )
-      return NULL;
-  }
-
-  PyObject *vlist=0, *vert=0;
-  if(selected) {
-    DLFL::DLFLVertexPtrArray vpa = currObj->sel_vptr_array;
-    vlist = PyList_New(vpa.size());
-    for( int i = 0; i < (int)vpa.size(); i++ ) {
-      vert = Py_BuildValue("i", vpa[i]->getID());
-      PyList_SetItem(vlist, i, vert);
-    }
+  std::vector<int> ids;
+  if( selected ) {
+    for( DLFL::DLFLVertexPtr vp : obj->sel_vptr_array )
+      ids.push_back(vp->getID());
   } else {
-    DLFL::DLFLVertexPtrList vpl = currObj->getVertexList();
-    DLFL::DLFLVertexPtrList::iterator it; int i;
-    vlist = PyList_New(vpl.size());
-    for( i = 0, it = vpl.begin(); it != vpl.end(); i++, it++ ) {
-      vert = Py_BuildValue("i", (*it)->getID());
-      PyList_SetItem(vlist, i, vert);
-    }
+    for( DLFL::DLFLVertexPtr vp : obj->getVertexList() )
+      ids.push_back(vp->getID());
   }
-  Py_INCREF(vlist);
-  return vlist;  
+  return intList(ids);
 }
 
 static PyObject *
 dlfl_corners(PyObject *self, PyObject *args)
 {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
+  int selected;
+  if( !selectedOnly(args, selected) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
 
-  int selected = 0;
-  if( usingGUI ) {
-    selected = 1;
-    if( !PyArg_ParseTuple(args, "|p", &selected ) )
-      return NULL;
-  }
-
-  PyObject *fvlist=0, *fvert=0;
-  if(selected) {
-    CornerPtrArray fvpa = currObj->sel_fvptr_array;
-    fvlist = PyList_New(fvpa.size());
-    for( int i = 0; i < (int)fvpa.size(); i++ ) {
-      fvert = Py_BuildValue("(ii)", fvpa[i]->getFaceID(), fvpa[i]->getVertexID() );
-      PyList_SetItem(fvlist, i, fvert);
-    }
+  CornerPtrArray fvpa;
+  if( selected ) {
+    fvpa = obj->sel_fvptr_array;
   } else {
-    CornerPtrArray fvpa;
-    DLFL::DLFLFacePtrList fpl = currObj->getFaceList();
-    DLFL::DLFLFacePtrList::iterator it; int i;
-    for( i = 0, it = fpl.begin(); it != fpl.end(); i++, it++ ) {
-      CornerPtr head = (*it)->front();
+    for( DLFL::DLFLFacePtr fp : obj->getFaceList() ) {
+      CornerPtr head = fp->front();
       CornerPtr curr = head;
+      if( !head )
+        continue;
       do {
-	fvpa.push_back(curr);
-	DLFL::advance(curr);
+        fvpa.push_back(curr);
+        DLFL::advance(curr);
       } while(curr != head);
     }
-    fvlist = PyList_New(fvpa.size());
-    for( int i = 0; i < (int)fvpa.size(); i++ ) {
-      fvert = Py_BuildValue("(ii)", fvpa[i]->getFaceID(), fvpa[i]->getVertexID() );
-      PyList_SetItem(fvlist, i, fvert);
-    }
   }
-  Py_INCREF(fvlist);
+  PyObject *fvlist = PyList_New(fvpa.size());
+  if( !fvlist )
+    return NULL;
+  for( size_t i = 0; i < fvpa.size(); i++ )
+    PyList_SET_ITEM(fvlist, i, Py_BuildValue("(ii)", fvpa[i]->getFaceID(), fvpa[i]->getVertexID()));
   return fvlist;
 }
-/*
-static PyObject *
-dlfl_boundary_walk(PyObject *self, PyObject *args) {
-  int faceId;
 
-  if( !currObj )
-    return NULL;
-  if( !PyArg_ParseTuple(args, "i", &faceId) )
-    return NULL;
-  currObj->boundaryWalkID( faceId );
-
-  Py_INCREF(Py_None);
-  return Py_None;
-}
-*/
 static PyObject *dlfl_corner_walk(PyObject *self, PyObject *args) {
   int faceId;
+  if( !PyArg_ParseTuple(args, "i", &faceId) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findFace(obj, faceId) )
+    return NULL;
 
   vector<int> verts; // output: verts walked
   vector<int> edges; // not using here, just to pass
-  PyObject *list; // py output: corners walked
-  PyObject *corner; // for looping
+	obj->walk( faceId, verts, edges );
 
-  if( !currObj )
+  PyObject *list = PyList_New(verts.size());
+  if( !list )
     return NULL;
-
-  if( !PyArg_ParseTuple(args, "i", &faceId) )
-    return NULL;
-	currObj->walk( faceId, verts, edges );
-
-  list = PyList_New(verts.size());
-  for( int i = 0; i < (int)verts.size(); i++) {
-    corner = Py_BuildValue("(ii)", faceId, verts[i]);
-    PyList_SetItem(list, i, corner);
-  }
-  Py_INCREF(list);
+  for( size_t i = 0; i < verts.size(); i++)
+    PyList_SET_ITEM(list, i, Py_BuildValue("(ii)", faceId, verts[i]));
   return list;
 }
 
 static PyObject *dlfl_walk(PyObject *self, PyObject *args) {
   int faceId; // input: face to walk
+  if( !PyArg_ParseTuple(args, "i", &faceId) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj || !findFace(obj, faceId) )
+    return NULL;
 
 	vector<int> verts; // output: verts walked
   vector<int> edges; // output: edges walked
-  PyObject *vlist; // py output: verts walked
-  PyObject *elist; // py output: edges walked
-  
-  if( !currObj )
-    return NULL;
+  obj->walk( faceId, verts, edges );
 
-  if( !PyArg_ParseTuple(args, "i", &faceId) )
-    return NULL;
-  currObj->walk( faceId, verts, edges );
-
-	vlist = PyList_New(verts.size());
-	for( int i = 0; i < (int)verts.size(); i++ ) {
-		PyList_SetItem(vlist, i, PyLong_FromLong(verts[i]));
-	}
-  elist = PyList_New(edges.size());
-  for( int i = 0; i < (int)edges.size(); i++) {
-    PyList_SetItem(elist, i, PyLong_FromLong(edges[i]));
-  }
-
-  PyObject *ret = Py_BuildValue("OO", vlist, elist);
-  Py_DECREF(vlist);
-  Py_DECREF(elist);
+  PyObject *vlist = intList(verts);
+  PyObject *elist = intList(edges);
+  PyObject *ret = vlist && elist ? Py_BuildValue("OO", vlist, elist) : NULL;
+  Py_XDECREF(vlist);
+  Py_XDECREF(elist);
   return ret;
 }
 
-static PyObject *dlfl_next(PyObject *self, PyObject *args) {
+// The corner after or before (face, vertex)
+static PyObject *walkCorner(PyObject *args, bool forward) {
 	int faceId, vertId;
 	if( !PyArg_ParseTuple(args, "(ii)", &faceId, &vertId) )
     return NULL;
-	if( !currObj )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
 		return NULL;
-	DLFL::DLFLFacePtr fp1 = currObj->findFace(faceId);
-  if( !fp1 ) return Py_BuildValue("(ii)", -1, -1);
-	DLFL::DLFLFaceVertexPtr fvp1 = fp1->findFaceVertex(vertId);
-  if( !fvp1 ) return Py_BuildValue("(ii)", -1, -1);
-	DLFL::DLFLFaceVertexPtr fvp2 = fvp1->next();
-  if( !fvp2 ) return Py_BuildValue("(ii)", -1, -1);
-	faceId = fvp2->getFaceID();
-	vertId = fvp2->getVertexID();
-  return Py_BuildValue("(ii)", faceId, vertId );
+	CornerPtr fvp1 = findCorner(obj, faceId, vertId);
+	if( !fvp1 )
+		return NULL;
+	CornerPtr fvp2 = forward ? fvp1->next() : fvp1->prev();
+  return Py_BuildValue("(ii)", fvp2->getFaceID(), fvp2->getVertexID() );
+}
+
+static PyObject *dlfl_next(PyObject *self, PyObject *args) {
+	return walkCorner(args, true);
 }
 
 static PyObject *dlfl_prev(PyObject *self, PyObject *args) {
-	int faceId, vertId;
-	if( !PyArg_ParseTuple(args, "(ii)", &faceId, &vertId) )
-    return NULL;
-	if( !currObj )
-		return NULL;
-	DLFL::DLFLFacePtr fp1 = currObj->findFace(faceId);
-  if( !fp1 ) return Py_BuildValue("(ii)", -1, -1);
-	DLFL::DLFLFaceVertexPtr fvp1 = fp1->findFaceVertex(vertId);
-  if( !fvp1 ) return Py_BuildValue("(ii)", -1, -1);
-	DLFL::DLFLFaceVertexPtr fvp2 = fvp1->prev();
-  if( !fvp2 ) return Py_BuildValue("(ii)", -1, -1);
-	faceId = fvp2->getFaceID();
-	vertId = fvp2->getVertexID();
-  return Py_BuildValue("(ii)", faceId, vertId );
+	return walkCorner(args, false);
 }
 
 static PyObject *dlfl_cornerFromEdgeFace(PyObject *self, PyObject *args) {
-	int faceId, edgeId, vertId;
+	int faceId, edgeId;
 	if( !PyArg_ParseTuple(args, "ii", &edgeId, &faceId) )
     return NULL;
-	if( !currObj )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
 		return NULL;
-	DLFL::DLFLEdgePtr ep = currObj->findEdge(edgeId);
-	DLFL::DLFLFacePtr fp = currObj->findFace(faceId);
-	if( !ep || !fp ) return Py_BuildValue("(ii)", -1, -1 );
-	DLFL::DLFLFaceVertexPtr fvp = ep->getFaceVertexPtr(fp);
-	if( !fvp ) return Py_BuildValue("(ii)", -1, -1 );
-	faceId = fvp->getFaceID();
-	vertId = fvp->getVertexID();
-  return Py_BuildValue("(ii)", faceId, vertId );
+	DLFL::DLFLEdgePtr ep = findEdge(obj, edgeId);
+	DLFL::DLFLFacePtr fp = ep ? findFace(obj, faceId) : NULL;
+	if( !fp )
+		return NULL;
+	CornerPtr fvp = ep->getFaceVertexPtr(fp);
+	if( !fvp ) {
+		PyErr_Format(DLFLError, "Edge %d is not on face %d", edgeId, faceId);
+		return NULL;
+	}
+  return Py_BuildValue("(ii)", fvp->getFaceID(), fvp->getVertexID() );
 }
 
-static PyObject *dlfl_saveCorner(PyObject *self, PyObject *args) { 
+static PyObject *dlfl_saveCorner(PyObject *self, PyObject *args) {
 	int faceId, vertId;
 	if( !PyArg_ParseTuple(args, "(ii)", &faceId, &vertId) )
     return NULL;
-	if( !currObj )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
 		return NULL;
-	DLFL::DLFLFacePtr fp = currObj->findFace(faceId);
-	if( !fp ) return Py_BuildValue("i", -1);
-	DLFL::DLFLFaceVertexPtr fvp = fp->findFaceVertex(vertId);
-	if( !fvp ) return Py_BuildValue("i", -1 );
-	int cornerID = fvp->getID( );
-	return Py_BuildValue("i", cornerID );
+	CornerPtr fvp = findCorner(obj, faceId, vertId);
+	if( !fvp )
+		return NULL;
+	return Py_BuildValue("i", fvp->getID( ) );
 }
 
-static PyObject *dlfl_restoreCorner(PyObject *self, PyObject *args) { 
-	int cornerId, faceId, vertId;
+static PyObject *dlfl_restoreCorner(PyObject *self, PyObject *args) {
+	int cornerId;
 	if( !PyArg_ParseTuple(args, "i", &cornerId) )
     return NULL;
-	if( !currObj )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
 		return NULL;
-	DLFL::DLFLFaceVertexPtr fvp = currObj->findFaceVertex(cornerId);
-	if( !fvp ) return Py_BuildValue("(ii)", -1, -1 );
-	faceId = fvp->getFaceID();
-	vertId = fvp->getVertexID();
-	return Py_BuildValue("(ii)", faceId, vertId );
+	CornerPtr fvp = cornerId >= 0 ? obj->findFaceVertex(cornerId) : NULL;
+	if( !fvp ) {
+		PyErr_Format(DLFLError, "There is no corner %d", cornerId);
+		return NULL;
+	}
+	return Py_BuildValue("(ii)", fvp->getFaceID(), fvp->getVertexID() );
 }
 
 
 static PyObject *
 dlfl_print_object(PyObject *self, PyObject *args) {
-  if( !currObj )
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
     return NULL;
-
-  currObj->print();
-
-  Py_INCREF(Py_None);
-  return Py_None;
+  obj->print();
+  Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_vertexInfo(PyObject *self, PyObject *args) {
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
-
 	int id;
 	if( !PyArg_ParseTuple(args, "i", &id) )
 		return NULL;
-	DLFL::DLFLVertexPtr vp = currObj->findVertex(id);
-	
-	if( !vp ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLVertexPtr vp = findVertex(obj, id);
+	if( !vp )
+		return NULL;
 
 	const double *coords = (vp->getCoords()).getCArray();
 	int valence = (int)vp->valence();
-	DLFL::DLFLVertexType vt = vp->getType();
 	const char* type;
-
-	switch( vt ) {
-		case 0:
-			type = "normal";
-			break;
-		case 1:
-			type = "newFace";
-			break;
-		case 2:
-			type = "newEdge";
-			break;
-		case 3:
-			type = "new";
-			break;
-		case 4 :
-			type = "old";
-			break;
-		case 5:
-			type = "newSub";
-			break;
-		case 6 :
-			type = "wireIn";
-			break;
-		case 7 :
-			type = "wire";
-			break;
-		case 8 :
-			type = "wireSub";
-			break;
-		case 9 :
-			type = "wireSubIn";
-			break;
-		default :
-		type = "normal";
+	switch( vp->getType() ) {
+		case 1: type = "newFace"; break;
+		case 2: type = "newEdge"; break;
+		case 3: type = "new"; break;
+		case 4: type = "old"; break;
+		case 5: type = "newSub"; break;
+		case 6: type = "wireIn"; break;
+		case 7: type = "wire"; break;
+		case 8: type = "wireSub"; break;
+		case 9: type = "wireSubIn"; break;
+		default: type = "normal";
 	}
 
-	PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:i}", 
+	return Py_BuildValue("{s:i,s:s,s:(ddd),s:i}",
 											 "id", id,
 											 "type", type,
 											 "coords", coords[0], coords[1], coords[2],
 											 "valence", valence);
-
-	return info;
 }
 
 static PyObject *dlfl_vertexEdges(PyObject *self, PyObject *args) {
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
-
 	int id;
 	if( !PyArg_ParseTuple(args, "i", &id) )
 		return NULL;
-	DLFL::DLFLVertexPtr vp = currObj->findVertex(id);
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLVertexPtr vp = findVertex(obj, id);
+	if( !vp )
+		return NULL;
 
-	if( !vp ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
-
-	PyObject *elist=0, *edge=0;
-    DLFL::DLFLEdgePtrArray epa;
+	DLFL::DLFLEdgePtrArray epa;
 	vp->getEdges(epa);
-    elist = PyList_New(epa.size());
-    for( int i = 0; i < (int)epa.size(); i++ ) {
-      edge = Py_BuildValue("i", epa[i]->getID());
-      PyList_SetItem(elist, i, edge);
-    }
-	Py_INCREF(elist);
-	return elist;
+	std::vector<int> ids;
+	for( DLFL::DLFLEdgePtr ep : epa )
+		ids.push_back(ep->getID());
+	return intList(ids);
 }
 
-static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) { 
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
-
+static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		int id;
 		if( !PyArg_ParseTuple(args, "i", &id) )
 			return NULL;
-		DLFL::DLFLEdgePtr ep = currObj->findEdge(id);
-		if( !ep ) {
-			Py_INCREF(Py_None);
-			return Py_None;
-		}
+		DLFL::DLFLObjectPtr obj = model();
+		if( !obj )
+			return NULL;
+		DLFL::DLFLEdgePtr ep = findEdge(obj, id);
+		if( !ep )
+			return NULL;
 		const double *midpoint = (ep->getMidPoint()).getCArray();
 		const double *normal = (ep->getNormal()).getCArray();
 
@@ -893,38 +839,19 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 
 		double length = ep->length();
 
-		DLFL::DLFLEdgeType et = ep->getType();
 		const char* type;
-		switch( et ) {
-		case 0:
-			type = "normal";
-			break;
-		case 1:
-			type = "new";
-			break;
-		case 2:
-			type = "collapse";
-			break;
-		case 3:
-			type = "collapseAux";
-			break;
-		case 4 :
-			type = "original";
-			break;
-		case 5:
-			type = "convexHull";
-			break;
-		case 6 :
-			type = "noDelete";
-			break;
-		case 7 :
-			type = "delete";
-			break;
-		default :
-			type = "normal";
+		switch( ep->getType() ) {
+		case 1: type = "new"; break;
+		case 2: type = "collapse"; break;
+		case 3: type = "collapseAux"; break;
+		case 4: type = "original"; break;
+		case 5: type = "convexHull"; break;
+		case 6: type = "noDelete"; break;
+		case 7: type = "delete"; break;
+		default: type = "normal";
 		}
 
-		PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:(ii),s:(ii),s:(ii),s:(ii),s:d}", 
+		return Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:(ii),s:(ii),s:(ii),s:(ii),s:d}",
 																	 "id", id,
 																	 "type", type,
 																	 "midpoint", midpoint[0], midpoint[1], midpoint[2],
@@ -934,121 +861,75 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 																	 "cornerC", fc, vc,
 																	 "cornerD", fd, vd,
 																	 "length", length );
-		return info;
 }
 
-static PyObject *dlfl_faceInfo(PyObject *self, PyObject *args) { 
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	}
-
+static PyObject *dlfl_faceInfo(PyObject *self, PyObject *args) {
 		int id;
 		if( !PyArg_ParseTuple(args, "i", &id) )
 			return NULL;
-		DLFL::DLFLFacePtr fp = currObj->findFace(id);
-		if( !fp ) {
-			Py_INCREF(Py_None);
-			return Py_None;
-		}
-		DLFL::DLFLFaceType ft = fp->getType();
+		DLFL::DLFLObjectPtr obj = model();
+		if( !obj )
+			return NULL;
+		DLFL::DLFLFacePtr fp = findFace(obj, id);
+		if( !fp )
+			return NULL;
 		const double *centroid = (fp->geomCentroid()).getCArray();
 		const double *normal = (fp->getNormal(true)).getCArray();
 
 		const char* type;
-		switch( ft ) {
-		case 0:
-			type = "normal";
-			break;
-		case 1:
-			type = "new";
-			break;
-		case 2:
-			type = "hole";
-			break;
-		case 3:
-			type = "holeIn";
-			break;
-		case 4 :
-			type = "wire";
-			break;
-		default :
-			type = "normal";
+		switch( fp->getType() ) {
+		case 1: type = "new"; break;
+		case 2: type = "hole"; break;
+		case 3: type = "holeIn"; break;
+		case 4: type = "wire"; break;
+		default: type = "normal";
 		}
 
-		PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:i}", 
+		return Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:i}",
 																	"id", id,
 																	"type", type,
 																	"centroid", centroid[0], centroid[1], centroid[2],
 																	"normal", normal[0], normal[1], normal[2],
 																	"size", fp->size());
-		return info;
 }
 
 static PyObject *dlfl_cornerInfo(PyObject *self, PyObject *args) {
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	} else {
 		int fid, vid;
 		if( !PyArg_ParseTuple(args, "(ii)", &fid, &vid) )
 			return NULL;
-		DLFL::DLFLFacePtr fp = currObj->findFace(fid);
-		if( !fp ) {
-			Py_INCREF(Py_None);
-			return Py_None;
-		}
-		DLFL::DLFLFaceVertexPtr fvp = fp->findFaceVertex(vid);
-		if( !fvp ) {
-			Py_INCREF(Py_None);
-			return Py_None;
-		}
+		DLFL::DLFLObjectPtr obj = model();
+		if( !obj )
+			return NULL;
+		CornerPtr fvp = findCorner(obj, fid, vid);
+		if( !fvp )
+			return NULL;
 		int eid = fvp->getEdgeID();
 
-		DLFL::DLFLFaceVertexType fvt = fvp->getType();
 		const char* type;
-		switch( fvt ) {
-		case 0:
-			type = "normal";
-			break;
-		case 1:
-			type = "new";
-			break;
-		case 2:
-			type = "wire";
-			break;
-		default :
-			type = "normal";
+		switch( fvp->getType() ) {
+		case 1: type = "new"; break;
+		case 2: type = "wire"; break;
+		default: type = "normal";
 		}
 
-		PyObject *info = Py_BuildValue("{s:i,s:i,s:i,s:s}", 
+		return Py_BuildValue("{s:i,s:i,s:i,s:s}",
 																	 "face", fid,
 																	 "vertex", vid,
 																	 "edge", eid,
 																	 "type", type );
-		return info;
-	}
 }
 
-static PyObject *dlfl_centroid(PyObject *self, PyObject *args) { 
-	if( !currObj ) {
-		Py_INCREF(Py_None);
-		return Py_None;
-	} else {
-		Py_INCREF(Py_None);
-		return Py_None;		
-	}
+static PyObject *dlfl_centroid(PyObject *self, PyObject *args) {
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	Py_RETURN_NONE;
 }
 
  /* Auxiliary */
 
 static PyObject *
 dlfl_extrude(PyObject *self, PyObject *args) {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
-
   const char* choices[] = { "doo-sabin",
 			    "dodeca",
 			    "icosa",
@@ -1060,8 +941,14 @@ dlfl_extrude(PyObject *self, PyObject *args) {
   char* extrudeType;
   Py_ssize_t size; int faceid;
   double dist = 2.0; int num = 1; double rotTwist = 0.0; double sf = 1.0; int boolean = 0;
-  if( !PyArg_ParseTuple(args, "s#i|diddp", &extrudeType, &size, &faceid, 
+  if( !PyArg_ParseTuple(args, "s#i|diddp", &extrudeType, &size, &faceid,
 			&dist, &num, &rotTwist, &sf, &boolean ) )
+    return NULL;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
+  DLFL::DLFLFacePtr fp = findFace(obj, faceid);
+  if( !fp )
     return NULL;
 
   int choice = -1;
@@ -1072,54 +959,50 @@ dlfl_extrude(PyObject *self, PyObject *args) {
     }
   }
 
-  DLFL::DLFLFacePtr fp = currObj->findFace(faceid);
-	if( !fp ) return Py_BuildValue("i", -1 );
   DLFL::DLFLFacePtr ofp = 0;
   int outFaceID = -1;
 
-  if( choice != -1 && fp != NULL ) {
+  if( choice != -1 ) {
     switch( choice ) {
     case 0 : // doo-sabin
-      ofp = DLFL::extrudeFaceDS( currObj, fp, dist, num, rotTwist, sf );
+      ofp = DLFL::extrudeFaceDS( obj, fp, dist, num, rotTwist, sf );
       break;
     case 1 : // dodeca
-      ofp = DLFL::extrudeFaceDodeca( currObj, fp, dist, num, rotTwist, sf, boolean );
+      ofp = DLFL::extrudeFaceDodeca( obj, fp, dist, num, rotTwist, sf, boolean );
       break;
     case 2 : // icosa
-      ofp = DLFL::extrudeFaceIcosa( currObj, fp, dist, num, rotTwist, sf );
+      ofp = DLFL::extrudeFaceIcosa( obj, fp, dist, num, rotTwist, sf );
       break;
     case 3 : // octa a.k.a. extrude dual face
-      ofp = DLFL::extrudeDualFace( currObj, fp, dist, num, rotTwist, sf, boolean );
+      ofp = DLFL::extrudeDualFace( obj, fp, dist, num, rotTwist, sf, boolean );
       break;
     case 4 : // stellate
-      DLFL::stellateFace( currObj, fp, dist );
+      DLFL::stellateFace( obj, fp, dist );
       break;
     case 5 : // double-stellate
-      DLFL::doubleStellateFace( currObj, fp, dist );
+      DLFL::doubleStellateFace( obj, fp, dist );
       break;
     case 6 : // cubical
     default : // cubical
-      ofp = DLFL::extrudeFace( currObj, fp, dist, num, rotTwist, sf );
+      ofp = DLFL::extrudeFace( obj, fp, dist, num, rotTwist, sf );
     }
 
     if( ofp )
       outFaceID = ofp->getID();
 
-    currObj->clearSelected( );
+    obj->clearSelected( );
 
     return Py_BuildValue("i", outFaceID );
   }
 
-  Py_INCREF(Py_None);
-  return Py_None;
+  Py_RETURN_NONE;
 }
 
 static PyObject *
 dlfl_subdivide(PyObject *self, PyObject *args) {
-  if( !currObj ) {
-    Py_INCREF(Py_None);
-    return Py_None;
-  }
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
 
   int choiceSize = 26;
   const char* choices[] = { "loop",
@@ -1171,90 +1054,90 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
   if( choice != -1 ) {
     switch( choice ) {
     case 0 : // loop
-      DLFL::loopSubdivide( currObj );
+      DLFL::loopSubdivide( obj );
       break;
     case 1 : // checker
-      if( battrb1 ) DLFL::checkerBoardRemeshing( currObj, attrb1 );
-      else DLFL::checkerBoardRemeshing( currObj );
+      if( battrb1 ) DLFL::checkerBoardRemeshing( obj, attrb1 );
+      else DLFL::checkerBoardRemeshing( obj );
       break;
     case 2 : // simplest
-      DLFL::simplestSubdivide( currObj );
+      DLFL::simplestSubdivide( obj );
       break;
     case 3 : // vertex-cut
-      if( battrb1 ) DLFL::vertexCuttingSubdivide( currObj, attrb1 );
-      else DLFL::vertexCuttingSubdivide( currObj );
+      if( battrb1 ) DLFL::vertexCuttingSubdivide( obj, attrb1 );
+      else DLFL::vertexCuttingSubdivide( obj );
       break;
     case 4 : // pentagon
-      DLFL::pentagonalSubdivide( currObj, attrb1 ); // since default is 0 don't need if...else
+      DLFL::pentagonalSubdivide( obj, attrb1 ); // since default is 0 don't need if...else
       break;
     case 5 : // dual-pentagon
-      if( battrb1 ) DLFL::pentagonalSubdivide2( currObj, attrb1 );
-      else DLFL::pentagonalSubdivide2( currObj );
+      if( battrb1 ) DLFL::pentagonalSubdivide2( obj, attrb1 );
+      else DLFL::pentagonalSubdivide2( obj );
       break;
     case 6 : // honeycomb
-      DLFL::honeycombSubdivide( currObj );
+      DLFL::honeycombSubdivide( obj );
       break;
     case 7 : // doo-sabin
-      if( battrb1 ) DLFL::dooSabinSubdivide( currObj, (bool)attrb1 );
-      else DLFL::dooSabinSubdivide( currObj );
+      if( battrb1 ) DLFL::dooSabinSubdivide( obj, (bool)attrb1 );
+      else DLFL::dooSabinSubdivide( obj );
       break;
     case 8 : // doo-sabin-bc
-      if( battrb1 ) DLFL::dooSabinSubdivideBC( currObj, (bool)attrb1 );
-      else DLFL::dooSabinSubdivideBC( currObj );
+      if( battrb1 ) DLFL::dooSabinSubdivideBC( obj, (bool)attrb1 );
+      else DLFL::dooSabinSubdivideBC( obj );
       break;
     case 9 : // doo-sabin-bc-new
-      DLFL::dooSabinSubdivideBCNew( currObj, attrb1, attrb2 ); // no defaults
+      DLFL::dooSabinSubdivideBCNew( obj, attrb1, attrb2 ); // no defaults
       break;
     case 10 : // corner-cut
-      DLFL::cornerCuttingSubdivide( currObj, (float)attrb1 );
+      DLFL::cornerCuttingSubdivide( obj, (float)attrb1 );
       break;
     case 11 : // modified-corner-cut
-      DLFL::modifiedCornerCuttingSubdivide( currObj, attrb1 );
+      DLFL::modifiedCornerCuttingSubdivide( obj, attrb1 );
       break;
     case 12 : // root4
-      if( battrb1 && battrb2 ) DLFL::root4Subdivide( currObj, attrb1, attrb2 );
-      else if( battrb1 ) DLFL::root4Subdivide( currObj, attrb1 );
-      else DLFL::root4Subdivide( currObj );
+      if( battrb1 && battrb2 ) DLFL::root4Subdivide( obj, attrb1, attrb2 );
+      else if( battrb1 ) DLFL::root4Subdivide( obj, attrb1 );
+      else DLFL::root4Subdivide( obj );
       break;
     case 13 : // catmull-clark
-      DLFL::catmullClarkSubdivide( currObj );
+      DLFL::catmullClarkSubdivide( obj );
       break;
     case 14 : // star
-      if( battrb1 ) DLFL::starSubdivide( currObj, attrb1 );
-      else DLFL::starSubdivide( currObj );
+      if( battrb1 ) DLFL::starSubdivide( obj, attrb1 );
+      else DLFL::starSubdivide( obj );
       break;
     case 15 : // sqrt3
-      DLFL::sqrt3Subdivide( currObj );
+      DLFL::sqrt3Subdivide( obj );
       break;
     case 16 : // fractal
-      if( battrb1 ) DLFL::fractalSubdivide( currObj, attrb1 );
-      else DLFL::fractalSubdivide( currObj );
+      if( battrb1 ) DLFL::fractalSubdivide( obj, attrb1 );
+      else DLFL::fractalSubdivide( obj );
       break;
     case 17 : // stellate
-      DLFL::stellateSubdivide( currObj );
+      DLFL::stellateSubdivide( obj );
       break;
     case 18 : // double-stellate
-      DLFL::twostellateSubdivide( currObj, attrb1, attrb2 ); // no defaults
+      DLFL::twostellateSubdivide( obj, attrb1, attrb2 ); // no defaults
       break;
     case 19 : // dome
-      DLFL::domeSubdivide( currObj, attrb1, attrb2 ); // no defaults
+      DLFL::domeSubdivide( obj, attrb1, attrb2 ); // no defaults
       break;
     case 20 : // dual-12.6.4
-      DLFL::dual1264Subdivide( currObj, attrb1 ); // no defaults
+      DLFL::dual1264Subdivide( obj, attrb1 ); // no defaults
       break;
 		case 21 : // loop style
-			DLFL::loopStyleSubdivide( currObj, attrb1 );
+			DLFL::loopStyleSubdivide( obj, attrb1 );
 			break;
 		case 24 : // root3 - dave
-			DLFL::createDual(currObj, true); // Use accurate method
-			DLFL::honeycombSubdivide(currObj);
-			DLFL::createDual(currObj,true); // Use accurate method
+			DLFL::createDual(obj, true); // Use accurate method
+			DLFL::honeycombSubdivide(obj);
+			DLFL::createDual(obj,true); // Use accurate method
 			break;
 		case 22 : // linear-vertex
 		case 23 : // allfaces
     default : // allfaces
-      if( battrb1 ) DLFL::subdivideAllFaces( currObj, (bool)attrb1 );
-      else DLFL::subdivideAllFaces( currObj );
+      if( battrb1 ) DLFL::subdivideAllFaces( obj, (bool)attrb1 );
+      else DLFL::subdivideAllFaces( obj );
     }
   }
   Py_INCREF(Py_None);
@@ -1268,85 +1151,83 @@ static PyObject *dlfl_subdivide_face(PyObject *self, PyObject *args) {
 
   if( !PyArg_ParseTuple(args, "i|p", &fid, &usequads) )
     return NULL;
-
-  if( currObj ) {
-		DLFL::DLFLFacePtr fp = currObj->findFace(fid);
-		if(fp) {
-			DLFL::subdivideFace( currObj, fp, usequads );
-			currObj->clearSelected( );
-		}
-  }
-
-  Py_INCREF(Py_None);
-  return Py_None;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
+	DLFL::DLFLFacePtr fp = findFace(obj, fid);
+	if( !fp )
+		return NULL;
+	DLFL::subdivideFace( obj, fp, usequads );
+	obj->clearSelected( );
+  Py_RETURN_NONE;
 }
 
-static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) { 
+static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 	int usequads = 1;
-
-	DLFL::DLFLFacePtrArray faces;
-
-	PyObject *list, *faceid;
-
+	PyObject *list;
 	if( !PyArg_ParseTuple( args, "O!|p", &PyList_Type, &list, &usequads ) )
 		return NULL;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLFacePtrArray faces;
+	if( !faceList(obj, list, faces) )
+		return NULL;
 
-	Py_ssize_t size = PyList_Size(list);
-
-	if( currObj && size > 0 ) {
-
-		for( int i = 0; i < size; i++ ) {
-			faceid = PyList_GetItem(list,i);
-			if( !PyLong_Check(faceid) ) break;
-			uint id = (uint) PyLong_AsLong(faceid);
-			DLFL::DLFLFacePtr fp = currObj->findFace( id );
-			if(fp) { faces.push_back(fp); }
-		}
-
-		DLFL::subdivideFaces( currObj, faces, usequads );
+	if( !faces.empty() ) {
+		DLFL::subdivideFaces( obj, faces, usequads );
+		obj->clearSelected( );
 	}
-
-	Py_INCREF(Py_None);
-  return Py_None;
+  Py_RETURN_NONE;
 }
 
-static 
-PyObject *dlfl_dual(PyObject *self, PyObject *args) 
+static
+PyObject *dlfl_dual(PyObject *self, PyObject *args)
 {
   int accurate = 0;
   if( !PyArg_ParseTuple(args, "|p", &accurate) )
     return NULL;
-  if( currObj ) {
-    DLFL::createDual( currObj, accurate );
-    currObj->clearSelected( );
-  }
-  Py_INCREF(Py_None);
-  return Py_None;
+  DLFL::DLFLObjectPtr obj = model();
+  if( !obj )
+    return NULL;
+  DLFL::createDual( obj, accurate );
+  obj->clearSelected( );
+  Py_RETURN_NONE;
 }
 
-static PyObject *dlfl_connectEdges(PyObject *self, PyObject *args) { 
+// The corner of an edge on a face, as (edge, face)
+static CornerPtr edgeOnFace(DLFL::DLFLObjectPtr obj, int edgeId, int faceId, DLFL::DLFLEdgePtr &ep, DLFL::DLFLFacePtr &fp) {
+	ep = findEdge(obj, edgeId);
+	fp = ep ? findFace(obj, faceId) : NULL;
+	if( !fp )
+		return NULL;
+	CornerPtr fvp = ep->getFaceVertexPtr(fp);
+	if( !fvp )
+		PyErr_Format(DLFLError, "Edge %d is not on face %d", edgeId, faceId);
+	return fvp;
+}
+
+static PyObject *dlfl_connectEdges(PyObject *self, PyObject *args) {
 	int edgeId1, edgeId2;
 	int faceId1, faceId2;
 	int loopCheck = 0;
 
 	if( !PyArg_ParseTuple(args, "(ii)(ii)|p", &edgeId1, &faceId1, &edgeId2, &faceId2, &loopCheck ) )
 		return NULL;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLEdgePtr e1, e2;
+	DLFL::DLFLFacePtr f1, f2;
+	if( !edgeOnFace(obj, edgeId1, faceId1, e1, f1) || !edgeOnFace(obj, edgeId2, faceId2, e2, f2) )
+		return NULL;
 
-	DLFL::DLFLEdgePtr e1 = currObj->findEdge(edgeId1);
-	DLFL::DLFLEdgePtr e2 = currObj->findEdge(edgeId2);
-	DLFL::DLFLFacePtr f1 = currObj->findFace(faceId1);
-	DLFL::DLFLFacePtr f2 = currObj->findFace(faceId2);
-
-	if( e1 && e2 && f1 && f2 ) {
-
-		if( loopCheck )
-			DLFL::connectEdges( currObj, e1, f1, e2, f2 );
-		else
-			DLFL::connectEdgesWithoutLoopCheck( currObj, e1, f1, e2, f2 );
-	}
-
-	Py_INCREF(Py_None);
-	return Py_None;
+	if( loopCheck )
+		DLFL::connectEdges( obj, e1, f1, e2, f2 );
+	else
+		DLFL::connectEdgesWithoutLoopCheck( obj, e1, f1, e2, f2 );
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
@@ -1354,32 +1235,32 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 	int f1, f2;
 	int numsegs = 1;
 	int maxconn = -1;
-
-	DLFL::DLFLFacePtr fp1, fp2;
-	DLFL::DLFLFaceVertexPtr fvp1, fvp2;
 	char* dual = 0; Py_ssize_t size;
 
 	if( !PyArg_ParseTuple( args, "(ii)(ii)|iis#", &f1, &v1, &f2, &v2, &numsegs, &maxconn, &dual, &size) )
 		return NULL;
-
-	if( currObj ) {
-		fp1 = currObj->findFace(f1);
-		fp2 = currObj->findFace(f2);
-		if( fp1 && fp2 ) {
-			fvp1 = fp1->findFaceVertex(v1);
-			fvp2 = fp2->findFaceVertex(v2);
-			if( fvp1 && fvp2 ) {
-				if( dual && strncmp( dual, "dual", size) == 0 ) {
-					DLFL::dualConnectFaces( currObj, fvp1, fvp2 );
-				} else {
-					DLFL::connectFaces( currObj, fvp1, fvp2, numsegs, maxconn);
-				}
-			}
-		}
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	if( dual && strcmp( dual, "dual" ) != 0 ) {
+		PyErr_Format(DLFLError, "Unknown way to connect: \"%s\"; the only one is \"dual\"", dual);
+		return NULL;
 	}
+	if( numsegs < 1 ) {
+		PyErr_Format(DLFLError, "Can't connect with %d segments", numsegs);
+		return NULL;
+	}
+	CornerPtr fvp1 = findCorner(obj, f1, v1);
+	CornerPtr fvp2 = fvp1 ? findCorner(obj, f2, v2) : NULL;
+	if( !fvp2 )
+		return NULL;
 
-	Py_INCREF( Py_None );
-	return Py_None;
+	if( dual )
+		DLFL::dualConnectFaces( obj, fvp1, fvp2 );
+	else
+		DLFL::connectFaces( obj, fvp1, fvp2, numsegs, maxconn);
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
@@ -1387,199 +1268,180 @@ static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
 	int numsegs = 1;
 	int maxconn = -1;
 
-	DLFL::DLFLFacePtr fp1, fp2;
-
 	if( !PyArg_ParseTuple( args, "ii|ii", &f1, &f2, &numsegs, &maxconn ) )
 		return NULL;
-
-	if( currObj ) {
-		fp1 = currObj->findFace(f1);
-		fp2 = currObj->findFace(f2);
-		if( fp1 && fp2 ) {
-		DLFL::connectFaces( currObj, fp1, fp2, numsegs );//, maxconn );
-		}
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	if( numsegs < 1 ) {
+		PyErr_Format(DLFLError, "Can't connect with %d segments", numsegs);
+		return NULL;
 	}
-
-	Py_INCREF( Py_None );
-	return Py_None;
+	DLFL::DLFLFacePtr fp1 = findFace(obj, f1);
+	DLFL::DLFLFacePtr fp2 = fp1 ? findFace(obj, f2) : NULL;
+	if( !fp2 )
+		return NULL;
+	DLFL::connectFaces( obj, fp1, fp2, numsegs );
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 	char *type;
 	Py_ssize_t size;
 	int f1, f2, v1, v2;
+	// The same defaults as the tools in the window
 	int numsegs, maxconn=-1, numtwists=0;
-	double wt1, wt2; // weights
-
-	DLFL::DLFLFacePtr fp1, fp2;
-	DLFL::DLFLFaceVertexPtr fvp1, fvp2;
+	double wt1 = 25.0, wt2 = 25.0; // weights
 
 	if( !PyArg_ParseTuple( args, "s#(ii)(ii)i|ddii", &type, &size, &f1, &v1, &f2, &v2, &numsegs, &wt1, &wt2, &maxconn, &numtwists ) )
 		return NULL;
-
-	fp1 = currObj->findFace(f1);
-	fp2 = currObj->findFace(f2);
-	if( fp1 && fp2 ) {
-		fvp1 = fp1->findFaceVertex(v1);
-		fvp2 = fp2->findFaceVertex(v2);
-		if( fvp1 && fvp2 ) {
-			
-			if( strncmp( type, "hermite", size) == 0 ) {
-				DLFL::hermiteConnectFaces( currObj, fvp1, fvp2, numsegs, wt1, wt2, maxconn, numtwists );
-			} else if( strncmp( type, "bezier", size) == 0 ) {
-				DLFL::bezierConnectFaces( currObj, fvp1, fvp2, numsegs, wt1, wt2 );
-			}
-		}
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	const bool hermite = strcmp( type, "hermite" ) == 0;
+	if( !hermite && strcmp( type, "bezier" ) != 0 ) {
+		PyErr_Format(DLFLError, "Unknown handle \"%s\": use \"hermite\" or \"bezier\"", type);
+		return NULL;
 	}
-	Py_INCREF( Py_None );
-	return Py_None;
+	if( numsegs < 1 ) {
+		PyErr_Format(DLFLError, "Can't connect with %d segments", numsegs);
+		return NULL;
+	}
+	CornerPtr fvp1 = findCorner(obj, f1, v1);
+	CornerPtr fvp2 = fvp1 ? findCorner(obj, f2, v2) : NULL;
+	if( !fvp2 )
+		return NULL;
+
+	if( hermite )
+		DLFL::hermiteConnectFaces( obj, fvp1, fvp2, numsegs, wt1, wt2, maxconn, numtwists );
+	else
+		DLFL::bezierConnectFaces( obj, fvp1, fvp2, numsegs, wt1, wt2 );
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
-static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) { 
+static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 	int useScaling;
 	double thickScale; // thickness if useScaling is false, else scaleFactor
 	int uniform = 1;
-
-	DLFL::DLFLFacePtrArray faces;
-	DLFL::DLFLFacePtrArray::iterator it;
-
-	PyObject *list, *faceid;
+	PyObject *list;
 
 	if( !PyArg_ParseTuple( args, "O!pd|p", &PyList_Type, &list, &useScaling, &thickScale, &uniform ) )
 		return NULL;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLFacePtrArray faces;
+	if( !faceList(obj, list, faces) )
+		return NULL;
 
-	Py_ssize_t size = PyList_Size(list);
-
-	if( currObj && size > 0 ) {
-
-		for( int i = 0; i < size; i++ ) {
-			faceid = PyList_GetItem(list,i);
-			if( !PyLong_Check(faceid) ) break;
-			uint id = (uint) PyLong_AsLong(faceid);
-			DLFL::DLFLFacePtr fp = currObj->findFace( id );
-			if(fp) { faces.push_back(fp); }
-		}
-
+	if( !faces.empty() ) {
 		if( useScaling ) {
-			DLFL::createCrustWithScaling( currObj, thickScale );
+			DLFL::createCrustWithScaling( obj, thickScale );
 		} else {
-			DLFL::createCrust( currObj, thickScale, uniform );
+			DLFL::createCrust( obj, thickScale, uniform );
 		}
 
-		for( it = faces.begin(); it != faces.end(); it++ )
-			(*it)->setType(DLFL::FTHole);
-		DLFL::punchHoles(currObj);
+		for( DLFL::DLFLFacePtr fp : faces )
+			fp->setType(DLFL::FTHole);
+		DLFL::punchHoles(obj);
+		obj->clearSelected( );
 	}
-
-	Py_INCREF(Py_None);
-  return Py_None;
+  Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_wireframe(PyObject *self, PyObject *args) {
 	double thickness = 0.1;
 	int split = 1;
 
-	if( !PyArg_ParseTuple(args, "d|p", &thickness, &split) )
+	if( !PyArg_ParseTuple(args, "|dp", &thickness, &split) )
 		return NULL;
-
-	if( currObj && thickness != 0 )
-		DLFL::makeWireframe( currObj, thickness, split);
-
-	Py_INCREF( Py_None );
-	return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	if( thickness != 0 ) {
+		DLFL::makeWireframe( obj, thickness, split);
+		obj->clearSelected( );
+	}
+	Py_RETURN_NONE;
 }
 
-static PyObject *dlfl_column(PyObject *self, PyObject *args) { 
+static PyObject *dlfl_column(PyObject *self, PyObject *args) {
 	double thickness;
 	int segments;
 
 	if( !PyArg_ParseTuple(args, "di", &thickness, &segments) )
 		return NULL;
-
-	if( currObj )
-		DLFL::makeWireframeWithColumns( currObj, thickness, segments );
-
-	Py_INCREF( Py_None );
-	return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	if( segments < 4 ) {
+		PyErr_Format(DLFLError, "A column needs at least 4 sides, not %d", segments);
+		return NULL;
+	}
+	DLFL::makeWireframeWithColumns( obj, thickness, segments );
+	obj->clearSelected( );
+	Py_RETURN_NONE;
 }
 
-//static PyObject *dlfl_sierpinsky(PyObject *self, PyObject *args) { return NULL; }
-
-//static PyObject *dlfl_multiface(PyObject *self, PyObject *args) { return NULL; }
-
-//static PyObject *dlfl_menger(PyObject *self, PyObject *args) { return NULL; }
-
-static PyObject *dlfl_translate(PyObject *self, PyObject *args) { 
+static PyObject *dlfl_translate(PyObject *self, PyObject *args) {
 	double x,y,z;
 	int relative = 1;
 	if( !PyArg_ParseTuple(args, "(ddd)|p", &x, &y, &z, &relative) )
 		return NULL;
-	if( currObj ) {
-		Vector3d pos(x,y,z);
-		if( relative )
-			pos = currObj->position + pos;
-		currObj->position = pos;
-		currObj->transform();
-	}
-
-	Py_INCREF(Py_None);
-	return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	Vector3d pos(x,y,z);
+	if( relative )
+		pos = obj->position + pos;
+	obj->position = pos;
+	obj->transform();
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_scale(PyObject *self, PyObject *args) {
 	double x,y,z;
 	if( !PyArg_ParseTuple(args, "(ddd)", &x, &y, &z) )
 		return NULL;
-	if( currObj ) {
-		Vector3d scale(x,y,z);
-		currObj->scale_factor = scale;
-		currObj->transform();
-	}
-
-	Py_INCREF(Py_None);
-	return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	obj->scale_factor = Vector3d(x,y,z);
+	obj->transform();
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_freezeTrans(PyObject *self, PyObject *args) {
-	if( currObj ) {
-		currObj->freezeTransformations();
-	}
-	Py_INCREF(Py_None);
-	return Py_None;
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	obj->freezeTransformations();
+	Py_RETURN_NONE;
 }
 
 static PyObject *dlfl_move(PyObject *self, PyObject *args) {
-	PyObject *list, *id;
+	PyObject *list;
 	int relative = 1;
 	double x,y,z;
 	if( !PyArg_ParseTuple(args, "O!(ddd)|p", &PyList_Type, &list, &x, &y, &z, &relative) )
 		return NULL;
-	Py_ssize_t size = PyList_Size(list);
-	if( size < 0 )
+	DLFL::DLFLObjectPtr obj = model();
+	if( !obj )
+		return NULL;
+	DLFL::DLFLVertexPtrArray vparray;
+	if( !vertexList(obj, list, vparray) )
 		return NULL;
 
-	if( currObj ) {
-		Vector3d vec = Vector3d(x,y,z);
-		DLFL::DLFLVertexPtrArray vparray;
-		for( int i = 0; i < size; i++ ) {
-			id = PyList_GetItem(list, i);
-			if( !PyLong_Check(id) ) break;
-			int vid = PyLong_AsLong( id );
-			DLFL::DLFLVertexPtr vp = currObj->findVertex(vid);
-			if( vp )
-				vparray.push_back(vp);
-		}
-		
-		for( int i = 0; i < (int)vparray.size(); i++ ) {
-			if( relative ) {
-				(vparray[i])->coords += vec;
-			} else {
-				(vparray[i])->coords = vec;
-			}
-		}
+	Vector3d vec = Vector3d(x,y,z);
+	for( DLFL::DLFLVertexPtr vp : vparray ) {
+		if( relative )
+			vp->coords += vec;
+		else
+			vp->coords = vec;
 	}
-	Py_INCREF(Py_None);
-	return Py_None;
+	Py_RETURN_NONE;
 }
 
 /**
