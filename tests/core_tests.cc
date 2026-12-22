@@ -191,6 +191,14 @@ void addTests(Tests& tests) {
     }
   };
 
+  // A face needs points. Without any, this used to follow an uninitialized
+  // pointer.
+  TEST(create_face_without_points) {
+    DLFLObject o;
+    check(o.createFace(Vector3dArray()).empty(), "a face made from no points");
+    checkCounts(o, 0, 0, 0, "no points");
+  };
+
   TEST(find_by_id) {
     Mesh m = load("cube.obj");
     // checkMesh covers finding what exists; this is about what doesn't
