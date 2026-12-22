@@ -110,7 +110,6 @@
 	<file>images/view-fullscreen.png</file>
 	<file>images/applications-internet.png</file>
 	<file>images/accessories-text-editor.png</file>
-	<!-- <file>assistant.app</file> -->
 	<file>images/commandcompleter.png</file>
 </qresource>
 </RCC>
