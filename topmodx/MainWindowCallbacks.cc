@@ -1014,7 +1014,8 @@ void MainWindow::subdivideCornerCutting(void)   // Corner-cutting subdivision
 	active->recomputePatches();
 	active->recomputeNormals();
 	MainWindow::clearSelected();
-	QString cmd("subdivide(\"corner-cut\")");
+	QString cmd = QString("subdivide(\"corner-cut\",")
+		+ QString().setNum(MainWindow::corner_cutting_alpha) + QString(")");
 	emit echoCommand( cmd );
 }
 
@@ -1273,7 +1274,8 @@ void MainWindow::subdivideStar(void)               // Star subdivision - Doug
 	active->recomputeNormals();
 	MainWindow::clearSelected();
 
-	QString cmd = QString("subdivide(\"star\")");
+	QString cmd = QString("subdivide(\"star\",")
+		+ QString().setNum(MainWindow::star_offset) + QString(")");
 	emit echoCommand( cmd );
 }
 

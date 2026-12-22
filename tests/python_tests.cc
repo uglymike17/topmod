@@ -690,6 +690,7 @@ private slots:
     QTest::newRow("doo-sabin unchecked") << WindowTool([](Window *w) { Window::doo_sabin_check = false; w->subdivideDooSabin(); }) << "";
     QTest::newRow("honeycomb") << WindowTool([](Window *w) { w->subdivideHoneycomb(); }) << "";
     QTest::newRow("root4") << WindowTool([](Window *w) { Window::weight_factor = 0.2; Window::twist_factor = 0.1; w->subdivideRoot4(); }) << "";
+    QTest::newRow("corner-cut") << WindowTool([](Window *w) { Window::corner_cutting_alpha = 0.3; w->subdivideCornerCutting(); }) << "";
     QTest::newRow("linear-vertex") << WindowTool([](Window *w) { w->subdivideLinearVertexInsertion(); }) << "";
     QTest::newRow("simplest") << WindowTool([](Window *w) { w->subdivideSimplest(); }) << "";
     QTest::newRow("vertex-cut") << WindowTool([](Window *w) { Window::vertex_cutting_offset = 0.15; w->subdivideVertexCutting(); }) << "";
@@ -703,6 +704,7 @@ private slots:
     QTest::newRow("dual-12.6.4") << WindowTool([](Window *w) { Window::dual1264_scale_factor = 0.6; w->subdivideDual1264(); }) << "";
     QTest::newRow("checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideCheckerBoard(); }) << "";
     QTest::newRow("dual checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideDualCheckerBoard(); }) << "";
+    QTest::newRow("star") << WindowTool([](Window *w) { Window::star_offset = 0.2; w->subdivideStar(); }) << "";
     QTest::newRow("sqrt3") << WindowTool([](Window *w) { w->subdivideSqrt3(); }) << "";
     QTest::newRow("fractal") << WindowTool([](Window *w) { Window::fractal_offset = 0.5; w->subdivideFractal(); }) << "";
     QTest::newRow("stellate") << WindowTool([](Window *w) { w->subStellate1(); }) << "";
