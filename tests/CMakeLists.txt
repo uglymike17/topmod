@@ -32,9 +32,20 @@ if(TOPMOD_GUI)
   set_tests_properties(gui.scaled PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;QT_SCALE_FACTOR=1.5")
   set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
+
+  # Every tool, each on its own row. A row that hangs stops it after a minute.
+  add_executable(gui_tools gui_tools.cc)
+  set_target_properties(gui_tools PROPERTIES AUTOMOC ON)
+  target_link_libraries(gui_tools PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(gui_tools PRIVATE TOPMOD_MODELS="${models}")
+  add_test(NAME gui.tools COMMAND gui_tools)
+  set_tests_properties(gui.tools PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 600 RUN_SERIAL ON)
+
   if(WIN32)
     # The Qt DLLs are next to TopMod.exe, and Qt6Test.dll is in the Qt folder
-    set_property(TEST gui gui.scaled APPEND PROPERTY ENVIRONMENT_MODIFICATION
+    set_property(TEST gui gui.scaled gui.tools APPEND PROPERTY ENVIRONMENT_MODIFICATION
       "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
   endif()
 endif()
