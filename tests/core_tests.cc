@@ -16,6 +16,8 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 
+#include "mesh_check.hh"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -40,7 +42,10 @@ namespace {
 
 typedef std::unique_ptr<DLFLObject> Mesh;
 
-struct Counts { int v, e, f; };
+using meshcheck::Counts;
+using meshcheck::countsOf;
+using meshcheck::euler;
+using meshcheck::text;
 
 std::string modelDir;
 int failures = 0;
@@ -51,19 +56,6 @@ void fail(const std::string& what) {
 }
 
 void check(bool ok, const std::string& what) { if ( !ok ) fail(what); }
-
-Counts countsOf(DLFLObject& o) {
-  Counts c = { (int)o.num_vertices(), (int)o.num_edges(), (int)o.num_faces() };
-  return c;
-}
-
-int euler(const Counts& c) { return c.v - c.e + c.f; }
-
-std::string text(const Counts& c) {
-  std::ostringstream s;
-  s << "V=" << c.v << " E=" << c.e << " F=" << c.f;
-  return s.str();
-}
 
 void checkCounts(DLFLObject& o, int v, int e, int f, const std::string& what) {
   Counts want = { v, e, f }, got = countsOf(o);
@@ -77,56 +69,8 @@ Mesh load(const std::string& name) {
   return m;
 }
 
-// Follows every pointer of the mesh structure and checks that they agree
 void checkMesh(DLFLObject& o, const std::string& what) {
-  std::set<DLFLVertexPtr> vertices(o.beginVertex(), o.endVertex());
-  std::set<DLFLEdgePtr> edges(o.beginEdge(), o.endEdge());
-  std::set<DLFLFacePtr> faces(o.beginFace(), o.endFace());
-  std::set<DLFLFaceVertexPtr> corners;
-  std::set<uint> cornerIds, edgeIds, faceIds;
-
-  // Finding something by its ID walks through the list, so with every ID known to
-  // be unique a sample is enough
-  const size_t sample = 50;
-
-  for (DLFLVertexPtr v : vertices)
-    check(std::isfinite(v->coords[0]) && std::isfinite(v->coords[1]) && std::isfinite(v->coords[2]),
-          what + ": vertex with an invalid position");
-
-  for (DLFLFacePtr f : faces) {
-    check(faceIds.insert(f->getID()).second, what + ": two faces share an ID");
-    if ( faceIds.size() <= sample )
-      check(o.findFace(f->getID()) == f, what + ": findFace returns another face");
-    DLFLFaceVertexPtr head = f->front(), c = head;
-    if ( !head ) { fail(what + ": face without corners"); continue; }
-    do {
-      if ( !corners.insert(c).second ) { fail(what + ": corner used twice"); break; }
-      cornerIds.insert(c->getID());
-      check(c->getFacePtr() == f, what + ": corner points to another face");
-      check(vertices.count(c->vertex) == 1, what + ": corner points to an unknown vertex");
-      check(c->next()->prev() == c, what + ": broken corner list");
-      // A vertex on its own is a face with one corner and no edge
-      if ( c->getEdgePtr() || c->next() != c )
-        check(edges.count(c->getEdgePtr()) == 1, what + ": corner points to an unknown edge");
-      c = c->next();
-    } while ( c != head );
-  }
-  check(cornerIds.size() == corners.size(), what + ": two corners share an ID");
-
-  for (DLFLEdgePtr e : edges) {
-    check(edgeIds.insert(e->getID()).second, what + ": two edges share an ID");
-    if ( edgeIds.size() <= sample )
-      check(o.findEdge(e->getID()) == e, what + ": findEdge returns another edge");
-    DLFLFaceVertexPtr a, b;
-    e->getCorners(a, b);
-    if ( !corners.count(a) || !corners.count(b) ) { fail(what + ": edge points to an unknown corner"); continue; }
-    check(a != b, what + ": edge has the same corner twice");
-    check(a->getEdgePtr() == e && b->getEdgePtr() == e, what + ": corner and edge disagree");
-    // The two sides of an edge run in opposite directions
-    check(a->vertex == b->next()->vertex && b->vertex == a->next()->vertex,
-          what + ": the two sides of an edge don't match");
-  }
-  check(euler(countsOf(o)) % 2 == 0, what + ": odd Euler characteristic, " + text(countsOf(o)));
+  for (const std::string& problem : meshcheck::problems(o)) fail(what + ": " + problem);
 }
 
 // Closed surfaces that are small enough to run every operation on
