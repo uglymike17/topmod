@@ -2,6 +2,9 @@
 # program and its tests share it.
 
 find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Xml LinguistTools)
+# The OpenGL targets found in include/ are only visible there. On Linux, Qt
+# happens to find OpenGL again here, but not on Windows.
+find_package(OpenGL REQUIRED)
 qt_standard_project_setup()
 
 # Not with AUTOUIC: the tests need to find these headers too
