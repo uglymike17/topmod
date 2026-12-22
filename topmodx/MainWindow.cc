@@ -51,10 +51,6 @@
 	\see MainWindow
 */
 
-#ifdef WITH_PYTHON
-#include <Python.h>
-#endif
-
 using namespace std;
 
 WireframeRendererPtr MainWindow::wired;              	//!< WireframeRenderer Pointer
@@ -306,9 +302,6 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	connect( mScriptEditor, SIGNAL(cmdExecuted()), this, SLOT(recomputeAll()) );
 	connect( mScriptEditor, SIGNAL(cmdExecuted()), this->getActive(), SLOT(update()) );
 	connect( mScriptEditor, SIGNAL(requestObject(QString)), this, SLOT(openFile(QString)) );
-
-	if( !Py_IsInitialized() )
-		Py_Initialize( );
 #endif
 
 
