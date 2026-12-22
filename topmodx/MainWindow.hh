@@ -39,7 +39,6 @@
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
-#include "VerseTopMod.hh"
 
 #include <iostream>
 #include <QMainWindow>
@@ -104,9 +103,6 @@ class ConicalMode;
 class HighgenusMode;
 class TexturingMode;
 class ExperimentalMode;
-#ifdef WITH_VERSE
-class VerseTopMod;
-#endif
 class QAction;
 class QMenu;
 class GLWidget;
@@ -533,10 +529,6 @@ public :
 	QDockWidget *mScriptEditorDockWidget;					//!< docked script editor window for Python Scripting interface by Stuart
 #endif
 
-#ifdef WITH_VERSE
-	VerseTopMod *mVerseDialog;										//!< for a possible future implementation of the Verse protocol http://verse.blender.org
-	QDockWidget *mVerseDialogDockWidget;					//!< for a possible future implementation of the Verse protocol http://verse.blender.org
-#endif	
 
 	QDockWidget *mToolOptionsDockWidget;					//!< the floating window that displays the current tool's options (spinboxes, checkboxes, etc...)
 	QStackedWidget *mToolOptionsStackedWidget;		//!< the widget that references each tool option widget and handles switching the display
@@ -621,9 +613,6 @@ private:
 
 	QMenu *mRightClickMenu;
 
-#ifdef WITH_VERSE
-	QMenu *mVerseMenu;
-#endif
 
 	QMenu *mRemeshingMenu;
 	QMenu *mToolsMenu;
@@ -791,15 +780,6 @@ private:
 	QAction *mCheckForUpdatesAct;
 	QAction *mAboutAct;
 
-#ifdef WITH_VERSE
-	//verse menu actions
-	QAction *mVerseConnectLocalhostAct;
-	QAction *mVerseConnectAct;
-	QAction *mVerseDisconnectAct;
-	QAction *mVerseDisconnectAllAct;
-	QAction *mVerseStartServerAct;
-	QAction *mVerseKillServerAct;
-#endif
 
 	//Window Menu - toolbar display
 	QAction *mEditToolBarAct;
@@ -843,9 +823,6 @@ private:
 	QAction *mShowScriptEditorAct;
 #endif
 
-#ifdef WITH_VERSE
-	QAction *mShowVerseDialogAct;
-#endif
 			
 	QAction *mShowToolOptionsAct;
 	QAction *mShowStartupDialogAct;
@@ -1126,12 +1103,6 @@ public slots:
 
 	void getRightClickMenu();
 			
-#ifdef WITH_VERSE
-	void verseConnected();
-	void verseDisconnected();
-	void verseStarted();
-	void verseKilled();
-#endif				
 
 	void switchPerspView();
 	void switchTopView();

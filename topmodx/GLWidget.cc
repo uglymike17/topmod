@@ -453,12 +453,6 @@ void GLWidget::paintGL(){
   glPopMatrix();
 	
 		
-#ifdef WITH_VERSE
-  if (VerseConnected & T_VERSE_CONNECTED){
-    // painter.drawText(rectangle, Qt::AlignCenter,tr("verse connected"));
-    // t_verse_update();
-  }
-#endif
 	
   GLdouble model[16], proj[16];
   GLint view[4];

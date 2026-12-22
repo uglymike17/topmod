@@ -309,15 +309,6 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 		Py_Initialize( );
 #endif
 
-#ifdef WITH_VERSE
-	mVerseDialog = VerseTopMod::Instance(this);
-	mVerseDialogDockWidget = new QDockWidget(tr("Verse-TopMod"), this);
-	mVerseDialogDockWidget->setAllowedAreas(Qt::BottomDockWidgetArea | Qt::TopDockWidgetArea);
-	mVerseDialogDockWidget->setWidget(mVerseDialog);
-	addDockWidget(Qt::BottomDockWidgetArea, mVerseDialogDockWidget);
-	mVerseDialogDockWidget->hide();
-	mVerseDialogDockWidget->setMaximumHeight(200);
-#endif
 
 	//Tool options dockwidget must be initialized before setting up the actions
 	//the main tool options DockWidget
@@ -708,14 +699,6 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(mShowScriptEditorAct);
 #endif
 
-#ifdef WITH_VERSE
-	mShowVerseDialogAct = mVerseDialogDockWidget->toggleViewAction();//new QAction(tr("Show Verse &Dialog"), this);
-	// mShowVerseDialogAct->setText(// true);
-	mShowVerseDialogAct->setStatusTip( tr("Show the verse dialog to view verse server connection status") );
-	// connect(mShowVerseDialogAct, SIGNAL(triggered()), this, SLOT(showHideVerseDialog()));
-	sm->registerAction(mShowVerseDialogAct, "Window Menu", "SHIFT+CTRL+V");
-	mActionListWidget->addAction(mShowVerseDialogAct);
-#endif	
 
 	mShowToolOptionsAct = mToolOptionsDockWidget->toggleViewAction();
 	mShowToolOptionsAct->setStatusTip( tr("Show the tool options window") );
@@ -1206,44 +1189,6 @@ void MainWindow::createActions() {
 	mLanguageActionGroup->addAction(hindiAct);
 	englishAct->setChecked(true);
 
-#ifdef WITH_VERSE
-	//verse menu actions
-	mVerseConnectLocalhostAct = new QAction(tr("Connect to localhost..."), this);
-	mVerseConnectLocalhostAct->setStatusTip( tr("Connect to localhost") );
-	connect(mVerseConnectLocalhostAct, SIGNAL(triggered()), mVerseDialog, SLOT(connectLocalhost()));
-	sm->registerAction(mVerseConnectLocalhostAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseConnectLocalhostAct);
-
-	mVerseConnectAct = new QAction(tr("Connect to host..."), this);
-	mVerseConnectAct->setStatusTip( tr("Connect to host...") );
-	connect(mVerseConnectAct, SIGNAL(triggered()), mVerseDialog, SLOT(connectHost()));
-	sm->registerAction(mVerseConnectAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseConnectAct);
-
-	mVerseDisconnectAct = new QAction(tr("Disconnect session"), this);
-	mVerseDisconnectAct->setStatusTip( tr("Disconnect Verse Session") );
-	connect(mVerseDisconnectAct, SIGNAL(triggered()), mVerseDialog, SLOT(disconnectHost()));
-	sm->registerAction(mVerseDisconnectAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseDisconnectAct);
-
-	mVerseDisconnectAllAct = new QAction(tr("Disconnect All Sessions"), this);
-	mVerseDisconnectAllAct->setStatusTip( tr("Disconnect All Sessions") );
-	connect(mVerseDisconnectAllAct, SIGNAL(triggered()), mVerseDialog, SLOT(disconnectAll()));
-	sm->registerAction(mVerseDisconnectAllAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseDisconnectAllAct);
-
-	mVerseStartServerAct = new QAction(tr("Start Verse Server"), this);
-	mVerseStartServerAct->setStatusTip( tr("Disconnect All Nodes") );
-	connect(mVerseStartServerAct, SIGNAL(triggered()), mVerseDialog, SLOT(startServer()));
-	sm->registerAction(mVerseStartServerAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseStartServerAct);
-
-	mVerseKillServerAct = new QAction(tr("Kill Verse Server"), this);
-	mVerseKillServerAct->setStatusTip( tr("Kill the Local Verse server process") );
-	connect(mVerseKillServerAct, SIGNAL(triggered()), mVerseDialog, SLOT(killServer()));
-	sm->registerAction(mVerseKillServerAct, "Verse Menu", "");
-	mActionListWidget->addAction(mVerseKillServerAct);
-#endif
 
 	mPaintSelectedFacesAct = new QAction(tr("Paint Selected Faces"), this);
 	mPaintSelectedFacesAct->setStatusTip( tr("Paint all Selected Faces") );
@@ -1386,20 +1331,6 @@ void MainWindow::createMenus(){
 	mExportMenu->addAction(mExportSTLAct);
 	mFileMenu->addAction(mScreenshotViewportAct);
 	mFileMenu->addAction(mScreenshotAppAct);
-#ifdef WITH_VERSE
-	mFileMenu->addSeparator();
-	mVerseMenu = new QMenu(tr("&Verse"));
-	mFileMenu->addMenu(mVerseMenu);
-	mVerseMenu->addAction(mVerseStartServerAct);
-	// mVerseMenu->addAction(mVerseKillServerAct);
-	mVerseMenu->addSeparator();
-	mVerseMenu->addAction(mVerseConnectLocalhostAct);
-	mVerseMenu->addAction(mVerseConnectAct);
-	// mVerseMenu->removeAction(mVerseConnectAct);
-	mVerseMenu->addSeparator();
-	// mVerseMenu->addAction(mVerseDisconnectAct);
-	// mVerseMenu->addAction(mVerseDisconnectAllAct);
-#endif
 	mFileMenu->addSeparator();
 	mFileMenu->addAction(loadTextureAct);
 	// mFileMenu->addAction(printInfoAct);
@@ -1591,9 +1522,6 @@ void MainWindow::createMenus(){
 	mWindowMenu->addAction(mShowScriptEditorAct);
 	#endif
 	mWindowMenu->addAction(mShowAnimatedHelpAct);
-	#ifdef WITH_VERSE
-	mWindowMenu->addAction(mShowVerseDialogAct);
-	#endif
 	// mWindowMenu->addAction(mShowToolBarsAct);
 	// mWindowMenu->addAction(mHideToolBarsAct);
 	mWindowMenu->addSeparator();
@@ -2054,26 +1982,6 @@ void MainWindow::openPreferences() {
 	mPreferencesDialog->display();
 }
 
-#ifdef WITH_VERSE
-void MainWindow::verseConnected(){
-	mVerseMenu->insertAction(mVerseConnectLocalhostAct, mVerseDisconnectAct);
-	mVerseMenu->removeAction(mVerseConnectLocalhostAct);
-	mVerseMenu->removeAction(mVerseConnectAct);
-}
-void MainWindow::verseDisconnected(){
-	mVerseMenu->insertAction(mVerseDisconnectAct,mVerseConnectLocalhostAct);
-	mVerseMenu->insertAction(mVerseDisconnectAct,mVerseConnectAct);
-	mVerseMenu->removeAction(mVerseDisconnectAct);
-}
-void MainWindow::verseStarted(){
-	mVerseMenu->insertAction(mVerseStartServerAct, mVerseKillServerAct);
-	mVerseMenu->removeAction(mVerseStartServerAct);	
-}
-void MainWindow::verseKilled(){
-	mVerseMenu->insertAction(mVerseKillServerAct, mVerseStartServerAct);
-	mVerseMenu->removeAction(mVerseKillServerAct);		
-}
-#endif
 
 void MainWindow::createRenderers(){
 	wired = new WireframeRenderer();
@@ -5127,9 +5035,6 @@ void MainWindow::retranslateUi() {
 
 	//from createMenus()
 	mFileMenu->setTitle(tr("&File"));
-	#ifdef WITH_VERSE
-	mVerseMenu->setTitle(tr("&Verse"));
-	#endif
 	mEditMenu->setTitle(tr("&Edit"));
 	mDisplayMenu->setTitle(tr("&Display"));
 	mRendererMenu->setTitle(tr("&Renderer"));
@@ -5230,9 +5135,6 @@ void MainWindow::retranslateUi() {
 	#ifdef WITH_PYTHON
 	mShowScriptEditorAct->setStatusTip( tr("Show the script editor to execute DLFL commands") );
 	#endif
-	#ifdef WITH_VERSE
-	mShowVerseDialogAct->setStatusTip( tr("Show the verse dialog to view verse server connection status") );
-	#endif	
 
 	mShowToolOptionsAct->setStatusTip( tr("Show the tool options window") );
 	mShowStartupDialogAct->setStatusTip( tr("Show the startup screen with links to video tutorials") );
@@ -5350,21 +5252,6 @@ void MainWindow::retranslateUi() {
 	catalanAct->setText(tr("Catalan"));
 	hindiAct->setText(tr("Hindi"));
 
-	#ifdef WITH_VERSE
-	//verse menu actions
-	mVerseConnectLocalhostAct->setText(tr("Connect to localhost..."));
-	mVerseConnectLocalhostAct->setStatusTip( tr("Connect to localhost") );
-	mVerseConnectAct->setText(tr("Connect to host..."));
-	mVerseConnectAct->setStatusTip( tr("Connect to host...") );
-	mVerseDisconnectAct->setText(tr("Disconnect session"));
-	mVerseDisconnectAct->setStatusTip( tr("Disconnect Verse Session") );
-	mVerseDisconnectAllAct->setText(tr("Disconnect All Sessions"));
-	mVerseDisconnectAllAct->setStatusTip( tr("Disconnect All Sessions") );
-	mVerseStartServerAct->setText(tr("Start Verse Server"));
-	mVerseStartServerAct->setStatusTip( tr("Disconnect All Nodes") );
-	mVerseKillServerAct->setText(tr("Kill Verse Server"));
-	mVerseKillServerAct->setStatusTip( tr("Kill the Local Verse server process") );
-	#endif
 
 	mSubdivideSelectedFacesAct->setText(tr("Subdivide Selected Faces"));
 	mSubdivideSelectedFacesAct->setStatusTip( tr("Subdivide all Selected Faces") );
