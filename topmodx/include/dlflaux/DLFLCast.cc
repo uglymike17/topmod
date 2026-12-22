@@ -99,7 +99,7 @@ namespace DLFL {
     DLFLVertexPtr vertexptr;
     DLFLFaceVertexPtrArray fvparray;
     Vector3dArray p_array, n_array; // Arrays of point and normals for each face adjacent to a vertex
-    int num_faces;
+    size_t num_faces;
   
     vl_first = obj->beginVertex();
     vl_last = obj->endVertex();
@@ -125,7 +125,7 @@ namespace DLFL {
       // thus speeding up the process a little bit.
       //p_array.resize(num_faces,Vector3d(0)); n_array.resize(num_faces,Vector3d(0));
       p_array.resize(num_faces,Vector3d()); n_array.resize(num_faces,Vector3d());
-      for (int i=0; i <num_faces; ++i) {
+      for (size_t i=0; i <num_faces; ++i) {
 	DLFLFacePtr fp = fvparray[i]->getFacePtr();
 
 	// Get the normal and centroid for this face (which we calculated above)
@@ -143,7 +143,7 @@ namespace DLFL {
       m=100; t=0.3;deltat=t/(1.1*m); 
       for (int j=0; j <m; ++j) {
 	t-=deltat; 
-	for (int i=0; i <num_faces; ++i) {
+	for (size_t i=0; i <num_faces; ++i) {
 	  buffer1=new_pos-p_array[i];
 	  new_pos-=t*(n_array[i]*buffer1)*n_array[i];
 	}

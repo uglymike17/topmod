@@ -213,11 +213,11 @@ public :
   //--- Query Functions ---//
 
   // Compute the genus of the mesh using Euler formula
-  int genus( ) const {
-    int v = num_vertices();
-    int e = num_edges();
-    int f = num_faces();
-    int g = 1 - ( v - e +  f )/2;
+  long long genus( ) const {
+    long long v = num_vertices();
+    long long e = num_edges();
+    long long f = num_faces();
+    long long g = 1 - ( v - e +  f )/2;
     return g;
   };
 

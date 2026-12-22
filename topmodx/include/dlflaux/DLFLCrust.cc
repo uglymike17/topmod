@@ -72,7 +72,7 @@ namespace DLFL {
     // Write the object in DLFL format with the faces reversed
     obj->writeDLFL(dlflstream,mtlstream, true);
 
-    int num_old_verts = obj->num_vertices();
+    size_t num_old_verts = obj->num_vertices();
 
     // Read back from the stream and append to existing object
     obj->readDLFL(dlflstream,mtlstream, false);
@@ -82,7 +82,7 @@ namespace DLFL {
     // the normals at corners of each face for use later
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces = 0;
+    size_t num_faces = 0;
     fl_first = obj->beginFace(); fl_last = obj->endFace();
     while ( num_faces < crust_num_old_faces ) {
       fp = *fl_first;
@@ -103,7 +103,7 @@ namespace DLFL {
     Vector3dArray normals;
     Vector3d avenormal, newpos;
     double mod_thickness; // Modified thickness for uniform thickness shells
-    int num_verts = 0;
+    size_t num_verts = 0;
 		//negative thickness
     if ( thickness < 0.0 ) {
       vl_first = obj->beginVertex();
@@ -198,7 +198,7 @@ namespace DLFL {
     // Fill the arrays storing information for crust modeling
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces = 0;
+    size_t num_faces = 0;
     fl_first = obj->beginFace(); fl_last = obj->endFace();
     while ( num_faces < crust_num_old_faces ) {
       fp = *fl_first;
@@ -248,13 +248,14 @@ namespace DLFL {
   }
 
   void cmMakeHole(DLFLObjectPtr obj, DLFLFacePtr fp, bool cleanup) {
-    int index = fp->getID() - crust_min_face_id;
+    if ( fp->getID() < crust_min_face_id ) return; // older than the crust
+    size_t index = fp->getID() - crust_min_face_id;
     DLFLFacePtr fp1,fp2;
     DLFLFaceVertexPtr fvp1,fvp2;
     DLFLEdgePtrArray eparray1, eparray2;
   
     if ( index > crust_num_old_faces ) index -= crust_num_old_faces;
-    if ( index < 0 || index >= crust_num_old_faces ) { // the size of crustfp1
+    if ( index >= crust_num_old_faces ) { // the size of crustfp1
       return; // This refers to one of the newly created faces
     }
     fp1 = crustfp1[index]; fp2 = crustfp2[index];
@@ -272,10 +273,10 @@ namespace DLFL {
       // Do the cleanup if required
       if ( cleanup ) {
 				// Traverse eparray1 in forward direction, eparray2 in reverse direction
-				int num_edges = eparray1.size();
+				size_t num_edges = eparray1.size();
 				DLFLEdgePtr ep1, ep2;
 				DLFLFacePtr fp11,fp12,fp21,fp22;
-				for (int i=0; i < num_edges; ++i) {
+				for (size_t i=0; i < num_edges; ++i) {
 				  ep1 = eparray1[i]; ep2 = eparray2[num_edges-i-1];
 				  ep1->getFacePointers(fp11,fp12); ep2->getFacePointers(fp21,fp22);
 				  if ( ( (fp11 == fp21) && (fp12 == fp22) ) ||
@@ -320,7 +321,7 @@ namespace DLFL {
     // Write the object in DLFL format with the faces reversed
     obj->writeDLFL(dlflstream,mtlstream, true);
 
-    int num_old_verts = obj->num_vertices();
+    size_t num_old_verts = obj->num_vertices();
 
     // Read back from the stream and append to existing object
     obj->readDLFL(dlflstream, mtlstream, false);
@@ -330,7 +331,7 @@ namespace DLFL {
     // the normals at corners of each face for use later
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces = 0;
+    size_t num_faces = 0;
     fl_first = obj->beginFace(); fl_last = obj->endFace();
     while ( num_faces < crust_num_old_faces ) {
       fp = *fl_first;
@@ -353,7 +354,7 @@ namespace DLFL {
 	  Vector3dArray normals;
 	  Vector3d avenormal;
 	  double mod_thickness; // Modified thickness for uniform thickness shells
-	  int num_verts = 0;
+	  size_t num_verts = 0;
 
     if ( thickness < 0.0 ) {
 	    vl_first = obj->beginVertex();
@@ -379,7 +380,7 @@ namespace DLFL {
     }
     if ( thickness > 0.0 ) {
       vl_first = obj->beginVertex(); vl_first_old= obj->beginVertex();
-      for (int i = 0; i < num_old_verts; i++) 
+      for (size_t i = 0; i < num_old_verts; i++) 
 				++vl_first_old;
 				
 				      while (  num_verts < num_old_verts) {
@@ -508,7 +509,7 @@ namespace DLFL {
     // Write the object in DLFL format with the faces reversed
     obj->writeDLFL(dlflstream,mtlstream, true);
 
-    int num_old_verts = obj->num_vertices();
+    size_t num_old_verts = obj->num_vertices();
 
     // Read back from the stream and append to existing object
     obj->readDLFL(dlflstream,mtlstream, false);
@@ -518,7 +519,7 @@ namespace DLFL {
     // the normals at corners of each face for use later
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces = 0;
+    size_t num_faces = 0;
     fl_first = obj->beginFace(); fl_last = obj->endFace();
     while ( num_faces < crust_num_old_faces ) {
       fp = *fl_first;
@@ -538,7 +539,7 @@ namespace DLFL {
     DLFLVertexPtrList::iterator vl_first, vl_first_old;
     DLFLVertexPtr vp,vpNew;
     Vector3d normal, newpos;
-    int num_verts = 0;
+    size_t num_verts = 0;
 
     if ( scale_factor < 0.0 ) {
       cerr<<"ERROR: scale_factor should be positive"<<endl;
@@ -546,7 +547,7 @@ namespace DLFL {
     }
     if ( scale_factor > 0.0 ) {
       vl_first = obj->beginVertex(); vl_first_old= obj->beginVertex();
-      for (int i = 0; i < num_old_verts; i++) 
+      for (size_t i = 0; i < num_old_verts; i++) 
 				++vl_first_old;
 
       while (  num_verts < num_old_verts) {
@@ -668,9 +669,9 @@ namespace DLFL {
     Vector3d edgeVector, xyz, dir, edgeVec1, edgeVec2, axis,start_point,faceNormal, P0,P1,P2, normal;
     Vector3dArray vertlist, edge_connect_normals,temp_vertlist, temp_chface_vertlist;
 
-    int count = 0,numFvps=0, edgeID, min_edge_id, index;
+    int count = 0, edgeID, min_edge_id, index; size_t numFvps=0;
     float angle, cosT1, T1, L;
-    int numVerts, num_original_edges;
+    size_t num_original_edges, numVerts;
     Vector3d zeroVec(0,0,0), Xaxis(1,0,0), Yaxis(0,1,0), vec,PonAxs,vec1, Ndir1, Ndir2,VListVec;
 
     bool match,jointCreated,vertListSizeMatch,allFacesMatched;
@@ -688,7 +689,7 @@ namespace DLFL {
     min_edge_id = (obj->firstEdge())->getID();
 
     //initialize to zeroVec
-    for (int i = 0 ; i < 2*num_original_edges; i++) {
+    for (size_t i = 0 ; i < 2*num_original_edges; i++) {
       edge_connect_normals.push_back(zeroVec);
       edge_connect_fparray.push_back(NULL);
     }
@@ -696,7 +697,7 @@ namespace DLFL {
     el_first = obj->beginEdge(); el_last = obj->endEdge();
     numVerts = obj->num_vertices();
     vl_first = obj->beginVertex(); vl_last = obj->endVertex();
-    int num =0;
+    size_t num =0;
 
     while ( num<numVerts ) {
       vp =(*vl_first);
@@ -711,7 +712,7 @@ namespace DLFL {
 	numFvps = fvparray.size();
 	fvparray.clear();
 	fvparray.push_back(tmpfvptr);
-	for (int i=1; i < numFvps; i++) {
+	for (size_t i=1; i < numFvps; i++) {
 	  tmpfvptr = tmpfvptr->vnext();
 	  fvparray.push_back(tmpfvptr);
 	}
@@ -814,16 +815,16 @@ namespace DLFL {
       DLFLFacePtr chfp; 
       Vector3d sfpn, chfpn;
       DLFLFaceVertexPtrArray corners;
-      IntArray matched_face_indx;
-      int temp_index;
-      int num_ch_faces = 0;
-      int num_ch_verts = 0;
+      std::vector<size_t> matched_face_indx;
+      size_t temp_index;
+      size_t num_ch_faces = 0;
+      size_t num_ch_verts = 0;
 
       vertListSizeMatch = false;
       jointCreated = false;
 
       num_ch_verts = fvparray.size()*numSides;
-      for(int i = 0; i < num_ch_verts ; i++) {
+      for(size_t i = 0; i < num_ch_verts ; i++) {
 	vparrayOrdered.push_back(NULL);      
       }
       if ( fvparray.size() == 1 ) { 
@@ -844,7 +845,7 @@ namespace DLFL {
 	  edgeCleanup( &convexhull );
 	  convexhull.getFaces(chfparray); num_ch_faces = chfparray.size();
 
-	  for(int i =0 ; i < num_ch_faces ; i++) {
+	  for(size_t i =0 ; i < num_ch_faces ; i++) {
 	    chfp = chfparray[i];
 	    chfp->getCorners(corners);
 	    for (size_t j = 0; j < corners.size(); j++) {
@@ -867,14 +868,14 @@ namespace DLFL {
 	    index += 1;
 
 	  sfpn = edge_connect_normals[index];
-	  for (int i=0; i < num_ch_faces; ++i) {
+	  for (size_t i=0; i < num_ch_faces; ++i) {
 	    if ( fvparray.size() == 1 ) chfp = valOneFace;
 	    else chfp = chfparray[i];
 	    match = false;
 	    if ( chfp->size() == numSides ) {
 	      if (vparrayOrdered.size() == fvparray.size()*numSides) {
 		chfp->getCorners(corners);
-		int ii;
+		size_t ii;
 		ii = j;
 		VListPtr = vparrayOrdered[ii*numSides];  //first vertex of the face
 		for(size_t jj=0; jj < corners.size(); jj++) {
@@ -961,7 +962,7 @@ namespace DLFL {
 	if ( fvparray.size() != 1 ) {
 	  DoubleArray edegLen;
 	  double eLen = 999999;
-	  int Cindex1, Cindex2;
+	  size_t Cindex1, Cindex2;
 	  bool doSimilar;
 	  DLFLEdgePtr eMinPtr = NULL;
 
@@ -1057,13 +1058,11 @@ namespace DLFL {
     DLFLFacePtrList::iterator fl_first=obj->beginFace(), fl_last = obj->endFace();
     DLFLFacePtr fp;
     uint facevalence = fptr->size();
-    int index;
 
     // Look at only the outer crust
     while ( fl_first != fl_last ) {
       fp = (*fl_first); ++fl_first;
-      index = fp->getID() - crust_min_face_id;
-      if ( index >= 0 && index < crust_num_old_faces ) { // the size of crustfp1
+      if ( fp->getID() >= crust_min_face_id && fp->getID() - crust_min_face_id < crust_num_old_faces ) { // the size of crustfp1
 	if ( fp->size() == facevalence ) fp->setType(FTHole);
       }
       else {

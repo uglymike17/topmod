@@ -189,7 +189,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fp) {
 		// Connect multiple faces. Connects closest edges between each pair of faces
 
 		// Find centroids of the faces
-	int num_faces = fp.size();
+	size_t num_faces = fp.size();
 	Vector3dArray cen;
 	Vector3d cen_cen;
 
@@ -209,7 +209,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fp) {
 		// are connected, that face pointer might no longer be valid, but the other side will
 		// still be valid. This assumes that both sides of the edge are not the same face
 
-	for (int i=0; i < num_faces; ++i) {
+	for (size_t i=0; i < num_faces; ++i) {
 		DLFLEdgePtrArray eparray;
 		fp[i]->getEdges(eparray);
 
@@ -283,7 +283,7 @@ stable_sort(heparray.begin(), heparray.end(), greater_than);
 		// Before inserting the new edges, keep count of old edges.
 		// Newly inserted edges will then be checked for redundant ones
 		// and cleaned up if necessary
-int num_old_edges = obj->num_edges();
+size_t num_old_edges = obj->num_edges();
 
 		// Go through heparray and start making connections. Once a connection is
 		// made, remove all other HalfEdgePairs which contain already connected edges
@@ -330,7 +330,7 @@ double extrude_dist, bool use_max_offsets) {
 	Vector3dArray face_vertices;
 	Vector3d p1,p2,facenormal,extrudevec;
 	DLFLFacePtr fp;
-	int num_sel_faces = fparray.size();
+	size_t num_sel_faces = fparray.size();
 	DoubleArray max_extrude_distances;
 
 	max_extrude_distances.resize(num_sel_faces,extrude_dist);
@@ -338,7 +338,7 @@ double extrude_dist, bool use_max_offsets) {
 	if ( use_max_offsets ) 
 		findMaxOffsets(fparray,max_extrude_distances);
 
-	for (int i=0; i < num_sel_faces; ++i) {
+	for (size_t i=0; i < num_sel_faces; ++i) {
 		fp = fparray[i];
 		fp->getVertexCoords(face_vertices);
 		facenormal = fp->computeNormal();
@@ -396,12 +396,12 @@ double extrude_dist, bool use_max_offsets) {
 	fp1array.reserve(num_sel_faces); fp2array.reserve(num_sel_faces);
 
 	convexhull.getFaces(chfparray);
-	int num_ch_faces = chfparray.size();
+	size_t num_ch_faces = chfparray.size();
 
-	for (int i=0; i < num_ch_faces; ++i) {
+	for (size_t i=0; i < num_ch_faces; ++i) {
 		chfp = chfparray[i];
 		chfpn = chfp->computeNormal();
-		for (int j=0; j < num_sel_faces; ++j) {
+		for (size_t j=0; j < num_sel_faces; ++j) {
 			sfp = fparray[j];
 			sfpn = sfp->computeNormal();
 	// Dot product should be -1
@@ -446,11 +446,11 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 	Vector3dArray adj_vect; // Normalized vectors from centroid of each face to global centroid
 	DoubleArray adj_dist; // Distance from centroid of each face to global centroid
 	DLFLFacePtr fp;
-	int num_sel_faces = fparray.size();
+	size_t num_sel_faces = fparray.size();
 
 	centroids.resize(num_sel_faces);
 	vertices.resize(num_sel_faces);
-	for (int i=0; i < num_sel_faces; ++i) {
+	for (size_t i=0; i < num_sel_faces; ++i) {
 		fp = fparray[i];
 		fp->getVertexCoords(vertices[i]); // Get vertices of face
 		centroids[i] = fp->geomCentroid(); // Find centroid of face
@@ -470,7 +470,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 
 	adj_vect.resize(num_sel_faces);
 	adj_dist.resize(num_sel_faces);
-	for (int i=0; i < num_sel_faces; ++i) {
+	for (size_t i=0; i < num_sel_faces; ++i) {
 		adj_vect[i] = global_centroid - centroids[i];
 		adj_dist[i] = normalize(adj_vect[i]);
 	}
@@ -486,7 +486,7 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 			// Go through original vertices face by face and move them by appropriate
 			// distances to get new vertices for convex hull computation
 		chvertices.clear();
-		for (int i=0; i < num_sel_faces; ++i) {
+		for (size_t i=0; i < num_sel_faces; ++i) {
 			Vector3d dvec = efactor * adj_dist[i] * adj_vect[i]; // Adjustment vector
 			for (int j=0; j < (int)vertices[i].size(); ++j) {
 				Vector3d p = vertices[i][j] + dvec;
@@ -551,12 +551,12 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 	fp1array.reserve(num_sel_faces); fp2array.reserve(num_sel_faces);
 
 	convexhull.getFaces(chfparray);
-	int num_ch_faces = chfparray.size();
+	size_t num_ch_faces = chfparray.size();
 
-	for (int i=0; i < num_ch_faces; ++i) {
+	for (size_t i=0; i < num_ch_faces; ++i) {
 		chfp = chfparray[i];
 		chfpn = chfp->computeNormal();
-		for (int j=0; j < num_sel_faces; ++j) {
+		for (size_t j=0; j < num_sel_faces; ++j) {
 			sfp = fparray[j];
 			sfpn = sfp->computeNormal();
 	// Dot product should be -1
@@ -603,14 +603,14 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 		// plane
 
 		// Each face will have a variable number of Planes
-		int numfaces = fparray.size();
+		size_t numfaces = fparray.size();
 	PlaneArrayArray allfaceplanes;
 	allfaceplanes.resize(numfaces);
 
 	DLFLEdgePtrArray edges;
 	Vector3d facenormal;
-	for (int i=0; i < numfaces; ++i) {
-		int numedges;
+	for (size_t i=0; i < numfaces; ++i) {
+		size_t numedges;
 		PlaneArray faceplanes;
 
 		fparray[i]->getEdges(edges); facenormal = fparray[i]->computeNormal();
@@ -619,7 +619,7 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 		faceplanes.resize(numedges);
 
 		Vector3d origin, edgevec, normal;
-		for (int j=0; j < numedges; ++j) {
+		for (size_t j=0; j < numedges; ++j) {
 			origin = edges[j]->getMidPoint();
 			edgevec = edges[j]->getEdgeVector(); normalize(edgevec);
 			normal = edgevec % facenormal; normalize(normal);
@@ -636,11 +636,11 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 	maxoffsets.clear();
 	maxoffsets.resize(numfaces);
 	Vector3d facepoint;
-	for (int i=0; i < numfaces; ++i) {
+	for (size_t i=0; i < numfaces; ++i) {
 		facenormal = fparray[i]->normal; // Normal would have been computed in previous loop
 
 		double mindist = 1.0e3;
-		for (int j=0; j < numfaces; ++j) {
+		for (size_t j=0; j < numfaces; ++j) {
 			if ( i != j ) {
 				PlaneArray faceplanes = allfaceplanes[j];
 				Vector3dArray facepoints;
@@ -672,7 +672,7 @@ void multiConnectMidpoints( DLFLObjectPtr obj ) {
 		// except that the old edges are not deleted.
 
 		// Keep track of number of old vertices before edges are subdivided
-	int num_old_verts = obj->num_vertices();
+	size_t num_old_verts = obj->num_vertices();
 
 		// Sub-divide all edges. Make sure type is set.
 	subdivideNonLoopingEdges(obj,2,true);
@@ -688,7 +688,7 @@ void multiConnectMidpoints( DLFLObjectPtr obj ) {
 	DLFLFaceVertexPtrList::iterator fvp_first,fvp_last;
 	DLFLFaceVertexPtr fvp1, fvp2;
 	DLFLMaterialPtr matl = (obj->firstFace())->material();
-	int num_verts = 0;
+	size_t num_verts = 0;
 	while ( vl_first != vl_last && num_verts < num_old_verts ) {
 		fvplist = (*vl_first)->getFaceVertexList(); ++vl_first; ++num_verts;  
 
@@ -768,11 +768,11 @@ void multiConnectCrust( DLFLObjectPtr obj, double scale_factor) {
 		// The crust-modeling arrays would have been filled now.
 		// Go through those arrays and punch holes after doing zero-length extrusion
 		// crustfp1 contains old faces, crustfp2 contains new faces from inner shell
-	int num_holes = crustfp1.size();
+	size_t num_holes = crustfp1.size();
 	DLFLFacePtr fp1, exfp1, fp2;
 	DLFLFaceVertexPtr fvp1, fvp2;
 	Vector3d vec; // For dummy direction vector
-	for (int i=0; i < num_holes; ++i) {
+	for (size_t i=0; i < num_holes; ++i) {
 		fp1 = crustfp1[i]; fp2 = crustfp2[i];
 
 			// Do zero length extrusion with scaling for fp1
@@ -796,9 +796,9 @@ void modifiedMultiConnectCrust(DLFLObjectPtr obj, double scale_factor) {
 	if ( scale_factor < 0.1 ) scale_factor = 0.1;
 	else if ( scale_factor > 1.0 ) scale_factor = 1.0;
 
-	int num_old_edges = obj->num_edges();
-	int num_old_verts = obj->num_vertices();
-	int count = 0;
+	size_t num_old_edges = obj->num_edges();
+	size_t num_old_verts = obj->num_vertices();
+	size_t count = 0;
 
 		// First create scaled crust.
 	createCrustWithScaling(obj,scale_factor);
@@ -808,10 +808,10 @@ void modifiedMultiConnectCrust(DLFLObjectPtr obj, double scale_factor) {
 		// crustfp1 contains old faces, crustfp2 contains new faces from inner shell
 		// Replace the crustfp1 array to contain the extruded end faces
 		// Don't punch holes yet
-	int num_holes = crustfp1.size();
+	size_t num_holes = crustfp1.size();
 	DLFLFacePtr fp1, exfp1, fp2;
 	Vector3d vec; // For dummy direction vector
-	for (int i=0; i < num_holes; ++i) {
+	for (size_t i=0; i < num_holes; ++i) {
 		fp1 = crustfp1[i]; fp2 = crustfp2[i];
 
 			// Do zero length extrusion with scaling for fp1
@@ -862,7 +862,7 @@ void modifiedMultiConnectCrust(DLFLObjectPtr obj, double scale_factor) {
 
 		// Punch the holes now
 	DLFLFaceVertexPtr fvp1, fvp2;
-	for (int i=0; i < num_holes; ++i) {
+	for (size_t i=0; i < num_holes; ++i) {
 		fp1 = crustfp1[i]; fp2 = crustfp2[i];
 		fvp1 = fp1->firstVertex(); fvp2 = fp2->firstVertex();
 		connectFaces(obj,fvp1,fvp2,1);
@@ -879,12 +879,12 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 
 	DLFLEdgePtrArray eplist1, eplist2; // List of edges to be connected (for inner shell)
 	DLFLFacePtrArray fplist1, fplist2; // List of faces to be connected (between outer and inner shell)
-	int num_faces, num_edges;//, num_verts;
+	size_t num_edges, num_faces;//, num_verts;
 	int eistart, edgeindex, fistart;//, faceindex;
-	int num_old_verts = obj->num_vertices();
-	int num_old_faces = obj->num_faces();
-	int num_old_edges = obj->num_edges();
-	int count;
+	size_t num_old_verts = obj->num_vertices();
+	size_t num_old_faces = obj->num_faces();
+	size_t num_old_edges = obj->num_edges();
+	size_t count;
 
 		// Reserve and create num_old_edges entries in the 2 temporary edge lists
 	eplist1.resize(num_old_edges,NULL); eplist2.resize(num_old_edges,NULL);
@@ -1006,7 +1006,7 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 		// Go through eplist1 and eplist2 and connect corresponding half-edges
 		// The correct half-edge is determined by the type tag which was set previously
 	DLFLFacePtr fp1, fp2, tfp1, tfp2;
-	for (int i=0; i < num_old_edges; ++i) {
+	for (size_t i=0; i < num_old_edges; ++i) {
 		if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 	// Find the faces adjacent to the edges which are of type FTNew
 	// These will be the inner faces
@@ -1058,10 +1058,10 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 			DLFLEdgePtrArray eparr1, eparr2;
 			vp1->getEdges(eparr1); vp2->getEdges(eparr2);
 			DLFLEdgePtr tep1, tep2;
-			for (int i=0; i < (int)eparr1.size(); ++i) {
+			for (size_t i=0; i < eparr1.size(); ++i) {
 				tep1 = eparr1[i];
 				if ( tep1 != ep ) {
-					for (int j=0; j < (int)eparr2.size(); ++j) {
+					for (size_t j=0; j < eparr2.size(); ++j) {
 						tep2 = eparr2[j];
 						if ( tep2 != ep && tep2 != tep1 ) {
 		// Check if tep1 and tep2 intersect
@@ -1089,7 +1089,7 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 
 		// Make the face connections between the outer shell and the inner shell
 	DLFLFaceVertexPtr fvp1, fvp2;
-	for (int i=0; i < num_old_faces; ++i) {
+	for (size_t i=0; i < num_old_faces; ++i) {
 		fp1 = fplist1[i]; fp2 = fplist2[i];
 		if ( fp1 != NULL && fp2 != NULL ) {
 			fvp1 = fp1->firstVertex(); fvp2 = fp2->firstVertex();

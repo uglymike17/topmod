@@ -826,7 +826,7 @@ namespace DLFL {
     //Go through edge list and sub - divide all the old edges
     DLFLEdgePtrList::iterator first;
     DLFLEdgePtr ep;
-    int num_edges, num_old_edges;
+    size_t num_edges, num_old_edges;
 
     num_old_edges = obj->num_edges();
     num_edges = 0;
@@ -843,7 +843,7 @@ namespace DLFL {
     //Go through edge list and sub - divide all the old edges which are not self - loops
     DLFLEdgePtrList::iterator first;
     DLFLEdgePtr ep;
-    int num_edges, num_old_edges;
+    size_t num_edges, num_old_edges;
 
     num_old_edges = obj->num_edges();
     num_edges = 0;

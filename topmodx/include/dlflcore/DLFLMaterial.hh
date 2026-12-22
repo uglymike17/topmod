@@ -126,7 +126,7 @@ public :
     faces.clear();
   }
 
-  uint numFaces(void) const
+  size_t numFaces(void) const
   {
     return faces.size();
   }

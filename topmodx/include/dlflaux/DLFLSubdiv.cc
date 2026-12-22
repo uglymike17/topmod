@@ -68,7 +68,7 @@ namespace DLFL {
     DLFLVertexPtr vp;
     DLFLFaceVertexPtrArray fvparray;
     Vector3d op, p;
-    int valence, num_old_verts=0;
+    int num_old_verts=0; size_t valence;
     double beta;
     vfirst = obj->beginVertex(); vlast = obj->endVertex();
     while ( vfirst != vlast ) {
@@ -78,7 +78,7 @@ namespace DLFL {
       if ( valence > 0 ) {
 				p = vp->coords;
 				op.reset();
-				for (int i=0; i < valence; ++i)
+				for (size_t i=0; i < valence; ++i)
 					op += (fvparray[i]->next())->getVertexCoords();
 	
 				beta = ( 0.625 - sqr( 0.375 + 0.25 * cos( 2.0*M_PI/double(valence) ) ) ) / double(valence);
@@ -121,10 +121,10 @@ namespace DLFL {
     if ( thickness > 0.5 ) thickness = 0.5;
 
     // Use the extrudeFacePlanarOffset method to create the central faces for each original face
-    int num_old_verts = obj->num_vertices( );
-    int num_old_faces = obj->num_faces( );
-    int num_old_edges = obj->num_edges( );
-    int count;
+    size_t num_old_verts = obj->num_vertices( );
+    size_t num_old_faces = obj->num_faces( );
+    size_t num_old_edges = obj->num_edges( );
+    size_t count;
     DLFLFacePtrList::iterator ffirst, flast;
     DLFLFacePtr fp;
 
@@ -181,14 +181,14 @@ namespace DLFL {
     // Simplest subdivision (halfway)
 
     // Keep track of number of old vertices before edges are subdivided
-    int num_old_verts = obj->num_vertices();
+    size_t num_old_verts = obj->num_vertices();
 
     // Subdivide all the edges.
     subdivideAllEdges(obj);
 
     // All old edges will have to be deleted after new edges have been inserted
     // Keep track of number of old edges before we insert any new edges
-    int num_old_edges = obj->num_edges();
+    size_t num_old_edges = obj->num_edges();
 
     // Go through vertex list. For all old vertices (before edge subdivision)
     // go through the face-vertex list and insert edges between previous and
@@ -201,7 +201,7 @@ namespace DLFL {
     DLFLFaceVertexPtrList::iterator fvp_first,fvp_last;
     DLFLFaceVertexPtr fvp1, fvp2;
     DLFLMaterialPtr matl = (obj->firstFace())->material();
-    int num_verts = 0;
+    size_t num_verts = 0;
     while ( vl_first != vl_last && num_verts < num_old_verts ) {
       fvplist = (*vl_first)->getFaceVertexList(); ++vl_first; ++num_verts;  
 
@@ -219,7 +219,7 @@ namespace DLFL {
     DLFLEdgePtrList::iterator el_first = obj->beginEdge();
     DLFLEdgePtrList::iterator el_last = obj->endEdge();
     DLFLEdgePtr ep = NULL;
-    int num_edges = 0; 
+    size_t num_edges = 0; 
     while ( el_first != el_last && num_edges < num_old_edges ) {
       ep = (*el_first); ++el_first; ++num_edges;
       deleteEdge(obj,ep,true);
@@ -240,13 +240,13 @@ namespace DLFL {
     if ( isNonZero(offset) == false ) return;
 
     // Keep track of number of old vertices before edges are subdivided
-    int num_old_verts = obj->num_vertices();
+    size_t num_old_verts = obj->num_vertices();
 
     // Go through edge list and sub-divide all the old edges
     // into 3 parts using the offset parameter for the length ratio
     DLFLEdgePtrList::iterator first = obj->beginEdge();
     DLFLEdgePtr ep;
-    int num_edges = 0, num_old_edges = obj->num_edges();
+    size_t num_old_edges = obj->num_edges(), num_edges = 0;
     Vector3d p1,p2;
     DLFLVertexPtr vp;
 
@@ -280,7 +280,7 @@ namespace DLFL {
     DLFLFaceVertexPtrList::iterator fvp_first, fvp_last;
     DLFLFaceVertexPtr fvp1, fvp2;
     DLFLMaterialPtr matl = (obj->firstFace())->material();
-    int num_verts = 0;
+    size_t num_verts = 0;
 
     while ( vl_first != vl_last && num_verts < num_old_verts ) {
       vp = *vl_first; ++vl_first; ++num_verts; 
@@ -299,7 +299,7 @@ namespace DLFL {
       DLFLEdgePtr * ep = NULL;
       num_edges = vp->getEdges(&ep); 
 
-      for ( int i=0; i < num_edges; i++ )
+      for ( size_t i=0; i < num_edges; i++ )
 				deleteEdge(obj,ep[i],true); 
       delete [] ep;
     }
@@ -322,12 +322,12 @@ namespace DLFL {
     DLFLFacePtr fp, ifp;
     DLFLFaceVertexPtr head,fvp,ifvp;
     DLFLFaceVertexPtrArray fvplist1, fvplist2; // List of face-vertices which have to be connected
-    int num_faces, num_old_faces, face_valence;
+    int face_valence; size_t num_faces, num_old_faces;
     Vector3dArray vertex_coords;
 
     // Reserve space in the two arrays for making connections. The size will be twice the number
     // of original edges. i.e. number of edges after subdividing all edges
-    int num_edges = obj->num_edges();
+    size_t num_edges = obj->num_edges();
     fvplist1.reserve(num_edges); fvplist2.reserve(num_edges);
 
     fl_first = obj->beginFace(); fl_last = obj->endFace();
@@ -492,8 +492,8 @@ namespace DLFL {
     DLFLVertexPtrList::iterator vl_first, vl_last;
     DLFLFacePtr fp, ifp;
     Vector3dArray vertex_coords, new_vertex_coords;
-    int num_verts, num_faces, num_edges;
-    int num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
     Vector3d p1,p2,p;
     Vector3d * midpoints = NULL;
     DLFLFaceVertexPtrArray fvplist1, fvplist2; // List of face-vertices which have to be connected
@@ -529,7 +529,7 @@ namespace DLFL {
       // Find mid-points of all the edges in this face and store them
       midpoints = new Vector3d[num_verts];
       new_vertex_coords.reserve(num_verts);
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p1 = vertex_coords[i];
 				if ( i == num_verts-1 ) 
 					p2 = vertex_coords[0];
@@ -540,12 +540,12 @@ namespace DLFL {
 
       // Now using the mid-points compute new coordinates for the new polygon
       double coef, alpha;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p.reset();
-				for (int j=0; j < num_verts; ++j) {
+				for (size_t j=0; j < num_verts; ++j) {
 					alpha = M_SQRT1_2 - 0.25 + 5.0/(4.0*num_verts);
 					if ( i == j ) coef = alpha;
-					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
+					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
 					p += coef*midpoints[j];
 				}
 				new_vertex_coords.push_back(p);
@@ -606,7 +606,7 @@ namespace DLFL {
     }
   
     // Go through fvplist1 and fvplist2 and insert edges between corresponding face-vertices
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
       if ( fvplist1[i] != NULL && fvplist2[i] != NULL )
 				insertEdge(obj,fvplist1[i],fvplist2[i]);
       else
@@ -630,8 +630,8 @@ namespace DLFL {
     DLFLVertexPtr vp;
     Vector3dArray vertex_coords, new_vertex_coords;
     Vector3d p;
-    int num_old_faces, num_old_edges, num_old_verts;
-    int num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
   	// int progressvalue = 0; // progress bar test dave
 	
@@ -673,11 +673,11 @@ namespace DLFL {
             
       // Compute new coordinates for the new polygon
       double coef;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p.reset();
-				for (int j=0; j < num_verts; ++j) {
+				for (size_t j=0; j < num_verts; ++j) {
 					if ( i == j ) coef = 0.25 + 5.0/(4.0*num_verts);
-					else coef = ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/num_verts) ) / (4.0*num_verts);
+					else coef = ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/num_verts) ) / (4.0*num_verts);
 					p += coef*vertex_coords[j];
 				}
 				new_vertex_coords.push_back(p);
@@ -767,7 +767,7 @@ namespace DLFL {
 
     // Go through eplist1,fplist1 and eplist2,fplist2 and connect corresponding half-edges
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
 			//progress bar stuff - dave
 			// if (progress){
 			// 	progress->setValue(progressvalue++);
@@ -817,8 +817,8 @@ namespace DLFL {
     DLFLVertexPtr vp;
     Vector3dArray vertex_coords, new_vertex_coords;
     Vector3d p;
-    int num_old_faces, num_old_edges, num_old_verts;
-    int num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
   
     num_old_verts = obj->num_vertices();
@@ -847,12 +847,12 @@ namespace DLFL {
       // Compute new coordinates for the new polygon
 			double coef;//,alpha;
       //alpha = 12.0/16.0;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p.reset();
-				for (int j=0; j < num_verts; ++j) {
+				for (size_t j=0; j < num_verts; ++j) {
 					//alpha = 0.25 + 5.0/(4.0*num_verts);
 					if ( i == j ) coef = alpha;
-					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
+					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
 					p += coef*vertex_coords[j];
 				}
 				new_vertex_coords.push_back(p);
@@ -915,7 +915,7 @@ namespace DLFL {
 
     // Go through eplist1,fplist1 and eplist2,fplist2 and connect corresponding half-edges
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
@@ -955,8 +955,8 @@ namespace DLFL {
     Vector3d p;
     Vector3d v0, v1, v2, n1, n2, n3, v0hat;
     float n1n2,x,t;
-    int num_old_faces, num_old_edges, num_old_verts;
-    int num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
   
     num_old_verts = obj->num_vertices();
@@ -987,21 +987,21 @@ namespace DLFL {
       // Compute new coordinates for the new polygon
       //double coef, alpha;
       //alpha = 12.0/16.0;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				t = thickness/2.0;
 				v0 = vertex_coords[i];
 				if ( i > 0 ) 
 					v1 = vertex_coords[i-1];
 				else 
 					v1 = vertex_coords[num_verts-1];
-				if ( i < num_verts-1 ) 
+				if ( i+1 < num_verts ) 
 					v2 = vertex_coords[i+1];
 				else 
 					v2 = vertex_coords[0];
 				//if the length of v1-v2 i smaller than .001... 
 				//this is arbitrary and should probably be changed...
 				if ( norm(v1-v2) < 0.001 ) {
-					if ( i < num_verts-2 )
+					if ( i+2 < num_verts )
 						v2 = vertex_coords[i+2]; 
 					else if ( i == num_verts-1 ) 
 						v2 = vertex_coords[0]; 
@@ -1091,7 +1091,7 @@ namespace DLFL {
 
     // Go through eplist1,fplist1 and eplist2,fplist2 and connect corresponding half-edges
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
@@ -1131,8 +1131,8 @@ namespace DLFL {
     Vector3d p;
     Vector3d v0, v1, v2, n1, n2, v0hat;
     float x;
-    int num_old_faces, num_old_edges, num_old_verts;
-    int num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_verts;
     int eistart, edgeindex;
   
     num_old_verts = obj->num_vertices();
@@ -1163,18 +1163,18 @@ namespace DLFL {
       // Compute new coordinates for the new polygon
       //double coef, alpha;
       //alpha = 12.0/16.0;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				v0 = vertex_coords[i];
 				if ( i > 0 ) 
 					v1 = vertex_coords[i-1];
 				else 
 					v1 = vertex_coords[num_verts-1];
 				if 
-					( i < num_verts-1 ) v2 = vertex_coords[i+1];
+					( i+1 < num_verts ) v2 = vertex_coords[i+1];
 				else 
 					v2 = vertex_coords[0];
 				if ( norm(v1-v2) < 0.001 ) {
-					if ( i < num_verts-2 ) 
+					if ( i+2 < num_verts ) 
 						v2 = vertex_coords[i+2]; 
 					else if ( i == num_verts-1 ) 
 						v2 = vertex_coords[0]; 
@@ -1257,7 +1257,7 @@ namespace DLFL {
 
     // Go through eplist1,fplist1 and eplist2,fplist2 and connect corresponding half-edges
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				// Find the faces adjacent to the edges which are of type FTNew
 				// These will be the inner faces
@@ -1289,12 +1289,12 @@ namespace DLFL {
     Vector3d * midpoints;
     Vector3d p1,p2,p;
     DLFLFacePtrArray oldfaces, newfaces;                 // List of faces to be connected
-    int numoldedges = obj->num_edges();                  // Keep track of no. of edges in un-sub-divided object
+    size_t numoldedges = obj->num_edges();                  // Keep track of no. of edges in un-sub-divided object
     // All old edges have to be deleted in the end
-    int numoldverts = obj->num_vertices();                // No. of old vertices which have to be moved
-    int numoldfaces = obj->num_faces();
-    int numfaces = 0;
-    int num_verts;
+    size_t numoldverts = obj->num_vertices();                // No. of old vertices which have to be moved
+    size_t numoldfaces = obj->num_faces();
+    size_t numfaces = 0;
+    size_t num_verts;
   
     while ( fl_first != fl_last && numfaces < numoldfaces ) {
       faceptr = (*fl_first);
@@ -1305,7 +1305,7 @@ namespace DLFL {
       // Find mid-points of all the edges in this face and store them
       midpoints = new Vector3d[num_verts];
       new_vertex_coords.reserve(num_verts);
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p1 = vertex_coords[i];
 				if ( i == num_verts-1 ) p2 = vertex_coords[0];
 				else p2 = vertex_coords[i+1];
@@ -1314,12 +1314,12 @@ namespace DLFL {
 
       // Now using the mid-points compute new coordinates for the new polygon
       double coef, alpha;
-      for (int i=0; i < num_verts; ++i) {
+      for (size_t i=0; i < num_verts; ++i) {
 				p.reset();
-				for (int j=0; j < num_verts; ++j) {
+				for (size_t j=0; j < num_verts; ++j) {
 					alpha = M_SQRT1_2 - 0.25 + 5.0/(4.0*num_verts);
 					if ( i == j ) coef = alpha;
-					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
+					else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/num_verts) ) / (3.0*num_verts - 5.0);
 					p += coef*midpoints[j];
 				}
 				new_vertex_coords.push_back(p);
@@ -1338,9 +1338,9 @@ namespace DLFL {
     }
 
     // Go through list of faces to be connected and make the connections
-    int numconn = oldfaces.size();
+    size_t numconn = oldfaces.size();
     DLFLFacePtr oldface=NULL, newface=NULL;
-    for (int i=0; i < numconn; ++i) {
+    for (size_t i=0; i < numconn; ++i) {
       oldface = oldfaces[i]; newface = newfaces[i];
        
       // Similar to extrude operation
@@ -1353,7 +1353,7 @@ namespace DLFL {
     oldfaces.clear(); newfaces.clear();
   
     // Go through the obj->num_edges and delete all the old edges
-    int count=0;
+    size_t count=0;
     DLFLEdgePtrList::iterator el_first, el_last;
     DLFLEdgePtr eptr = NULL;
     el_first = obj->beginEdge(); el_last = obj->endEdge();
@@ -1417,8 +1417,8 @@ namespace DLFL {
     DLFLEdgePtr ep;
     DLFLVertexPtr vp;
     DLFLFaceVertexPtr fvp;
-    int num_faces, num_edges;
-    int num_old_faces, num_old_edges;
+    size_t num_faces, num_edges;
+    size_t num_old_edges, num_old_faces;
   
 
     // Reset aux coords in each vertex
@@ -1472,7 +1472,7 @@ namespace DLFL {
     // Go through each vertex and compute the new vertex point coordinates
     // and change the coordinate to be the new one
     Vector3d vertexpt, ave_fep; // Contribution from faces and edges
-    int n;
+    size_t n;
     vl_first = obj->beginVertex(); vl_last = obj->endVertex();
     while ( vl_first != vl_last ) {
       vp = (*vl_first); ++vl_first;
@@ -1510,7 +1510,7 @@ namespace DLFL {
     DLFLFaceVertexPtrArray fvplist;
     DLFLVertexPtrArray vplist;
     DLFLFaceVertexPtrArray fvparray;
-    int connindex, numconn;
+    size_t connindex, numconn;
     num_edges = 0; num_old_edges = obj->num_edges();
     connindex = 0; numconn = 2*num_old_edges;
   
@@ -1541,7 +1541,7 @@ namespace DLFL {
       
     // Make all connections
     DLFLFaceVertexPtr fvp1, fvp2;
-    for (int j=0; j < numconn; ++j) {
+    for (size_t j=0; j < numconn; ++j) {
       fvp1 = fvplist[j];
        
       // Find the face-vertex referring to vp which is in the same face as fvp1
@@ -1562,8 +1562,8 @@ namespace DLFL {
     DLFLVertexPtrList::iterator vl_first, vl_last;
     DLFLVertexPtr vp;
 
-    int num_faces, num_old_faces, num_orig_faces;
-    int numVect1, numVect2;
+    size_t num_orig_faces, num_faces, num_old_faces;
+    size_t numVect1, numVect2;
   
     num_faces = 0;
     num_old_faces = obj->num_faces();
@@ -1599,7 +1599,7 @@ namespace DLFL {
     }
 
     int NormCtr = 0;
-    int VectCtr = 0;
+    size_t VectCtr = 0;
     while ( VectCtr < numVect1 ) {
       vp = (*vl_first);
       ++vl_first;
@@ -1622,7 +1622,7 @@ namespace DLFL {
     // Commonly used variables
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces, num_old_faces, num_old_edges;
+    size_t num_faces, num_old_edges, num_old_faces;
   
     num_faces = 0;
     num_old_faces = obj->num_faces();
@@ -1642,7 +1642,7 @@ namespace DLFL {
     DLFLEdgePtrList::iterator el_first = obj->beginEdge();
     DLFLEdgePtrList::iterator el_last = obj->endEdge();
     DLFLEdgePtr ep = NULL;
-    int num_edges = 0; 
+    size_t num_edges = 0; 
   
     while ( el_first != el_last && num_edges < num_old_edges ) {
       ep = (*el_first); ++el_first; ++num_edges;
@@ -1674,7 +1674,7 @@ namespace DLFL {
     DLFLFaceVertexPtr fvpTest;
     DLFLEdgePtr lastedge;
     Vector3d dir;
-    int num_faces, num_old_faces, numsides1;
+    int numsides1; size_t num_faces, num_old_faces;
     int numsidesALL, i;
     double d, length1, length2;
     bool done;
@@ -1757,8 +1757,8 @@ namespace DLFL {
   void stellateSubdivide( DLFLObjectPtr obj ) { // Eric
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces, num_old_faces;
-    int num_old_edges;
+    size_t num_faces, num_old_faces;
+    size_t num_old_edges;
     Vector3d cen;
     Vector3d cen_to_edge;
 
@@ -1776,7 +1776,7 @@ namespace DLFL {
     }
 
     // Go through the obj->num_edges and delete all the old edges
-    int count=0;
+    size_t count=0;
     DLFLEdgePtrList::iterator el_first, el_last;
     DLFLEdgePtr eptr = NULL;
     el_first = obj->beginEdge(); el_last = obj->endEdge();
@@ -1792,8 +1792,8 @@ namespace DLFL {
   void twostellateSubdivide(DLFLObjectPtr obj, double offset, double curve) { // Eric
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_faces, num_old_faces;
-    int num_old_edges;
+    size_t num_faces, num_old_faces;
+    size_t num_old_edges;
     Vector3d cen;
 
     num_old_faces = obj->num_faces();
@@ -1820,7 +1820,7 @@ namespace DLFL {
     }
 
     // Go through the obj->num_edges and delete all the old edges
-    int count=0;
+    size_t count=0;
     DLFLEdgePtrList::iterator el_first, el_last;
     DLFLEdgePtr eptr = NULL;
     el_first = obj->beginEdge(); el_last = obj->endEdge();
@@ -1836,7 +1836,7 @@ namespace DLFL {
 
   void setOldVertexType(DLFLObjectPtr obj) {
     DLFLVertexPtrList::iterator first;
-    int num_old_vertex, num_vertex;
+    size_t num_vertex, num_old_vertex;
 
     num_old_vertex = obj->num_vertices();
     num_vertex = 0;
@@ -1850,7 +1850,7 @@ namespace DLFL {
 
   void setNewSubVertexType(DLFLObjectPtr obj) {
     DLFLVertexPtrList::iterator first;
-    int num_old_vertex, num_vertex;
+    size_t num_vertex, num_old_vertex;
 
     num_old_vertex = obj->num_vertices();
     num_vertex = 0;
@@ -1865,7 +1865,7 @@ namespace DLFL {
 
   void setNormalVertexType(DLFLObjectPtr obj) {
     DLFLVertexPtrList::iterator first;
-    int num_old_vertex, num_vertex;
+    size_t num_vertex, num_old_vertex;
 
     num_old_vertex = obj->num_vertices();
     num_vertex = 0;
@@ -1880,8 +1880,8 @@ namespace DLFL {
   void domeSubdivide(DLFLObjectPtr obj, double length, double sf) {	
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLFacePtr fp;
-    int num_old_faces;
-    int num_faces;
+    size_t num_old_faces;
+    size_t num_faces;
 
     num_old_faces = obj->num_faces();
 
@@ -1913,8 +1913,8 @@ namespace DLFL {
     DLFLVertexPtr vp;
     Vector3d vert1, vert2;
     Vector3dArray new_vertex_coords;
-    int num_old_faces, num_old_edges, num_old_verts;
-    int num_faces, num_edges, num_verts;
+    size_t num_old_verts, num_old_faces, num_old_edges;
+    size_t num_faces, num_verts, num_edges;
     int eistart, edgeindex;
 
     num_old_verts = obj->num_vertices();
@@ -2016,7 +2016,7 @@ namespace DLFL {
 	
     // Go through eplist1,fplist1 and eplist2,fplist2 and connect corresponding half-edges
     DLFLFacePtr fp1, fp2, tfp1, tfp2;
-    for (int i=0; i < num_old_edges; ++i) {
+    for (size_t i=0; i < num_old_edges; ++i) {
       if ( eplist1[i] != NULL && eplist2[i] != NULL ) {
 				fp1 = NULL; fp2 = NULL;
 				eplist1[i]->getFacePointers(tfp1,tfp2);
@@ -2048,7 +2048,7 @@ namespace DLFL {
     DLFLVertexPtr vp;
     DLFLFaceVertexPtr fvp1, fvp2;
     Vector3d oldpos, newpos;
-    int num_old_faces, num_faces, num_old_vertice, num_vertice, num_faceVertice;
+    size_t num_faces, num_vertice, num_old_vertice, num_old_faces, num_faceVertice;
 
     num_old_vertice = obj->num_vertices();
 
@@ -2089,7 +2089,7 @@ namespace DLFL {
       vp->getFaceVertices(fvparray);
       num_faceVertice = fvparray.size();
       newpos.reset();
-      for (int i = 0; i < num_faceVertice; i++)
+      for (size_t i = 0; i < num_faceVertice; i++)
 				newpos += fvparray[i]->next()->getVertexCoords();
       newpos = newpos/num_faceVertice;
       oldpos = vp->getCoords();
@@ -2112,8 +2112,8 @@ namespace DLFL {
     DLFLFaceVertexPtr fvp, fvp1, fvp2;
     DLFLVertexPtr vp;
     Vector3d oldpos, newpos;
-    int num_old_faces, num_old_edges, num_old_vertice;
-    int num_faces, num_edges, num_vertice, num_faceVertice;
+    size_t num_old_vertice, num_old_faces, num_old_edges;
+    size_t num_faces, num_edges, num_vertice, num_faceVertice;
 
     num_old_vertice = obj->num_vertices();
 
@@ -2175,7 +2175,7 @@ namespace DLFL {
       vp->getFaceVertices(fvparray);
       num_faceVertice = fvparray.size();
       newpos.reset();
-      for (int i = 0; i < num_faceVertice; i++)
+      for (size_t i = 0; i < num_faceVertice; i++)
 				newpos += fvparray[i]->next()->getVertexCoords();
       newpos = newpos/num_faceVertice;
       oldpos = vp->getCoords();

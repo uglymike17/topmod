@@ -86,8 +86,8 @@ namespace DLFL {
   bool DLFLConvexHull::doubleTriangle( ) {
     InputVertex iv1,iv2,iv3;
     DLFLFaceVertexPtrArray fvptrArray; // Esan
-    int numverts = vertices.size();
-    int i;
+    size_t numverts = vertices.size();
+    size_t i;
     if ( numverts < 3 ) return false;
   
     i=0; iv1 = vertices[i]; iv2 = vertices[i+1]; iv3 = vertices[i+2];

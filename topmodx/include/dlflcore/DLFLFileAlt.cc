@@ -111,11 +111,12 @@ namespace DLFL {
   static void updateCornersInFace(Face& face) {
     // Update the prev and next fields for all Corners in the Face
     // Assumes that the index fields have been correctly set for all Corners
-    int size, pindex, nindex;
+    size_t pindex, nindex;
+    size_t size;
     size = face.corners.size();
-    for (int i=0; i < size; ++i) {
-      pindex = i-1; if ( pindex == -1 ) pindex = size-1;
-      nindex = i+1; if ( nindex == size ) nindex = 0;
+    for (size_t i=0; i < size; ++i) {
+      pindex = ( i == 0 ) ? size-1 : i-1;
+      nindex = ( i+1 == size ) ? 0 : i+1;
       face.corners[i].prev = face.corners[pindex].index;
       face.corners[i].next = face.corners[nindex].index;
     }
@@ -372,8 +373,8 @@ namespace DLFL {
     Corner scorner, ecorner;                             // Starting and ending corners
     for (size_t j=0; j < faces.size(); ++j) {
       face = faces[j];
-      int size = face.corners.size();
-      for (int k=0; k < size; ++k) {
+      size_t size = face.corners.size();
+      for (size_t k=0; k < size; ++k) {
 	scorner = face.corners[k]; ecorner = face.corners[(k+1)%size];
 	svp = vertex_array[scorner.index]; evp = vertex_array[ecorner.index];
 	if ( edgeExists(svp,evp) == false ) {
@@ -407,9 +408,9 @@ namespace DLFL {
     EdgeList::iterator first, last;
     Edge edge;
     first = open_edges.begin(); last = open_edges.end();
-    int num=0;
-    int size = open_edges.size();
-    int psize = size;
+    size_t num=0;
+    size_t size = open_edges.size();
+    size_t psize = size;
     bool looping = false;
     // Check for an infinite loop has to be included here since we add elements to the list
     // within this loop

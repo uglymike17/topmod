@@ -49,13 +49,13 @@ namespace DLFL {
       // Keep count of old number of vertices
       // All old edges have to be deleted. But since old edges will be subdivided
       // we have to access the edges through the old vertices
-      int num_old_verts = obj->num_vertices();
+      size_t num_old_verts = obj->num_vertices();
 
       // Do quad subdivision of all faces
       subdivideAllFaces(obj,true);
 
       // Go through all the old vertices and delete all edges connected to them
-      int vcount = 0;
+      size_t vcount = 0;
       DLFLVertexPtrList::iterator vpfirst, vplast;
       DLFLVertexPtr vp;
       DLFLEdgePtrArray eparray;

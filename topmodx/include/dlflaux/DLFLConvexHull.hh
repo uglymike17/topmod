@@ -53,7 +53,7 @@ namespace DLFL {
       Vector3d point;                      // Coordinates of point
       bool processed;            // Has this point been processed?
       bool onhull;                   // Is this point on the hull?
-      int index;                 // Used in column modeling - Esan
+      size_t index;              // Used in column modeling - Esan
 
       InputVertex()
 	: point(), processed(false), onhull(false)

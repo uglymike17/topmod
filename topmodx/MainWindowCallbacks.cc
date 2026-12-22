@@ -698,7 +698,7 @@ void MainWindow::paintSelectedFaces(){
 	undoPush();
 	// DLFLFacePtrArray fparray;
 	// fparray.resize(active->numSelectedFaces());
-	for (int i=0; i < active->numSelectedFaces(); ++i)	{
+	for (size_t i=0; i < active->numSelectedFaces(); ++i)	{
 		active->getSelectedFace(i)->setMaterial(object.addMaterial(RGBColor(paint_bucket_color.redF(),paint_bucket_color.greenF(),paint_bucket_color.blueF())));
 	}
 	MainWindow::clearSelected();
@@ -799,7 +799,7 @@ void MainWindow::subdivideSelectedEdges(void) // Subdivide all selected edges
 	undoPush();
 	// DLFLEdgePtrArray eparray;
 	// eparray.resize(active->numSelectedEdges());
-	for (int i=0; i < active->numSelectedEdges(); ++i)	{
+	for (size_t i=0; i < active->numSelectedEdges(); ++i)	{
 		subdivideEdge(&object,MainWindow::num_e_subdivs, active->getSelectedEdge(i));
 	}  
 	// DLFL::subdivideEdges(&object,fparray,use_quads);
@@ -814,7 +814,7 @@ void MainWindow::subdivideSelectedFaces(void) // Subdivide all selected faces
 	undoPush();
 	DLFLFacePtrArray fparray;
 	fparray.resize(active->numSelectedFaces());
-	for (int i=0; i < active->numSelectedFaces(); ++i)	{
+	for (size_t i=0; i < active->numSelectedFaces(); ++i)	{
 		fparray[i] = active->getSelectedFace(i);
 	}
 	DLFL::subdivideFaces(&object,fparray,use_quads);
@@ -836,12 +836,12 @@ void MainWindow::subdivideAllFaces(void) // Subdivide all the faces
 
 void MainWindow::createMultiFaceHandle(void) // Create multi-face handle between selected faces
 {
-	int numsel = active->numSelectedFaces();
+	size_t numsel = active->numSelectedFaces();
 	if ( numsel < 3 ) return;
 	undoPush();
 	DLFLFacePtrArray sel_faces;
 	DLFLFacePtr sfptr;
-	for (int i=0; i < numsel; ++i)	{
+	for (size_t i=0; i < numsel; ++i)	{
 		sfptr = active->getSelectedFace(i);
 		if ( sfptr ) sel_faces.push_back(sfptr);
 	}

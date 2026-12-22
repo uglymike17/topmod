@@ -39,16 +39,16 @@ namespace DLFL {
 
   // Print an array of doubles separated by tabs
   void printArray(const DoubleArray& array) {
-    int n = array.size();
-    for (int i=0; i < n; ++i)
+    size_t n = array.size();
+    for (size_t i=0; i < n; ++i)
       cout << array[i] << '\t';
     cout << endl;
   }
 
   // Print an array of Vector3ds separated by newlines 
   void printArray(const Vector3dArray& array) {
-    int n = array.size();
-    for (int i=0; i < n; ++i)
+    size_t n = array.size();
+    for (size_t i=0; i < n; ++i)
       cout << array[i] << "  ";
     cout << endl;
   }
@@ -82,7 +82,7 @@ namespace DLFL {
   // Find centroid of given set of points
   Vector3d centroid(const Vector3dArray& poly) {
     Vector3d cen;
-    for (int i=poly.size()-1; i >= 0; --i)
+    for (size_t i=poly.size(); i-- > 0; )
       cen += poly[i];
     cen /= poly.size();
     return cen;
@@ -168,7 +168,7 @@ namespace DLFL {
   void planarProject(Vector3dArray& poly, const Vector3d& p, const Vector3d& nproj) {
     Vector3d pp;                                         // Projected point
 
-    for (int i=poly.size()-1; i >= 0; --i) {
+    for (size_t i=poly.size(); i-- > 0; ) {
       pp = poly[i] - ( (poly[i] - p )*nproj ) * nproj;
       poly[i] = pp;
     }
@@ -189,7 +189,7 @@ namespace DLFL {
   Vector3d translate(Vector3dArray& poly, const Vector3d& origin) {
     Vector3d delta = origin - centroid(poly);
 
-    for (int i = poly.size()-1; i >= 0; --i)
+    for (size_t i=poly.size(); i-- > 0; )
       poly[i] += delta;
 
     return delta;
@@ -199,7 +199,7 @@ namespace DLFL {
   void translate(Vector3dArray& poly, const Vector3d& dir, double dist) {
     Vector3d delta = dist * normalized(dir);
 
-    for (int i = poly.size()-1; i >= 0; --i)
+    for (size_t i=poly.size(); i-- > 0; )
       poly[i] += delta;
   }
 
@@ -207,7 +207,7 @@ namespace DLFL {
   void scale(Vector3dArray& poly, double scale_factor) {
     Vector3d origin = centroid(poly);
 
-    for (int i = poly.size()-1; i >= 0; --i) {
+    for (size_t i=poly.size(); i-- > 0; ) {
       poly[i] -= origin; poly[i] *= scale_factor; poly[i] += origin;
     }
   }
@@ -237,7 +237,7 @@ namespace DLFL {
       Quaternion rotp;
 
       // Rotate all points using the quaternion
-      for (int i=poly.size()-1; i >= 0; --i) {
+      for (size_t i=poly.size(); i-- > 0; ) {
 	rotp = rot * poly[i] * conjugate(rot);
 	poly[i].set(rotp[0],rotp[1],rotp[2]);
       }
@@ -261,7 +261,7 @@ namespace DLFL {
     Quaternion rotp;
 
     // Rotate all points using the quaternion
-    for (int i=poly.size()-1; i >= 0; --i) {
+    for (size_t i=poly.size(); i-- > 0; ) {
       rotp = rot * poly[i] * conjugate(rot);
       poly[i].set(rotp[0],rotp[1],rotp[2]);
     }
@@ -281,7 +281,7 @@ namespace DLFL {
     Vector3d vec,p;
     double theta, ptheta, dist;
     double cost, sint;
-    int n = poly.size();
+    size_t n = poly.size();
 
     angle.resize(n,0.0); distance.resize(n,0.0);
 
@@ -298,7 +298,7 @@ namespace DLFL {
     angle[0] = theta ; distance[0] = dist;
     ptheta = theta;
        
-    for (int i=1; i < n; ++i) {
+    for (size_t i=1; i < n; ++i) {
       p = poly[i]; vec = p-cen;
 
       dist = normalize(vec);
@@ -321,9 +321,9 @@ namespace DLFL {
   // The reconstructed polygon will be centered at the origin
   void reconstructPolygon(Vector3dArray& poly, const Vector3d& xref, const Vector3d& yref,
 			  const DoubleArray& angle, const DoubleArray& distance) {
-    int n = angle.size();
+    size_t n = angle.size();
     poly.resize(n);
-    for (int i=0; i < n; ++i) {
+    for (size_t i=0; i < n; ++i) {
       poly[i] = distance[i] * ( xref*cos(angle[i]) + yref*sin(angle[i]) );
     }
   }
@@ -389,7 +389,7 @@ namespace DLFL {
   // assuming they form a polygon and are specified in the correct order (RHS)
   void computeCentroidAndNormal(const Vector3dArray& p, Vector3d& centroid, Vector3d& normal) {
     centroid.reset(); normal.reset();
-    int num = p.size();
+    size_t num = p.size();
     if ( num > 2 ) {
       Vector3d p0,p1;
       p0 = p[num-1];
@@ -408,14 +408,14 @@ namespace DLFL {
   void computeDooSabinCoords(Vector3dArray& points) {
     Vector3dArray op(points);
     Vector3d p;
-    int numpts = op.size();
+    size_t numpts = op.size();
     double coef, alpha;
-    for (int i=0; i < numpts; ++i) {
+    for (size_t i=0; i < numpts; ++i) {
       p.reset();
-      for (int j=0; j < numpts; ++j) {
+      for (size_t j=0; j < numpts; ++j) {
 	alpha = 1.0/4.0 + 5.0/(4.0*numpts);
 	if ( i == j ) coef = alpha;
-	else coef = ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/numpts) ) / (4.0*numpts);
+	else coef = ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/numpts) ) / (4.0*numpts);
 	p += coef*op[j];
       }
       points[i] = p;
@@ -427,14 +427,14 @@ namespace DLFL {
   void computeModifiedDooSabinCoords(Vector3dArray& points) {
     Vector3dArray op(points);
     Vector3d p;
-    int numpts = op.size();
+    size_t numpts = op.size();
     double coef, alpha;
-    for (int i=0; i < numpts; ++i) {
+    for (size_t i=0; i < numpts; ++i) {
       p.reset();
-      for (int j=0; j < numpts; ++j) {
+      for (size_t j=0; j < numpts; ++j) {
 	alpha = 1.0/4.0 + 5.0/(4.0*numpts);
 	if ( i == j ) coef = alpha;
-	else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(i-j)*M_PI/numpts) ) / (3.0*numpts - 5.0);
+	else coef = (1.0 - alpha) * ( 3.0 + 2.0*cos(2.0*(double(i)-double(j))*M_PI/numpts) ) / (3.0*numpts - 5.0);
 	p += coef*op[j];
       }
       points[i] = p;

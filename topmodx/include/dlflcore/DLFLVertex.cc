@@ -149,7 +149,7 @@ namespace DLFL {
   Vector3d DLFLVertex::getNormals(Vector3dArray& normals) {
     // Return normals at all corners in an Vector3dArray
     Vector3d avenormal;
-    int numnormals = fvpList.size();
+    size_t numnormals = fvpList.size();
     if ( numnormals > 0 ) {
       normals.clear(); normals.reserve(numnormals);
 
@@ -160,7 +160,7 @@ namespace DLFL {
 	fvp = (*first); ++first;
 	normals.push_back(fvp->normal); avenormal += fvp->normal;
       }
-      avenormal /= numnormals;
+      avenormal /= double(numnormals);
     }
     return avenormal;
   }
@@ -224,10 +224,10 @@ namespace DLFL {
     // Equivalent to a vertex trace
     // In case of an error -1 is returned, but memory is not freed
 
-    int num_edges = fvpList.size();
+    size_t num_edges = fvpList.size();
     int i = 0;
 
-    if ( num_edges <= 0 ) return -1;
+    if ( num_edges == 0 ) return -1;
 
     // Allocate memory for the DLFLEdgePtr array
     *edges = new DLFLEdgePtr[num_edges];
@@ -239,7 +239,7 @@ namespace DLFL {
       fvp = (*first); ++first;
       edges[0][i++] = fvp->getEdgePtr();
     }
-    return num_edges;
+    return i; // as many as there are corners
   }
 
   void DLFLVertex::getEdges(DLFLEdgePtrArray& edges) const {

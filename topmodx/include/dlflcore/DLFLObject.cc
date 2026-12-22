@@ -183,7 +183,7 @@ namespace DLFL {
     // vertices and share the same edges, but will have opposite rotation orders.
     // This essentially creates a 2 manifold with 2 faces with no volume.
     if ( verts.empty() ) return DLFLFacePtrArray(); // no face without points
-    int numverts = verts.size();
+    size_t numverts = verts.size();
     DLFLFacePtr newface1, newface2;
     DLFLVertexPtr vptr, tempvptr = NULL;
     DLFLFaceVertex fv;
@@ -197,7 +197,7 @@ namespace DLFL {
       newface1->setType(FTNew); newface2->setType(FTNew);
     }
   
-    for (int i=0; i < numverts; ++i) {
+    for (size_t i=0; i < numverts; ++i) {
       vptr = new DLFLVertex(verts[i]); if ( i == 0 ) tempvptr = vptr;
       addVertexPtr(vptr);
       fv.setVertexPtr(vptr);

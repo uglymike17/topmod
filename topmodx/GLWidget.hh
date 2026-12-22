@@ -641,24 +641,24 @@ public :
 		return locatorPtr;
 	}
 
-	static DLFLLocatorPtr getSelectedLocator(int index) // brianb
+	static DLFLLocatorPtr getSelectedLocator(size_t index) // brianb
 	{
-		if ( (uint) index < sel_lptr_array.size() ) return sel_lptr_array[index];
+		if ( index < sel_lptr_array.size() ) return sel_lptr_array[index];
 		return NULL;
 	}
 
-	DLFLVertexPtr getSelectedVertex(int index) {
-		if ( (uint) index < object->sel_vptr_array.size() ) return object->sel_vptr_array[index];
+	DLFLVertexPtr getSelectedVertex(size_t index) {
+		if ( index < object->sel_vptr_array.size() ) return object->sel_vptr_array[index];
 		return NULL;
 	}
 
-	DLFLEdgePtr getSelectedEdge(int index) {
-		if ( (uint) index < object->sel_eptr_array.size() ) return object->sel_eptr_array[index];
+	DLFLEdgePtr getSelectedEdge(size_t index) {
+		if ( index < object->sel_eptr_array.size() ) return object->sel_eptr_array[index];
 		return NULL;
 	}
 
-	DLFLFacePtr getSelectedFace(int index) {
-		if ( (uint) index < object->sel_fptr_array.size() ) return object->sel_fptr_array[index];
+	DLFLFacePtr getSelectedFace(size_t index) {
+		if ( index < object->sel_fptr_array.size() ) return object->sel_fptr_array[index];
 		return NULL;
 	}
 
@@ -678,29 +678,29 @@ public :
 		return object->sel_fvptr_array;
 	}
 
-	DLFLFaceVertexPtr getSelectedFaceVertex(int index) {
-		if ( (uint) index < object->sel_fvptr_array.size() ) return object->sel_fvptr_array[index];
+	DLFLFaceVertexPtr getSelectedFaceVertex(size_t index) {
+		if ( index < object->sel_fvptr_array.size() ) return object->sel_fvptr_array[index];
 		return NULL;
 	}
 
 		//--- Find the number of items in the selection lists ---//
-	static int numSelectedLocators(void) { // brianb
+	static size_t numSelectedLocators(void) { // brianb
 		return sel_lptr_array.size();
 }
 
-int numSelectedVertices(void) {
+size_t numSelectedVertices(void) {
 	return object->sel_vptr_array.size();
 }
 
-int numSelectedEdges(void) {
+size_t numSelectedEdges(void) {
 	return object->sel_eptr_array.size();
 }
 
-int numSelectedFaces(void) {
+size_t numSelectedFaces(void) {
 	return object->sel_fptr_array.size();
 }
 
-int numSelectedCorners(void) {
+size_t numSelectedCorners(void) {
 	return object->sel_fvptr_array.size();
 }
 

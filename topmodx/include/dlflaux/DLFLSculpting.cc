@@ -253,10 +253,10 @@ namespace DLFL {
 		DLFLEdgePtrArray vedges;
 		if (vp){
 			vp->getEdges(vedges);
-			int size = vedges.size();
+			size_t size = vedges.size();
 
 		 	//check interssection of all edges w slicing plane	
-		  for(int i=0; i<size;i++){
+		  for(size_t i=0; i<size;i++){
 				DLFLEdgePtr ep = vedges.at(i);
 				if (ep==from) continue;
 				if (ep->isvisited) continue;
@@ -320,7 +320,7 @@ namespace DLFL {
 		for(size_t i=0;i<edges.size();i++)
 			edges.at(i)->isvisited=0;
 
-		int size = obj->num_edges();
+		size_t size = obj->num_edges();
 		newcorners = new DLFLFaceVertexPtr[size];
 		edges2del  = new DLFLEdgePtr[size];
 		e2dsize=0;
@@ -416,17 +416,17 @@ namespace DLFL {
 		obj->getEdges(edges);
 		obj->getVertices(verts);
 		obj->getFaces(faces);
-		int esize 	= edges.size();
-		int vsize		= verts.size();
-		int fsize 	= faces.size();
-		int totalsize 	= esize+vsize+fsize;
+		size_t esize 	= edges.size();
+		size_t vsize		= verts.size();
+		size_t fsize 	= faces.size();
+		size_t totalsize = esize+vsize+fsize;
 		locs   		= new Vector3d[totalsize];
 		norms  		= new Vector3d[totalsize];
 		sverts 		= new DLFLVertexPtr[totalsize];
 		sedges 		= new DLFLEdgePtr[esize];
 
 		//this loops through all edges??? why?
-		for(int i=0;i<esize;i++){
+		for(size_t i=0;i<esize;i++){
 			sverts[cutcount]=0;
 
 			DLFLEdgePtr e = edges.at(i);
@@ -480,7 +480,7 @@ namespace DLFL {
 		}
 
 		//loop through all vertices
-		for(int i = 0; i<vsize;i++){
+		for(size_t i = 0; i<vsize;i++){
 			sverts[cutcount]=0;
 
 			DLFLVertexPtr vp = verts.at(i);
@@ -519,7 +519,7 @@ namespace DLFL {
 		//cut by face mode
 		if (type==203) {
 			//loop through all faces
-			for(int i = 0; i<fsize;i++){
+			for(size_t i = 0; i<fsize;i++){
 				sverts[cutcount]=0;
 
 				DLFLFacePtr fp = faces.at(i);
@@ -614,10 +614,10 @@ namespace DLFL {
 				obj->getEdges(edges);
 				obj->getVertices(verts);
 				obj->getFaces(faces);
-				int esize 	= edges.size();
-				int vsize		= verts.size();
-				int fsize 	= faces.size();
-				int totalsize 	= esize+vsize+fsize;
+				size_t esize 	= edges.size();
+				size_t vsize		= verts.size();
+				size_t fsize 	= faces.size();
+				size_t totalsize = esize+vsize+fsize;
 				locs   		= new Vector3d[totalsize];
 				norms  		= new Vector3d[totalsize];
 				sverts 		= new DLFLVertexPtr[totalsize];
@@ -713,10 +713,10 @@ namespace DLFL {
 		obj->getEdges(edges);
 		obj->getVertices(verts);
 		obj->getFaces(faces);
-		int esize 	= edges.size();
-		int vsize		= verts.size();
-		int fsize 	= faces.size();
-		int totalsize 	= esize+vsize+fsize;
+		size_t esize 	= edges.size();
+		size_t vsize		= verts.size();
+		size_t fsize 	= faces.size();
+		size_t totalsize = esize+vsize+fsize;
 		locs   		= new Vector3d[totalsize];
 		norms  		= new Vector3d[totalsize];
 		sverts 		= new DLFLVertexPtr[totalsize];
@@ -803,10 +803,10 @@ namespace DLFL {
 		obj->getEdges(edges);
 		obj->getVertices(verts);
 		obj->getFaces(faces);
-		int esize 	= edges.size();
-		int vsize		= verts.size();
-		int fsize 	= faces.size();
-		int totalsize 	= esize+vsize+fsize;
+		size_t esize 	= edges.size();
+		size_t vsize		= verts.size();
+		size_t fsize 	= faces.size();
+		size_t totalsize = esize+vsize+fsize;
 		locs   		= new Vector3d[totalsize];
 		norms  		= new Vector3d[totalsize];
 		sverts 		= new DLFLVertexPtr[totalsize];
@@ -882,20 +882,20 @@ namespace DLFL {
 			obj->getEdges(edges);
 			//sort edge list from big to small
 			DLFLEdgePtr e;
-			int size = edges.size();
+			size_t size = edges.size();
 			DLFLEdgePtrArray sorted(size);
 
-			for(int i=0;i<size;i++) 
+			for(size_t i=0;i<size;i++) 
 				sorted[i] = edges.at(i);
-     	for(int j = 1; j < size; j++){
+     	for(size_t j = 1; j < size; j++){
         e = sorted[j];
-				int i;
-	      for(i = j - 1; (i >= 0) && (sorted[i]->length() < e->length()); i--) 
-					sorted[i+1] = sorted[i];
-				sorted[i+1] = e;
+				size_t i;
+	      for(i = j; (i > 0) && (sorted[i-1]->length() < e->length()); i--) 
+					sorted[i] = sorted[i-1];
+				sorted[i] = e;
 			}
 			//sort edges
-			for(int i=0;i<size;i++){
+			for(size_t i=0;i<size;i++){
 				ep = sorted[i];
 				if (ep->isdummy) continue;
 				ep->getVertexPointers(vp1,vp2);

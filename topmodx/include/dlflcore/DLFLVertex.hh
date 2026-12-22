@@ -64,7 +64,7 @@ namespace DLFL {
     uint ismarked;
     uint		   isvisited;		       // flag for traverse - ozgur
     unsigned long         flags;                      // Variable for general use to store flags, etc.
-    uint		   CHullIndex;		       // Index used for convex hull - Esan
+    size_t		   CHullIndex;		       // Index used for convex hull - Esan
 
   protected :
     uint                  uID;                        // ID for this DLFLVertex
@@ -158,15 +158,15 @@ namespace DLFL {
 
     // Number of Edges incident on this Vertex = no. of Faces adjacent to this Vertex
     // = size of the FaceVertex list = valence of Vertex
-    uint numEdges(void) const {
+    size_t numEdges(void) const {
       return fvpList.size();
     }
      
-    uint numFaces(void) const {
+    size_t numFaces(void) const {
       return fvpList.size();
     }
 
-    uint valence(void) const {
+    size_t valence(void) const {
       return fvpList.size();
     }
      

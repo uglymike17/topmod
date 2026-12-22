@@ -239,7 +239,7 @@ namespace DLFL {
     DLFLFaceVertexPtr nfvp1,nfvp2,nfvp3;
     DLFLFacePtrList::reverse_iterator rfirst;
     DLFLMaterialPtr matl = f1->material();
-    int numverts = verts1.size();
+    size_t numverts = verts1.size();
     int numconnected = 0;
 
 
@@ -368,7 +368,7 @@ namespace DLFL {
     // y-axis : use x-axis and normal to the plane (rotplane) to find y axis
     // Note that both polygons are already centered at the origin and on the rotation plane
     Vector3d xref, yref;
-    int numverts = verts1.size();
+    size_t numverts = verts1.size();
 
     xref = (verts1[0]+verts1[numverts-1]); normalize(xref);
     yref = rotplane % xref;
@@ -537,7 +537,7 @@ namespace DLFL {
 	
     Vector3dArray verts;
     Vector3d p,v,dvdt;
-    int numverts = verts1.size();
+    size_t numverts = verts1.size();
     DLFLFacePtr nf2,nf3;
     DLFLFaceVertexPtr nfvp1,nfvp2,nfvp3;
     DLFLFacePtrList::reverse_iterator rfirst;
@@ -546,7 +546,7 @@ namespace DLFL {
     verts.resize(numverts);
     for (int i=1; i < numsegs; ++i) {
       t = i*dt;
-      for (int j=0; j < numverts; ++j)
+      for (size_t j=0; j < numverts; ++j)
 				hermiteInterpolate(verts1[j],n1,verts2[j],n2,verts[j],v,dvdt,t);
 
       obj->createFace(verts,f1->material());

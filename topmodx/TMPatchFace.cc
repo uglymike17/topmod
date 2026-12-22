@@ -72,14 +72,14 @@ void TMPatchFace::createPatches(TMPatchMap &patchMap) {
   // Get the corners of the face as an array
   // A patch will be created for each corner
   DLFLFaceVertexPtrArray corners;
-  int size;
+  size_t size;
   dlflface->getCorners(corners);
   size = corners.size();
 
   Vector3d cp[4][4]; // Grid of control points
   Vector3d cn[4][4]; // Grid of control normals used to modify the control points
 
-  for (int i=0; i < size; ++i) {
+  for (size_t i=0; i < size; ++i) {
     cp[0][0] = corners[i]->vertex->getAuxCoords();
     cn[0][0] = corners[i]->vertex->getAuxNormal();
 
@@ -203,7 +203,7 @@ void TMPatchFace::createPatches(TMPatchMap &patchMap) {
     p10 = pptr1->getControlPoint(2,3); p11 = pptr2->getControlPoint(2,3);
     ip = intersectCoplanarLines(p00,p01,p10,p11);
 
-    for (int i=0; i < size; ++i) {
+    for (size_t i=0; i < size; ++i) {
       pptr1 = getPatchPtr(patchMap,corners[i]);
       pptr1->setControlPoint(3,3,ip);
       pptr1->updateGLPointArray();

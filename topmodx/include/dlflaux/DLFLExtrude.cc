@@ -835,7 +835,7 @@ namespace DLFL {
 	  DLFLEdgePtrArray ep_arr;
 	  DLFLVertexPtrList :: iterator vl_first, vl_last, vl_current, vl_ring_1, vl_ring_2, vl_ring_3;
 	  DLFLVertexPtr vp;
-	  int num_old_verts = obj->num_vertices();
+	  size_t num_old_verts = obj->num_vertices();
 	  Vector3d anormal = fptr->computeNormal();
 	  int face_sides = fptr->numFaceVertexes();
 
@@ -873,7 +873,7 @@ namespace DLFL {
 	  //new code for repositioning vertices
 	  Vector3d tempv;
 
-	  int vert_count=0;
+	  size_t vert_count=0;
 	  int i;
 
 	  vl_first = obj->beginVertex();
@@ -1141,7 +1141,7 @@ namespace DLFL {
 	  DLFLVertexPtr vp;
 	  DLFLVertexPtrList :: iterator vl_first, vl_last, vl_current, vl_ring_1, vl_ring_2, vl_ring_3;
 
-	  int num_old_verts = obj->num_vertices();
+	  size_t num_old_verts = obj->num_vertices();
 	  int face_sides = fptr->numFaceVertexes();
 
 	  double d = 1;
@@ -1206,7 +1206,7 @@ namespace DLFL {
 	  }
 	  //REPOSITIONING CALCULATIONS **************************************************************
 	  int i;
-	  int vert_count=0;
+	  size_t vert_count=0;
 	  Vector3d tempv;
 	  vl_first = obj->beginVertex();
 	  vl_last = obj->endVertex();
@@ -1451,7 +1451,7 @@ namespace DLFL {
 		DLFLVertexPtr vp;
 		DLFLVertexPtrList :: iterator vl_first, vl_last, vl_current, vl_ring_1, vl_ring_2, vl_ring_3;
 
-		int num_old_verts = obj->num_vertices();
+		size_t num_old_verts = obj->num_vertices();
 		int face_sides = fptr->numFaceVertexes();
 
 		double d = 1;
@@ -1504,7 +1504,7 @@ namespace DLFL {
 		}
 		//REPOSITIONING CALCULATIONS **************************************************************
 		int i;
-		int vert_count=0;
+		size_t vert_count=0;
 
 		Vector3d tempv;
 		vl_first = obj->beginVertex();
@@ -1608,7 +1608,7 @@ namespace DLFL {
 	  DLFLVertexPtrList :: iterator vl_ring_1_2, vl_ring_2_2;
 	  DLFLVertexPtr vp;
 
-	  int num_old_verts = obj->num_vertices();
+	  size_t num_old_verts = obj->num_vertices();
 	  int face_sides = fptr->numFaceVertexes();
 	  int i;
 
@@ -1678,7 +1678,7 @@ namespace DLFL {
 			subdivideEdge(obj, ep);
 	  }
 	  //REPOSITIONING CALCULATIONS **************************************************************
-	  int vert_count=0;
+	  size_t vert_count=0;
 	  Vector3d tempv;
 	  vl_first = obj->beginVertex();
 	  vl_last = obj->endVertex();

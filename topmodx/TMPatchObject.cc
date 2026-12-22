@@ -46,7 +46,7 @@ void TMPatchObject::updateForPatches( DLFLObjectPtr obj ) {
   DLFLFacePtrList::iterator ffirst=face_list.begin(), flast=face_list.end();
   DLFLFacePtr fp;
   DLFLFaceVertexPtrArray corners;
-  int valence;
+  size_t valence;
        
   while ( ffirst != flast ) {
     fp = *ffirst; ++ffirst;
@@ -56,12 +56,12 @@ void TMPatchObject::updateForPatches( DLFLObjectPtr obj ) {
     if ( valence > 0 ) {
       // Compute Doo-Sabin coordinates - Level 1
       DLFL::computeDooSabinCoords(coords);
-      for (int i=0; i < valence; ++i) 
+      for (size_t i=0; i < valence; ++i) 
 				corners[i]->setAuxCoords(coords[i]);
 
       // Compute Doo-Sabin coordinates - Level 2
       DLFL::computeDooSabinCoords(coords);
-      for (int i=0; i < valence; ++i) 
+      for (size_t i=0; i < valence; ++i) 
 				corners[i]->setDS2Coord2(coords[i]);
 
       // Compute the patch point and patch normal
@@ -243,8 +243,8 @@ void TMPatchObject::objPatchWrite( ostream& o ) {
   int v = 0;
   while( first != last ) {
     o << "# Face " << i+1 << std::endl;
-    int npatches = (*first)->print(o);
-    int j = 0;
+    size_t npatches = (*first)->print(o);
+    size_t j = 0;
     while( j < npatches ) {
       o << "# Patch" << i+j+1 << std::endl;
       o << "cstype bezier" << std::endl
