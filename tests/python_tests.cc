@@ -83,6 +83,18 @@ class PythonTests : public QObject {
     return error;
   }
 
+  // Where the vertices are, in order, rounded so that the same mesh gives the
+  // same list
+  QStringList points() {
+    QStringList list;
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) {
+      const Vector3d p = (*v)->getCoords();
+      list << QString::asprintf("%.6f %.6f %.6f", p[0], p[1], p[2]).replace("-0.000000", "0.000000");
+    }
+    list.sort();
+    return list;
+  }
+
   int faces() { return int(window->mesh().num_faces()); }
   int vertices() { return int(window->mesh().num_vertices()); }
 
@@ -216,6 +228,63 @@ private slots:
       "    assert next(i['cornerA']) == i['cornerC'] and next(i['cornerD']) == i['cornerB'], i\n"
       "print('checked', len(edges(False)))");
     QCOMPARE(out, QString("checked 12"));
+  }
+
+  // A scheme is found by its whole name, and takes the numbers it is given
+  void subdivideTakesTheNumbers() {
+    run("subdivide('vertex-cut', 0.1)");
+    const QStringList given = points();
+    window->loadCube();
+    run("subdivide('vertex-cut')");
+    const QStringList standard = points();
+    window->loadCube();
+    DLFL::vertexCuttingSubdivide(&window->mesh(), 0.1);
+    QCOMPARE(given, points());
+    QVERIFY(given != standard);
+
+    window->loadCube();
+    run("subdivide('root4', 0.2, 0.3)");
+    const QStringList two = points();
+    window->loadCube();
+    DLFL::root4Subdivide(&window->mesh(), 0.2, 0.3);
+    QCOMPARE(two, points());
+  }
+
+  void subdivideSaysWhatIsWrong_data() {
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<QString>("error");
+    QTest::newRow("part of a name") << "subdivide('l')" << "Unknown scheme \"l\"; the schemes are loop, checker,";
+    QTest::newRow("longer") << "subdivide('loops')" << "Unknown scheme \"loops\"";
+    QTest::newRow("last") << "subdivide('root')" << "Unknown scheme \"root\"";
+    QTest::newRow("too many") << "subdivide('loop', 1)" << "subdivide(\"loop\") takes 0 numbers, not 1";
+    QTest::newRow("too many 2") << "subdivide('checker', 0.1, 0.2)" << "subdivide(\"checker\") takes 1 numbers, not 2";
+  }
+
+  void subdivideSaysWhatIsWrong() {
+    QFETCH(QString, command);
+    QFETCH(QString, error);
+    const QString out = errorOf(command);
+    QVERIFY2(out.startsWith("dlfl.error: " + error), qPrintable(out));
+    QCOMPARE(faces(), 6);
+  }
+
+  // Every scheme of the list, by its name
+  void subdivideKnowsEveryScheme_data() {
+    QTest::addColumn<QString>("scheme");
+    for ( const char *scheme : { "loop", "checker", "simplest", "vertex-cut", "pentagon",
+                                 "pentagon-preserve", "honeycomb", "doo-sabin", "doo-sabin-bc",
+                                 "doo-sabin-bc-new", "corner-cut", "modified-corner-cut", "root4",
+                                 "catmull-clark", "star", "sqrt3", "fractal", "stellate",
+                                 "double-stellate", "dome", "dual-12.6.4", "loop-style",
+                                 "linear-vertex", "allfaces", "root3" } )
+      QTest::newRow(scheme) << QString(scheme);
+  }
+
+  void subdivideKnowsEveryScheme() {
+    QFETCH(QString, scheme);
+    const QString out = errorOf("subdivide('" + scheme + "')");
+    QVERIFY2(out.isEmpty(), qPrintable(out));
+    QVERIFY(faces() != 6 || points().size() != 8);
   }
 
   // Without the window and before load(), there is no model to change

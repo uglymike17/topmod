@@ -43,6 +43,8 @@
 #include <DLFLCrust.hh>
 
 #include <climits>
+#include <cstring>
+#include <string>
 
 using namespace std;
 
@@ -998,150 +1000,78 @@ dlfl_extrude(PyObject *self, PyObject *args) {
   Py_RETURN_NONE;
 }
 
+// The schemes of subdivide(), with the numbers each one takes and their
+// defaults, which are those of the window
+struct Scheme {
+  const char *name;
+  int numbers;
+  double a, b;
+  void (*run)(DLFL::DLFLObjectPtr obj, double a, double b);
+};
+
+static const Scheme schemes[] = {
+  { "loop", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::loopSubdivide(o); } },
+  { "checker", 1, 0.33, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::checkerBoardRemeshing(o, a); } },
+  { "simplest", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::simplestSubdivide(o); } },
+  { "vertex-cut", 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::vertexCuttingSubdivide(o, a); } },
+  { "pentagon", 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide(o, a); } },
+  { "pentagon-preserve", 1, 0.75, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide2(o, a); } },
+  { "honeycomb", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::honeycombSubdivide(o); } },
+  { "doo-sabin", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivide(o, a != 0); } },
+  { "doo-sabin-bc", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivideBC(o, a != 0); } },
+  { "doo-sabin-bc-new", 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::dooSabinSubdivideBCNew(o, a, b); } },
+  { "corner-cut", 1, 9.0/16.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::cornerCuttingSubdivide(o, float(a)); } },
+  { "modified-corner-cut", 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::modifiedCornerCuttingSubdivide(o, a); } },
+  { "root4", 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::root4Subdivide(o, a, b); } },
+  { "catmull-clark", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::catmullClarkSubdivide(o); } },
+  { "star", 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::starSubdivide(o, a); } },
+  { "sqrt3", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::sqrt3Subdivide(o); } },
+  { "fractal", 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::fractalSubdivide(o, a); } },
+  { "stellate", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::stellateSubdivide(o); } },
+  { "double-stellate", 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::twostellateSubdivide(o, a, b); } },
+  { "dome", 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::domeSubdivide(o, a, b); } },
+  { "dual-12.6.4", 1, 0.7, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dual1264Subdivide(o, a); } },
+  { "loop-style", 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::loopStyleSubdivide(o, a); } },
+  { "linear-vertex", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
+  { "allfaces", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
+  { "root3", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) {
+      DLFL::createDual(o, true); // Use accurate method
+      DLFL::honeycombSubdivide(o);
+      DLFL::createDual(o, true); } },
+};
+
+// subdivide(scheme[, a[, b]]). The numbers that are left out keep their
+// defaults; a true or false value counts as 1 or 0.
 static PyObject *
 dlfl_subdivide(PyObject *self, PyObject *args) {
+  const char *name;
+  double a = 0, b = 0;
+  if( !PyArg_ParseTuple(args, "s|dd", &name, &a, &b) )
+    return NULL;
+  const int given = int(PyTuple_Size(args)) - 1;
+
+  const Scheme *scheme = NULL;
+  std::string names;
+  for( const Scheme &s : schemes ) {
+    if( strcmp(name, s.name) == 0 )
+      scheme = &s;
+    names += std::string(names.empty() ? "" : ", ") + s.name;
+  }
+  if( !scheme ) {
+    PyErr_Format(DLFLError, "Unknown scheme \"%s\"; the schemes are %s", name, names.c_str());
+    return NULL;
+  }
+  if( given > scheme->numbers ) {
+    PyErr_Format(DLFLError, "subdivide(\"%s\") takes %d numbers, not %d", name, scheme->numbers, given);
+    return NULL;
+  }
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
     return NULL;
 
-  int choiceSize = 26;
-  const char* choices[] = { "loop",
-														"checker",
-														"simplest",
-														"vertex-cut",
-														"pentagon",
-														"pentagon-preserve",
-														"honeycomb",
-														"doo-sabin",
-														"doo-sabin-bc",
-														"doo-sabin-bc-new",
-														"corner-cut",
-														"modified-corner-cut",
-														"root4",
-														"catmull-clark",
-														"star",
-														"sqrt3",
-														"fractal",
-														"stellate",
-														"double-stellate",
-														"dome",
-														"dual-12.6.4",
-														"loop-style",
-														"linear-vertex",
-														"allfaces",
-														"root3"};
-
-  char* subdivType;
-  Py_ssize_t size;
-  double attrb1 = 0, attrb2 = 0; 
-  bool battrb1 = false, battrb2 = false; 
-  int argc = PyArg_ParseTuple(args, "s#|ddbb", &subdivType, &size, &attrb1, &attrb2 );
-  if( !argc )
-    return NULL;
-  if( argc >= 3 )
-    battrb1 = true;
-  if( argc >= 4)
-    battrb2 = true;
-
-  int choice = -1;
-  for(int i = 0; i < choiceSize; i++ ) {
-    if( strncmp(subdivType,choices[i],size) == 0 ) {
-      choice = i;
-      break;
-    }
-  }
-
-  if( choice != -1 ) {
-    switch( choice ) {
-    case 0 : // loop
-      DLFL::loopSubdivide( obj );
-      break;
-    case 1 : // checker
-      if( battrb1 ) DLFL::checkerBoardRemeshing( obj, attrb1 );
-      else DLFL::checkerBoardRemeshing( obj );
-      break;
-    case 2 : // simplest
-      DLFL::simplestSubdivide( obj );
-      break;
-    case 3 : // vertex-cut
-      if( battrb1 ) DLFL::vertexCuttingSubdivide( obj, attrb1 );
-      else DLFL::vertexCuttingSubdivide( obj );
-      break;
-    case 4 : // pentagon
-      DLFL::pentagonalSubdivide( obj, attrb1 ); // since default is 0 don't need if...else
-      break;
-    case 5 : // dual-pentagon
-      if( battrb1 ) DLFL::pentagonalSubdivide2( obj, attrb1 );
-      else DLFL::pentagonalSubdivide2( obj );
-      break;
-    case 6 : // honeycomb
-      DLFL::honeycombSubdivide( obj );
-      break;
-    case 7 : // doo-sabin
-      if( battrb1 ) DLFL::dooSabinSubdivide( obj, (bool)attrb1 );
-      else DLFL::dooSabinSubdivide( obj );
-      break;
-    case 8 : // doo-sabin-bc
-      if( battrb1 ) DLFL::dooSabinSubdivideBC( obj, (bool)attrb1 );
-      else DLFL::dooSabinSubdivideBC( obj );
-      break;
-    case 9 : // doo-sabin-bc-new
-      DLFL::dooSabinSubdivideBCNew( obj, attrb1, attrb2 ); // no defaults
-      break;
-    case 10 : // corner-cut
-      DLFL::cornerCuttingSubdivide( obj, (float)attrb1 );
-      break;
-    case 11 : // modified-corner-cut
-      DLFL::modifiedCornerCuttingSubdivide( obj, attrb1 );
-      break;
-    case 12 : // root4
-      if( battrb1 && battrb2 ) DLFL::root4Subdivide( obj, attrb1, attrb2 );
-      else if( battrb1 ) DLFL::root4Subdivide( obj, attrb1 );
-      else DLFL::root4Subdivide( obj );
-      break;
-    case 13 : // catmull-clark
-      DLFL::catmullClarkSubdivide( obj );
-      break;
-    case 14 : // star
-      if( battrb1 ) DLFL::starSubdivide( obj, attrb1 );
-      else DLFL::starSubdivide( obj );
-      break;
-    case 15 : // sqrt3
-      DLFL::sqrt3Subdivide( obj );
-      break;
-    case 16 : // fractal
-      if( battrb1 ) DLFL::fractalSubdivide( obj, attrb1 );
-      else DLFL::fractalSubdivide( obj );
-      break;
-    case 17 : // stellate
-      DLFL::stellateSubdivide( obj );
-      break;
-    case 18 : // double-stellate
-      DLFL::twostellateSubdivide( obj, attrb1, attrb2 ); // no defaults
-      break;
-    case 19 : // dome
-      DLFL::domeSubdivide( obj, attrb1, attrb2 ); // no defaults
-      break;
-    case 20 : // dual-12.6.4
-      DLFL::dual1264Subdivide( obj, attrb1 ); // no defaults
-      break;
-		case 21 : // loop style
-			DLFL::loopStyleSubdivide( obj, attrb1 );
-			break;
-		case 24 : // root3 - dave
-			DLFL::createDual(obj, true); // Use accurate method
-			DLFL::honeycombSubdivide(obj);
-			DLFL::createDual(obj,true); // Use accurate method
-			break;
-		case 22 : // linear-vertex
-		case 23 : // allfaces
-    default : // allfaces
-      if( battrb1 ) DLFL::subdivideAllFaces( obj, (bool)attrb1 );
-      else DLFL::subdivideAllFaces( obj );
-    }
-  }
-  Py_INCREF(Py_None);
-  return Py_None;
+  scheme->run( obj, given >= 1 ? a : scheme->a, given >= 2 ? b : scheme->b );
+  obj->clearSelected( );
+  Py_RETURN_NONE;
 }
 
 
