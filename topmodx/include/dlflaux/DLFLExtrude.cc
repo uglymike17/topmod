@@ -125,7 +125,7 @@ namespace DLFL {
 						DLFLFaceVertexPtr nwfvp = fvp->nextNonWingedCorner();
 						if ( nwfvp == NULL ) {
 							// This situation should not occur
-							cout << "Something went wrong somewhere..." << endl;
+							cerr << "Something went wrong somewhere..." << endl;
 							return NULL;
 						}
 
@@ -164,7 +164,7 @@ namespace DLFL {
 						DLFLFaceVertexPtr nwfvp = fvp->nextNonWingedCorner();
 						if ( nwfvp == NULL ) {
 							// This situation should not occur
-							cout << "Something went wrong somewhere..." << endl;
+							cerr << "Something went wrong somewhere..." << endl;
 							return NULL;
 						}
 

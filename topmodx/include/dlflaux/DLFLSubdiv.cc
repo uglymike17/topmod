@@ -389,7 +389,7 @@ namespace DLFL {
       if ( fvplist1[i] != NULL && fvplist2[i] != NULL )
 				insertEdge(obj,fvplist1[i],fvplist2[i]);
       else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << fvplist1[i] << " " << fvplist2[i] << endl;
     }
   }
@@ -610,7 +610,7 @@ namespace DLFL {
       if ( fvplist1[i] != NULL && fvplist2[i] != NULL )
 				insertEdge(obj,fvplist1[i],fvplist2[i]);
       else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << fvplist1[i] << " " << fvplist2[i] << endl;
     }
   }
@@ -782,16 +782,16 @@ namespace DLFL {
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				eplist2[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp2 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2,check);
       } else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
     }
 		// //progress bar stuff - dave
@@ -921,16 +921,16 @@ namespace DLFL {
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				eplist2[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp2 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
     }
   }
@@ -1096,16 +1096,16 @@ namespace DLFL {
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				eplist2[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp2 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
     }
   }
@@ -1263,16 +1263,16 @@ namespace DLFL {
 				eplist1[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				eplist2[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew ) fp2 = tfp1;
 				else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
-				else cout << i << " : " << "Face not found for half-edge!" << endl;
+				else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
-				cout << "NULL pointers found! i = " << i << " "
+				cerr << "NULL pointers found! i = " << i << " "
 						 << eplist1[i] << " -- " << eplist2[i] << endl;
     }
   }
@@ -2021,7 +2021,7 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew )
 					fp1 = tfp2;
 				else
-					cout << i << " : " << "Face not found for half-edge!" << endl;
+					cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				eplist2[i]->getFacePointers(tfp1,tfp2);
 				if ( tfp1->getType() == FTNew )
@@ -2029,11 +2029,11 @@ namespace DLFL {
 				else if ( tfp2->getType() == FTNew )
 					fp2 = tfp2;
 				else
-					cout << i << " : " << "Face not found for half-edge!" << endl;
+					cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 				connectEdgesWithoutLoopCheck(obj,eplist1[i],fp1,eplist2[i],fp2);
       } else
-				cout << "NULL pointers found! i = " << i << " " << eplist1[i] << " -- " << eplist2[i] << endl;
+				cerr << "NULL pointers found! i = " << i << " " << eplist1[i] << " -- " << eplist2[i] << endl;
     }	
   }
 

@@ -461,8 +461,8 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 		// If convex hull of initial vertices excludes any point, we don't proceed any further
 	DLFLConvexHull convexhull;
 	if ( convexhull.createHull(chvertices) == false ) {
-		cout << "Initial convex hull excludes atleast one vertex!" << endl;
-		cout << "Multi-connect faces aborted." << endl;
+		cerr << "Initial convex hull excludes atleast one vertex!" << endl;
+		cerr << "Multi-connect faces aborted." << endl;
 		return;
 	}
 
@@ -524,8 +524,8 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_f
 		// If we haven't converged within max. no. of iterations, print out error message
 		// and return.
 	if ( converged == false ) {
-		cout << "Could not find suitable convex hull within " << max_iters << " iterations." << endl;
-		cout << "Multi-connext faces aborted." << endl;
+		cerr << "Could not find suitable convex hull within " << max_iters << " iterations." << endl;
+		cerr << "Multi-connext faces aborted." << endl;
 		return;
 	}
 
@@ -1013,16 +1013,16 @@ void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshol
 			eplist1[i]->getFacePointers(tfp1,tfp2);
 			if ( tfp1->getType() == FTNew ) fp1 = tfp1;
 			else if ( tfp2->getType() == FTNew ) fp1 = tfp2;
-			else cout << i << " : " << "Face not found for half-edge!" << endl;
+			else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 			eplist2[i]->getFacePointers(tfp1,tfp2);
 			if ( tfp1->getType() == FTNew ) fp2 = tfp1;
 			else if ( tfp2->getType() == FTNew ) fp2 = tfp2;
-			else cout << i << " : " << "Face not found for half-edge!" << endl;
+			else cerr << i << " : " << "Face not found for half-edge!" << endl;
 
 			connectEdges(obj,eplist1[i],fp1,eplist2[i],fp2);
 		} else {
-			cout << "NULL pointers found! i = " << i << " "
+			cerr << "NULL pointers found! i = " << i << " "
 				<< eplist1[i] << " -- " << eplist2[i] << endl;
 		}
 	}

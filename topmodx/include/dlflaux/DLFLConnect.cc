@@ -381,7 +381,7 @@ namespace DLFL {
     // as the normal to the rotation plane, it can't be rotated to the rotation plane
     // and hence the handle can't be created without additional information
     if ( Abs(n1*rotplane + 1.0) < ZERO || Abs(n2*rotplane + 1.0) < ZERO ) {
-      cout << "Normals are opposite. Can't create handle!" << endl;
+      cerr << "Normals are opposite. Can't create handle!" << endl;
       return;
     }
 

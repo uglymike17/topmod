@@ -296,7 +296,7 @@ namespace DLFL {
 				}
 			}
 		}
-		else cout << "NULL pointers found" << endl;
+		else cerr << "NULL pointers found" << endl;
 		
 	}
 
@@ -541,7 +541,7 @@ namespace DLFL {
     int num_verts = 0;
 
     if ( scale_factor < 0.0 ) {
-      cout<<"ERROR: scale_factor should be positive"<<endl;
+      cerr<<"ERROR: scale_factor should be positive"<<endl;
       return;
     }
     if ( scale_factor > 0.0 ) {
@@ -914,7 +914,7 @@ namespace DLFL {
 		corners.clear();
 		vertListSizeMatch = true;
 	      } else {
-		cout<<"vertlist size dosent match" << endl;
+		cerr<<"vertlist size dosent match" << endl;
 		vertListSizeMatch = false;
 	      }
 
@@ -931,7 +931,7 @@ namespace DLFL {
 	}//for
       }
       else
-	cout << "joint not created for vertex: " << vp->getID() << endl;
+	cerr << "joint not created for vertex: " << vp->getID() << endl;
 
       IntArray not_matched_array;
       DLFLEdgePtrArray temp_edge_del_array;
@@ -945,7 +945,7 @@ namespace DLFL {
 	  
       }
       else
-	cout << "vertListSizeMatch not matched for vertex " << vp->getID() << endl;
+	cerr << "vertListSizeMatch not matched for vertex " << vp->getID() << endl;
 
       if ( allFacesMatched && vertListSizeMatch && jointCreated ) {
 	// all faces shoud be matched now delete the edes that are not required
@@ -956,13 +956,13 @@ namespace DLFL {
 	      temp_edge_ptr_array[j]->setType(ETdoNotDelete);
 	  }
 	  else {
-	    cout << "face dosent have right number of edges" << endl;
+	    cerr << "face dosent have right number of edges" << endl;
 	    return;
 	  }
 	}
       }
       else
-	cout << "something not matched for vertex" << vp->getID() << endl;
+	cerr << "something not matched for vertex" << vp->getID() << endl;
 
       if ( allFacesMatched && vertListSizeMatch && jointCreated) {
 	//go thru the vertices and get edges and delete the extraneous ones
@@ -1025,7 +1025,7 @@ namespace DLFL {
 	}
       }
       else
-	cout << "something not matched for vertex " << vp->getID() << endl;//if 0/1
+	cerr << "something not matched for vertex " << vp->getID() << endl;//if 0/1
 
       vparrayOrdered.clear();
       matched_face_indx.clear();
@@ -1051,7 +1051,7 @@ namespace DLFL {
 	  connectFaces(obj,edge_connect_fparray[count],edge_connect_fparray[count+1],1); // makes the connections
 	  ++count;++count;
 	} else
-	  cout << "pipe not created for edge: " << eptr->getID() << endl;
+	  cerr << "pipe not created for edge: " << eptr->getID() << endl;
 	deleteEdge(obj,eptr);
       }
       else if ( eptr->getType() == ETdoDelete) deleteEdge(obj,eptr);

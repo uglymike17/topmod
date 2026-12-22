@@ -202,7 +202,7 @@ namespace DLFL {
     else if ( fp2->flags == DLFLConvexHull::invisible ) conebase = fp1;
     else {
       // This should not happen. Problem somewhere
-      cout << "Oops! Something went wrong somewhere!" << endl;
+      cerr << "Oops! Something went wrong somewhere!" << endl;
       return false;
     }
 
@@ -224,7 +224,7 @@ namespace DLFL {
   bool DLFLConvexHull::constructHull( ) {
     // Create Initial double-triangle
     if ( doubleTriangle() == false ) {
-      cout << "Could not form initial polytope" << endl;
+      cerr << "Could not form initial polytope" << endl;
       return false;
     }
 
