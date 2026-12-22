@@ -21,10 +21,21 @@
 // A call of the window's own code, to compare with a command
 using MeshCall = std::function<void(DLFLObject*, DLFLFacePtr)>;
 
+class Window;
+// A tool of the window
+using WindowTool = std::function<void(Window*)>;
+
 // Reaches the mesh, which MainWindow keeps to itself
 class Window : public MainWindow {
+  // The tests change the values of the tools
+  friend class PythonTests;
 public:
   DLFLObject& mesh() { return object; }
+  // Ends a click of the current tool, after the selection that the press made
+  void release() {
+    QMouseEvent event(QEvent::MouseButtonRelease, QPointF(), QPointF(), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+    mouseReleaseEvent(&event);
+  }
   // Selects a face as a click does
   void select(DLFLFacePtr fp) {
     getActive()->setSelectedFace(fp);
@@ -119,6 +130,54 @@ class PythonTests : public QObject {
 
   int faces() { return int(window->mesh().num_faces()); }
   int vertices() { return int(window->mesh().num_vertices()); }
+
+  // The IDs of the mesh in their order. A model read again gets new IDs, in
+  // the same order.
+  struct Ids { QList<uint> faces, edges, vertices; };
+  Ids ids() {
+    Ids list;
+    DLFLObject& mesh = window->mesh();
+    for ( auto f = mesh.beginFace(); f != mesh.endFace(); ++f ) list.faces << (*f)->getID();
+    for ( auto e = mesh.beginEdge(); e != mesh.endEdge(); ++e ) list.edges << (*e)->getID();
+    for ( auto v = mesh.beginVertex(); v != mesh.endVertex(); ++v ) list.vertices << (*v)->getID();
+    return list;
+  }
+
+  // A command with the IDs of one mesh, for the same mesh read again. Each
+  // letter of kinds says what the next whole number in the command is: f for
+  // a face, e for an edge, v for a vertex and - for a number to keep.
+  static QString renumber(const QString& command, const QString& kinds, const Ids& from, const Ids& to) {
+    static const QRegularExpression number("(?<![\\d.])\\d+(?![\\d.])");
+    QString result;
+    qsizetype done = 0;
+    int k = 0;
+    for ( const QRegularExpressionMatch& m : number.globalMatch(command) ) {
+      const QChar kind = k < kinds.size() ? kinds[k] : QChar('-');
+      k++;
+      const uint id = m.captured().toUInt();
+      const QList<uint>& a = kind == 'f' ? from.faces : kind == 'e' ? from.edges : from.vertices;
+      const QList<uint>& b = kind == 'f' ? to.faces : kind == 'e' ? to.edges : to.vertices;
+      QString replacement = m.captured();
+      if ( kind != '-' && a.indexOf(id) >= 0 ) replacement = QString::number(b[a.indexOf(id)]);
+      result += command.mid(done, m.capturedStart() - done) + replacement;
+      done = m.capturedEnd();
+    }
+    return result + command.mid(done);
+  }
+
+  // The values of the tools that the rows below change
+  static QList<double*> toolNumbers() {
+    return { &Window::weight_factor, &Window::twist_factor, &Window::corner_cutting_alpha,
+             &Window::vertex_cutting_offset, &Window::pentagonal_offset, &Window::pentagonal_scale,
+             &Window::dual1264_scale_factor, &Window::checkerboard_thickness, &Window::star_offset,
+             &Window::fractal_offset, &Window::substellate_height, &Window::substellate_curve,
+             &Window::domeLength_factor, &Window::domeScale_factor, &Window::dooSabinBCnewScale_factor,
+             &Window::dooSabinBCnewLength_factor, &Window::loopLength_factor, &Window::crust_thickness,
+             &Window::crust_scale_factor };
+  }
+  static QList<bool*> toolFlags() {
+    return { &Window::doo_sabin_check, &Window::accurate_dual, &Window::delete_edge_cleanup };
+  }
 
 private slots:
   void initTestCase() {
@@ -618,6 +677,96 @@ private slots:
     QVERIFY2(saved.contains("# saved output"), qPrintable(saved));
     QVERIFY2(!saved.contains("the input"), qPrintable(saved));
     input->clear();
+  }
+
+  // A tool writes a command in the history; the command run on the same
+  // model gives the same mesh. The values differ from the defaults, so that
+  // a command must write them to give the same mesh.
+  void historyCommandsGiveTheSameMesh_data() {
+    QTest::addColumn<WindowTool>("tool");
+    QTest::addColumn<QString>("kinds");
+    QTest::newRow("catmull-clark") << WindowTool([](Window *w) { w->subdivideCatmullClark(); }) << "";
+    QTest::newRow("doo-sabin") << WindowTool([](Window *w) { w->subdivideDooSabin(); }) << "";
+    QTest::newRow("doo-sabin unchecked") << WindowTool([](Window *w) { Window::doo_sabin_check = false; w->subdivideDooSabin(); }) << "";
+    QTest::newRow("honeycomb") << WindowTool([](Window *w) { w->subdivideHoneycomb(); }) << "";
+    QTest::newRow("root4") << WindowTool([](Window *w) { Window::weight_factor = 0.2; Window::twist_factor = 0.1; w->subdivideRoot4(); }) << "";
+    QTest::newRow("linear-vertex") << WindowTool([](Window *w) { w->subdivideLinearVertexInsertion(); }) << "";
+    QTest::newRow("simplest") << WindowTool([](Window *w) { w->subdivideSimplest(); }) << "";
+    QTest::newRow("vertex-cut") << WindowTool([](Window *w) { Window::vertex_cutting_offset = 0.15; w->subdivideVertexCutting(); }) << "";
+    QTest::newRow("pentagon") << WindowTool([](Window *w) { Window::pentagonal_offset = 0.1; w->subdividePentagonal(); }) << "";
+    QTest::newRow("pentagon-preserve") << WindowTool([](Window *w) { Window::pentagonal_scale = 0.6; w->subdividePentagonPreserving(); }) << "";
+    QTest::newRow("dual pentagon-preserve") << WindowTool([](Window *w) { Window::pentagonal_scale = 0.6; w->subdivideDualPentagonPreserving(); }) << "";
+    QTest::newRow("dual hexagon-preserve") << WindowTool([](Window *w) { Window::weight_factor = 0.2; Window::twist_factor = 0.1; w->subdivideDualHexagonPreserving(); }) << "";
+    QTest::newRow("root3") << WindowTool([](Window *w) { w->subdivideRoot3(); }) << "";
+    QTest::newRow("loop") << WindowTool([](Window *w) { w->subdivideLoop(); }) << "";
+    QTest::newRow("dual loop") << WindowTool([](Window *w) { w->subdivideDualLoop(); }) << "";
+    QTest::newRow("dual-12.6.4") << WindowTool([](Window *w) { Window::dual1264_scale_factor = 0.6; w->subdivideDual1264(); }) << "";
+    QTest::newRow("checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideCheckerBoard(); }) << "";
+    QTest::newRow("dual checker") << WindowTool([](Window *w) { Window::checkerboard_thickness = 0.25; w->subdivideDualCheckerBoard(); }) << "";
+    QTest::newRow("sqrt3") << WindowTool([](Window *w) { w->subdivideSqrt3(); }) << "";
+    QTest::newRow("fractal") << WindowTool([](Window *w) { Window::fractal_offset = 0.5; w->subdivideFractal(); }) << "";
+    QTest::newRow("stellate") << WindowTool([](Window *w) { w->subStellate1(); }) << "";
+    QTest::newRow("double-stellate") << WindowTool([](Window *w) { Window::substellate_height = 0.2; Window::substellate_curve = 0.1; w->subStellate2(); }) << "";
+    QTest::newRow("doo-sabin-bc") << WindowTool([](Window *w) { w->subdivideDooSabinBC(); }) << "";
+    QTest::newRow("doo-sabin-bc unchecked") << WindowTool([](Window *w) { Window::doo_sabin_check = false; w->subdivideDooSabinBC(); }) << "";
+    QTest::newRow("doo-sabin-bc-new") << WindowTool([](Window *w) { Window::dooSabinBCnewScale_factor = 0.8; Window::dooSabinBCnewLength_factor = 0.6; w->subdivideDooSabinBCNew(); }) << "";
+    QTest::newRow("loop-style") << WindowTool([](Window *w) { Window::loopLength_factor = 0.5; w->subdivideLoopStyle(); }) << "";
+    QTest::newRow("allfaces") << WindowTool([](Window *w) { w->globalStellate(); }) << "";
+    QTest::newRow("dual") << WindowTool([](Window *w) { w->createDual(); }) << "";
+    QTest::newRow("dual, not accurate") << WindowTool([](Window *w) { Window::accurate_dual = false; w->createDual(); }) << "";
+    QTest::newRow("insertEdge") << WindowTool([](Window *w) {
+      DLFLFacePtr fp = *w->mesh().beginFace();
+      w->setMode(MainWindow::InsertEdge);
+      w->getActive()->setSelectedFaceVertex(fp->firstVertex());
+      w->getActive()->setSelectedFaceVertex(fp->firstVertex()->next()->next());
+      w->release();
+    }) << "fvfv";
+    QTest::newRow("deleteEdge") << WindowTool([](Window *w) {
+      w->setMode(MainWindow::DeleteEdge);
+      w->getActive()->setSelectedEdge(*w->mesh().beginEdge());
+      w->release();
+    }) << "e";
+    QTest::newRow("collapseEdge") << WindowTool([](Window *w) {
+      w->setMode(MainWindow::CollapseEdge);
+      w->getActive()->setSelectedEdge(*w->mesh().beginEdge());
+      w->release();
+    }) << "e";
+  }
+
+  void historyCommandsGiveTheSameMesh() {
+    QFETCH(WindowTool, tool);
+    QFETCH(QString, kinds);
+    QList<double> numbers;
+    for ( double *value : toolNumbers() ) numbers << *value;
+    QList<bool> flags;
+    for ( bool *value : toolFlags() ) flags << *value;
+    const int edgeDivisions = Window::num_e_subdivs;
+    auto restore = qScopeGuard([&] {
+      for ( int i = 0; i < numbers.size(); i++ ) *toolNumbers()[i] = numbers[i];
+      for ( int i = 0; i < flags.size(); i++ ) *toolFlags()[i] = flags[i];
+      Window::num_e_subdivs = edgeDivisions;
+      window->setMode(MainWindow::NormalMode);
+    });
+
+    const Ids before = ids();
+    const QString shown = history->toPlainText();
+    tool(window);
+    QString command = history->toPlainText().mid(shown.size()).trimmed();
+    QVERIFY2(!command.isEmpty(), "The tool wrote no command");
+    const QStringList toolPoints = points();
+    const int toolFaces = faces();
+    QVERIFY(toolFaces > 0);
+
+    window->clearSelected();
+    window->setModified(false);
+    window->loadCube();
+    command = renumber(command, kinds, before, ids());
+    // A command may show what it returns, but no error
+    const QString out = run(command);
+    static const QRegularExpression error("^# (Traceback|\\S*(Error|error|Exception)\\b)", QRegularExpression::MultilineOption);
+    QVERIFY2(!out.contains(error), qPrintable(out));
+    QCOMPARE(faces(), toolFaces);
+    QCOMPARE(points(), toolPoints);
   }
 };
 
