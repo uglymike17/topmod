@@ -726,6 +726,10 @@ private slots:
       w->select(*std::next(w->mesh().beginFace(), 2));
       w->createCrust2(false);
     }) << "ff";
+    QTest::newRow("rind without holes") << WindowTool([](Window *w) {
+      Window::crust_thickness = 0.3;
+      w->createCrust2(false);
+    }) << "";
     QTest::newRow("rind with scaling") << WindowTool([](Window *w) {
       Window::crust_scale_factor = 0.7;
       w->select(*w->mesh().beginFace());

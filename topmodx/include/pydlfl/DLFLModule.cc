@@ -1358,19 +1358,19 @@ static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 	if( !faceList(obj, list, faces) )
 		return NULL;
 
+	// The crust, also without holes, as the window makes it
+	changing( obj );
+	if( useScaling ) {
+		DLFL::createCrustWithScaling( obj, thickScale );
+	} else {
+		DLFL::createCrust( obj, thickScale, uniform );
+	}
 	if( !faces.empty() ) {
-		changing( obj );
-		if( useScaling ) {
-			DLFL::createCrustWithScaling( obj, thickScale );
-		} else {
-			DLFL::createCrust( obj, thickScale, uniform );
-		}
-
 		for( DLFL::DLFLFacePtr fp : faces )
 			fp->setType(DLFL::FTHole);
 		DLFL::punchHoles(obj);
-		obj->clearSelected( );
 	}
+	obj->clearSelected( );
   Py_RETURN_NONE;
 }
 
