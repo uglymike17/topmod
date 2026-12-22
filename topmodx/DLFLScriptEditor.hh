@@ -31,10 +31,6 @@
 
 #ifdef WITH_PYTHON
 
-#undef slots
-#include <Python.h>
-#define slots
-
 #include <QWidget>
 #include <QMenuBar>
 #include <QToolBar>
@@ -52,13 +48,6 @@ class QProcess;
 #include "PythonHighlighter.hh"
 
 using namespace DLFL;
-
-// Stuff for the DLFL Extension Module's C API
-static void **PyDLFL_API;
-#define PyDLFL_UsingGUI				\
-  (*(void (*)(bool ugui)) PyDLFL_API[0])
-#define PyDLFL_PassObject			\
-  (*(void (*)(DLFLObject* obj)) PyDLFL_API[1])
 
 class DLFLScriptEditor : public QWidget {
 Q_OBJECT
@@ -117,8 +106,10 @@ private :
   QColor mInputBgColor;
 
   void PyInit();
-  PyObject *dlfl_module, *dlfl_dict;
-  PyObject *main_module, *main_dict;
+  // Whether "import dlfl" worked
+  bool mHaveModule;
+  // The model of this window
+  DLFLObjectPtr mObject;
 
 	bool mEchoing;
 
