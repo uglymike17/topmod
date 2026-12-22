@@ -36,8 +36,7 @@
  **
  ****************************************************************************/
  
-#include <QtGui>
-#include <QtOpenGL>
+#include <QtWidgets>
 #include "MainWindow.hh"
 
 /*!
@@ -228,7 +227,7 @@ QColor MainWindow::paint_bucket_color = QColor(0.5,0.5,0.5);
  * asdflkjasdf
  * asdfl;jkas;df
  **/
-MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), undoList(), undoMtlList(), redoList(), redoMtlList(), 
+MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionmask(MaskVertices), undoList(), undoMtlList(), redoList(), redoMtlList(), 
 																				 undolimit(20), useUndo(true), mIsModified(false), mIsPrimitive(false), mWasPrimitive(false), mSpinBoxMode(None) {
 																					
 																					
@@ -244,25 +243,20 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), undoList(),
 	//for auto save
 	//auto save timer // and connect it to the saveFile slot
 	mAutoSaveTimer = new QTimer(this);
-	connect(mAutoSaveTimer, SIGNAL(timeout()), this, SLOT(saveFile(/*normals and texture options should go here... eventually*/)));
+	//normals and texture options should go here... eventually
+	connect(mAutoSaveTimer, &QTimer::timeout, this, [this]() { if (hasOwnFile()) saveFile(); });
 
-	//QSettings Path for windows     
-	#ifdef WIN32 
-	QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,QString("%APPDATA%"));
-	#endif
-	
 
 	// #ifdef __APPLE__
 	//mac icon
 	this->setWindowIcon(QIcon(":/images/topmod.png"));
   // #endif
 	//initialize the OpenGL Window GLWidget
-	QGLFormat fmt;
 	//initialize renderer
 	createRenderers();
 	setMouseTracking(true);
 
-	active = new GLWidget(500,600, lit, QColor(255,255,255,255),QColor(255,255,255,255) , &object, fmt, this);
+	active = new GLWidget(500,600, lit, QColor(255,255,255,255),QColor(255,255,255,255) , &object, this);
 	// active->switchTo(VPPersp);	
 	setRenderer(lit);
 	active->redraw();
@@ -292,11 +286,6 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), undoList(),
 	// vblayout->setMargin(0);
 	// cWidget->setLayout( layout );
 	setCentralWidget( active);
-	//store user's desktop size
-	QWidget *d = QApplication::desktop();
-	int w=d->width();  // returns screen width
-  int h=d->height(); // returns screen height
-
 #ifdef WITH_PYTHON
 	//the script editor widget will be placed into a QDockWidget
 	//and will be dockable in the top and bottom sections of the main window	
@@ -383,7 +372,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), undoList(),
 	//style sheet editor
 	mStyleSheetEditor = new StyleSheetEditor;
 	//preference dialog
-	mSettings = new QSettings("TopMod");
+	mSettings = new QSettings(QSettings::defaultFormat(), QSettings::UserScope, "TopMod");
 	mPreferencesDialog = new TopModPreferences(mSettings, mStyleSheetEditor, sm, this);	
 	
 	// //testing shortcut context
@@ -1976,35 +1965,37 @@ void MainWindow::loadFile(QString fileName) {
 }
 
 
+// Save under the given name, without asking anything
 bool MainWindow::saveFile(QString fileName) {
-	this->setCurrentFile(fileName);
-	statusBar()->showMessage(tr("File saved"), 2000);
-	return true;
+	setCurrentFile(fileName);
+	mWasPrimitive = mIsPrimitive = false;
+	mSaveDirectory = QFileInfo(fileName).absolutePath();
+	return writeFile(fileName, true, true);
 }
 
 void MainWindow::openFile(QString fileName){
-	QFile file(fileName);
-	file.open(QIODevice::ReadOnly);
-	QFileInfo info(file);
-	QByteArray ba = info.absoluteFilePath().toLatin1();
-	const char *filename = ba.data();
+	QFileInfo info(fileName);
+	if ( !info.isFile() || !info.isReadable() ) {
+		QMessageBox::warning(this, tr("TopMod"), tr("Can't open %1").arg(QDir::toNativeSeparators(fileName)));
+		return;
+	}
+	if (!curFile.isEmpty())
+		undoPush();
 	mWasPrimitive = false;
 	mIsPrimitive = false;
-	if (!curFile.isEmpty()){
-		undoPush();
-		setModified(false);
-	}
 
-	readObject(filename);
+	mSaveDirectory = info.absolutePath();
+	setCurrentFile(fileName);
+	readObject(QFile::encodeName(info.absoluteFilePath()).constData(), QFile::encodeName(materialFile(info.absoluteFilePath())).constData());
+
 #ifdef WITH_PYTHON
+	// Emit and send to python script editor
 	DLFLObjectPtr obj = &object;
 	if( obj )
 		emit loadedObject(obj,fileName);
 #endif
 	active->createPatchObject( );
-	active->recomputePatches();
 	active->recomputeNormals();
-	setCurrentFile(fileName);
 	active->redraw();
 }
 
@@ -2164,21 +2155,7 @@ void MainWindow::doDrag(int x, int y) { // brianb
 				}
 				vptr = active->getLocatorPtr()->getActiveVertex();
 
-				// Save previous transformations
-				glMatrixMode(GL_PROJECTION);
-				glPushMatrix();
-				glMatrixMode(GL_MODELVIEW);
-				glPushMatrix();
-
-				// Apply current transformation
-				// viewp = active->getViewport();
-				// viewp->reshape();
-				// viewp->apply_transform();
-
-				// Get the info
-				glGetIntegerv(GL_VIEWPORT, viewport);
-				glGetDoublev(GL_MODELVIEW_MATRIX, modelMatrix);
-				glGetDoublev(GL_PROJECTION_MATRIX, projMatrix);
+				active->getView(modelMatrix, projMatrix, viewport);
 
 				obj_world[0] = vptr->getCoords()[0]; 
 				obj_world[1] = vptr->getCoords()[1]; 
@@ -2230,11 +2207,6 @@ void MainWindow::doDrag(int x, int y) { // brianb
 
 				// Reset drag start points
 				startDrag(drag_endx,drag_endy);
-
-				// Restore previous transformations
-				glPopMatrix();
-				glMatrixMode(GL_PROJECTION);
-				glPopMatrix();
 
 				redraw();
 			}
@@ -2756,7 +2728,11 @@ void MainWindow::mousePressEvent(QMouseEvent *event) {
 		
 	// }
 	if ( event->buttons() == Qt::LeftButton && mode != NormalMode ){
-		doSelection(event->x(),height()-mStatusBar->height()-event->y());
+		// The position in the viewport, with y upwards from the bottom. Clicks on an
+		// empty part of a toolbar end up here too.
+		QPoint p = active->mapFrom(this, event->position().toPoint());
+		if ( active->rect().contains(p) )
+			doSelection(p.x(), active->height()-p.y());
 	}
 	// else if ( event->buttons() == Qt::RightButton && QApplication::keyboardModifiers() == Qt::ShiftModifier){
 	// 	// event->ignore();
@@ -2948,15 +2924,17 @@ void MainWindow::getRightClickMenu(){
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event) {
 	// if (active->isBrushVisible()) active->redraw();
-	if ( mode != NormalMode && event->buttons() == Qt::LeftButton)
+	if ( mode != NormalMode && event->buttons() == Qt::LeftButton) {
 		// doSelection(event->x(),this->size().height()-event->y() );
-		doDrag(event->x(),this->size().height()-mStatusBar->height()-event->y() );
+		QPoint p = active->mapFrom(this, event->position().toPoint());
+		doDrag(p.x(), active->height()-p.y());
+	}
 	// else if ( event->buttons() == Qt::RightButton && QApplication::keyboardModifiers() == Qt::ShiftModifier){
 	// 	// event->ignore();
 	// 	setBrushSize(mBrushSize+event->x()-mBrushStartX);
 	// }
 	else if (mSpinBoxMode != None){
-		double d = (event->x()-mStartDragX)/20;
+		double d = (event->position().x()-mStartDragX)/20;
 		switch(mSpinBoxMode){
 		case One: if (mSpinBoxOne!=0) mSpinBoxOne->setValue(mSpinBoxOne->value()+d);
 			break;
@@ -4392,13 +4370,15 @@ void MainWindow::setRemeshingScheme(RemeshingScheme scheme) {
 // Read the DLFL object from a file
 void MainWindow::readObject(const char * filename, const char *mtlfilename) {
 	active->clearSelected();
-	ifstream file, mtlfile;
-	file.open(filename);
-	mtlfile.open(mtlfilename);
-		
-	if ( strstr(filename,".dlfl") || strstr(filename,".DLFL") )
+	ifstream file(filename), mtlfile;
+	if ( mtlfilename )
+		mtlfile.open(mtlfilename);
+	else
+		mtlfile.setstate(ios::failbit);
+
+	if ( QString(filename).endsWith(".dlfl", Qt::CaseInsensitive) )
 		object.readDLFL(file, mtlfile);
-	else if ( strstr(filename,".obj") || strstr(filename,".OBJ") )
+	else if ( QString(filename).endsWith(".obj", Qt::CaseInsensitive) )
 		object.readObject(file, mtlfile);
 	file.close();
 }
@@ -4415,7 +4395,7 @@ void MainWindow::readObjectQFile(QString filename) {
 	istringstream filestring(str);
 	
 	ifstream mtlfile;
-	// mtlfile = 0;
+	mtlfile.setstate(ios::failbit); // there are no materials
 
 	if ( filename.indexOf(".dlfl") == filename.length()-4 || filename.indexOf(".dlfl") == filename.length()-4 )
 		object.readDLFL(filestring, mtlfile);
@@ -4446,21 +4426,23 @@ void MainWindow::readObjectAlt(const char * filename) {
 }
 
 // Write the DLFL object to a file
-void MainWindow::writeObject(const char * filename, const char* mtlfilename, bool with_normals, bool with_tex_coords) {
-	ofstream file;
-	ofstream mtlfile;
-	file.open(filename);
-	mtlfile.open(mtlfilename);
+// Returns false if the type isn't supported or not everything could be written
+bool MainWindow::writeObject(const char * filename, const char* mtlfilename, bool with_normals, bool with_tex_coords) {
+	const bool isDlfl = QString(filename).endsWith(".dlfl", Qt::CaseInsensitive);
+	const bool isObj = QString(filename).endsWith(".obj", Qt::CaseInsensitive);
+	if ( !isDlfl && !isObj ) return false;
 
-	std::cout << mtlfilename << " = mtlfilename in writeObject function\n";
-	
-	if ( strstr(filename,".dlfl") || strstr(filename,".DLFL") )
+	ofstream file(filename);
+	ofstream mtlfile(mtlfilename);
+	if ( !file || !mtlfile ) return false;
+
+	if ( isDlfl )
 		object.writeDLFL(file, mtlfile);
-	else if ( strstr(filename,".obj") || strstr(filename,".OBJ") ){
+	else
 		object.writeObject(file, mtlfile, with_normals,with_tex_coords);
-	}
 	file.close();
 	mtlfile.close();
+	return !file.fail() && !mtlfile.fail();
 }
 
 // Write the DLFL object to a file
@@ -4508,186 +4490,98 @@ void MainWindow::writeSTL( const char *filename) {
 // File handling
 void MainWindow::openFile(void) {
 	QString fileName = QFileDialog::getOpenFileName(this, tr("Open File..."),
-																									mSaveDirectory, tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet);
-	if (!fileName.isEmpty()){
-		if (!curFile.isEmpty()){
-			undoPush();
-			setModified(false);
-		}
-		QByteArray ba = fileName.toLatin1();
-		const char *filename = ba.data();
-		mWasPrimitive = false;
-		mIsPrimitive = false;
-		
-		mSaveDirectory = QFileInfo(fileName).absoluteDir().absolutePath();
-		QByteArray ba2 = mSaveDirectory.toLatin1();
-		const char *dirname = ba2.data();
-		object.setDirname( dirname );
-
-		QString mtlfile = mSaveDirectory + "/" + QFileInfo(fileName).baseName() + ".mtl";
-		QByteArray ba3 = mtlfile.toLatin1();
-		const char *mtlfilename = ba3.data();
-		
-		setCurrentFile(fileName);	
-		std::cout << "filename for DLFL reading = " << filename << endl;
-		readObject(filename, mtlfilename);
-		
-#ifdef WITH_PYTHON
-		// Emit and send to python script editor
-		DLFLObjectPtr obj = &object;
-		if( obj )
-			emit loadedObject(obj,fileName);
-#endif
-		active->recomputePatches();
-		active->recomputeNormals();
-		active->redraw();
-	}
+		mSaveDirectory, tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"));
+	if (!fileName.isEmpty())
+		openFile(fileName);
 }
 
+// False for a new object, and for a primitive that hasn't been saved: its name,
+// such as cube.obj, could belong to another file of the user
+bool MainWindow::hasOwnFile() {
+	return !curFile.isEmpty() && curFile != "untitled" && !mWasPrimitive;
+}
+
+// The material file that goes with an OBJ or DLFL file
+QString MainWindow::materialFile(const QString& fileName) {
+	QFileInfo info(fileName);
+	return info.path() + "/" + info.completeBaseName() + ".mtl";
+}
+
+// Writes the object and its materials, and tells the user if that fails
+bool MainWindow::writeFile(const QString& fileName, bool with_normals, bool with_tex_coords) {
+	statusBar()->showMessage(tr("Saving File..."),3000);
+	QByteArray name = QFile::encodeName(fileName), mtlName = QFile::encodeName(materialFile(fileName));
+	if ( !writeObject(name.constData(), mtlName.constData(), with_normals, with_tex_coords) ) {
+		statusBar()->clearMessage();
+		QMessageBox::warning(this, tr("TopMod"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
+		setModified(true);
+		return false;
+	}
+	setModified(false);
+	statusBar()->showMessage(tr("File saved"), 2000);
+	return true;
+}
 
 bool MainWindow::saveFile(bool with_normals, bool with_tex_coords) {
-	if (curFile != "untitled"){
-		statusBar()->showMessage(tr("Saving File..."),3000);	
-		QString curFileTemp(curFile);
-	
-		if (!curFile.isEmpty() ){
-			if (mIncrementalSave){
-				if (incremental_save_count >= mIncrementalSaveMax){
-					//go back to zero, start overwriting files...
-					incremental_save_count = 0;
-					//insert 00 at the end of hte name before the last dot
-					if (curFileTemp.lastIndexOf(".") > -1)
-						curFileTemp.insert(curFileTemp.lastIndexOf("."),"000");
-					else curFileTemp.append("000");
-				}
-				else {
-					//add the leading zeros for numbers less than 10
-					QString t;
-					if (incremental_save_count < 10)
-						t = QString("00%1").arg(incremental_save_count);
-					else t = QString("0%1").arg(incremental_save_count);
-					curFileTemp.insert(curFileTemp.lastIndexOf("."),t);
-				}
-			}
-			//add in the directory name
-			QString fullpath = mSaveDirectory + "/" + curFileTemp;
-			QByteArray ba = fullpath.toLatin1();
-			const char *filename = ba.data();
+	if (!hasOwnFile())
+		return saveFileAs(with_normals, with_tex_coords);
 
-			//materials test dave 11.07
-			QString mtlFileName = fullpath;
-			mtlFileName.replace(QString(".obj"),QString(".mtl"),Qt::CaseInsensitive);
-			mtlFileName.replace(QString(".dlfl"),QString(".mtl"),Qt::CaseInsensitive);
-			QByteArray ba2 = mtlFileName.toLatin1();
-			const char *mtlfilename = ba2.data();
-			// writeMTL(mtlfilename);
-
-			writeObject(filename, mtlfilename, with_normals, with_tex_coords);
-			
-				
-			if (mIncrementalSave)
-				incremental_save_count++;
-			setModified(false);
-			// statusBar()->clearMessage();
-			return true;
+	QString curFileTemp(curFile);
+	if (mIncrementalSave){
+		if (incremental_save_count >= mIncrementalSaveMax){
+			//go back to zero, start overwriting files...
+			incremental_save_count = 0;
+			//insert 00 at the end of hte name before the last dot
+			if (curFileTemp.lastIndexOf(".") > -1)
+				curFileTemp.insert(curFileTemp.lastIndexOf("."),"000");
+			else curFileTemp.append("000");
 		}
 		else {
-			QString fileName = QFileDialog::getSaveFileName(this,
-																											tr("Save File As..."),
-																											mSaveDirectory + "/" + curFileTemp,
-																											tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"),
-																											0, QFileDialog::DontUseSheet);
-			if (!fileName.isEmpty()){
-				//for incremental save test - dave
-				incremental_save_count = 0;
-				if (mIncrementalSave){
-					//insert 000's
-					std::cout<<fileName.toLatin1().data() <<"\n";
-					if (fileName.lastIndexOf(".") > -1)
-						fileName.insert(fileName.lastIndexOf("."),"000");
-					else fileName.append("000");
-				}
-			
-				if (!fileName.indexOf(".obj") || !fileName.indexOf(".dlfl") || !fileName.indexOf(".OBJ") || !fileName.indexOf(".DLFL"))
-					fileName.append(".obj");
-				setCurrentFile(fileName);	
-			
-				mSaveDirectory = QFileInfo(fileName).absoluteDir().absolutePath();
-				mPreferencesDialog->setSaveDirectory(mSaveDirectory);
-			
-				QByteArray ba = fileName.toLatin1();
-				const char *filename = ba.data();
-
-				//materials test dave 11.07
-				QString mtlFileName = fileName;
-				mtlFileName.replace(QString(".obj"),QString(".mtl"),Qt::CaseInsensitive);
-				mtlFileName.replace(QString(".dlfl"),QString(".mtl"),Qt::CaseInsensitive);
-				QByteArray ba2 = mtlFileName.toLatin1();
-				const char *mtlfilename = ba2.data();
-				// writeMTL(mtlfilename);
-
-				writeObject(filename, mtlfilename, with_normals,with_tex_coords);
-				
-				
-				if (mIncrementalSave)
-					incremental_save_count++;
-				setModified(false);
-				// statusBar()->clearMessage();
-				return true;
-			}
+			//add the leading zeros for numbers less than 10
+			QString t;
+			if (incremental_save_count < 10)
+				t = QString("00%1").arg(incremental_save_count);
+			else t = QString("0%1").arg(incremental_save_count);
+			curFileTemp.insert(curFileTemp.lastIndexOf("."),t);
 		}
 	}
-	// statusBar()->clearMessage();
-	return false;
+	bool saved = writeFile(mSaveDirectory + "/" + curFileTemp, with_normals, with_tex_coords);
+	if (saved && mIncrementalSave)
+		incremental_save_count++;
+	return saved;
 }
 
 bool MainWindow::saveFileAs(bool with_normals, bool with_tex_coords) {
-	
-	statusBar()->showMessage(tr("Saving File..."));	
-	
-	QString fileName = QFileDialog::getSaveFileName(this,
-																									tr("Save File As..."),
-																									mSaveDirectory + "/" + curFile,
-																									tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet );
-	if (!fileName.isEmpty()){
-		//reset the incremental save count no matter what...?
-		incremental_save_count = 0;
-		if (mIncrementalSave){
-			//account for leading zeros for digits 0-9
-			if (fileName.lastIndexOf(".") > -1)
-				fileName.insert(fileName.lastIndexOf("."),"000");
-			else fileName.append("000");
-		}
-		if (!fileName.indexOf(".obj") || !fileName.indexOf(".dlfl") || !fileName.indexOf(".OBJ") || !fileName.indexOf(".DLFL"))
-			fileName.append(".dlfl");
-		setCurrentFile(fileName);		
+	QString fileName = QFileDialog::getSaveFileName(this, tr("Save File As..."),
+		mSaveDirectory + "/" + curFile,
+		tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"));
+	if (fileName.isEmpty())
+		return false;
 
-		mSaveDirectory = QFileInfo(fileName).absoluteDir().absolutePath();
-		mPreferencesDialog->setSaveDirectory(mSaveDirectory);
-				
-		QByteArray ba = fileName.toLatin1();
-		const char *filename = ba.data();
-
-		//materials test dave 11.07
-		QString mtlFileName = fileName;
-		mtlFileName.replace(QString(".obj"),QString(".mtl"),Qt::CaseInsensitive);
-		mtlFileName.replace(QString(".dlfl"),QString(".mtl"),Qt::CaseInsensitive);
-		QByteArray ba2 = mtlFileName.toLatin1();
-		const char *mtlfilename = ba2.data();
-		// writeMTL(mtlfilename);
-
-		writeObject(filename, mtlfilename, with_normals,with_tex_coords);
-
-		if (mIncrementalSave)
-			incremental_save_count++;
-		
-		statusBar()->clearMessage();	
-		return true;
+	// The extension decides on the format, so there has to be one
+	QString type = QFileInfo(fileName).suffix().toLower();
+	if (type != "obj" && type != "dlfl") {
+		fileName.append(".obj");
+		// The dialog asked about the name without the extension
+		if (QFile::exists(fileName) &&
+				QMessageBox::question(this, tr("TopMod"), tr("%1 already exists. Do you want to replace it?").arg(QFileInfo(fileName).fileName())) != QMessageBox::Yes)
+			return false;
 	}
-	statusBar()->clearMessage();
-	return false;
+
+	//reset the incremental save count no matter what...?
+	incremental_save_count = 0;
+	if (mIncrementalSave)
+		fileName.insert(fileName.lastIndexOf("."),"000");
+	setCurrentFile(fileName);
+	mWasPrimitive = mIsPrimitive = false;
+
+	mSaveDirectory = QFileInfo(fileName).absolutePath();
+	mPreferencesDialog->setSaveDirectory(mSaveDirectory);
+
+	bool saved = writeFile(fileName, with_normals, with_tex_coords);
+	if (saved && mIncrementalSave)
+		incremental_save_count++;
+	return saved;
 }
 
 void MainWindow::setCurrentFile(QString fileName) {
@@ -4696,13 +4590,13 @@ void MainWindow::setCurrentFile(QString fileName) {
 
 	//dir name for mtl loading...??? dave 11.07
 	QString dirName = QFileInfo(fileName).absolutePath();
-	QByteArray ba2 = dirName.toLatin1();
+	QByteArray ba2 = QFile::encodeName(dirName);
 	const char *dirname = ba2.data();
 	object.setDirname(dirname);
 
 	//base file name for the mtllib thing...
-	QString baseName = QFileInfo(fileName).baseName();
-	QByteArray ba = baseName.toLatin1();
+	QString baseName = QFileInfo(fileName).completeBaseName();
+	QByteArray ba = QFile::encodeName(baseName);
 	const char *filename = ba.data();
 	object.setFilename(filename);
 
@@ -4722,10 +4616,9 @@ bool MainWindow::saveFileBezierOBJ( ) {
 	QString fileName = QFileDialog::getSaveFileName(this,
 																									tr("Save Bezier Patch (OBJ)..."),
 																									mSaveDirectory+ "/" + curFile,
-																									tr("Wavefront OBJ Files (*.obj);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet);
+																									tr("Wavefront OBJ Files (*.obj);;All Files (*)"));
 	if (!fileName.isEmpty()){
-		QByteArray ba = fileName.toLatin1();
+		QByteArray ba = QFile::encodeName(fileName);
 		const char *filename = ba.data();
 		writePatchOBJ(filename);
 		return true;
@@ -4738,10 +4631,9 @@ bool MainWindow::saveFileLG3d( ) {
 	QString fileName = QFileDialog::getSaveFileName(this,
 																									tr("Export to LiveGraphics3D  (M)..."),
 																									mSaveDirectory+ "/" + curFile,
-																									tr("Mathematica Graphics3D Files (*.m);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet);
+																									tr("Mathematica Graphics3D Files (*.m);;All Files (*)"));
 	if (!fileName.isEmpty()){
-		QByteArray ba = fileName.toLatin1();
+		QByteArray ba = QFile::encodeName(fileName);
 		const char *filename = ba.data();
 		writeLG3d(filename, false);
 		return true;
@@ -4754,10 +4646,9 @@ bool MainWindow::saveFileLG3dSelected( ) {
 	QString fileName = QFileDialog::getSaveFileName(this,
 																									tr("Export Selected Faces to LiveGraphics3D  (M)..."),
 																									mSaveDirectory+ "/" + curFile,
-																									tr("Mathematica Graphics3D Files (*.m);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet);
+																									tr("Mathematica Graphics3D Files (*.m);;All Files (*)"));
 	if (!fileName.isEmpty()){
-		QByteArray ba = fileName.toLatin1();
+		QByteArray ba = QFile::encodeName(fileName);
 		const char *filename = ba.data();
 		writeLG3d(filename, true);
 		return true;
@@ -4776,10 +4667,9 @@ bool MainWindow::saveFileSTL( ) {
 	QString fileName = QFileDialog::getSaveFileName(this,
 																									tr("Export STL..."),
 																									mSaveDirectory+ "/" + curFile,
-																									tr("STL Files (*.stl);;All Files (*)"),
-																									0, QFileDialog::DontUseSheet);
+																									tr("STL Files (*.stl);;All Files (*)"));
 	if (!fileName.isEmpty()){
-		QByteArray ba = fileName.toLatin1();
+		QByteArray ba = QFile::encodeName(fileName);
 		const char *filename = ba.data();
 		writeSTL(filename);
 		return true;
@@ -4792,7 +4682,7 @@ bool MainWindow::viewportScreenshot( ) {
 	
 	// viewportPixmap = QPixmap::grabWidget(active,0,0,active->width(),active->height());
 	// viewportPixmap = QPixmap::grabWindow(active->winId(),/*mapToGlobal(active->pos()).x()*/0,/*mapToGlobal(active->pos()).y()*/0,active->width(),active->height());
-	QImage image = active->grabFrameBuffer(true);
+	QImage image = active->grabFramebuffer();
 	QString format = "png";
 	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
 
@@ -4800,10 +4690,9 @@ bool MainWindow::viewportScreenshot( ) {
 																									initialPath,
 																									tr("%1 Files (*.%2);;All Files (*)")
 																									.arg(format.toUpper())
-																									.arg(format),
-																									0, QFileDialog::DontUseSheet);
+																									.arg(format));
 	if (!fileName.isEmpty()){
-		image.save(fileName, format.toAscii());
+		image.save(fileName, format.toLatin1());
 		return true;
 	}
 	return false;
@@ -4811,7 +4700,7 @@ bool MainWindow::viewportScreenshot( ) {
 
 bool MainWindow::appScreenshot(){
 	// appPixmap = QPixmap::grabWidget(this);
-	appPixmap = QPixmap::grabWindow(this->winId());
+	appPixmap = this->grab();
 	
 	QString format = "png";
 	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
@@ -4820,10 +4709,9 @@ bool MainWindow::appScreenshot(){
 																									initialPath,
 																									tr("%1 Files (*.%2);;All Files (*)")
 																									.arg(format.toUpper())
-																									.arg(format),
-																									0, QFileDialog::DontUseSheet);
+																									.arg(format));
 	if (!fileName.isEmpty()){
-		appPixmap.save(fileName, format.toAscii());
+		appPixmap.save(fileName, format.toLatin1());
 		return true;
 	}
 	return false;
@@ -5170,31 +5058,31 @@ void MainWindow::setLanguageEnglish(){
 void MainWindow::changeLanguage(const QString & string){
 	
 	if(string == QString("es")) {
-		translator_es->load(QString(":lang/topmod_es"));
+		translator_es->load(QString(":/lang/topmod_es"));
 		QCoreApplication::installTranslator(translator_es);
 	}
 	if(string == QString("fr")) {
-		translator_fr->load(QString(":lang/topmod_fr") );
+		translator_fr->load(QString(":/lang/topmod_fr") );
 		QCoreApplication::installTranslator(translator_fr);
 	}
 	if(string == QString("de")) {
-		translator_de->load(QString(":lang/topmod_de") );
+		translator_de->load(QString(":/lang/topmod_de") );
 		QCoreApplication::installTranslator(translator_de);
 	}
 	if(string == QString("tr")) {
-		translator_tr->load(QString(":lang/topmod_tr") );
+		translator_tr->load(QString(":/lang/topmod_tr") );
 		QCoreApplication::installTranslator(translator_tr);
 	}
 	if(string == QString("it")) {
-		translator_it->load(QString(":lang/topmod_it") );
+		translator_it->load(QString(":/lang/topmod_it") );
 		QCoreApplication::installTranslator(translator_it);
 	}
 	if(string == QString("hi")) {
-		translator_hi->load(QString(":lang/topmod_hi") );
+		translator_hi->load(QString(":/lang/topmod_hi") );
 		QCoreApplication::installTranslator(translator_hi);
 	}
 	if(string == QString("ca")) {
-		translator_ca->load(QString(":lang/topmod_ca") );
+		translator_ca->load(QString(":/lang/topmod_ca") );
 		QCoreApplication::installTranslator(translator_ca);
 	}
 	if(string == QString("en")){

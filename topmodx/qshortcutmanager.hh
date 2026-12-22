@@ -48,6 +48,7 @@
 #ifndef _QSHORTCUT_MANAGER_H_
 #define _QSHORTCUT_MANAGER_H_
 
+#include <QtWidgets>
 #include "qcumber.hh"
 
 /*!

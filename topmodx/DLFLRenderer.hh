@@ -41,13 +41,7 @@
 #include <QColor>
 #include <QMessageBox>
 
-#ifdef __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
-#include <GL/gl.h>
-#include <GL/glu.h>
-#endif
+#include <Graphics/OpenGL.hh>
 
 #include <DLFLObject.hh>
 #include "GeometryRenderer.hh"
@@ -218,7 +212,7 @@ public :
     Return value can be used for error reporting..
   */
   virtual int render(DLFLObjectPtr object) = 0;
-  virtual int render(TMPatchObjectPtr patchObject) { /* most renderers leave this blank*/ };
+  virtual int render(TMPatchObjectPtr patchObject) { return 0; /* most renderers leave this blank*/ };
   /*
     Perform any initializations required
   */

@@ -49,7 +49,6 @@
 //#include <QLineEdit>
 #include <QListWidget>
 #include <QPainter>
-#include <QRegExp>
 #include <QStringList>
 #include <QStyle>
 #include <QTimer>
@@ -129,7 +128,7 @@ int ChoiceItem::nameWidth() const
     return 0;
 
   QFontMetrics fm = listWidget()->fontMetrics();
-  return fm.width( item );
+  return fm.horizontalAdvance( item );
 }
 
 void ChoiceItem::paint( QPainter* painter )
@@ -140,13 +139,13 @@ void ChoiceItem::paint( QPainter* painter )
   painter->drawText( 3, yPos, item );
 
   //int xPos = fm.width( item );
-  int xPos = qMax(fm.width(item), minNameWidth);
+  int xPos = qMax(fm.horizontalAdvance(item), minNameWidth);
 
   if( !isSelected() ) {
     QPalette p = listWidget()->palette();
     p.setCurrentColorGroup( QPalette::Disabled );
 
-    painter->setPen( p.color( QPalette::Text ).dark() );
+    painter->setPen( p.color( QPalette::Text ).darker() );
   }
 
   painter->drawText( 10 + xPos, yPos, desc );
@@ -246,17 +245,16 @@ QSize Editor::sizeHint() const
 
   QFontMetrics fm = fontMetrics();
   int h = qMax(fm.lineSpacing(), 14) + 4;
-  int w = fm.width( 'x' ) * 17 + 4;
+  int w = fm.horizontalAdvance( 'x' ) * 17 + 4;
   int m = frameWidth() * 2;
 
-  QStyleOptionFrameV2 styleOptions;
+  QStyleOptionFrame styleOptions;
   styleOptions.rect = rect();
   styleOptions.palette = palette();
   styleOptions.state = QStyle::State_None;
 
   return style()->sizeFromContents(QStyle::CT_LineEdit, &styleOptions,
-             QSize( w + m, h + m ).
-             expandedTo(QApplication::globalStrut()));
+             QSize( w + m, h + m ));
 }
 
 QStringList Editor::history() const
@@ -582,7 +580,7 @@ EditorCompletion::EditorCompletion( Editor* editor ): QObject( editor )
   d->completionPopup->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Minimum);
 
   QLayout *layout = new QVBoxLayout(d->completionPopup);
-  layout->setMargin(0);
+  layout->setContentsMargins(0,0,0,0);
 
   d->completionListBox = new QListWidget( d->completionPopup );
   d->completionPopup->setFocusProxy( d->completionListBox );

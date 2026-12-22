@@ -32,6 +32,7 @@
 */
 
 #include "TopModPreferences.hh"
+#include "ColorDialog.hh"
 
 TopModPreferences::TopModPreferences(QSettings *settings, StyleSheetEditor *sse, QShortcutManager *sm, QWidget *parent) 
 :	QDialog(parent) {
@@ -368,7 +369,7 @@ void TopModPreferences::loadDefaults(){
 	((MainWindow*)mParent)->getActive()->setSelectedFaceColor(mSelectedFaceColor);
 	setButtonColor(mSelectedFaceColor, mSelectedFaceColorButton);
 	
-	mVertexIDBgColor = mVertexIDBgColor;
+	mVertexIDBgColor = mVertexIDBgColorDefault;
 	((MainWindow*)mParent)->getActive()->setVertexIDBgColor(mVertexIDBgColor);
 	setButtonColor(mVertexIDBgColor, mVertexIDBgColorButton);
 	
@@ -458,7 +459,7 @@ void TopModPreferences::setupMain(){
 	// mShowStartupDialogAtStartupCheckBox->setChecked(mShowStartupDialogAtStartup);
 	// connect(mShowStartupDialogAtStartupCheckBox,SIGNAL(stateChanged(int)),this,SLOT(setShowStartupDialogAtStartup(int)));
 	
-	QStyle* colorPickerStyle = new QPlastiqueStyle;
+	QStyle* colorPickerStyle = QStyleFactory::create("Fusion");
 	QPalette p;
 
 	//camera nearplane
@@ -557,7 +558,7 @@ void TopModPreferences::setupColors(){
 	//layout for colors tab page
 	QGridLayout *mColorsLayout = new QGridLayout;
 	//style for the color
-	QStyle* colorPickerStyle = new QPlastiqueStyle;
+	QStyle* colorPickerStyle = QStyleFactory::create("Fusion");
 	QPalette p;
 
 	//viewport background color
@@ -650,7 +651,7 @@ void TopModPreferences::setupColors(){
 }
 
 void TopModPreferences::setViewportColor(){
-	mViewportColor.setRgba(QColorDialog::getRgba(mViewportColor.rgba()));
+	mViewportColor = chooseColor(mViewportColor, this);
 	if (mViewportColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setViewportColor(mViewportColor);
 		setButtonColor(mViewportColor, mViewportColorButton);
@@ -658,7 +659,7 @@ void TopModPreferences::setViewportColor(){
 }
 
 void TopModPreferences::setRenderColor(){
-	mRenderColor.setRgba(QColorDialog::getRgba(mRenderColor.rgba()));
+	mRenderColor = chooseColor(mRenderColor, this);
 	if (mRenderColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setRenderColor(mRenderColor);
 		setButtonColor(mRenderColor, mRenderColorButton);
@@ -666,7 +667,7 @@ void TopModPreferences::setRenderColor(){
 }
 
 void TopModPreferences::setCoolLightColor(){
-	mCoolLightColor.setRgba(QColorDialog::getRgba(mCoolLightColor.rgba()));
+	mCoolLightColor = chooseColor(mCoolLightColor, this);
 	if (mCoolLightColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setCoolLightColor(mCoolLightColor);
 		setButtonColor(mCoolLightColor, mCoolLightColorButton);
@@ -674,7 +675,7 @@ void TopModPreferences::setCoolLightColor(){
 }
 
 void TopModPreferences::setWarmLightColor(){
-	mWarmLightColor.setRgba(QColorDialog::getRgba(mWarmLightColor.rgba()));
+	mWarmLightColor = chooseColor(mWarmLightColor, this);
 	if (mWarmLightColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setWarmLightColor(mWarmLightColor);
 		setButtonColor(mWarmLightColor, mWarmLightColorButton);
@@ -682,7 +683,7 @@ void TopModPreferences::setWarmLightColor(){
 }
 
 void TopModPreferences::setWireframeColor(){
-	mWireframeColor.setRgba(QColorDialog::getRgba(mWireframeColor.rgba()));
+	mWireframeColor = chooseColor(mWireframeColor, this);
 	if (mWireframeColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setWireframeColor(mWireframeColor);
 		setButtonColor(mWireframeColor, mWireframeColorButton);
@@ -690,7 +691,7 @@ void TopModPreferences::setWireframeColor(){
 }
 
 void TopModPreferences::setSilhouetteColor(){
-	mSilhouetteColor.setRgba(QColorDialog::getRgba(mSilhouetteColor.rgba()));
+	mSilhouetteColor = chooseColor(mSilhouetteColor, this);
 	if (mSilhouetteColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setSilhouetteColor(mSilhouetteColor);
 		setButtonColor(mSilhouetteColor, mSilhouetteColorButton);
@@ -698,7 +699,7 @@ void TopModPreferences::setSilhouetteColor(){
 }
 
 void TopModPreferences::setPatchBoundaryColor(){
-	mPatchBoundaryColor.setRgba(QColorDialog::getRgba(mPatchBoundaryColor.rgba()));
+	mPatchBoundaryColor = chooseColor(mPatchBoundaryColor, this);
 	if (mPatchBoundaryColor.isValid()){
 		// ((MainWindow*)mParent)->getActive()->setPatchBoundaryColor(mPatchBoundaryColor);
 		setButtonColor(mPatchBoundaryColor, mPatchBoundaryColorButton);
@@ -706,7 +707,7 @@ void TopModPreferences::setPatchBoundaryColor(){
 }
 
 void TopModPreferences::setSelectedVertexColor(){
-	mSelectedVertexColor.setRgba(QColorDialog::getRgba(mSelectedVertexColor.rgba()));
+	mSelectedVertexColor = chooseColor(mSelectedVertexColor, this);
 	if (mSelectedVertexColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setSelectedVertexColor(mSelectedVertexColor);
 		setButtonColor(mSelectedVertexColor, mSelectedVertexColorButton);
@@ -714,7 +715,7 @@ void TopModPreferences::setSelectedVertexColor(){
 }
 
 void TopModPreferences::setSelectedEdgeColor(){
-	mSelectedEdgeColor.setRgba(QColorDialog::getRgba(mSelectedEdgeColor.rgba()));
+	mSelectedEdgeColor = chooseColor(mSelectedEdgeColor, this);
 	if (mSelectedEdgeColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setSelectedEdgeColor(mSelectedEdgeColor);
 		setButtonColor(mSelectedEdgeColor, mSelectedEdgeColorButton);
@@ -722,7 +723,7 @@ void TopModPreferences::setSelectedEdgeColor(){
 }
 
 void TopModPreferences::setSelectedFaceColor(){
-	mSelectedFaceColor.setRgba(QColorDialog::getRgba(mSelectedFaceColor.rgba()));
+	mSelectedFaceColor = chooseColor(mSelectedFaceColor, this);
 	if (mSelectedFaceColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setSelectedFaceColor(mSelectedFaceColor);
 		setButtonColor(mSelectedFaceColor, mSelectedFaceColorButton);
@@ -730,7 +731,7 @@ void TopModPreferences::setSelectedFaceColor(){
 }
 
 void TopModPreferences::setFaceIDBgColor(){
-	mFaceIDBgColor.setRgba(QColorDialog::getRgba(mFaceIDBgColor.rgba()));
+	mFaceIDBgColor = chooseColor(mFaceIDBgColor, this);
 	if (mFaceIDBgColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setFaceIDBgColor(mFaceIDBgColor);
 		setButtonColor(mFaceIDBgColor, mFaceIDBgColorButton);
@@ -738,7 +739,7 @@ void TopModPreferences::setFaceIDBgColor(){
 }
 
 void TopModPreferences::setVertexIDBgColor(){
-	mVertexIDBgColor.setRgba(QColorDialog::getRgba(mVertexIDBgColor.rgba()));
+	mVertexIDBgColor = chooseColor(mVertexIDBgColor, this);
 	if (mVertexIDBgColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setVertexIDBgColor(mVertexIDBgColor);
 		setButtonColor(mVertexIDBgColor, mVertexIDBgColorButton);
@@ -746,7 +747,7 @@ void TopModPreferences::setVertexIDBgColor(){
 }
 
 void TopModPreferences::setEdgeIDBgColor(){
-	mEdgeIDBgColor.setRgba(QColorDialog::getRgba(mEdgeIDBgColor.rgba()));
+	mEdgeIDBgColor = chooseColor(mEdgeIDBgColor, this);
 	if (mEdgeIDBgColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setEdgeIDBgColor(mEdgeIDBgColor);
 		setButtonColor(mEdgeIDBgColor, mEdgeIDBgColorButton);
@@ -754,7 +755,7 @@ void TopModPreferences::setEdgeIDBgColor(){
 }
 
 void TopModPreferences::setNormalColor(){
-	mNormalColor.setRgba(QColorDialog::getRgba(mNormalColor.rgba()));
+	mNormalColor = chooseColor(mNormalColor, this);
 	if (mNormalColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setNormalColor(mNormalColor);
 		setButtonColor(mNormalColor, mNormalColorButton);
@@ -762,7 +763,7 @@ void TopModPreferences::setNormalColor(){
 }
 
 void TopModPreferences::setFaceCentroidColor(){
-	mFaceCentroidColor.setRgba(QColorDialog::getRgba(mFaceCentroidColor.rgba()));
+	mFaceCentroidColor = chooseColor(mFaceCentroidColor, this);
 	if (mFaceCentroidColor.isValid()){
 		((MainWindow*)mParent)->getActive()->setFaceCentroidColor(mFaceCentroidColor);
 		setButtonColor(mFaceCentroidColor, mFaceCentroidColorButton);

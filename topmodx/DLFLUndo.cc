@@ -79,6 +79,7 @@ void MainWindow::undoPush(void)
 		StringStreamPtr tempmtl = undoMtlList.front();
 		delete temp; delete tempmtl;
 		undoList.pop_front();
+		undoMtlList.pop_front();
   }
 
 	StringStreamPtr curobj = new StringStream;

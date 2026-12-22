@@ -229,7 +229,7 @@ static QString keyToString(int k)
 {
 	if (	k == Qt::Key_Shift || k == Qt::Key_Control || k == Qt::Key_Meta ||
 			k == Qt::Key_Alt || k == Qt::Key_AltGr )
-		return QString::null;
+		return QString();
 	
 	initKeyMap();
 	
@@ -263,7 +263,7 @@ class ShortcutGetter : public QDialog {
 			setWindowTitle(tr("Shortcut getter"));
 			
 			QVBoxLayout *vbox = new QVBoxLayout(this);
-			vbox->setMargin(2);
+			vbox->setContentsMargins(2,2,2,2);
 			vbox->setSpacing(4);
 			
 			QLabel *l = new QLabel(this);
@@ -276,7 +276,7 @@ class ShortcutGetter : public QDialog {
 			vbox->addWidget(leKey);
 			
 			QHBoxLayout *hbox = new QHBoxLayout;
-			hbox->setMargin(2);
+			hbox->setContentsMargins(2,2,2,2);
 			hbox->setSpacing(4);
 			
 			QPushButton *b;
@@ -501,7 +501,7 @@ void QShortcutDialog::exec()
 			continue;
 		
 		QString name = cxt.takeAt(cxt.count() - 1),
-				shortcut = i->at(0)->shortcut();
+				shortcut = i->at(0)->shortcut().toString();
 		
 		QList<QTreeWidgetItem*> l;
 		l = twShortcuts->findItems(cxt.at(0), Qt::MatchExactly, 0);

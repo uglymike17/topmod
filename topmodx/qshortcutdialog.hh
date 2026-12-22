@@ -48,6 +48,7 @@
 #ifndef _QSHORTCUT_DIALOG_H_
 #define _QSHORTCUT_DIALOG_H_
 
+#include <QtWidgets>
 #include "qcumber.hh"
 
 #include "ui_shortcutdialog.h"

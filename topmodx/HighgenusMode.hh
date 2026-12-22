@@ -41,6 +41,7 @@
 	\see HighgenusMode
 */
 
+#include <QtWidgets>
 #include "MainWindow.hh"
 class MainWindow;
 

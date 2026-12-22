@@ -30,7 +30,7 @@
 #ifndef _TOPMODPREFERENCES_H
 #define _TOPMODPREFERENCES_H
  
-#include <QtGui>
+#include <QtWidgets>
 #include <QTabWidget>
 #include <QPushButton>
 #include <QSettings>

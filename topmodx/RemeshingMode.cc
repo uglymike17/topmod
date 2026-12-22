@@ -31,7 +31,7 @@
 *
 */
 
-#include <QtGui>
+#include <QtWidgets>
 
 #include "RemeshingMode.hh"
 

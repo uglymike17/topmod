@@ -38,13 +38,7 @@
 // Grid extends from -size/2 to size/2 along both axis in the plane
 // No. of squares in a row of the grid is specified by subdiv
 
-#ifdef __APPLE__
-#include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
-#else
-#include <GL/gl.h>
-#include <GL/glu.h>
-#endif
+#include "OpenGL.hh"
 
 typedef unsigned int uint;
 

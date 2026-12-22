@@ -34,6 +34,7 @@
 #ifndef CONICALMODE_H
 #define CONICALMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 
 #include <QGridLayout>

@@ -31,9 +31,10 @@
 *
 */
 
-#include <QtGui>
+#include <QtWidgets>
 
 #include "ExperimentalModes.hh"
+#include "ColorDialog.hh"
 
 /*!
 	\ingroup gui
@@ -136,7 +137,7 @@ QPushButton* ExperimentalMode::addColorPreference(QLabel *label, QString text, Q
 
 void ExperimentalMode::setupPaintBucket(){
 	
-	colorPickerStyle = new QPlastiqueStyle;
+	colorPickerStyle = QStyleFactory::create("Fusion");
 	
 	mPaintBucketLayout = new QGridLayout;
 	mPaintBucketLayout->setVerticalSpacing(1);
@@ -164,7 +165,7 @@ void ExperimentalMode::setupPaintBucket(){
 }
 
 void ExperimentalMode::setPaintBucketColor(){
-	mPaintBucketColor.setRgba(QColorDialog::getRgba(mPaintBucketColor.rgba()));
+	mPaintBucketColor = chooseColor(mPaintBucketColor, this);
 	if (mPaintBucketColor.isValid()){
 		((MainWindow*)mParent)->setPaintBucketColor(mPaintBucketColor);
 		setButtonColor(mPaintBucketColor, mPaintBucketColorButton);

@@ -42,7 +42,7 @@ private:
 		// void loadFile(const QString &fileName);
 
 public:
-	TopMod( int & argc, char ** argv, bool GUIenabled );
+	TopMod( int & argc, char ** argv );
 	~TopMod();
 	MainWindow *getMainWindow();
 	
@@ -51,7 +51,7 @@ public:
 	// #endif
 	
 protected:
-	bool event(QEvent *event);
+	bool event(QEvent *event) override;
 	
 };
 

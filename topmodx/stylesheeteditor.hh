@@ -29,6 +29,7 @@
 #ifndef STYLESHEETEDITOR_H
 #define STYLESHEETEDITOR_H
 
+#include <QtWidgets>
 #include <QDialog>
 
 #include "ui_stylesheeteditor.h"
@@ -40,8 +41,8 @@ public:
   StyleSheetEditor(QWidget *parent = 0);
 
 private slots:
-  void on_styleCombo_activated(const QString &styleName);
-  void on_styleSheetCombo_activated(const QString &styleSheetName);
+  void on_styleCombo_textActivated(const QString &styleName);
+  void on_styleSheetCombo_textActivated(const QString &styleSheetName);
   void on_styleTextEdit_textChanged();
   void on_applyButton_clicked();
   

@@ -34,6 +34,7 @@
 #ifndef REMESHINGMODE_H
 #define REMESHINGMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 #include <QPushButton>
 #include <QGridLayout>

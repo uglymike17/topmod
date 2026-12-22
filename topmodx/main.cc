@@ -48,7 +48,8 @@
  */
 
 
-#include <QApplication>
+#include <QtWidgets>
+#include <QSurfaceFormat>
 #include <QSplashScreen>
 #include <QMenu>
 #include <QAction>
@@ -60,9 +61,6 @@
 
 #include "MainWindow.hh"
 #include "TopMod.hh"
-
-#define max(a, b)   (((a) < (b)) ? (b) : (a))
-#define min(x1,x2) ((x1)<(x2)?(x1):(x2))
 
 // #ifdef TOPMOD_VERSION
 // TOPMOD_VERSION 2.1
@@ -165,7 +163,22 @@ int TdxComputeEventZero()
 
 #include <iostream>
 int main( int argc, char **argv ) {
-	TopMod app( argc, argv, true );
+	// The drawing code uses the fixed functions of OpenGL 2.1. This has to be set
+	// before the application object is made.
+	QSurfaceFormat format;
+	format.setVersion(2, 1);
+	format.setProfile(QSurfaceFormat::NoProfile);
+	format.setDepthBufferSize(24);
+	format.setSamples(4);
+	QSurfaceFormat::setDefaultFormat(format);
+
+#ifdef Q_OS_WIN
+	// Our own OpenGL calls always go to opengl32.dll, so Qt has to use that too,
+	// and not fall back to its software version
+	QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
+#endif
+
+	TopMod app( argc, argv );
 	QApplication::setWindowIcon(QIcon(":/images/topmod.png"));
 
 	//this is a preliminary version of a splash screen functionality.

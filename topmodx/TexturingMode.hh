@@ -34,6 +34,7 @@
 #ifndef TEXTURINGMODE_H
 #define TEXTURINGMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 
 #include <QBoxLayout>

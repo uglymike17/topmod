@@ -34,6 +34,7 @@
 #ifndef EXTRUSIONMODE_H
 #define EXTRUSIONMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 
 /*!

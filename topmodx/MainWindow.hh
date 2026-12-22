@@ -34,6 +34,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include <QtWidgets>
 #include "stylesheeteditor.hh"
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
@@ -1288,7 +1289,10 @@ public slots:
 	// Read the DLFL object from a file - use alternate OBJ reader for OBJ files
 	void readObjectAlt(const char * filename);
 	// Write the DLFL object to a file
-	void writeObject(const char * filename, const char *mtlfilename = NULL, bool with_normals=true, bool with_tex_coords=true);
+	bool writeObject(const char * filename, const char *mtlfilename, bool with_normals=true, bool with_tex_coords=true);
+	bool writeFile(const QString& fileName, bool with_normals, bool with_tex_coords);
+	static QString materialFile(const QString& fileName);
+	bool hasOwnFile();
 	void writeMTL(const char * filename);
 
 	//exporters

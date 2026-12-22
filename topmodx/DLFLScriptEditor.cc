@@ -18,7 +18,7 @@ DLFLScriptEditor::DLFLScriptEditor( DLFLObjectPtr obj, QWidget *parent, Qt::Wind
 	mHistoryBox->setTabChangesFocus(false);
   mCommandEdit = new Editor;
 	mCommandEdit->setTabChangesFocus(false);
-	mCommandEdit->setTabStopWidth( fontMetrics().width( " " ) * mTabWidth ); // req. width in pixels
+	mCommandEdit->setTabStopDistance( fontMetrics().horizontalAdvance( " " ) * mTabWidth ); // req. width in pixels
 	
   QObject::connect(mCommandEdit, SIGNAL(ctrlReturnPressed()), this, SLOT(executeCommand()));
   QObject::connect( this, SIGNAL(addToHistory(const QString&)), mCommandEdit, SLOT(appendHistory(const QString&)) );
@@ -45,8 +45,8 @@ DLFLScriptEditor::DLFLScriptEditor( DLFLObjectPtr obj, QWidget *parent, Qt::Wind
 
   mHistoryBox->setReadOnly(true);
 
-  mHistoryBox->setTabStopWidth(fontMetrics().width( " " ) * mTabWidth);
-  mCommandEdit->setTabStopWidth(fontMetrics().width( " " ) * mTabWidth);
+  mHistoryBox->setTabStopDistance(fontMetrics().horizontalAdvance( " " ) * mTabWidth);
+  mCommandEdit->setTabStopDistance(fontMetrics().horizontalAdvance( " " ) * mTabWidth);
 
   pyhigh = new PythonHighlighter(mHistoryBox);
 
@@ -153,7 +153,7 @@ void DLFLScriptEditor::executeCommand( ) {
   }
   
 	// split up entered code by line
-  QStringList cmdList = command.split('\n',QString::SkipEmptyParts);
+  QStringList cmdList = command.split('\n',Qt::SkipEmptyParts);
   QStringList resultList;
 
   QString result;
@@ -206,7 +206,7 @@ void DLFLScriptEditor::executeCommand( ) {
 				}
 				// Check if it is a load command (let TopMod handle this instead of Python)
 				if( cmdList.at(i).contains(QRegExp("\\bload\\("))) {
-					QStringList list = cmdList.at(i).split("\"", QString::SkipEmptyParts);
+					QStringList list = cmdList.at(i).split("\"", Qt::SkipEmptyParts);
 					cmdList.removeAt(i);
 					emit requestObject(list.at(1)); // 3 parts: load(, filename.obj, and )
 					emit cmdExecuted(); // print out in history window
@@ -380,8 +380,7 @@ void DLFLScriptEditor::execFile( ) {
 		QFileDialog::getOpenFileName(this,
 																 tr("Exec File"),
 																 "$HOME",
-																 tr("Python Files (*.py);;All Files (*)"),
-																0, QFileDialog::DontUseSheet);
+																 tr("Python Files (*.py);;All Files (*)"));
 	QString error("");
 
 	if( !filename.isEmpty() ) {
@@ -412,8 +411,7 @@ void DLFLScriptEditor::openFile( ) {
 		QFileDialog::getOpenFileName(this,
 																 tr("Open Python File"),
 																 "$HOME",
-																 tr("Python Files (*.py);;All Files (*)"),
-																0, QFileDialog::DontUseSheet);
+																 tr("Python Files (*.py);;All Files (*)"));
 	if(!filename.isEmpty()) {
 		QFile file(filename);
 		file.open(QIODevice::ReadOnly);
@@ -430,8 +428,7 @@ void DLFLScriptEditor::saveFile( ) {
 		QFileDialog::getSaveFileName(this,
 																 tr("Save Python File"),
 																 "myscript",
-																 tr("Python Files (*.py);;All Files (*)"),
-																	0, QFileDialog::DontUseSheet);
+																 tr("Python Files (*.py);;All Files (*)"));
 	if(!filename.isEmpty()) {
 		QFile file(filename);
 		file.open(QIODevice::WriteOnly);
@@ -507,8 +504,8 @@ void DLFLScriptEditor::toggleTabWidthWidget( ) {
 
 void DLFLScriptEditor::setTabWidth( int width ) {
 	mTabWidth = width; // width in spaces
-	mCommandEdit->setTabStopWidth( fontMetrics().width( " " ) * mTabWidth ); // req. width in pixels¯
-  mHistoryBox->setTabStopWidth(fontMetrics().width( " " ) * mTabWidth );
+	mCommandEdit->setTabStopDistance( fontMetrics().horizontalAdvance( " " ) * mTabWidth ); // req. width in pixels¯
+  mHistoryBox->setTabStopDistance(fontMetrics().horizontalAdvance( " " ) * mTabWidth );
 	QString hist = mHistoryBox->toPlainText();
 	mHistoryBox->setPlainText(hist);
 	QString text = mCommandEdit->toPlainText();

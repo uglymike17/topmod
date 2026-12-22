@@ -34,6 +34,10 @@
 #include "GLWidget.hh"
 #include "DLFLSelection.hh"
 
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <algorithm>
+
 /*!
   \ingroup gui
   @{
@@ -76,10 +80,25 @@ DLFLLocatorPtrArray GLWidget::sel_lptr_array;
 // if (!cx->format().stereo())
 // exit(0); // could not create stereo context
 
-GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, const QGLFormat & format, QWidget * parent ) 
-  : 	QGLWidget(format, parent, NULL), /*viewport(w,h,v),*/ object(op), patchObject(NULL), renderer(rp), renderObject(true),
+GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent ) 
+  : 	QOpenGLWidget(parent), /*viewport(w,h,v),*/ object(op), patchObject(NULL), renderer(rp), renderObject(true),
 	mRenderColor(color), mViewportColor(vcolor),/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mUseGPU(false), mAntialiasing(true) { 
   mParent = parent;
+
+  mShowVertexIDs = false;
+  mShowEdgeIDs   = false;
+  mShowFaceIDs   = false;
+  mShowFaceVertexIDs = false;
+  mShowSelectedIDs = false;
+  mShowHUD = false;
+  mBrushSize = 2.5;
+  mShowBrush = false;
+  mShowSelectionWindow = false;
+  mSelectionWindowStartX = mSelectionWindowStartY = 0;
+  setMouseTracking(true);
+
+  locatorPtr = new DLFLLocator(); // brianb
+
   // Vector3d neweye = eye - center;
   // double eyedist = norm(neweye);
   // Matrix4x4 lmat = Transformation::lookat(neweye,Vector3d(0,0,0),up);
@@ -167,7 +186,6 @@ void GLWidget::redraw() {
 void GLWidget::initializeGL( ) {
 		
 	
-  setAutoBufferSwap( true );
   glClearColor(mViewportColor.redF(),mViewportColor.greenF(),mViewportColor.blueF(),mViewportColor.alphaF());
   mCamera->SetProjection(width(),height());
   // viewport.resize(this->size().width(),this->size().height());
@@ -196,19 +214,6 @@ void GLWidget::initializeGL( ) {
   enableGLLights();
 #endif
 
-  mShowVertexIDs = false;
-  mShowEdgeIDs   = false;
-  mShowFaceIDs   = false;
-  mShowFaceVertexIDs = false;
-  mShowSelectedIDs = false;
-  mShowHUD = false;
-  mBrushSize = 2.5;
-  mShowBrush = false;
-  mShowSelectionWindow = false;
-  setMouseTracking(true);
-	
-  locatorPtr = new DLFLLocator(); // brianb
-	
 #ifdef GPU_OK
   if (mUseGPU)
     initCg();
@@ -313,22 +318,13 @@ void GLWidget::initCg( ) {
 
 #endif // GPU_OK
 
-void GLWidget::paintEvent(QPaintEvent *event){
-	
-  //clear to a white background
-  //   glClearColor( 1.0f, 1.0f, 1.0f, 1.0f );
-  // glClear( GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT );
-  //   glLoadIdentity();
-  //   glMatrixMode(GL_MODELVIEW);
-  //   glViewport(0,0, width(), height() );	
-  //   glLoadIdentity();
-  // //transform the camera
-  //   mCamera->SetProjection(width(),height());
+// Draws with fixed-function OpenGL, which only works while no shader is in use.
+// QPainter uses shaders, so the two are kept apart: first the scene, then the
+// painter on top of it.
+void GLWidget::paintGL(){
 
-  QPainter painter;
-  painter.begin(this);
-  painter.setRenderHint(QPainter::Antialiasing);
-	
+  context()->functions()->glUseProgram(0);
+
   glPushAttrib(GL_ALL_ATTRIB_BITS);
   glMatrixMode(GL_PROJECTION);
   glPushMatrix();
@@ -444,15 +440,6 @@ void GLWidget::paintEvent(QPaintEvent *event){
   drawSelected();
   glDepthRange(0,1);
 	
-  GLdouble model[4][4], proj[4][4];
-  GLint view[4];
-	
-#ifndef Q_WS_QWS
-  glGetDoublev(GL_MODELVIEW_MATRIX, &model[0][0]);
-  glGetDoublev(GL_PROJECTION_MATRIX, &proj[0][0]);
-  glGetIntegerv(GL_VIEWPORT, &view[0]);
-#endif
-	
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
   gluPerspective(60.0f,(GLfloat)width()/(GLfloat)height(),0.1f,100.0f);
@@ -473,18 +460,32 @@ void GLWidget::paintEvent(QPaintEvent *event){
   }
 #endif
 	
-  drawSelectionWindow(&painter);	
+  GLdouble model[16], proj[16];
+  GLint view[4];
+  getView(model, proj, view);
+
+  QPainter painter(this);
+  painter.setRenderHint(QPainter::Antialiasing);
+
+  drawSelectionWindow(&painter);
   //drawBrush(&painter);
   drawHUD(&painter);
-  drawSelectedIDs(&painter, &model[0][0], &proj[0][0], &view[0]);
-  drawIDs(&painter, &model[0][0], &proj[0][0], &view[0]); // draw vertex, edge and face ids
-	
-	
-	
+  drawSelectedIDs(&painter, model, proj, view);
+  drawIDs(&painter, model, proj, view); // draw vertex, edge and face ids
+
+  painter.beginNativePainting();
+  drawAxisIndicator();
+  painter.endNativePainting();
+}
+
+// The small coloured axes in the bottom left corner
+void GLWidget::drawAxisIndicator(){
   glPushAttrib(GL_ALL_ATTRIB_BITS);
 
-  //try out some code to put an axis in the bottom left corner of the screen  
-  glViewport(10.0,10.0,50.0,50.0);
+  // OpenGL counts in device pixels, which on a scaled display are smaller than
+  // the units that Qt uses
+  const double scale = devicePixelRatioF();
+  glViewport(GLint(10*scale), GLint(10*scale), GLsizei(50*scale), GLsizei(50*scale));
 
   glMatrixMode(GL_PROJECTION);
   glPushMatrix();
@@ -528,17 +529,28 @@ void GLWidget::paintEvent(QPaintEvent *event){
   glPopMatrix();
   glMatrixMode(GL_PROJECTION);
   glPopMatrix();
-	
-  painter.end();
 }
 
 void GLWidget::resizeGL( int width, int height ){
-  // setupViewport(width,height);
-  // drawText(this->size().width(),this->size().height());	
-  if (height==0)	height=1; 							//Making Height Equal One
-  glViewport( 0, 0, (GLint)width, (GLint)height );
-	
-  // viewport.resize(this->size().width(),this->size().height());
+  // Nothing to do: Qt sets the viewport, and paintGL sets the projection
+}
+
+void GLWidget::getView(GLdouble model[16], GLdouble proj[16], GLint view[4]) {
+  makeCurrent();
+  glMatrixMode(GL_PROJECTION);
+  glPushMatrix();
+  glMatrixMode(GL_MODELVIEW);
+  glPushMatrix();
+
+  mCamera->SetProjection(width(),height());
+  glGetDoublev(GL_MODELVIEW_MATRIX, model);
+  glGetDoublev(GL_PROJECTION_MATRIX, proj);
+  view[0] = 0; view[1] = 0; view[2] = width(); view[3] = height();
+
+  glMatrixMode(GL_MODELVIEW);
+  glPopMatrix();
+  glMatrixMode(GL_PROJECTION);
+  glPopMatrix();
 }
 
 void GLWidget::setupViewport(int width, int height){	
@@ -659,13 +671,12 @@ void GLWidget::drawHUD(QPainter *painter){
     painter->drawRect(rectangle);
     painter->setPen(Qt::white);
     painter->drawText(rectangle.left()+65, 										rectangle.top()+5,	r3.width(),	rectangle.height(),Qt::AlignLeft, s3);
-    painter->drawText(/*fm.width(s3)*/280, 										rectangle.top()+5, 	r1.width(), rectangle.height(),Qt::AlignLeft, s1);
-    painter->drawText(/*fm.width(s3)+fm.width(s1)*/460, 			rectangle.top()+5, 	r2.width(),	rectangle.height(),Qt::AlignLeft, s2);
+    painter->drawText(/*fm.horizontalAdvance(s3)*/280, 										rectangle.top()+5, 	r1.width(), rectangle.height(),Qt::AlignLeft, s1);
+    painter->drawText(/*fm.horizontalAdvance(s3)+fm.horizontalAdvance(s1)*/460, 			rectangle.top()+5, 	r2.width(),	rectangle.height(),Qt::AlignLeft, s2);
   }
 }
 
 void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble *proj, const GLint	*view) {
-  glDisable(GL_DEPTH_TEST);
   GLdouble win_x = 0, win_y = 0, win_z = 0;	
   double min_dist=100000000.0, max_dist=-100000000.0, x,y,z,d;
   int count, min_alpha = 25, max_alpha = 255;
@@ -679,7 +690,7 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
   if( mShowVertexIDs ) {
     DLFLVertexPtrArray vparray;
     object->getVertices(vparray);
-    double vlsqr_array[vparray.size()];
+    std::vector<double> vlsqr_array(vparray.size());
     count = 0;
     DLFLVertexPtrArray::iterator it;
     for( it = vparray.begin(); it != vparray.end(); it++) {
@@ -706,7 +717,7 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
       brush = QBrush(QColor(mVertexIDBgColor.red(),mVertexIDBgColor.green(),mVertexIDBgColor.blue(),min_alpha+max_alpha-d));
       painter->setBrush(brush);
       QRectF rectangle(win_x, win_y, 35, 20);
-      painter->drawRoundRect(rectangle,6,6);
+      painter->drawRoundedRect(rectangle,6,6);
       painter->setPen(QColor(255,255,255,min_alpha+max_alpha-d));
       painter->drawText(rectangle, Qt::AlignCenter,id);
       count++;
@@ -717,7 +728,7 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
   if( mShowEdgeIDs ) {
     DLFLEdgePtrArray eparray;
     object->getEdges(eparray);
-    double elsqr_array[eparray.size()];
+    std::vector<double> elsqr_array(eparray.size());
     count = 0;
     DLFLEdgePtrArray::iterator it;
     for( it = eparray.begin(); it != eparray.end(); it++) {
@@ -744,7 +755,7 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
       brush = QBrush(QColor(mEdgeIDBgColor.red(),mEdgeIDBgColor.green(),mEdgeIDBgColor.blue(),min_alpha+max_alpha-d));
       painter->setBrush(brush);
       QRectF rectangle(win_x, win_y, 35, 20);
-      painter->drawRoundRect(rectangle,6,6);
+      painter->drawRoundedRect(rectangle,6,6);
       painter->setPen(QColor(255,255,255,min_alpha+max_alpha-d));
       painter->drawText(rectangle, Qt::AlignCenter,id);
       count++;
@@ -755,7 +766,7 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
   if( mShowFaceIDs ) {
     DLFLFacePtrArray fparray;
     object->getFaces(fparray);
-    double flsqr_array[fparray.size()];
+    std::vector<double> flsqr_array(fparray.size());
     count = 0;
     DLFLFacePtrArray::iterator it;
     for( it = fparray.begin(); it != fparray.end(); it++) {
@@ -781,26 +792,17 @@ void GLWidget::drawIDs( QPainter *painter, const GLdouble *model, const GLdouble
       brush = QBrush(QColor(mFaceIDBgColor.red(),mFaceIDBgColor.green(),mFaceIDBgColor.blue(),min_alpha+max_alpha-d));
       painter->setBrush(brush);
       QRectF rectangle(win_x, win_y, 35, 20);
-      painter->drawRoundRect(rectangle,6,6);
+      painter->drawRoundedRect(rectangle,6,6);
       painter->setPen(QColor(255,255,255,min_alpha+max_alpha-d));
       painter->drawText(rectangle, Qt::AlignCenter,id);
       count++;
     }
   }
 
-  glPopMatrix( );
-  glEnable(GL_DEPTH_TEST);
 }
 
 void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const GLdouble *proj, const GLint	*view) {
   if (mShowSelectedIDs){
-    glDisable(GL_DEPTH_TEST);
-		
-    glPushMatrix( );
-    double mat[16];
-    object->tr.fillArrayColumnMajor(mat);
-    glMultMatrixd(mat);
-	
     double x,y,z;
     QBrush brush;
     QRectF rectangle;
@@ -824,7 +826,7 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 	  brush = QBrush(QColor(mVertexIDBgColor));
 	  painter->setBrush(brush);
 	  rectangle = QRectF(win_x, win_y, 40, 20);
-	  painter->drawRoundRect(rectangle,6,6);
+	  painter->drawRoundedRect(rectangle,6,6);
 	  painter->setPen(Qt::white);
 	  painter->drawText(rectangle, Qt::AlignCenter,id);
 	  ++first;
@@ -848,7 +850,7 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 	  QBrush brush = QBrush(QColor(mEdgeIDBgColor));
 	  painter->setBrush(brush);
 	  rectangle = QRectF(win_x, win_y, 40, 20);
-	  painter->drawRoundRect(rectangle,6,6);
+	  painter->drawRoundedRect(rectangle,6,6);
 	  painter->setPen(Qt::white);
 	  painter->drawText(rectangle, Qt::AlignCenter,id);
 	  ++first;
@@ -873,7 +875,7 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 	  brush = QBrush(QColor(mFaceIDBgColor));
 	  painter->setBrush(brush);
 	  rectangle = QRectF(win_x, win_y, 40, 20);
-	  painter->drawRoundRect(rectangle,6,6);
+	  painter->drawRoundedRect(rectangle,6,6);
 	  painter->setPen(Qt::white);
 	  painter->drawText(rectangle, Qt::AlignCenter,id);
 	  ++first;
@@ -898,15 +900,13 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 	  brush = QBrush(QColor(mVertexIDBgColor));
 	  painter->setBrush(brush);
 	  rectangle = QRectF(win_x, win_y, 40, 20);
-	  painter->drawRoundRect(rectangle,6,6);
+	  painter->drawRoundedRect(rectangle,6,6);
 	  painter->setPen(Qt::white);
 	  painter->drawText(rectangle, Qt::AlignCenter,id);
 	  ++first;
 	}
       }
     } 
-    glPopMatrix( );
-    glEnable(GL_DEPTH_TEST);
   }
 }
 
@@ -929,526 +929,126 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 // 	// mIsFullScreen != mIsFullScreen;
 // }
 
-// Subroutine for selecting a Vertex
+// Finds what is drawn inside a w by h rectangle around the point (mx,my). The
+// coordinates are those of the widget, with y upwards from the bottom.
+std::vector<GLWidget::PickHit> GLWidget::pick(int mx, int my, int w, int h, const std::function<void()>& draw) {
+  // This runs from mouse events, where no context or that of another window is
+  // current
+  makeCurrent();
+  context()->functions()->glUseProgram(0);
+
+  GLint view[4] = { 0, 0, width(), height() };
+  std::vector<GLuint> buffer(8192);
+  GLint hits;
+  do {
+    glSelectBuffer(GLsizei(buffer.size()), buffer.data());
+    glRenderMode(GL_SELECT);
+    glInitNames(); glPushName(0);
+
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+
+    mCamera->enterSelectionMode(mx,my,w,h,view);
+    mCamera->SetProjection(width(),height());
+    draw();
+    mCamera->leaveSelectionMode();
+
+    glMatrixMode(GL_MODELVIEW);
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+
+    hits = glRenderMode(GL_RENDER);
+    // A negative count means that not everything fitted
+    if ( hits < 0 ) buffer.resize(buffer.size()*4);
+  } while ( hits < 0 && buffer.size() <= (1u << 26) );
+
+  // Each hit is: the number of names, the nearest and furthest depth, the names
+  std::vector<PickHit> found;
+  size_t pos = 0;
+  for ( GLint i = 0; i < hits; ++i ) {
+    const GLuint names = buffer[pos];
+    if ( names > 0 ) {
+      PickHit hit = { buffer[pos+1], buffer[pos+3] };
+      found.push_back(hit);
+    }
+    pos += 3 + names;
+  }
+  return found;
+}
+
+const GLWidget::PickHit * GLWidget::closest(const std::vector<PickHit>& hits) {
+  if ( hits.empty() ) return NULL;
+  return &*std::min_element(hits.begin(), hits.end(),
+    [](const PickHit& a, const PickHit& b) { return a.depth < b.depth; });
+}
+
 DLFLVertexPtr GLWidget::selectVertex(int mx, int my, int w, int h) {
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-  DLFLVertexPtr sel(NULL);
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  // viewport.camera.enterSelectionMode(mx,my,30,30,vp); // Reduced sensitivity for picking points
-  mCamera->enterSelectionMode(mx,my,w,h,vp); // Reduced sensitivity for picking points
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  // glViewport(0,0,width(),height());
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderVerticesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    closest = 0; dist = 0xffffffff;
-    while ( hits ){
-      index = (hits-1)*4;
-      if ( selectBuf[index+1] < dist ){
-	dist = selectBuf[index+1];
-	closest = selectBuf[index+3];
-      }
-      hits--;
-    }
-    // closest now has the id of the selected vertex
-    sel = DLFLObject::vparray[closest];
-  }
-  return sel;
+  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderVerticesForSelect(object); });
+  const PickHit * hit = closest(hits);
+  return hit ? DLFLObject::vparray[hit->index] : NULL;
 }
 
-// Subroutine for selecting a Vertex
 DLFLVertexPtrArray GLWidget::selectVertices(int mx, int my, int w, int h) {
-  GLuint selectBuf[8192];
-  long hits, index;
-  DLFLVertexPtrArray vparray;
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp); // Reduced sensitivity for picking points
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  // glViewport(0,0,width(),height());
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderVerticesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  // std::cout <<  "hits = " << hits << "\n";
-  if ( hits > 0 ){
-    while ( hits ){
-      index = (hits-1)*4;
-      // if(DLFLObject::vparray[selectBuf[index+3]])
-      vparray.push_back(DLFLObject::vparray[selectBuf[index+3]]);
-      hits--;
-    }
-    return vparray;
-  }
-  vparray.clear();
-  return vparray;
+  DLFLVertexPtrArray found;
+  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderVerticesForSelect(object); }) )
+    found.push_back(DLFLObject::vparray[hit.index]);
+  return found;
 }
 
-// Subroutine for selecting a locator
-DLFLLocatorPtr GLWidget::selectLocator(int mx, int my, int w, int h) // brianb
-{
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  // viewport.camera.enterSelectionMode(mx,my,10,10,vp); // Reduced sensitivity for picking points
-  mCamera->enterSelectionMode(mx,my,w,h,vp); // Reduced sensitivity for picking points
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderLocatorsForSelect();
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 )
-    {
-      closest = 0; dist = 0xffffffff;
-      while ( hits )
-	{
-	  index = (hits-1)*4;
-	  if ( selectBuf[index+1] < dist )
-	    {
-	      dist = selectBuf[index+1];
-	      closest = selectBuf[index+3];
-	    }
-	  hits--;
-	}
-    
-      // closest now has the hit axis
-      GLWidget::locatorPtr->setSelectedAxis(closest);
-
-      // Only one locator for now, return pointer to DLFLViewport::locator
-      return GLWidget::locatorPtr;
-    }
-  
-  return NULL;
-}  // brianb
-
-// Subroutine for selecting an Edge
-DLFLEdgePtr GLWidget::selectEdge(int mx, int my,int w, int h) {
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-  DLFLEdgePtr sel(NULL);
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp);
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderEdgesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    closest = 0; dist = 0xffffffff;
-    while ( hits ){
-      index = (hits-1)*4;
-      if ( selectBuf[index+1] < dist ){
-	dist = selectBuf[index+1];
-	closest = selectBuf[index+3];
-      }
-      hits--;
-    }
-    // closest now has the id of the selected edge
-    sel = DLFLObject::eparray[closest];
-  }
-  return sel;
+DLFLLocatorPtr GLWidget::selectLocator(int mx, int my, int w, int h) { // brianb
+  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderLocatorsForSelect(); });
+  const PickHit * hit = closest(hits);
+  if ( !hit ) return NULL;
+  // The index is that of the axis. There is only one locator for now.
+  locatorPtr->setSelectedAxis(hit->index);
+  return locatorPtr;
 }
 
-// Subroutine for selecting an Edge
-DLFLEdgePtrArray GLWidget::selectEdges(int mx, int my,int w, int h) {
-  GLuint selectBuf[8192];
-  long hits, index;
-  DLFLEdgePtr sel(NULL);
-  DLFLEdgePtrArray eparray;
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp);
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  mCamera->SetProjection(width(),height());
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderEdgesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    while ( hits ){
-      index = (hits-1)*4;
-      // if(DLFLObject::eparray[selectBuf[index+3]])
-      eparray.push_back(DLFLObject::eparray[selectBuf[index+3]]);
-      hits--;
-    }
-    return eparray;
-  }
-  eparray.clear();
-  return eparray;
+DLFLEdgePtr GLWidget::selectEdge(int mx, int my, int w, int h) {
+  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderEdgesForSelect(object); });
+  const PickHit * hit = closest(hits);
+  return hit ? DLFLObject::eparray[hit->index] : NULL;
 }
 
-// Subroutine for selecting a Face
+DLFLEdgePtrArray GLWidget::selectEdges(int mx, int my, int w, int h) {
+  DLFLEdgePtrArray found;
+  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderEdgesForSelect(object); }) )
+    found.push_back(DLFLObject::eparray[hit.index]);
+  return found;
+}
+
 DLFLFacePtr GLWidget::selectFace(int mx, int my, int w, int h) {
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-  DLFLFacePtr sel(NULL);
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp);
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  // glLoadIdentity();
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderFacesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    closest = 0; dist = 0xffffffff;
-    while ( hits ){
-      index = (hits-1)*4;
-      if ( selectBuf[index+1] < dist ){
-	dist = selectBuf[index+1];
-	closest = selectBuf[index+3];
-      }
-      hits--;
-    }
-    // closest now has the id of the selected face
-    sel = DLFLObject::fparray[closest];
-  }	
-  return sel;
+  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderFacesForSelect(object); });
+  const PickHit * hit = closest(hits);
+  return hit ? DLFLObject::fparray[hit->index] : NULL;
 }
 
-// Subroutine for selecting multiple faces at once
 DLFLFacePtrArray GLWidget::selectFaces(int mx, int my, int w, int h) {
-  // glEnable(GL_CULL_FACE);
-  GLuint selectBuf[8192];
-  long hits, index;
-  DLFLFacePtr sel(NULL);
-  DLFLFacePtrArray fparray;
-  fparray.clear();
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp);
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  mCamera->SetProjection(width(),height());
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderFacesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  // std::cout << hits << " = hits\n";
-  if ( hits > 0 ){
-    while ( hits ){
-      index = (hits-1)*4;			
-      // if(DLFLObject::fparray[selectBuf[index+3]])
-      fparray.push_back(DLFLObject::fparray[selectBuf[index+3]]);
-      hits--;
-    }	
-    // glDisable(GL_CULL_FACE);
-    return fparray;		
-  }	
-  // glDisable(GL_CULL_FACE);
-  fparray.clear();
-  return fparray;
+  DLFLFacePtrArray found;
+  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderFacesForSelect(object); }) )
+    found.push_back(DLFLObject::fparray[hit.index]);
+  return found;
 }
 
-
-// Subroutine for selecting multiple faces at once
-// DLFLFacePtrArray GLWidget::deselectFaces(int mx, int my) {
+// The face under the brush, leaving out faces that are turned away
 DLFLFacePtr GLWidget::deselectFaces(int mx, int my, int w, int h) {
-  glEnable(GL_CULL_FACE);
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-  DLFLFacePtr sel(NULL);
-  DLFLFacePtrArray fparray;
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,mBrushSize,mBrushSize,vp);
-
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  // glLoadIdentity();
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderFacesForSelect(object);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    closest = 0; dist = 0xffffffff;
-    while ( hits ){
-      index = (hits-1)*4;
-      if ( selectBuf[index+1] < dist ){
-	dist = selectBuf[index+1];
-	closest = selectBuf[index+3];
-      }
-			
-      //if (DLFLObject::fparray[selectBuf[index+3]].normalCentroid()*camera.getPos()){
-      // if(isSelected(DLFLObject::fparray[selectBuf[index+3]]))
-      // fparray.push_back(DLFLObject::fparray[selectBuf[index+3]]);
-      //}
-      hits--;
-    }
-    // closest now has the id of the selected face
-    sel = DLFLObject::fparray[closest];
-  }	
-  glDisable(GL_CULL_FACE);
-  // return fparray;
-  return sel;
+  std::vector<PickHit> hits = pick(mx,my,mBrushSize,mBrushSize, [this]() {
+    glEnable(GL_CULL_FACE);
+    renderFacesForSelect(object);
+    glDisable(GL_CULL_FACE);
+  });
+  const PickHit * hit = closest(hits);
+  return hit ? DLFLObject::fparray[hit->index] : NULL;
 }
 
-// Subroutine for selecting a FaceVertex (Corner) within a Face
+// A corner of the given face
 DLFLFaceVertexPtr GLWidget::selectFaceVertex(DLFLFacePtr fp, int mx, int my, int w, int h) {
-  GLuint selectBuf[8192];
-  uint closest;
-  GLuint dist;
-  long hits, index;
-  DLFLFaceVertexPtr sel(NULL);
-
-  glSelectBuffer(8192,selectBuf);
-  glRenderMode(GL_SELECT);
-
-  glInitNames(); glPushName(0);
-
-  GLint vp[4];
-  glGetIntegerv(GL_VIEWPORT, vp);
-  mCamera->enterSelectionMode(mx,my,w,h,vp);
-  // Make sure earlier matrices are preserved, since multiple windows
-  // seem to be sharing the same matrix stacks
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.reshape();
-  // viewport.apply_transform();
-  mCamera->SetProjection(width(),height());
-  // viewport.apply_transform();
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-  renderFaceVerticesForSelect(fp);
-  glFlush();
-
-  glPopMatrix();
-
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-
-  mCamera->leaveSelectionMode();
-
-  hits = glRenderMode(GL_RENDER);
-  if ( hits > 0 ){
-    closest = 0; dist = 0xffffffff;
-    while ( hits ){
-      index = (hits-1)*4;
-      if ( selectBuf[index+1] < dist ){
-	dist = selectBuf[index+1];
-	closest = selectBuf[index+3];
-      }
-      hits--;
-    }
-    // closest now has the id of the selected face vertex
-    sel = DLFLObject::fvparray[closest];
-  }
-  return sel;
+  std::vector<PickHit> hits = pick(mx,my,w,h, [fp]() { renderFaceVerticesForSelect(fp); });
+  const PickHit * hit = closest(hits);
+  return hit ? DLFLObject::fvparray[hit->index] : NULL;
 }
 
 // Draw the selected items
@@ -1522,7 +1122,7 @@ void GLWidget::wheelEvent(QWheelEvent *event) {
   // int numDegrees = event->delta() / 8;
   // int numSteps = numDegrees / 15;
   // double z;
-  mCamera->HandleMouseWheel(event->delta(), width(),height());
+  mCamera->HandleMouseWheel(event->angleDelta().y(), width(),height());
   repaint();
 
   // if ( viewport.current() == VPRotate) {
@@ -1608,9 +1208,9 @@ void GLWidget::wheelEvent(QWheelEvent *event) {
 }
 void GLWidget::mousePressEvent(QMouseEvent *event) {
 	
-  if ( event->buttons() == Qt::MidButton ||
+  if ( event->buttons() == Qt::MiddleButton ||
        QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
-    mCamera->HandleMouseEvent(event->button(), event->type(), event->x(), event->y());
+    mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();
   }	
   else event->ignore();
@@ -1681,9 +1281,9 @@ void GLWidget::mousePressEvent(QMouseEvent *event) {
 
 // this has been modified for the QT interface, so it handles focus automatically
 void GLWidget::mouseMoveEvent(QMouseEvent *event) {	
-  if ( event->buttons() == Qt::MidButton ||
+  if ( event->buttons() == Qt::MiddleButton ||
        QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
-    mCamera->HandleMouseMotion(event->x(),event->y(), width(), height() );
+    mCamera->HandleMouseMotion(event->position().x(), event->position().y(), width(), height() );
     repaint();
   }	
   else event->ignore();
@@ -1710,9 +1310,9 @@ void GLWidget::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void GLWidget::mouseReleaseEvent(QMouseEvent *event) {
-  if ( event->button() == Qt::MidButton ||
+  if ( event->button() == Qt::MiddleButton ||
        QApplication::keyboardModifiers() & (Qt::ShiftModifier | Qt::AltModifier) ) {
-    mCamera->HandleMouseEvent(event->button(), event->type(), event->x(), event->y());
+    mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();	
   }	
   else event->ignore();

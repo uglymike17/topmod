@@ -42,12 +42,11 @@ void MainWindow::load_texture() {
 	QString fileName = QFileDialog::getOpenFileName(this,
 		tr("Open File..."),
 		"$HOME",
-		tr("All Supported Files (*.jpg *.png);;JPEG Files (*.jpg);;PNG Files (*.png);;All Files (*)"),
-		0, QFileDialog::DontUseSheet);
+		tr("All Supported Files (*.jpg *.png);;JPEG Files (*.jpg);;PNG Files (*.png);;All Files (*)"));
 		
 	if (!fileName.isEmpty()){
 		// undoPush();
-		QByteArray ba = fileName.toLatin1();
+		QByteArray ba = QFile::encodeName(fileName);
 		const char *texfile = ba.data();
 		if (texfile != NULL){
 			textured->setTexture(texfile);
@@ -1513,7 +1512,7 @@ void MainWindow::createCrust2(bool use_scaling) {
 
 	QString cmd = QString("rind(") + 
 		facelist + QString(",True,") + 
-		MainWindow::crust_thickness +
+		QString::number(MainWindow::crust_thickness) +
 		QString(")");
 	emit echoCommand( cmd );
 }
@@ -1691,7 +1690,7 @@ void MainWindow::initializeAnimatedHelp(){
 	
 	mAnimatedHelpLayout->addWidget(mAnimatedHelpLabel);
 	mAnimatedHelpLayout->addStretch(1);
-	mAnimatedHelpLayout->setMargin(0);
+	mAnimatedHelpLayout->setContentsMargins(0,0,0,0);
 	mAnimatedHelpWidget->setLayout(mAnimatedHelpLayout);
 	
 	mAnimatedHelpMovie->stop();
@@ -2108,7 +2107,7 @@ void MainWindow::shrinkSelection(){
 		//loop through selected vertices, get corresponding edges
 		svptrarr = active->getSelectedVertices();
 		if ( svptrarr.size() > 0 && svptrarr[0] ) {
-			bool deselectvertices[svptrarr.size()];
+			vector<char> deselectvertices(svptrarr.size());
 			for(vit = svptrarr.begin(); vit != svptrarr.end(); vit++,i++){
 				deselectvertices[i] = false;
 				(*vit)->getEdges(septrarr);
@@ -2135,7 +2134,7 @@ void MainWindow::shrinkSelection(){
 		//loop through selected edges, get vertices, then get those edges
 		septrarr = active->getSelectedEdges();
 		if ( septrarr.size() > 0 && septrarr[0]) {
-			bool deselectedges[septrarr.size()];
+			vector<char> deselectedges(septrarr.size());
 			for(eit = septrarr.begin(); eit != septrarr.end(); eit++,i++){
 				//get the 2 vertices for the current edge
 				(*eit)->getVertexPointers(vptr1,vptr2);
@@ -2166,7 +2165,7 @@ void MainWindow::shrinkSelection(){
 		//loop through selected faces
 		sfptrarr = active->getSelectedFaces();
 		if ( sfptrarr.size() > 0 && sfptrarr[0] ) {
-			bool deselectfaces[sfptrarr.size()];
+			vector<char> deselectfaces(sfptrarr.size());
 			for(fit = sfptrarr.begin(); fit != sfptrarr.end(); fit++, i++){
 				//get the edges for the current face
 				(*fit)->getEdges(eptrarray);

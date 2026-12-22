@@ -34,6 +34,7 @@
 #ifndef EXPERIMENTALMODE_H
 #define EXPERIMENTALMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 
 #include <QGridLayout>

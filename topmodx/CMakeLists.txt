@@ -1,0 +1,71 @@
+# The user interface. Everything but main.cc is an object library, so that the
+# program and its tests share it.
+
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Xml LinguistTools)
+qt_standard_project_setup()
+
+# Not with AUTOUIC: the tests need to find these headers too
+qt_wrap_ui(ui_headers shortcutdialog.ui stylesheeteditor.ui)
+
+qt_add_library(topmodgui OBJECT
+  ${ui_headers}
+  BasicsMode.cc BasicsMode.hh
+  ColorDialog.hh
+  CommandCompleter.cc CommandCompleter.hh
+  ConicalMode.cc ConicalMode.hh
+  DLFLLighting.cc DLFLLighting.hh
+  DLFLLocator.cc DLFLLocator.hh
+  DLFLRenderer.cc DLFLRenderer.hh
+  DLFLSelection.cc DLFLSelection.hh
+  DLFLUndo.cc
+  ExperimentalModes.cc ExperimentalModes.hh
+  ExtrusionsMode.cc ExtrusionsMode.hh
+  GLWidget.cc GLWidget.hh
+  GeometryRenderer.cc GeometryRenderer.hh
+  HighgenusMode.cc HighgenusMode.hh
+  MainWindow.cc MainWindow.hh
+  MainWindowCallbacks.cc
+  MainWindowRemeshingCallbacks.cc
+  PythonHighlighter.cc PythonHighlighter.hh
+  RemeshingMode.cc RemeshingMode.hh
+  TMPatch.hh
+  TMPatchFace.cc TMPatchFace.hh
+  TMPatchObject.cc TMPatchObject.hh
+  TexturingMode.cc TexturingMode.hh
+  TopMod.cc TopMod.hh
+  TopModPreferences.cc TopModPreferences.hh
+  editor.cc editor.hh
+  include/Camera3.cc include/Camera3.hh
+  qshortcutdialog.cc qshortcutdialog.hh
+  qshortcutmanager.cc qshortcutmanager.hh
+  stylesheeteditor.cc stylesheeteditor.hh
+  application.qrc)
+
+set_target_properties(topmodgui PROPERTIES AUTORCC ON)
+target_include_directories(topmodgui PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} include/Graphics include/Light)
+target_link_libraries(topmodgui PUBLIC dlflaux OpenGL::GL OpenGL::GLU
+  Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml)
+
+# QCOMPLETER: the command line that pops up in the main window
+target_compile_definitions(topmodgui PUBLIC QCOMPLETER VER="${PROJECT_VERSION}-alpha")
+if(UNIX AND NOT APPLE)
+  target_compile_definitions(topmodgui PUBLIC LINUX)
+endif()
+
+qt_add_executable(TopMod WIN32 MACOSX_BUNDLE main.cc)
+target_link_libraries(TopMod PRIVATE topmodgui)
+if(WIN32)
+  target_sources(TopMod PRIVATE topmod.rc)
+endif()
+
+# Only French has been translated. The other .ts files hold no translations yet.
+qt_add_translations(TopMod TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
+
+# Put the Qt DLLs next to TopMod.exe, so that it starts from the build folder
+if(WIN32 AND TARGET Qt6::windeployqt)
+  add_custom_command(TARGET TopMod POST_BUILD
+    COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:TopMod>"
+    COMMENT "Copying the Qt libraries"
+    VERBATIM)
+endif()

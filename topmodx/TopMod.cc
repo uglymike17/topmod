@@ -37,17 +37,12 @@ TopMod::~TopMod(){
 	
 }
 
-TopMod::TopMod(int & argc, char ** argv, bool GUIenabled )
-	: QApplication(argc,argv,GUIenabled){
+TopMod::TopMod(int & argc, char ** argv )
+	: QApplication(argc,argv){
 		
 	setApplicationName("TopMod");
 
 	mainWindow = new MainWindow();
-
-	QString locale = QLocale::system().name();
-	QTranslator translator;
-	translator.load(QString(":/topmod_") + locale);
-	installTranslator(&translator);
 
 	processEvents( );
 
@@ -62,7 +57,7 @@ MainWindow *TopMod::getMainWindow(){
 bool TopMod::event(QEvent *event){
 
 	switch (event->type()) {
-	case 116:// case QEvent::FileOpen:
+	case QEvent::FileOpen:
 		mainWindow->loadFile(static_cast<QFileOpenEvent *>(event)->file());        
 		return true;
 	default:

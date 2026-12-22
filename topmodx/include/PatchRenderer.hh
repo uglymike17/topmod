@@ -57,7 +57,7 @@ public :
 
   /* Assignment operator */
   PatchRenderer& operator = (const PatchRenderer& nr) {
-    operator = (nr);
+    DLFLRenderer::operator = (nr);
     return (*this);
   }
 

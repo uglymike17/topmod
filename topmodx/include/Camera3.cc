@@ -176,7 +176,7 @@ void OrthoCamera::SetProjection(int WinX, int WinY) {
 
 
 void OrthoCamera::HandleMouseMotion(int x, int y, int WinX, int WinY) {
-  if(SHIFT_DOWN && MOUSEBUTTON == Qt::MidButton)	{
+  if(SHIFT_DOWN && MOUSEBUTTON == Qt::MiddleButton)	{
     Vector3d looking = EYE-CENTER;
     Vector3d RIGHT = normalized(UP%looking);
     float dist = norm(looking);
@@ -187,7 +187,7 @@ void OrthoCamera::HandleMouseMotion(int x, int y, int WinX, int WinY) {
       // rotation not allowed in 2D
     }
 	
-    else if(MOUSEBUTTON==Qt::MidButton) {
+    else if(MOUSEBUTTON==Qt::MiddleButton) {
       CENTER = CENTER - RIGHT*(x-MOUSE[0])*pixelToWorld + UP*(y-MOUSE[1])*pixelToWorld;
       EYE = EYE - RIGHT*(x-MOUSE[0])*pixelToWorld + UP*(y-MOUSE[1])*pixelToWorld;
     }
@@ -263,7 +263,7 @@ void PerspCamera::SetProjection(int WinX, int WinY) {
 
 
 void PerspCamera::HandleMouseMotion(int x, int y,int WinX, int WinY) {
-  if(MOUSEBUTTON == Qt::MidButton){
+  if(MOUSEBUTTON == Qt::MiddleButton){
     Vector3d looking = EYE-CENTER;
     Vector3d RIGHT = normalized(UP%looking);
     float dist = norm(looking);

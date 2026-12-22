@@ -29,6 +29,7 @@
 #ifndef _PYTHON_HIGHLIGHTER_H_
 #define _PYTHON_HIGHLIGHTER_H_
 
+#include <QRegularExpression>
 #include <QSyntaxHighlighter>
 #include <QTextEdit>
 #include <QVector>
@@ -45,12 +46,14 @@ class PythonHighlighter : public QSyntaxHighlighter {
   void compilePattern( );
 
 private :
-  QVector<QRegExp> pythonPatterns;
-  QRegExp stringPattern;
-  QRegExp commentPattern;
-  QRegExp functionPattern;
-  QRegExp tuplePattern;
-  QRegExp promptPattern;
+  void highlight(const QString& text, const QRegularExpression& pattern, const QTextCharFormat& format);
+
+  QVector<QRegularExpression> pythonPatterns;
+  QRegularExpression stringPattern;
+  QRegularExpression commentPattern;
+  QRegularExpression functionPattern;
+  QRegularExpression tuplePattern;
+  QRegularExpression promptPattern;
 
   QStringList pythonKeywords;
 

@@ -34,6 +34,7 @@
 #ifndef BASICSMODE_H
 #define BASICSMODE_H
 
+#include <QtWidgets>
 #include <QWidget>
 #include <QPushButton>
 #include <QGridLayout>

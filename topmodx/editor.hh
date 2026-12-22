@@ -29,6 +29,7 @@
 #ifndef _EDITOR_H_
 #define _EDITOR_H_
 
+#include <QtWidgets>
 #include <QTextEdit>
 
 enum ColorType { Number, FunctionName, Variable, MatchedPar };
@@ -38,7 +39,6 @@ class QKeyEvent;
 class QWheelEvent;
 class QWidget;
 class Evaluator;
-class QStringList;
 
 class Editor : public QTextEdit {
  Q_OBJECT 

@@ -43,10 +43,10 @@
 * \see DLFLSelection
 */
 
-extern DLFLEdgePtrArray DLFLObject::eparray;
-extern DLFLFacePtrArray DLFLObject::fparray;
-extern DLFLVertexPtrArray DLFLObject::vparray;
-extern DLFLFaceVertexPtrArray DLFLObject::fvparray;
+DLFLEdgePtrArray DLFLObject::eparray;
+DLFLFacePtrArray DLFLObject::fparray;
+DLFLVertexPtrArray DLFLObject::vparray;
+DLFLFaceVertexPtrArray DLFLObject::fvparray;
 
 // Code for selection of vertices, edges and faces
 
@@ -55,7 +55,7 @@ void renderVerticesForSelect( DLFLObjectPtr obj ) {
   DLFLVertexPtrList vertex_list = obj->getVertexList( );
   // Adjust the size of the array used for selection to be atleast equal to
   // number of vertices
-  DLFLObject::vparray.reserve(vertex_list.size()); // STL checks for current capacity
+  DLFLObject::vparray.resize(vertex_list.size());
 
   // Copy the pointers from the vertex_list to the vertex array
   // Render the vertices for selection at the same time (saves one loop)
@@ -80,7 +80,7 @@ void renderEdgesForSelect( DLFLObjectPtr obj ) {
   DLFLEdgePtrList edge_list = obj->getEdgeList( );
   // Adjust the size of the array used for selection to be atleast equal to
   // number of edges
-  DLFLObject::eparray.reserve(edge_list.size()); // STL checks for current capacity
+  DLFLObject::eparray.resize(edge_list.size());
 
   // Copy the pointers from the edge_list to the edge array
   // Render the edges for selection at the same time (saves one loop)
@@ -105,7 +105,7 @@ void renderFacesForSelect( DLFLObjectPtr obj ) {
   DLFLFacePtrList face_list = obj->getFaceList( );
   // Adjust the size of the array used for selection to be atleast equal to
   // number of faces
-  DLFLObject::fparray.reserve(face_list.size()); // STL checks for current capacity
+  DLFLObject::fparray.resize(face_list.size());
 
   // Copy the pointers from the face_list to the face array
   // Render the faces for selection at the same time (saves one loop)
@@ -146,7 +146,7 @@ void renderFaceVerticesForSelect( DLFLFacePtr fp ) {
     int i=0;
     // Adjust the size of the array used for selection to be atleast equal to
     // number of faces
-    DLFLObject::fvparray.reserve(fp->size()); // STL checks for current capacity
+    DLFLObject::fvparray.resize(fp->size());
 
     DLFLFaceVertexPtr current = head;
     glLoadName(i);

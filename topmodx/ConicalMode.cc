@@ -35,7 +35,7 @@
  **
  **
  ****************************************************************************/
-#include <QtGui>
+#include <QtWidgets>
 
 #include "ConicalMode.hh"
 

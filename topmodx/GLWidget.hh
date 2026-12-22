@@ -31,8 +31,11 @@
 
 // #include "Viewport.hh"
 //#include "include/Graphics/Grid.hh"
-#include <QtOpenGL>
-#include <QGLContext>
+#include <functional>
+#include <vector>
+
+#include <QOpenGLWidget>
+#include <QPainter>
 #include <QCursor>
 
 #include <QBrush>
@@ -78,12 +81,12 @@ class QImage;
 //extern DLFLFacePtrArray DLFLObject::sel_fptr_array; // List of selected DLFLFace pointers
 //extern DLFLFaceVertexPtrArray DLFLObject::sel_fvptr_array; // List of selected DLFLFaceVertex pointers
 
-class GLWidget : public QGLWidget {
+class GLWidget : public QOpenGLWidget {
 	Q_OBJECT        // must include this if you use Qt signals/slots
 
 public :
 	
-	GLWidget(	int w, int h , DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, const QGLFormat & format, QWidget * parent = 0 );
+	GLWidget(	int w, int h , DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent = 0 );
 
 	~GLWidget( );
 
@@ -351,7 +354,8 @@ public :
 	protected :
 
 	void initializeGL( );
-	void paintEvent(QPaintEvent *event);
+	void paintGL( );
+	void drawAxisIndicator( );
 
 	void drawText( int width, int height );
 	void drawIDs( QPainter *painter, const GLdouble *model, const GLdouble *proj, const GLint	*view);
@@ -847,6 +851,17 @@ int getRenderFlags(void) const {
 }
 
 	// Subroutines for selecting Vertices, Edges, Faces and FaceVertices (Corners)
+// The camera of this view as matrices, for gluProject and gluUnProject. Window
+// coordinates are those of the widget, with y upwards from the bottom.
+void getView(GLdouble model[16], GLdouble proj[16], GLint view[4]);
+
+private :
+// What the mouse can pick: the index that draw() gave to glLoadName, and its depth
+struct PickHit { GLuint depth; GLuint index; };
+std::vector<PickHit> pick(int mx, int my, int w, int h, const std::function<void()>& draw);
+static const PickHit * closest(const std::vector<PickHit>& hits);
+
+public :
 DLFLLocatorPtr selectLocator(int mx, int my, int w=10, int h=10);  // brianb
 DLFLVertexPtr selectVertex(int mx, int my, int w=30, int h=30);
 DLFLVertexPtrArray selectVertices(int mx, int my, int w=30, int h=30);
@@ -871,7 +886,6 @@ void wheelEvent(QWheelEvent *event);
 // void keyReleaseEvent(QKeyEvent *event);
 
 private :
-friend class QGLFormat;
 QColor mGlobalAmbient;
 QColor mRenderColor;
 QColor mViewportColor;

@@ -33,6 +33,11 @@ endif()
 
 add_subdirectory(topmodx/include)
 
+option(TOPMOD_GUI "Build the program itself. Needs Qt 6." ON)
+if(TOPMOD_GUI)
+  add_subdirectory(topmodx)
+endif()
+
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

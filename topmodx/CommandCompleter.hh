@@ -31,6 +31,7 @@
 #ifndef _COMMANDCOMPLETER_HH_
 #define _COMMANDCOMPLETER_HH_
 
+#include <QtWidgets>
 #include <QDialog>
 #include <QLineEdit>
 #include <QCompleter>
@@ -63,7 +64,7 @@ class CommandCompleter : public QDialog {
 
 public:
 
-	CommandCompleter ( QWidget *m, QWidget * parent = 0, Qt::WindowFlags f = 0 );
+	CommandCompleter ( QWidget *m, QWidget * parent = 0, Qt::WindowFlags f = Qt::WindowFlags() );
 	
 private:
 	

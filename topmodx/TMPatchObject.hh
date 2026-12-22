@@ -143,18 +143,6 @@ public :
     glPopMatrix();
   }
 
-  // Compute lighting for patches and the base object
-  void computeLighting(DLFLObjectPtr obj, LightPtr lightptr) {
-    cout << "TMPatchObject::computeLighting" << endl;
-    computeLighting(obj,lightptr);
-    TMPatchFacePtrList::iterator first = patch_list.begin(), last = patch_list.end();
-    TMPatchFacePtr pfp = NULL;
-    while ( first != last ) {
-      pfp = (*first); ++first;
-      pfp->computeLighting(lightptr);
-    }
-  }
-
   /* stuart - bezier export */
   void printPatchCVList( ) const {
     cout << "Patch CVs" << endl;
