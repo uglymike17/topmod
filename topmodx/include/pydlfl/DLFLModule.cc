@@ -784,41 +784,41 @@ static PyObject *dlfl_vertexInfo(PyObject *self, PyObject *args) {
 	const double *coords = (vp->getCoords()).getCArray();
 	int valence = vp->valence();
 	DLFL::DLFLVertexType vt = vp->getType();
-	char* type = new char[10];
+	const char* type;
 
 	switch( vt ) {
 		case 0:
-			strcpy(type, "normal");
+			type = "normal";
 			break;
 		case 1:
-			strcpy(type, "newFace");
+			type = "newFace";
 			break;
 		case 2:
-			strcpy(type, "newEdge");
+			type = "newEdge";
 			break;
 		case 3:
-			strcpy(type, "new");
+			type = "new";
 			break;
 		case 4 :
-			strcpy(type, "old");
+			type = "old";
 			break;
 		case 5:
-			strcpy(type, "newSub");
+			type = "newSub";
 			break;
 		case 6 :
-			strcpy(type, "wireIn");
+			type = "wireIn";
 			break;
 		case 7 :
-			strcpy(type, "wire");
+			type = "wire";
 			break;
 		case 8 :
-			strcpy(type, "wireSub");
+			type = "wireSub";
 			break;
 		case 9 :
-			strcpy(type, "wireSubIn");
+			type = "wireSubIn";
 			break;
 		default :
-		strcpy(type, "normal");
+		type = "normal";
 	}
 
 	PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:i}", 
@@ -827,7 +827,6 @@ static PyObject *dlfl_vertexInfo(PyObject *self, PyObject *args) {
 											 "coords", coords[0], coords[1], coords[2],
 											 "valence", valence);
 
-	delete [] type;
 	return info;
 }
 
@@ -894,34 +893,34 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		double length = ep->length();
 
 		DLFL::DLFLEdgeType et = ep->getType();
-		char* type = new char[10];
+		const char* type;
 		switch( et ) {
 		case 0:
-			strcpy(type, "normal");
+			type = "normal";
 			break;
 		case 1:
-			strcpy(type, "new");
+			type = "new";
 			break;
 		case 2:
-			strcpy(type, "collapse");
+			type = "collapse";
 			break;
 		case 3:
-			strcpy(type, "collapseAux");
+			type = "collapseAux";
 			break;
 		case 4 :
-			strcpy(type, "original");
+			type = "original";
 			break;
 		case 5:
-			strcpy(type, "convexHull");
+			type = "convexHull";
 			break;
 		case 6 :
-			strcpy(type, "noDelete");
+			type = "noDelete";
 			break;
 		case 7 :
-			strcpy(type, "delete");
+			type = "delete";
 			break;
 		default :
-			strcpy(type, "normal");
+			type = "normal";
 		}
 
 		PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:(ii),s:(ii),s:(ii),s:(ii),s:d}", 
@@ -934,7 +933,6 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 																	 "cornerC", fc, vc,
 																	 "cornerD", fd, vd,
 																	 "length", length );
-		delete [] type;
 		return info;
 }
 
@@ -956,25 +954,25 @@ static PyObject *dlfl_faceInfo(PyObject *self, PyObject *args) {
 		const double *centroid = (fp->geomCentroid()).getCArray();
 		const double *normal = (fp->getNormal(true)).getCArray();
 
-		char* type = new char[10];
+		const char* type;
 		switch( ft ) {
 		case 0:
-			strcpy(type, "normal");
+			type = "normal";
 			break;
 		case 1:
-			strcpy(type, "new");
+			type = "new";
 			break;
 		case 2:
-			strcpy(type, "hole");
+			type = "hole";
 			break;
 		case 3:
-			strcpy(type, "holeIn");
+			type = "holeIn";
 			break;
 		case 4 :
-			strcpy(type, "wire");
+			type = "wire";
 			break;
 		default :
-			strcpy(type, "normal");
+			type = "normal";
 		}
 
 		PyObject *info = Py_BuildValue("{s:i,s:s,s:(ddd),s:(ddd),s:i}", 
@@ -983,7 +981,6 @@ static PyObject *dlfl_faceInfo(PyObject *self, PyObject *args) {
 																	"centroid", centroid[0], centroid[1], centroid[2],
 																	"normal", normal[0], normal[1], normal[2],
 																	"size", fp->size());
-		delete [] type;
 		return info;
 }
 
@@ -1008,19 +1005,19 @@ static PyObject *dlfl_cornerInfo(PyObject *self, PyObject *args) {
 		int eid = fvp->getEdgeID();
 
 		DLFL::DLFLFaceVertexType fvt = fvp->getType();
-		char* type = new char[10];
+		const char* type;
 		switch( fvt ) {
 		case 0:
-			strcpy(type, "normal");
+			type = "normal";
 			break;
 		case 1:
-			strcpy(type, "new");
+			type = "new";
 			break;
 		case 2:
-			strcpy(type, "wire");
+			type = "wire";
 			break;
 		default :
-			strcpy(type, "normal");
+			type = "normal";
 		}
 
 		PyObject *info = Py_BuildValue("{s:i,s:i,s:i,s:s}", 
@@ -1028,7 +1025,6 @@ static PyObject *dlfl_cornerInfo(PyObject *self, PyObject *args) {
 																	 "vertex", vid,
 																	 "edge", eid,
 																	 "type", type );
-		delete [] type;
 		return info;
 	}
 }
