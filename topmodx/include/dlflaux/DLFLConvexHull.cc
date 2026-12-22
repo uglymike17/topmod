@@ -88,6 +88,7 @@ namespace DLFL {
     DLFLFaceVertexPtrArray fvptrArray; // Esan
     int numverts = vertices.size();
     int i;
+    if ( numverts < 3 ) return false;
   
     i=0; iv1 = vertices[i]; iv2 = vertices[i+1]; iv3 = vertices[i+2];
     while ( DLFLConvexHull::colinear(iv1.point,iv2.point,iv3.point) ) {

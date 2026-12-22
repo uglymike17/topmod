@@ -177,6 +177,7 @@ namespace DLFL {
   }
 
   void simplestSubdivide( DLFLObjectPtr obj ) {
+    if ( obj->num_faces() == 0 ) return;
     // Simplest subdivision (halfway)
 
     // Keep track of number of old vertices before edges are subdivided
@@ -226,6 +227,7 @@ namespace DLFL {
   }
 
   void vertexCuttingSubdivide(DLFLObjectPtr obj,double offset) {
+    if ( obj->num_faces() == 0 ) return;
     // Vertex-cutting subdivision
 
     // If the offset is 0.5 this is the same as simplest subdivision
@@ -481,6 +483,7 @@ namespace DLFL {
   }
 
   void honeycombSubdivide(DLFLObjectPtr obj) {
+    if ( obj->num_edges() == 0 ) return;
     // Honey-comb subdivision
 
     // Go through list of faces and create the inner faces for each face
@@ -613,6 +616,7 @@ namespace DLFL {
   }
 
   bool dooSabinSubdivide(DLFLObjectPtr obj,bool check/*, QProgressDialog *progress*/) {		
+    if ( obj->num_edges() == 0 ) return true;
     // Regular Doo-Sabin subdivision scheme
 
     // Go through list of faces and create new inner faces for each face
@@ -797,6 +801,7 @@ namespace DLFL {
   }
 
   void cornerCuttingSubdivide(DLFLObjectPtr obj, float alpha) {
+    if ( obj->num_edges() == 0 ) return;
     // Corner-cutting subdivision scheme
     // Tension parameter is calculated based on number of vertices in face
 
@@ -931,6 +936,7 @@ namespace DLFL {
   }
 
   void modifiedCornerCuttingSubdivide(DLFLObjectPtr obj,double thickness) {
+    if ( obj->num_edges() == 0 ) return;
     // (Modified) Corner-cutting subdivision scheme
     // Tension parameter is calculated based on number of vertices in face
 
@@ -1106,6 +1112,7 @@ namespace DLFL {
   }
 
   void modifiedCornerCuttingSubdivide2(DLFLObjectPtr obj,double scale) {
+    if ( obj->num_edges() == 0 ) return;
     // (Modified) Corner-cutting subdivision scheme
     // Tension parameter is calculated based on number of vertices in face
 
@@ -1398,6 +1405,7 @@ namespace DLFL {
 
   
   void catmullClarkSubdivide( DLFLObjectPtr obj ) {
+    if ( obj->num_faces() == 0 ) return;
     // Catmull-Clark subdivision surfaces implementation
 
     // Commonly used variables
@@ -1893,6 +1901,7 @@ namespace DLFL {
   }
 
   void dual1264Subdivide(DLFLObjectPtr obj, double sf) {
+    if ( obj->num_edges() == 0 ) return;
     DLFLFacePtrList::iterator fl_first, fl_last;
     DLFLEdgePtrList::iterator el_first, el_last;
     DLFLVertexPtrList::iterator vl_first, vl_last;

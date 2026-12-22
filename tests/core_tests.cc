@@ -3,7 +3,9 @@
 //   core_tests <test name> <directory with the sample .obj files>
 //
 // OP entries run a modeling operation on every sample model, with the default
-// settings of the GUI, and check that the result is a sound mesh.
+// settings of the GUI, and check that the result is a sound mesh. They also run
+// it on an empty mesh, as when nothing is loaded. FACE_OP entries do the same
+// with an operation on one face, which an empty mesh doesn't have.
 
 #include <DLFLCore.hh>
 #include <DLFLCast.hh>
@@ -85,7 +87,13 @@ const char* const damaged[] = { "beveledcube.obj", "soccerballdual.obj" };
 
 typedef std::function<void(DLFLObject&)> Operation;
 
-void runOnModels(bool keepsTopology, const Operation& op) {
+void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
+  if ( onEmpty ) {
+    printf("  empty mesh\n"); fflush(stdout);
+    DLFLObject empty;
+    op(empty);
+    checkMesh(empty, "empty mesh");
+  }
   for (const char* name : models) {
     Mesh m = load(name);
     Counts before = countsOf(*m);
@@ -104,7 +112,9 @@ typedef std::map<std::string, std::function<void()> > Tests;
 
 #define TEST(name) tests[#name] = []()
 #define OP(name, keepsTopology, call) \
-  tests[#name] = []() { runOnModels(keepsTopology, [](DLFLObject& o) { call; }); }
+  tests[#name] = []() { runOnModels(keepsTopology, true, [](DLFLObject& o) { call; }); }
+#define FACE_OP(name, keepsTopology, call) \
+  tests[#name] = []() { runOnModels(keepsTopology, false, [](DLFLObject& o) { call; }); }
 
 const bool SAME = true, CHANGES = false;
 
@@ -341,24 +351,25 @@ void addTests(Tests& tests) {
   OP(planarize, SAME, planarize(&o));
 
   // Extrusions of a single face
-  OP(extrude, SAME, extrudeFace(&o, firstFace(o), 2.0, 2, 10.0, 0.8));
-  OP(extrude_doo_sabin, SAME, extrudeFaceDS(&o, firstFace(o), 2.0, 2, 0.0, 1.0));
-  OP(extrude_dual, SAME, extrudeDualFace(&o, firstFace(o), 2.0, 2, 0.0, 1.0, false));
-  OP(extrude_dodeca, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, false));
-  OP(extrude_dodeca_hex, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, true));
-  OP(extrude_icosa, SAME, extrudeFaceIcosa(&o, firstFace(o), 50.0, 2, 0.5, 0.7, 0.8));
-  OP(extrude_dome, SAME, extrudeFaceDome(&o, firstFace(o), 1.0, 0.0, 1.0));
-  OP(extrude_stellate, SAME, stellateFace(&o, firstFace(o), 2.0));
-  OP(extrude_double_stellate, SAME, doubleStellateFace(&o, firstFace(o), 2.0));
+  FACE_OP(extrude, SAME, extrudeFace(&o, firstFace(o), 2.0, 2, 10.0, 0.8));
+  FACE_OP(extrude_doo_sabin, SAME, extrudeFaceDS(&o, firstFace(o), 2.0, 2, 0.0, 1.0));
+  FACE_OP(extrude_dual, SAME, extrudeDualFace(&o, firstFace(o), 2.0, 2, 0.0, 1.0, false));
+  FACE_OP(extrude_dodeca, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, false));
+  FACE_OP(extrude_dodeca_hex, SAME, extrudeFaceDodeca(&o, firstFace(o), 40.0, 2, 0.5, 1.0, 1.0, true));
+  FACE_OP(extrude_icosa, SAME, extrudeFaceIcosa(&o, firstFace(o), 50.0, 2, 0.5, 0.7, 0.8));
+  FACE_OP(extrude_dome, SAME, extrudeFaceDome(&o, firstFace(o), 1.0, 0.0, 1.0));
+  FACE_OP(extrude_stellate, SAME, stellateFace(&o, firstFace(o), 2.0));
+  FACE_OP(extrude_double_stellate, SAME, doubleStellateFace(&o, firstFace(o), 2.0));
 
   // Operations that make shells, holes and handles
   OP(crust, CHANGES, createCrust(&o, 0.5));
   OP(crust_scaled, CHANGES, createCrustWithScaling(&o, 0.9));
-  OP(crust_with_hole, CHANGES, createCrust(&o, 0.1); cmMakeHole(&o, firstFace(o)));
+  FACE_OP(crust_with_hole, CHANGES, createCrust(&o, 0.1); cmMakeHole(&o, firstFace(o)));
   OP(wireframe, CHANGES, makeWireframe(&o, 0.25, true));
   OP(wireframe2, CHANGES, makeWireframe2(&o, 0.25, 0.25, true));
   OP(wireframe_columns, CHANGES, makeWireframeWithColumns(&o, 0.25, 4));
   OP(sponge, CHANGES, createSponge(&o, 0.67, 0.0));
+  OP(sierpinski, CHANGES, multiConnectMidpoints(&o));
   OP(convex_hull, CHANGES, createConvexHull(&o));
   OP(dual_convex_hull, CHANGES, createDualConvexHull(&o));
 }

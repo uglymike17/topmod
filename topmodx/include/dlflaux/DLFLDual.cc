@@ -38,6 +38,7 @@
 namespace DLFL {
 
   void createDual(const DLFLObjectPtr obj, bool accurate) {
+    if ( obj->num_faces() == 0 ) return;
     // Using "correct" methods seems to be VERY slow
     // We will use it only if we want accurate dual
     // Otherwise we will use old method

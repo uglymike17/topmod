@@ -682,6 +682,7 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 }
 
 void multiConnectMidpoints( DLFLObjectPtr obj ) {
+	if ( obj->num_faces() == 0 ) return;
 		// Subdivide each edge. Connect midpoints to form new faces.
 		// Connect corners in each face which share the same mid-point.
 
@@ -887,6 +888,7 @@ void modifiedMultiConnectCrust(DLFLObjectPtr obj, double scale_factor) {
 }
 
 void createSponge( DLFLObjectPtr obj, double thickness, double collapse_threshold_factor) {
+	if ( obj->num_edges() == 0 ) return;
 		// New multi-connect with crust.
 	bool fractional_thickness = false;
 		// Make sure all Edge IDs and Face IDs are consecutive

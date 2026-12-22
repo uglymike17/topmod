@@ -152,7 +152,8 @@ namespace DLFL {
       }
     }
     // Find and store the min. id for the face list
-    crust_min_face_id = (obj->firstFace())->getID();
+    // An empty object has no first face
+    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
   }
 
   /*
@@ -242,7 +243,8 @@ namespace DLFL {
     }
 
     // Find and store the min. id for the face list
-    crust_min_face_id = (obj->firstFace())->getID();
+    // An empty object has no first face
+    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
   }
 
   void cmMakeHole(DLFLObjectPtr obj, DLFLFacePtr fp, bool cleanup) {
@@ -486,7 +488,8 @@ namespace DLFL {
     }
 
     // Find and store the min. id for the face list
-    crust_min_face_id = (obj->firstFace())->getID();
+    // An empty object has no first face
+    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
   }
 
   void createCrustForWireframe2(DLFLObjectPtr obj, double scale_factor) {
@@ -644,10 +647,12 @@ namespace DLFL {
     }
 
     // Find and store the min. id for the face list
-    crust_min_face_id = (obj->firstFace())->getID();
+    // An empty object has no first face
+    if ( obj->num_faces() > 0 ) crust_min_face_id = obj->firstFace()->getID();
   }
 
   void createWireframeWithSegments(DLFLObjectPtr obj, double thickness, int numSides) {
+    if ( obj->num_edges() == 0 ) return;
     DLFLFacePtrArray edge_connect_fparray, temp_face_array;
     DLFLEdgePtrArray edge_array, temp_edge_ptr_array;
     DLFLFaceVertexPtrArray fvparray;
