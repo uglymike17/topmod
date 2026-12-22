@@ -930,22 +930,62 @@ static PyObject *dlfl_centroid(PyObject *self, PyObject *args) {
 
  /* Auxiliary */
 
+// extrude(type, face, ...): after the face come the same values as in the
+// window, with the window's defaults:
+//   "cubical", "doo-sabin": distance, segments, rotation (twist), scale
+//   "octa": distance, segments, rotation, scale, mesh
+//   "dodeca": angle, segments, length1, length2, length3, hexagonalize
+//   "icosa": angle, segments, length1, length2, length3
+//   "stellate", "double-stellate": distance
+// It returns the ID of the face at the end, or None after a stellation.
 static PyObject *
 dlfl_extrude(PyObject *self, PyObject *args) {
-  const char* choices[] = { "doo-sabin",
-			    "dodeca",
-			    "icosa",
-			    "octa",
-			    "stellate",
-			    "double-stellate",
-			    "cubical" };
-
-  char* extrudeType;
-  Py_ssize_t size; int faceid;
-  double dist = 2.0; int num = 1; double rotTwist = 0.0; double sf = 1.0; int boolean = 0;
-  if( !PyArg_ParseTuple(args, "s#i|diddp", &extrudeType, &size, &faceid,
-			&dist, &num, &rotTwist, &sf, &boolean ) )
+  const char *type;
+  int faceid;
+  PyObject *first = PyTuple_GetSlice(args, 0, 2);
+  if( !first )
     return NULL;
+  const int ok = PyArg_ParseTuple(first, "si:extrude", &type, &faceid);
+  Py_DECREF(first);
+  if( !ok )
+    return NULL;
+  PyObject *rest = PyTuple_GetSlice(args, 2, PyTuple_Size(args));
+  if( !rest )
+    return NULL;
+
+  double dist = 2.0, rot = 0.0, sf = 1.0;
+  double angle = 40.0, length1 = 0.5, length2 = 1.0, length3 = 1.0;
+  int num = 1, flag = 0;
+  enum { Cubical, DooSabin, Octa, Dodeca, Icosa, Stellate, DoubleStellate, Unknown } kind = Unknown;
+  bool parsed = false;
+  if( strcmp(type, "cubical") == 0 || strcmp(type, "doo-sabin") == 0 ) {
+    kind = type[0] == 'c' ? Cubical : DooSabin;
+    parsed = PyArg_ParseTuple(rest, "|didd:extrude", &dist, &num, &rot, &sf);
+  } else if( strcmp(type, "octa") == 0 ) {
+    kind = Octa;
+    parsed = PyArg_ParseTuple(rest, "|diddp:extrude", &dist, &num, &rot, &sf, &flag);
+  } else if( strcmp(type, "dodeca") == 0 ) {
+    kind = Dodeca;
+    parsed = PyArg_ParseTuple(rest, "|didddp:extrude", &angle, &num, &length1, &length2, &length3, &flag);
+  } else if( strcmp(type, "icosa") == 0 ) {
+    kind = Icosa;
+    angle = 50.0; length1 = 0.5; length2 = 0.7; length3 = 0.8;
+    parsed = PyArg_ParseTuple(rest, "|diddd:extrude", &angle, &num, &length1, &length2, &length3);
+  } else if( strcmp(type, "stellate") == 0 || strcmp(type, "double-stellate") == 0 ) {
+    kind = type[0] == 's' ? Stellate : DoubleStellate;
+    parsed = PyArg_ParseTuple(rest, "|d:extrude", &dist);
+  } else {
+    PyErr_Format(DLFLError, "Unknown extrusion \"%s\"; the extrusions are cubical, doo-sabin, "
+                 "octa, dodeca, icosa, stellate and double-stellate", type);
+  }
+  Py_DECREF(rest);
+  if( !parsed )
+    return NULL;
+  if( num < 1 ) {
+    PyErr_Format(DLFLError, "Can't extrude %d times", num);
+    return NULL;
+  }
+
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
     return NULL;
@@ -953,50 +993,21 @@ dlfl_extrude(PyObject *self, PyObject *args) {
   if( !fp )
     return NULL;
 
-  int choice = -1;
-  for(int i = 0; i < 7; i++ ) {
-    if( strncmp(extrudeType,choices[i],size) == 0 ) {
-      choice = i;
-      break;
-    }
+  DLFL::DLFLFacePtr ofp = NULL;
+  switch( kind ) {
+  case Cubical: ofp = DLFL::extrudeFace( obj, fp, dist, num, rot, sf ); break;
+  case DooSabin: ofp = DLFL::extrudeFaceDS( obj, fp, dist, num, rot, sf ); break;
+  case Octa: ofp = DLFL::extrudeDualFace( obj, fp, dist, num, rot, sf, flag ); break;
+  case Dodeca: ofp = DLFL::extrudeFaceDodeca( obj, fp, angle, num, length1, length2, length3, flag ); break;
+  case Icosa: ofp = DLFL::extrudeFaceIcosa( obj, fp, angle, num, length1, length2, length3 ); break;
+  case Stellate: DLFL::stellateFace( obj, fp, dist ); break;
+  case DoubleStellate: DLFL::doubleStellateFace( obj, fp, dist ); break;
+  case Unknown: break;
   }
+  obj->clearSelected( );
 
-  DLFL::DLFLFacePtr ofp = 0;
-  int outFaceID = -1;
-
-  if( choice != -1 ) {
-    switch( choice ) {
-    case 0 : // doo-sabin
-      ofp = DLFL::extrudeFaceDS( obj, fp, dist, num, rotTwist, sf );
-      break;
-    case 1 : // dodeca
-      ofp = DLFL::extrudeFaceDodeca( obj, fp, dist, num, rotTwist, sf, boolean );
-      break;
-    case 2 : // icosa
-      ofp = DLFL::extrudeFaceIcosa( obj, fp, dist, num, rotTwist, sf );
-      break;
-    case 3 : // octa a.k.a. extrude dual face
-      ofp = DLFL::extrudeDualFace( obj, fp, dist, num, rotTwist, sf, boolean );
-      break;
-    case 4 : // stellate
-      DLFL::stellateFace( obj, fp, dist );
-      break;
-    case 5 : // double-stellate
-      DLFL::doubleStellateFace( obj, fp, dist );
-      break;
-    case 6 : // cubical
-    default : // cubical
-      ofp = DLFL::extrudeFace( obj, fp, dist, num, rotTwist, sf );
-    }
-
-    if( ofp )
-      outFaceID = ofp->getID();
-
-    obj->clearSelected( );
-
-    return Py_BuildValue("i", outFaceID );
-  }
-
+  if( ofp )
+    return Py_BuildValue("i", ofp->getID() );
   Py_RETURN_NONE;
 }
 

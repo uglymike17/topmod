@@ -9,12 +9,17 @@
 #include <QtWidgets>
 #include <QSurfaceFormat>
 
+#include <functional>
+
 #include "MainWindow.hh"
 #include "DLFLScriptEditor.hh"
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
 #endif
+
+// A call of the window's own code, to compare with a command
+using MeshCall = std::function<void(DLFLObject*, DLFLFacePtr)>;
 
 // Reaches the mesh, which MainWindow keeps to itself
 class Window : public MainWindow {
@@ -285,6 +290,62 @@ private slots:
     const QString out = errorOf("subdivide('" + scheme + "')");
     QVERIFY2(out.isEmpty(), qPrintable(out));
     QVERIFY(faces() != 6 || points().size() != 8);
+  }
+
+  // Each extrusion takes the same values as in the window and gives the same
+  // mesh as the window's own call
+  void extrudeAsTheWindowDoes_data() {
+    using Call = MeshCall;
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<Call>("call");
+    QTest::newRow("cubical") << "extrude('cubical', f, 1.5, 2, 10, 0.8)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFace(o, f, 1.5, 2, 10.0, 0.8); });
+    QTest::newRow("doo-sabin") << "extrude('doo-sabin', f, 1.5, 2, 10, 0.8)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFaceDS(o, f, 1.5, 2, 10.0, 0.8); });
+    QTest::newRow("octa") << "extrude('octa', f, 1.5, 2, 10, 0.8, True)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeDualFace(o, f, 1.5, 2, 10.0, 0.8, true); });
+    QTest::newRow("dodeca") << "extrude('dodeca', f, 30, 2, 0.4, 0.9, 1.1, True)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFaceDodeca(o, f, 30, 2, 0.4, 0.9, 1.1, true); });
+    QTest::newRow("dodeca defaults") << "extrude('dodeca', f)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFaceDodeca(o, f, 40, 1, 0.5, 1.0, 1.0, false); });
+    QTest::newRow("icosa") << "extrude('icosa', f, 60, 2, 0.4, 0.6, 0.9)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFaceIcosa(o, f, 60, 2, 0.4, 0.6, 0.9); });
+    QTest::newRow("icosa defaults") << "extrude('icosa', f)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::extrudeFaceIcosa(o, f, 50, 1, 0.5, 0.7, 0.8); });
+    QTest::newRow("stellate") << "extrude('stellate', f, 0.7)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::stellateFace(o, f, 0.7); });
+    QTest::newRow("double-stellate") << "extrude('double-stellate', f, 0.7)"
+      << Call([](DLFLObject *o, DLFLFacePtr f) { DLFL::doubleStellateFace(o, f, 0.7); });
+  }
+
+  void extrudeAsTheWindowDoes() {
+    QFETCH(QString, command);
+    QFETCH(MeshCall, call);
+    const QString out = errorOf("f = faces(False)[0]\nr = " + command + "\nassert r is None or faceInfo(r)");
+    QVERIFY2(out.isEmpty(), qPrintable(out));
+    const QStringList script = points();
+    const int scriptFaces = faces();
+    window->loadCube();
+    call(&window->mesh(), *window->mesh().beginFace());
+    QCOMPARE(scriptFaces, faces());
+    QCOMPARE(script, points());
+  }
+
+  void extrudeSaysWhatIsWrong_data() {
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<QString>("error");
+    QTest::newRow("name") << "extrude('cube', faces(False)[0])" << "dlfl.error: Unknown extrusion \"cube\"";
+    QTest::newRow("part of a name") << "extrude('cub', faces(False)[0])" << "dlfl.error: Unknown extrusion \"cub\"";
+    QTest::newRow("times") << "extrude('cubical', faces(False)[0], 1, 0)" << "dlfl.error: Can't extrude 0 times";
+    QTest::newRow("too many") << "extrude('stellate', faces(False)[0], 1, 2)" << "extrude() takes at most 1 argument";
+  }
+
+  void extrudeSaysWhatIsWrong() {
+    QFETCH(QString, command);
+    QFETCH(QString, error);
+    const QString out = errorOf(command);
+    QVERIFY2(out.contains(error), qPrintable(out));
+    QCOMPARE(faces(), 6);
   }
 
   // Without the window and before load(), there is no model to change
