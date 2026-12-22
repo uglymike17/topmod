@@ -1706,7 +1706,10 @@ namespace DLFL {
       length2 = norm( fvp2->getVertexCoords() - fvp3->getVertexCoords() );
     
       // this first offset is too big atm, so using length1 for now 
-      d = sqrt(length2*length2 - length1*length1);
+      // Zero for a regular hexagon, where rounding can make it negative, and
+      // negative for faces with more sides
+      d = length2*length2 - length1*length1;
+      d = ( d > 0.0 ) ? sqrt(d) : 0.0;
       d = d*offset;
 
       fvp1 = obj->createPointSphere(fp->geomCentroid()+d*dir,matl);

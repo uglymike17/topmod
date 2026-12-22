@@ -107,6 +107,7 @@ namespace DLFL {
 						} else {
 							DLFLObjectPtr object = createDualConvexHull(obj,coords);
 							obj->splice(*object);
+							delete object; // its contents now belong to obj
 						}
 					}
 					z+=step[2];

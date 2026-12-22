@@ -284,7 +284,7 @@ namespace DLFL {
     DLFLMaterialPtr cur_mtl = matl_list.front();
     RGBColor color;
     bool matl_added = false;
-    char matl_name[10];
+    char matl_name[32];
     Vector3d xyz;
     Vector2d uv;
     char c,c2;
@@ -307,7 +307,7 @@ namespace DLFL {
 	    // Atleast 1 new material was added, but none of the
 	    // existing materials match this color. So create a new
 	    // material with this color and add it to the list
-	    sprintf(matl_name,"material%d",matl_list.size());
+	    snprintf(matl_name,sizeof(matl_name),"material%d",(int)matl_list.size());
 	    matl_list.push_back(new DLFLMaterial(matl_name,color));
 	    cur_mtl = matl_list.back();
 	  }

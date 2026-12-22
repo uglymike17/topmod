@@ -386,7 +386,7 @@ namespace DLFL {
 				
 				DLFLFaceVertexPtrList fvpList;
 				DLFLFaceVertexPtr fvp1,fvp2,fvp0, fvp3, fvp4, fvptemp, fvptemp1, fvptemp2;
-				DLFLFacePtr fphole, fp1, fp2, fp;
+				DLFLFacePtr fphole = NULL, fp1, fp2, fp;
 				DLFLEdgePtr ep1, ep0;
 				Vector3d v0, v1, v2, v3, v4, n1, n2, n3 ,n4, ntemp;
 				DLFLFaceVertexPtrList fvplist;
@@ -404,6 +404,7 @@ namespace DLFL {
 				 	}
 				 	++first;
 				}
+				if ( fphole == NULL ) continue;
 				fp = fphole;
 				
 				fvp0 = vp->getFaceVertexInFace(fp);
@@ -551,7 +552,7 @@ namespace DLFL {
 
 				DLFLFaceVertexPtrList fvpList;
 				DLFLFaceVertexPtr fvp1,fvp2,fvp0, fvp3, fvp4, fvptemp, fvptemp1, fvptemp2;
-				DLFLFacePtr fphole, fp1, fp2, fp;
+				DLFLFacePtr fphole = NULL, fp1, fp2, fp;
 				DLFLEdgePtr ep1, ep0;
 				Vector3d v0, v1, v2, v3, v4, n1, n2, n3 ,n4, ntemp;
 				DLFLFaceVertexPtrList fvplist;
@@ -569,6 +570,7 @@ namespace DLFL {
 				 	}
 				 	++first;
 				}
+				if ( fphole == NULL ) continue;
 				fp = fphole;
 
 				fvp0 = vp->getFaceVertexInFace(fp);
@@ -1048,7 +1050,7 @@ namespace DLFL {
 	  cout << "pipe not created for edge: " << eptr->getID() << endl;
 	deleteEdge(obj,eptr);
       }
-      if ( eptr->getType() == ETdoDelete) deleteEdge(obj,eptr);
+      else if ( eptr->getType() == ETdoDelete) deleteEdge(obj,eptr);
     } 
     edge_array.clear();
     edge_connect_normals.clear();

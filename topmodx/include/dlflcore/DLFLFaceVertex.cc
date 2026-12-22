@@ -42,7 +42,7 @@
 
 namespace DLFL {
 
-  unsigned long DLFLFaceVertex::suLastID = 0;
+  uint DLFLFaceVertex::suLastID = 0;
 
   // Default constructor
   DLFLFaceVertex::DLFLFaceVertex( bool bf )
@@ -60,10 +60,10 @@ namespace DLFL {
   
   // Copy constructor
   DLFLFaceVertex::DLFLFaceVertex( const DLFLFaceVertex& dfv )
-    : uID(dfv.uID), vertex(dfv.vertex), normal(dfv.normal), color(dfv.color), texcoord(dfv.texcoord),
+    : vertex(dfv.vertex), normal(dfv.normal), color(dfv.color), texcoord(dfv.texcoord),
       backface(false), index(dfv.index), epEPtr(dfv.epEPtr), fpFPtr(dfv.fpFPtr), 
       fvpNext(NULL), fvpPrev(NULL), fvtType(dfv.fvtType), auxcoords(dfv.auxcoords), auxnormal(dfv.auxnormal)
-  { fvpNext = this; fvpPrev = this; }
+  { assignID(); fvpNext = this; fvpPrev = this; }
 
   // Destructor
   DLFLFaceVertex::~DLFLFaceVertex() {}
@@ -371,7 +371,7 @@ namespace DLFL {
     return vindex;
   }
 
-  unsigned long DLFLFaceVertex::getFaceID( ) const { return fpFPtr->getID(); }
+  uint DLFLFaceVertex::getFaceID( ) const { return fpFPtr->getID(); }
 
   void advance(DLFLFaceVertexPtr& fvp) 
   {

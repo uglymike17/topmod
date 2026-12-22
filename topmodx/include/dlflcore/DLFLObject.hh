@@ -110,8 +110,6 @@ public :
     sel_fvptr_array.clear();
   };
 
-	HashMap faceMap;
-	HashMap edgeMap;
 
   static DLFLVertexPtrArray vparray;                // For selection
   static DLFLEdgePtrArray   eparray;                // For selection
@@ -122,9 +120,18 @@ public :
   Vector3d           scale_factor;                  // Scale of object
   Quaternion         rotation;                      // Rotation of object
 
-  inline void removeVertex( DLFLVertexPtr vp ) { vertex_list.remove(vp); };
-  inline void removeEdge( DLFLEdgePtr ep ) { edgeMap.erase(ep->getID()); edge_list.remove(ep); };
-  inline void removeFace( DLFLFacePtr fp ) { faceMap.erase(fp->getID()); face_list.remove(fp); };
+  // What gets removed has often just been added, so search from the end of the list
+  template <class T>
+  static void removeFromList( list<T>& items, T item ) {
+    typename list<T>::iterator i = items.end();
+    while ( i != items.begin() ) {
+      if ( *(--i) == item ) { items.erase(i); return; }
+    }
+  }
+
+  inline void removeVertex( DLFLVertexPtr vp ) { removeFromList(vertex_list,vp); };
+  inline void removeEdge( DLFLEdgePtr ep ) { removeFromList(edge_list,ep); };
+  inline void removeFace( DLFLFacePtr fp ) { removeFromList(face_list,fp); };
 
   void computeNormals( );
 
@@ -157,13 +164,14 @@ protected :
 
   // Free all the pointers in the lists and clear the lists
   void clearLists( ) {
+    // Otherwise each deleted face has to be looked up in its material
+    DLFLMaterialPtrList::iterator mf = matl_list.begin(), ml = matl_list.end();
+    for ( ; mf != ml; ++mf ) (*mf)->clearFaces();
     clear(vertex_list);
     clear(edge_list);
     clear(face_list);
     clear(matl_list);
     //destroyPatches();
-		edgeMap.clear();
-		faceMap.clear();
   };
 
 private :
@@ -192,8 +200,6 @@ private :
     //patch_list = dlfl.patch_list;
     //patchsize = dlfl.patchsize;
 	 
-		edgeMap = dlfl.edgeMap;
-		faceMap = dlfl.faceMap;
 
     uID = dlfl.uID;
     return (*this);
@@ -357,9 +363,7 @@ public :
     // Make edges unique
     DLFLEdgePtrList::iterator efirst=edge_list.begin(), elast=edge_list.end();
     while ( efirst != elast ) {
-			edgeMap.erase((*efirst)->getID());
       (*efirst)->makeUnique();
-			edgeMap[(*efirst)->getID()] = (unsigned long)(*efirst);
       ++efirst;
     }
   }
@@ -368,9 +372,7 @@ public :
     // Make faces unique
     DLFLFacePtrList::iterator ffirst=face_list.begin(), flast=face_list.end();
     while ( ffirst != flast ) {
-			faceMap.erase((*ffirst)->getID());
       (*ffirst)->makeUnique();
-			faceMap[(*ffirst)->getID()] = (unsigned long)(*ffirst);
       ++ffirst;
     }
   };
@@ -414,7 +416,6 @@ public :
     // Insert the pointer.
     // **** WARNING!!! **** Pointer will be freed when list is deleted
     edge_list.push_back(edgeptr);
-		edgeMap[edgeptr->getID()] = (unsigned long)edgeptr;
   };
 
   void addFace(const DLFLFace& face);               // Insert a copy
@@ -426,7 +427,6 @@ public :
       // If Face doesn't have a material assigned to it, assign the default material
 	    faceptr->setMaterial(matl_list.front());
     face_list.push_back(faceptr);
-		faceMap[faceptr->getID()] = (unsigned long)faceptr;
   };
 
   DLFLVertexPtr getVertexPtr(uint index) const {
@@ -543,6 +543,8 @@ public :
   inline void setFilename( const char *filename ) { 
     // if( mFilename) { delete [] mFilename; mFilename = NULL; }
     // mFilename = filename; 
+		 if ( filename && filename == mFilename ) return;
+		 delete [] mFilename; mFilename = NULL;
 		 if ( filename ) {
 	      mFilename = new char[strlen(filename)+1]; strcpy(mFilename,filename);
 	    } else {
@@ -552,10 +554,12 @@ public :
   inline char* getFilename( ) { return mFilename; }
   
   inline void setDirname( const char *dirname ) { 
+		 if ( dirname && dirname == mDirname ) return;
+		 delete [] mDirname; mDirname = NULL;
 		 if ( dirname ) {
 	      mDirname = new char[strlen(dirname)+1]; strcpy(mDirname,dirname);
 	    } else {
-	      mDirname = new char[3]; strcpy(mDirname,"$HOME");
+	      mDirname = new char[6]; strcpy(mDirname,"$HOME");
 	    }
   };
 
@@ -608,13 +612,13 @@ public :
 
 	DLFLMaterialPtr addMaterial(RGBColor color){
 		//first search for the material to see if it exists already or not
-		char matl_name[10];
+		char matl_name[32];
 		DLFLMaterialPtr mtl = findMaterial(color);
 		
 		// No matching material found
 		if ( mtl == NULL ) {
 			//add this as a new material
-			sprintf(matl_name,"material%d",matl_list.size());
+			snprintf(matl_name,sizeof(matl_name),"material%d",(int)matl_list.size());
 			matl_list.push_back(new DLFLMaterial(matl_name,color));
 			mtl = matl_list.back();
 			return mtl;

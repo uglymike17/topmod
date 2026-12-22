@@ -105,7 +105,7 @@ public :
   void setName(const char * n) {
     if ( n ) {
       delete [] name; name = NULL;
-      name = new char[strlen(n)]; strcpy(name,n);
+      name = new char[strlen(n)+1]; strcpy(name,n);
     }
   }
 
@@ -114,8 +114,16 @@ public :
   }
 
   void deleteFace(DLFLFacePtr faceptr) {
-    if( faces.size() > 0 )
-      faces.remove(faceptr);
+    // What gets deleted has often just been added, so search from the end
+    DLFLFacePtrList::iterator i = faces.end();
+    while ( i != faces.begin() ) {
+      if ( *(--i) == faceptr ) { faces.erase(i); return; }
+    }
+  }
+
+  // Forget all faces at once, before deleting all of them
+  void clearFaces(void) {
+    faces.clear();
   }
 
   uint numFaces(void) const

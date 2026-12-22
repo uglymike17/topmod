@@ -37,8 +37,6 @@
 
 #include <vector>
 #include <list>
-#include <unordered_map>
-#include <cstdint>
 #include <cmath>
 #include <algorithm>
 #include <iterator>
@@ -49,6 +47,7 @@
 #include <Base/Inlines.hh>
 #include <Base/StreamIO.hh>
 #include <Graphics/Color.hh>
+#include <cstdio>
 #include <cstring>
 #include <cstdlib>
 
@@ -223,10 +222,6 @@ namespace DLFL {
   void clear(DLFLFacePtrList& fplist);
   void clear(DLFLObjectPtrList& oplist);
   void clear(DLFLMaterialPtrList& mplist);
-
-  // Looks up an edge or face by its ID. The value is a pointer stored as an
-  // integer, so it has to be as wide as a pointer.
-  typedef std::unordered_map<unsigned int, std::uintptr_t> HashMap;
 
 } // end namespace
 

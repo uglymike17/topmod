@@ -405,47 +405,37 @@ namespace DLFL {
 
   DLFLEdgePtr DLFLObject::findEdge(const uint eid) {
     // Find an edge with the given edge id. Return NULL if none exists
-    //DLFLEdgePtrList::iterator first = edge_list.begin(), last = edge_list.end();
-    DLFLEdgePtr sel = NULL;
-    /*while ( first != last ) {
-      if( (*first)->getID() == eid ) {
-				sel = (*first); 
-				break;
-      }
+    // This was once a table from ID to pointer, but several operations give
+    // edges a new ID, after which the table pointed to the wrong edges
+    DLFLEdgePtrList::iterator first = edge_list.begin(), last = edge_list.end();
+    while ( first != last ) {
+      if ( (*first)->getID() == eid ) return (*first);
       ++first;
-			}*/
-		sel = (DLFLEdgePtr) edgeMap[eid];
-    return sel;
+    }
+    return NULL;
   }
   
   DLFLFacePtr DLFLObject::findFace(const uint fid) {
     // Find a face with the given face id. Return NULL if none exists
-    //DLFLFacePtrList::iterator first = face_list.begin(), last = face_list.end();
-    DLFLFacePtr sel = NULL;
-    /*while ( first != last ) {
-			if ( (*first)->getID() == fid ) {
-				sel = (*first); 
-				break;
-			}
-			++first;
-			}*/
-		sel = (DLFLFacePtr) faceMap[fid];
-    return sel;
+    // This was once a table from ID to pointer, but several operations give
+    // faces a new ID, after which the table pointed to the wrong faces
+    DLFLFacePtrList::iterator first = face_list.begin(), last = face_list.end();
+    while ( first != last ) {
+      if ( (*first)->getID() == fid ) return (*first);
+      ++first;
+    }
+    return NULL;
   }
 
   DLFLFaceVertexPtr DLFLObject::findFaceVertex(const uint fvid) {
     // Find a face vertex with the given face vertex id. Return NULL if none exists
     DLFLFacePtrList::iterator first = face_list.begin(), last = face_list.end();
-    DLFLFaceVertexPtr sel,tmp = NULL;
     while ( first != last ) {
-			tmp = (*first)->findFaceVertexByID(fvid);
-			if( tmp != NULL ) {
-				sel = tmp; 
-				//break;
-			}
-			++first;
+      DLFLFaceVertexPtr found = (*first)->findFaceVertexByID(fvid);
+      if ( found != NULL ) return found;
+      ++first;
     }
-    return sel;
+    return NULL;
   }
 
   void DLFLObject::addVertex(const DLFLVertex& vertex)

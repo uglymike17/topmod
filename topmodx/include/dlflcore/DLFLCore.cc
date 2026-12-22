@@ -866,72 +866,69 @@ namespace DLFL {
       collapseEdge(obj,ep);
   }
 
-  DLFLObjectPtr readObjectFile( char* filename, char *mtlfilename ) {
-    DLFLObjectPtr obj;
-    ifstream file, mtlfile;
+  // The file extension including the dot, or "" if there is none
+  static const char* fileExtension( const char* filename ) {
+    const char* ext = strrchr( filename, '.' );
+    return ext ? ext : "";
+  }
 
-    file.open( filename );
-		mtlfile.open(mtlfilename);
-		
-    if( !file ) {
-      return NULL;
-    }
+  // Returns NULL if the file can't be opened or its type isn't supported
+  DLFLObjectPtr readObjectFile( const char* filename, const char *mtlfilename ) {
+    if ( filename == NULL ) return NULL;
 
-    obj = new DLFLObject( );
-    
-    char* ext = strrchr( filename, '.' );
+    ifstream file( filename );
+    if ( !file ) return NULL;
 
-    if( strcasecmp(ext,".obj") == 0 ) {
-      obj->readObject( file, mtlfile);
-      obj->setFilename( filename );
-    } else if( strcasecmp(ext,".dlfl") == 0 ) {
+    // Without a material file, hand over a stream that reads as missing
+    ifstream mtlfile;
+    if ( mtlfilename != NULL ) mtlfile.open( mtlfilename );
+    else mtlfile.setstate( ios::failbit );
+
+    DLFLObjectPtr obj = new DLFLObject( );
+    const char* ext = fileExtension( filename );
+    if ( strcasecmp(ext,".obj") == 0 ) {
+      obj->readObject( file, mtlfile );
+    } else if ( strcasecmp(ext,".dlfl") == 0 ) {
       obj->readDLFL( file, mtlfile );
-      obj->setFilename( filename );
     } else {
       delete obj;
-      obj = NULL;
+      return NULL;
     }
-
+    obj->setFilename( filename );
     obj->computeNormals( );
-
-    file.close( );
-		mtlfile.close();
     return obj;
   }
 
-  bool writeObjectFile( DLFLObject *obj, char* filename, char *mtlfilename ) {
-    ofstream file, mtlfile;
-    if( filename == NULL )
-      filename = obj->getFilename( );
+  // Returns true only if the whole file was written
+  bool writeObjectFile( DLFLObject *obj, const char* filename, const char *mtlfilename ) {
+    if ( filename == NULL ) filename = obj->getFilename( );
+    if ( filename == NULL ) return false;
 
-    file.open( filename );
+    // Check the type first, so an unsupported one doesn't leave an empty file
+    const char* ext = fileExtension( filename );
+    bool isObj = strcasecmp(ext,".obj") == 0, isDlfl = strcasecmp(ext,".dlfl") == 0;
+    bool isLG3d = strcasecmp(ext,".m") == 0, isStl = strcasecmp(ext,".stl") == 0;
+    if ( !isObj && !isDlfl && !isLG3d && !isStl ) return false;
 
-		if (mtlfilename != NULL){
-			mtlfile.open(mtlfilename);
-		}
+    ofstream file( filename );
+    if ( !file ) return false;
 
-    if( !file )
-      return false;
-     
-    char* ext = strrchr( filename, '.' );
-    bool wrote = false;
-    if( strcasecmp(ext,".obj") == 0 ) {
-      obj->writeObject( file, mtlfile, true, true );
-      //obj->setFilename( filename );
-    } else if( strcasecmp(ext,".dlfl") == 0 ) {
-      obj->writeDLFL( file, mtlfile, false );
-      //obj->setFilename( filename );
-    }	else if( strcasecmp(ext,".m") == 0 ) {
-      obj->writeLG3d( file, false );
-      //obj->setFilename( filename );
-    }	else if( strcasecmp(ext,".stl") == 0 ) {
-      obj->writeSTL( file );
-      //obj->setFilename( filename );
+    // Without a material file, hand over a stream that skips the materials
+    ofstream mtlfile;
+    if ( mtlfilename != NULL ) mtlfile.open( mtlfilename );
+    else mtlfile.setstate( ios::failbit );
+
+    if ( isObj ) obj->writeObject( file, mtlfile, true, true );
+    else if ( isDlfl ) obj->writeDLFL( file, mtlfile, false );
+    else if ( isLG3d ) obj->writeLG3d( file, false );
+    else obj->writeSTL( file );
+
+    file.close( );
+    bool wrote = !file.fail( );
+    if ( mtlfilename != NULL ) {
+      mtlfile.close( );
+      wrote = wrote && !mtlfile.fail( );
     }
-		if (mtlfilename != NULL){
-			mtlfile.close();
-		}
-		file.close();
     return wrote;
   }
 

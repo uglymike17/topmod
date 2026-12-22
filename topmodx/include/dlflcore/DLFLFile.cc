@@ -58,6 +58,8 @@ namespace DLFL {
 
 		// Clear the object first
 		reset();
+		// These are shared between calls, so drop what the previous file left behind
+		vertex_array.clear(); normals.clear(); texcoords.clear();
 
 		DLFLVertexPtr newvptr;
 		DLFLFaceVertexPtr newfvptr;
@@ -66,7 +68,7 @@ namespace DLFL {
 		DLFLEdge * edges = NULL;
 		RGBColor color;
 		bool matl_added = false;
-		char matl_name[10];
+		char matl_name[32];
 		Vector3d xyz;
 		Vector2d uv;
 		char c,c2;
@@ -91,8 +93,10 @@ namespace DLFL {
 		// Read each line and set the Vertex, Normal, Face, Color or Texture
 		while ( i ) {
 			removeWhiteSpace(i); i.get(c); i.get(c2);
+			// At the end of the file c and c2 still hold the previous values
+			if ( !i ) break;
 			if ( c == 'm' && c2 == 't'){
-				char mtlfilename[256], mtlfilepath[512];
+				string mtlfilename;
 				i.get(c); i.get(c2); i.get(c); i.get(c2); i.get(c2);
 				i >> mtlfilename;
 				// std::cout << mtlfilename << "\n";
@@ -104,9 +108,9 @@ namespace DLFL {
 			}
 			else if (c == 'u' && c2 == 's'){
 				i.get(c);i.get(c);i.get(c);i.get(c);i.get(c);
-				char *mtlname = new char[256];
+				string mtlname;
 				i >> mtlname;
-				cur_mtl = findMaterial(mtlname);
+				cur_mtl = findMaterial(mtlname.c_str());
 				// std::cout << mtlname << "\t" << cur_mtl->name << "\n";
 			}
 			else if ( c == 'c' && c2 == ' ' ) {
@@ -123,7 +127,7 @@ namespace DLFL {
 						// Atleast 1 new material was added, but none of the
 						// existing materials match this color. So create a new
 						// material with this color and add it to the list
-						sprintf(matl_name,"material%d",matl_list.size());
+						snprintf(matl_name,sizeof(matl_name),"material%d",(int)matl_list.size());
 						matl_list.push_back(new DLFLMaterial(matl_name,color));
 						cur_mtl = matl_list.back();
 					}
@@ -153,28 +157,41 @@ namespace DLFL {
 				}
 			} 
 			else if ( c == 'f' && c2 == ' ' ) {
+				// Read a face specification: v, v/vt, v//vn or v/vt/vn for each corner.
+				// Take the whole line first, so that Windows line ends, trailing spaces
+				// and a last line without a line end are all handled the same way.
+				string line, corner;
+				getline(i, line);
+				istringstream corners(line);
 				// Create a new DLFLFace
 				newfptr = new DLFLFace;
-				// Read a face specification
-				c = i.peek(); 
-				while ( c != '\n' ) {
-					int v,vt,vn;
-					i >> v; vt = -1; vn = -1; c = i.peek();
-					if ( c == '/' ) {
-						i.get(c); c = i.peek();
-						if ( c != '/' )  i >> vt; c = i.peek();
-						
-						if ( c == '/' ) i.get(c); i >> vn; c = i.peek();
+				bool valid = true;
+				while ( valid && corners >> corner ) {
+					if ( corner[0] == '#' ) break;
+					int v = 0, vt = 0, vn = 0; char slash;
+					istringstream fields(corner);
+					fields >> v;
+					if ( fields.get(slash) && slash == '/' ) {
+						if ( fields.peek() != '/' ) fields >> vt;
+						if ( fields.get(slash) && slash == '/' ) fields >> vn;
 					}
-					// We have v,vt and vn now
+					if ( v < 1 || v > (int)vertex_array.size() ) {
+						valid = false;
+						break;
+					}
 					// Create a new DLFLFaceVertex
 					newfvptr = new DLFLFaceVertex;
 					// Set the Vertex ptr field for the new face vertex
 					newfvptr->vertex = vertex_array[v-1];
-					if ( vt > 0 ) newfvptr->texcoord = texcoords[vt-1];
-					if ( vn > 0 ) newfvptr->normal = normals[vn-1];
+					if ( vt > 0 && vt <= (int)texcoords.size() ) newfvptr->texcoord = texcoords[vt-1];
+					if ( vn > 0 && vn <= (int)normals.size() ) newfvptr->normal = normals[vn-1];
 					// Add this new DLFLFaceVertexPtr to the new DLFLFace
 					newfptr->addVertexPtr(newfvptr);
+				}
+				if ( !valid || newfptr->size() == 0 ) {
+					cerr << "Skipping invalid OBJ face: " << line << endl;
+					delete newfptr;
+					continue;
 				}
 				// Set material for new face to be current material and
 				// add pointer to new face to current material
@@ -189,6 +206,8 @@ namespace DLFL {
 				addEdges(edges,num_edges);
 				// Delete the Edge array allocated by getEdges, since addEdges makes a copy
 				delete [] edges; edges = NULL;
+				// The rest of the line has been read already
+				continue;
 			}
 			if ( c2 != '\n' ) readTillEOL(i);
 		}
@@ -211,7 +230,8 @@ namespace DLFL {
 			writeMTL(omtl);
 		
 		// Write out the DLFL object as an OBJ file into the given output stream
-		o << "mtllib " << mFilename << ".mtl\n";
+		o << "mtllib " << (mFilename ? mFilename : "untitled") << ".mtl\n";
+		if ( vertex_list.empty() ) return;
 
 		// First make the Position ID's unique for the VertexList so Vertex IDs will
 		// be contiguous and monotonically increasing
@@ -249,6 +269,7 @@ namespace DLFL {
 				++ff;
 			}
 		}
+		if ( face_list.empty() ) return;
 		ff = face_list.begin();
 		DLFLMaterialPtr mptr = (*ff)->material();
 		o << "usemtl " << mptr->name << "\n";						
@@ -452,9 +473,9 @@ namespace DLFL {
 			i.get(c); i.get(c2);
 			if (c == 'u' && c2 == 's'){
 				i.get(c);i.get(c);i.get(c);i.get(c);i.get(c);
-				char *mtlname = new char[256];
+				string mtlname;
 				i >> mtlname;
-				cur_mtl = findMaterial(mtlname);
+				cur_mtl = findMaterial(mtlname.c_str());
 				// std::cout << mtlname << "\t" << cur_mtl->name << "\n";
 				readTillEOL(i);
 			}
@@ -513,7 +534,7 @@ namespace DLFL {
 		// Write the object in DLFL format into give output stream
 		// Write marker at beginning indicating DLFL format
 		o << "DLFL" << endl;
-		o << "mtllib " << mFilename << ".mtl" << endl;
+		o << "mtllib " << (mFilename ? mFilename : "untitled") << ".mtl" << endl;
 		o << '#' << endl;
 
 		// std::cout << "writing dlfl\t" << mFilename << "\n";
@@ -564,10 +585,10 @@ namespace DLFL {
 		}
 
 		o << '#' << endl;
-		DLFLMaterialPtr mptr = (*ff)->material();
-		// o << "usemtl " << mptr->name << "\n";						
 		// Write the face list
 		ff = face_list.begin(); fl = face_list.end();
+		// A material is only written when it differs from that of the face before it
+		DLFLMaterialPtr mptr = ( ff != fl ) ? (*ff)->material() : NULL;
 		if ( reverse_faces ) {
 			while ( ff != fl ) {
 				if (mptr != (*ff)->material()){
@@ -600,7 +621,7 @@ namespace DLFL {
 		}
 		// RGBColor color;
 		DLFLMaterialPtr mptr;
-		char *mtlname = new char[255];
+		string mtlname;
 		
 		while ( i ) {
 			removeWhiteSpace(i); i.get(c); i.get(c2);
@@ -611,7 +632,7 @@ namespace DLFL {
 			else if (c == 'K' && c2 == 'd'){
 				i.get(c);
 				i >> r >> g >> b;
-				DLFLMaterialPtr mptr = new DLFLMaterial(mtlname,r,g,b);
+				DLFLMaterialPtr mptr = new DLFLMaterial(mtlname.c_str(),r,g,b);
 				matl_list.push_back(mptr);
 			}
 			if ( c2 != '\n' ) readTillEOL(i);

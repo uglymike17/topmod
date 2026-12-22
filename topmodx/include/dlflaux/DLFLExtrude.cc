@@ -824,6 +824,8 @@ namespace DLFL {
 // 		}
 // 	*/
 // 		return retface;
+		// Never finished: the original algorithm above is commented out
+		return fptr;
 	}
 
 	DLFLFacePtr extrudeFaceDodeca(DLFLObjectPtr obj, DLFLFacePtr fptr, double angle, double ex_dist1, double ex_dist2, double ex_dist3) {
