@@ -1828,15 +1828,20 @@ void MainWindow::collapseSelectedEdges(){
 	if ( !septrarr.empty() ) {
 		undoPush();
 		setModified(true);
-		vector<DLFLEdgePtr>::iterator eit;
-		for(eit = septrarr.begin(); eit != septrarr.end(); eit++){
-			if (*eit){
-				DLFL::collapseEdge( &object, *eit, MainWindow::delete_edge_cleanup);
-				active->recomputeNormals();						
-			}
+		// By their IDs: a collapse that leaves a face of two sides also deletes
+		// one of them, which may be a selected edge still to come. A collapse
+		// gives no edge a new ID.
+		vector<uint> ids;
+		for(eit = septrarr.begin(); eit != septrarr.end(); eit++)
+			if (*eit) ids.push_back((*eit)->getID());
+		for(vector<uint>::iterator id = ids.begin(); id != ids.end(); id++){
+			DLFLEdgePtr ep = object.findEdge(*id);
+			if (ep) DLFL::collapseEdge( &object, ep, MainWindow::delete_edge_cleanup);
 		}
+		// The patches first: until then they point to the faces that went
 		active->recomputePatches();
-	}			
+		active->recomputeNormals();
+	}
 	active->clearSelectedEdges();
 	redraw();
 }

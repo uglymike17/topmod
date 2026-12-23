@@ -301,6 +301,47 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // Collapse Selected Edges with several edges. It worked out the normals
+  // after each collapse, while the patches still pointed to the faces that
+  // the collapse had freed. And a collapse that leaves a face of two sides
+  // deletes one of them too, which may be a selected edge still to come.
+  void collapsesWhatIsSelected_data() {
+    QTest::addColumn<int>("count");
+    for ( int n : { 2, 3, 4, 8, 12 } ) QTest::newRow(qPrintable(QString("%1 edges").arg(n))) << n;
+  }
+
+  void collapsesWhatIsSelected() {
+    QFETCH(int, count);
+    window->setMode(MainWindow::SelectEdge);
+    DLFLObject& mesh = window->mesh();
+    // Face by face, so that the edges of one face come one after the other
+    QVector<uint> ids;
+    for ( auto f = mesh.beginFace(); f != mesh.endFace() && ids.size() < count; ++f ) {
+      DLFLEdgePtrArray edges;
+      (*f)->getEdges(edges);
+      for ( DLFLEdgePtr e : edges )
+        if ( ids.size() < count && !ids.contains(e->getID()) ) { view->setSelectedEdge(e); ids << e->getID(); }
+    }
+    QCOMPARE(int(view->numSelectedEdges()), count);
+
+    QAction *collapse = action("Collapse Selected Edges");
+    QVERIFY(collapse);
+    collapse->trigger();
+
+    QCOMPARE(int(view->numSelectedEdges()), 0);
+    for ( auto e = mesh.beginEdge(); e != mesh.endEdge(); ++e )
+      QVERIFY2(!ids.contains((*e)->getID()), "a selected edge is still there");
+    QVERIFY(int(mesh.num_edges()) <= 12 - count);
+    const std::vector<std::string> problems = meshcheck::problems(mesh);
+    QVERIFY2(problems.empty(), problems.empty() ? "" : problems.front().c_str());
+    QVERIFY(drawsEachWay());
+    QCOMPARE(window->undoSteps(), size_t(1));
+    QVERIFY(window->isModified());
+    window->undo();
+    QCOMPARE(int(mesh.num_edges()), 12);
+    window->setMode(MainWindow::NormalMode);
+  }
+
   // Shift and a click add to the selection. The view took every click with
   // Shift for the camera, which moves with the middle button only.
   void shiftClickAddsToTheSelection() {
