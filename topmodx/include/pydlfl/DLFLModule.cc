@@ -1537,6 +1537,8 @@ namespace PyDLFL {
 			PyConfig_InitIsolatedConfig(&config);
 #ifdef _WIN32
 			const std::wstring paths[] = { home + L"\\" + bundledLibrary(), home };
+#elif defined(__APPLE__)
+			const std::wstring paths[] = { home + L"/Resources/" + bundledLibrary(), home + L"/Frameworks/python/lib-dynload" };
 #else
 			const std::wstring lib = home + L"/lib/";
 			const std::wstring paths[] = { lib + bundledLibrary(),

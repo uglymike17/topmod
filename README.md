@@ -101,7 +101,7 @@ program in a folder, as the zip has it.
 The AppImage for x86-64 Linux comes from a Release build with a Python of its
 own, built from python.org's source:
 
-    packaging/linux/build-python.sh 3.14.11 $HOME/topmod-python
+    packaging/unix/build-python.sh 3.14.11 $HOME/topmod-python
     cmake --preset linux -DTOPMOD_BUNDLE_PYTHON=ON -DPython3_ROOT_DIR=$HOME/topmod-python \
       -DCMAKE_PREFIX_PATH=<Qt>/6.12.1/gcc_64
     cmake --build --preset linux
@@ -110,7 +110,7 @@ own, built from python.org's source:
 It goes to `build/linux/packages`. That Python has no OpenSSL, and the
 AppImage takes it along: TopMod then runs only that one. The tools that make
 the AppImage (linuxdeploy, its Qt plugin and appimagetool) are downloaded at
-the versions in `packaging/linux/downloads.sha256`, and their checksums are
+the versions in `packaging/unix/downloads.sha256`, and their checksums are
 checked. GitHub Actions makes it on Ubuntu 22.04, so it runs on Linux with
 glibc 2.35 or newer, and tries it out on a newer Ubuntu without Qt, as
 `tests/package/test-package.ps1` does on Linux with PowerShell 7.

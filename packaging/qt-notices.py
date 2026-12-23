@@ -100,12 +100,16 @@ for folder, folders, files in os.walk(package):
     for name in sorted(files):
         path = os.path.join(folder, name)
         relative = os.path.relpath(path, package).replace(os.sep, "/")
+        # As the links of a framework to its binary: the binary is there too
+        if os.path.islink(path):
+            continue
         # A framework's binary has the framework's name: QtCore
         found = binaries.get(key(name))
         if found:
             shipped.setdefault(found, []).append(relative)
         elif (re.match(r"^(lib)?qt6", name.lower()) and re.search(r"\.(dll|so|dylib)", name.lower())) \
-                or os.path.basename(folder) in plugin_types and re.search(r"\.(dll|so|dylib)$", name.lower()):
+                or os.path.basename(folder) in plugin_types and re.search(r"\.(dll|so|dylib)$", name.lower()) \
+                or re.search(r"(^|/)%s\.framework/" % re.escape(name), relative) and name.startswith("Qt"):
             missing.append(relative)
 if missing:
     sys.exit("qt-notices.py: the SBOM in %s/sbom doesn't list these Qt files of the package: %s" % (qt, ", ".join(missing)))

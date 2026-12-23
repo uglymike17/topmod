@@ -165,9 +165,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/python
-          key: python-${{ env.PYTHON_VERSION }}-ubuntu-22.04-${{ hashFiles('packaging/linux/build-python.sh', 'packaging/linux/downloads.sha256') }}
+          key: python-${{ env.PYTHON_VERSION }}-ubuntu-22.04-${{ hashFiles('packaging/unix/build-python.sh', 'packaging/unix/downloads.sha256') }}
       - if: steps.python-cache.outputs.cache-hit != 'true'
-        run: packaging/linux/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
+        run: packaging/unix/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
       - run: >
           cmake --preset linux -DBUILD_TESTING=OFF -DTOPMOD_BUNDLE_PYTHON=ON
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python"
@@ -205,11 +205,12 @@ jobs:
           pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
 
-  # Apple Silicon only, with Qt 6.12.1 from Qt. TopMod draws with the
-  # fixed functions of OpenGL 2.1, which macOS still has, as the legacy
-  # profile of its OpenGL (on Apple Silicon, on top of Metal). The runner
-  # is a virtual machine; the tests that draw and pick run in its window
-  # session.
+  # Apple Silicon only, with Qt 6.12.1 from Qt, for macOS 14.4 or newer.
+  # TopMod draws with the fixed functions of OpenGL 2.1, which macOS still
+  # has, as the legacy profile of its OpenGL (on Apple Silicon, on top of
+  # Metal). The runner is a virtual machine; the tests that draw and pick
+  # run in its window session. Then TopMod.app, with Qt and a Python built
+  # from python.org's source.
   macos:
     name: macOS (Apple Silicon, Clang)
     runs-on: macos-15
@@ -221,10 +222,18 @@ jobs:
           cache: true
           # As in the Windows jobs
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
-      - uses: actions/setup-python@v5
+      - id: python-cache
+        uses: actions/cache@v4
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          path: ${{ runner.temp }}/python
+          key: python-${{ env.PYTHON_VERSION }}-macos-15-${{ hashFiles('packaging/unix/build-python.sh', 'packaging/unix/downloads.sha256') }}
+      - if: steps.python-cache.outputs.cache-hit != 'true'
+        run: packaging/unix/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
       # Compiler warnings fail the build here only, not on your own machine.
-      - run: cmake --preset macos -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DPython3_ROOT_DIR="$pythonLocation"
+      - run: >
+          cmake --preset macos -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_BUNDLE_PYTHON=ON
+          -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
+      - run: cmake --install build/macos --prefix "$RUNNER_TEMP/app"
+

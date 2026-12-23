@@ -1,13 +1,19 @@
-# Installs the Python that runs this script into a prefix, as TopMod finds
-# a Python of its own there (see PyDLFL::start):
-#   python3.X -I bundle-python.py <prefix> <licence folder>
+# Installs the Python that runs this script where TopMod finds a Python of
+# its own (see PyDLFL::start):
+#   python3.X -I bundle-python.py <library folder> <extension folder> <licence folder>
 #
-# - <prefix>/lib/python3XY.zip: the standard library, compiled, as in
+# - <library folder>/python3XY.zip: the standard library, compiled, as in
 #   python.org's embeddable package for Windows. It is stored, not
-#   compressed: Python then reads it without zlib, and the AppImage is
+#   compressed: Python then reads it without zlib, and the packages are
 #   compressed anyway.
-# - <prefix>/lib/python3.X/lib-dynload: the extension modules.
+# - <extension folder>: the extension modules.
 # - <licence folder>/LICENSE.txt: Python's licence.
+#
+# In the AppImage these are <prefix>/lib and <prefix>/lib/python3.X/
+# lib-dynload; in TopMod.app, Contents/Resources and Contents/Frameworks/
+# python/lib-dynload, where macOS wants code. There, an extension module
+# that links to Python's library finds it in Contents/Frameworks, and each
+# one changed is signed again (ad hoc).
 #
 # Left out: what a program's scripts don't need (Python's tests, IDLE, Tk,
 # turtle, pip and venv, which need a python program) and OpenSSL, if this
@@ -16,18 +22,17 @@
 
 import os
 import py_compile
+import subprocess
 import re
 import shutil
 import sys
 import sysconfig
 import zipfile
 
-prefix, licences = sys.argv[1], sys.argv[2]
+library_folder, extensions, licences = sys.argv[1:4]
 stdlib = sysconfig.get_paths()["stdlib"]
 dynload = os.path.join(stdlib, "lib-dynload")
-version = f"{sys.version_info.major}.{sys.version_info.minor}"
-library = os.path.join(prefix, "lib", f"python{sys.version_info.major}{sys.version_info.minor}.zip")
-extensions = os.path.join(prefix, "lib", f"python{version}", "lib-dynload")
+library = os.path.join(library_folder, f"python{sys.version_info.major}{sys.version_info.minor}.zip")
 
 # Folders of the standard library, and its files at the top
 left_out = {"test", "idlelib", "tkinter", "turtledemo", "ensurepip", "venv", "lib-dynload",
@@ -75,6 +80,13 @@ for name in sorted(os.listdir(dynload)):
     if name.endswith(".so") and not left_out_modules.match(name):
         shutil.copy2(os.path.join(dynload, name), extensions)
         modules.append(name.split(".")[0])
+        if sys.platform == "darwin":
+            module = os.path.join(extensions, name)
+            links = subprocess.run(["otool", "-L", module], check=True, capture_output=True, text=True).stdout
+            for link in re.findall(r"^\s+(\S*/libpython[0-9.]+\.dylib) ", links, re.M):
+                subprocess.run(["install_name_tool", "-change", link,
+                                "@executable_path/../Frameworks/" + os.path.basename(link), module], check=True)
+                subprocess.run(["codesign", "--force", "--sign", "-", module], check=True, capture_output=True)
 
 os.makedirs(licences, exist_ok=True)
 shutil.copy2(os.path.join(stdlib, "LICENSE.txt"), os.path.join(licences, "LICENSE.txt"))

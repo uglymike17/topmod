@@ -20,9 +20,11 @@ namespace PyDLFL {
   // With a home folder, Python runs only from there: its library is the
   // archive bundledLibrary() names, and its extension modules are those in
   // that folder. On Windows the archive is in the home folder itself, as in
-  // python.org's embeddable package; elsewhere the home folder is a prefix,
-  // as /usr is: <home>/lib/python3XY.zip, and the extension modules in
-  // <home>/lib/python3.Y/lib-dynload. Python then reads no environment
+  // python.org's embeddable package; on macOS the home folder is
+  // TopMod.app/Contents: <home>/Resources/python3XY.zip, and the extension
+  // modules in <home>/Frameworks/python/lib-dynload; elsewhere the home
+  // folder is a prefix, as /usr is: <home>/lib/python3XY.zip, and the
+  // extension modules in <home>/lib/python3.Y/lib-dynload. Python then reads no environment
   // variables (PYTHONHOME, PYTHONPATH and the others), no registry and no
   // user site-packages. Without one, Python finds itself as it is installed.
   bool start(std::string *error = nullptr, const std::wstring &home = std::wstring());

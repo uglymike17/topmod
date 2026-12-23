@@ -332,7 +332,8 @@ void DLFLScriptEditor::echoCommand( QString cmd ) {
 
 void DLFLScriptEditor::PyInit( ) {
   // The packages have a Python of its own: on Windows next to TopMod.exe,
-  // in the AppImage in usr/lib, next to usr/bin/TopMod. Then only that one,
+  // in the AppImage in usr/lib, next to usr/bin/TopMod, and in TopMod.app
+  // in Contents/Resources and Contents/Frameworks. Then only that one,
   // whatever else is installed.
   std::wstring home;
   const QString library = QString::fromStdWString( PyDLFL::bundledLibrary( ) );
@@ -340,6 +341,10 @@ void DLFLScriptEditor::PyInit( ) {
 #ifdef _WIN32
   if( QFile::exists( dir + "/" + library ) )
     home = QDir::toNativeSeparators( dir ).toStdWString( );
+#elif defined(Q_OS_MACOS)
+  const QString contents = QDir::cleanPath( dir + "/.." );
+  if( QFile::exists( contents + "/Resources/" + library ) )
+    home = contents.toStdWString( );
 #else
   const QString prefix = QDir::cleanPath( dir + "/.." );
   if( QFile::exists( prefix + "/lib/" + library ) )

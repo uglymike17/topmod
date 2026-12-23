@@ -131,6 +131,21 @@ function(topmod_install_qt_notices root licences)
     ")
 endfunction()
 
+# The interpreter of the Python that TopMod is built with, which copies
+# that Python into a package (packaging/unix/bundle-python.py): <its
+# prefix>/bin/python3.X, as build-python.sh installs it. Sets
+# python_program and python_library_dir.
+function(topmod_bundled_python)
+  list(GET Python3_LIBRARIES 0 python_library)
+  get_filename_component(library_dir "${python_library}" DIRECTORY)
+  get_filename_component(program "${library_dir}/../bin/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}" ABSOLUTE)
+  if(NOT EXISTS "${program}")
+    message(FATAL_ERROR "TOPMOD_BUNDLE_PYTHON: ${program}, the interpreter of the Python in ${library_dir}, is not there")
+  endif()
+  set(python_program "${program}" PARENT_SCOPE)
+  set(python_library_dir "${library_dir}" PARENT_SCOPE)
+endfunction()
+
 # Installing. On Windows everything goes in one folder, TopMod.exe at its top:
 # "cmake --install build/msvc --config Release --prefix <folder>". On Linux
 # into a prefix, as /usr: "cmake --install build/linux --prefix <prefix>".
@@ -214,6 +229,50 @@ if(WIN32)
     USES_TERMINAL
     VERBATIM)
   add_dependencies(packages TopMod)
+elseif(APPLE)
+  # TopMod.app, with everything in it: "cmake --install build/macos --prefix
+  # <folder>" makes <folder>/TopMod.app. Its models, scripts, reference page
+  # and licences are in Contents/Resources.
+  install(TARGETS TopMod BUNDLE DESTINATION .)
+  set(app "\${CMAKE_INSTALL_PREFIX}/TopMod.app")
+  set(resources TopMod.app/Contents/Resources)
+
+  # Qt's frameworks and plugins, which macdeployqt finds in the app, and
+  # the other libraries it needs that macOS doesn't have, as Python's.
+  if(TARGET Qt6::macdeployqt)
+    install(CODE "
+      execute_process(
+        COMMAND \"$<TARGET_FILE:Qt6::macdeployqt>\" \"${app}\" -always-overwrite
+        COMMAND_ERROR_IS_FATAL ANY)
+      ")
+  else()
+    message(WARNING "macdeployqt was not found: installing leaves out the Qt libraries")
+  endif()
+
+  # As in the AppImage: the Python that TopMod was built with, which it then
+  # runs and no other (see PyDLFL::start). Its library in Resources, its
+  # extension modules in Frameworks/python, where macOS wants code (in a
+  # folder without a dot in its name, which codesign would take for a
+  # bundle).
+  option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into TopMod.app" OFF)
+  if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
+    topmod_bundled_python()
+    install(CODE "
+      execute_process(
+        COMMAND \"${python_program}\" -I \"${PROJECT_SOURCE_DIR}/packaging/unix/bundle-python.py\"
+          \"${app}/Contents/Resources\"
+          \"${app}/Contents/Frameworks/python/lib-dynload\"
+          \"${app}/Contents/Resources/licenses/Python\"
+        COMMAND_ERROR_IS_FATAL ANY)
+      ")
+  endif()
+
+  install(DIRECTORY objs/ DESTINATION ${resources}/objs FILES_MATCHING PATTERN "*.obj")
+  install(DIRECTORY scripts/ DESTINATION ${resources}/scripts FILES_MATCHING PATTERN "*.py")
+  install(FILES include/pydlfl/CommandReference.html DESTINATION ${resources}/doc)
+  install(FILES ${PROJECT_SOURCE_DIR}/COPYING DESTINATION ${resources})
+  install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION ${resources}/licenses/Qt)
+  topmod_install_qt_notices("${app}/Contents" Resources/licenses/Qt)
 elseif(UNIX AND NOT APPLE)
   include(GNUInstallDirs)
   install(TARGETS TopMod RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
@@ -230,17 +289,14 @@ elseif(UNIX AND NOT APPLE)
   option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into its prefix (for the AppImage)" OFF)
   set(python_library_dir "")
   if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
-    list(GET Python3_LIBRARIES 0 python_library)
-    get_filename_component(python_library_dir "${python_library}" DIRECTORY)
-    get_filename_component(python_program "${python_library_dir}/../bin/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}" ABSOLUTE)
-    if(NOT EXISTS "${python_program}")
-      message(FATAL_ERROR "TOPMOD_BUNDLE_PYTHON: ${python_program}, the interpreter of the Python in ${python_library_dir}, is not there")
-    endif()
+    topmod_bundled_python()
+    set(prefix "\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}")
     install(CODE "
       execute_process(
-        COMMAND \"${python_program}\" -I \"${PROJECT_SOURCE_DIR}/packaging/linux/bundle-python.py\"
-          \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\"
-          \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DOCDIR}/licenses/Python\"
+        COMMAND \"${python_program}\" -I \"${PROJECT_SOURCE_DIR}/packaging/unix/bundle-python.py\"
+          \"${prefix}/lib\"
+          \"${prefix}/lib/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}/lib-dynload\"
+          \"${prefix}/${CMAKE_INSTALL_DOCDIR}/licenses/Python\"
         COMMAND_ERROR_IS_FATAL ANY)
       ")
   endif()

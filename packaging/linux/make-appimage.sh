@@ -10,7 +10,7 @@
 # add the libraries it needs (but those that every Linux has, such as the C
 # library, OpenGL and X11) and Qt's plugins, and appimagetool makes the
 # AppImage. They are downloaded into <build>/appimage-tools, at the
-# versions and with the SHA256 sums in downloads.sha256.
+# versions and with the SHA256 sums in packaging/unix/downloads.sha256.
 set -eu
 build=$1
 out=$2
@@ -21,7 +21,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 
 tools="$build/appimage-tools"
 for tool in linuxdeploy-x86_64.AppImage linuxdeploy-plugin-qt-x86_64.AppImage appimagetool-x86_64.AppImage runtime-x86_64; do
-  "$here/download.sh" "$tool" "$tools"
+  "$here/../unix/download.sh" "$tool" "$tools"
 done
 chmod +x "$tools"/*.AppImage
 # The tools are AppImages too: this runs them without FUSE, which a build

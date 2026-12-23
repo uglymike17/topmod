@@ -1,5 +1,5 @@
-TopMod's packages for Windows and Linux (the AppImage) come with the
-Qt 6 libraries (https://www.qt.io).
+TopMod's packages for Windows, Linux (the AppImage) and macOS come with
+the Qt 6 libraries (https://www.qt.io).
 
 Qt is used under the GNU Lesser General Public License version 3:
 LGPL-3.0-only.txt, which adds permissions to the GNU General Public

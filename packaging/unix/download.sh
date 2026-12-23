@@ -13,14 +13,23 @@ if [ -z "$line" ]; then
 fi
 sum=$(echo "$line" | awk '{ print $1 }')
 url=$(echo "$line" | awk '{ print $3 }')
+# Not with sha256sum, which on macOS is another program than on Linux
+check() {
+  if command -v shasum > /dev/null; then
+    actual=$(shasum -a 256 "$1")
+  else
+    actual=$(sha256sum "$1")
+  fi
+  [ "${actual%% *}" = "$sum" ]
+}
 mkdir -p "$folder"
 file="$folder/$name"
-if [ -f "$file" ] && echo "$sum  $file" | sha256sum -c --status; then
+if [ -f "$file" ] && check "$file"; then
   exit 0
 fi
 rm -f "$file" "$file.part"
 curl -fsSL --retry 3 -o "$file.part" "$url"
-if ! echo "$sum  $file.part" | sha256sum -c --status; then
+if ! check "$file.part"; then
   echo "$name from $url does not have the SHA256 in $list" >&2
   rm -f "$file.part"
   exit 1
