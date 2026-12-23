@@ -342,6 +342,49 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // Collapse Selected Edges with every edge of a model selected, with the
+  // cleanup on and off; then draw, save and undo. Deleting the last
+  // self-loop, whose two sides were faces of one corner each, left a face
+  // without corners, and drawing it crashed.
+  void collapsesEveryEdge_data() {
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<bool>("cleanup");
+    for ( const char *model : { "cube.obj", "icosahedron.obj", "soccerball.obj" } ) {
+      QTest::newRow(qPrintable(QString(model) + ", cleanup")) << QString(model) << true;
+      QTest::newRow(qPrintable(QString(model) + ", no cleanup")) << QString(model) << false;
+    }
+  }
+
+  void collapsesEveryEdge() {
+    QFETCH(QString, model);
+    QFETCH(bool, cleanup);
+    const bool setting = MainWindow::delete_edge_cleanup;
+    auto restore = qScopeGuard([&] {
+      MainWindow::delete_edge_cleanup = setting;
+      window->setMode(MainWindow::NormalMode);
+    });
+    MainWindow::delete_edge_cleanup = cleanup;
+    QVERIFY(window->openFile(QString(TOPMOD_MODELS) + "/" + model));
+    const Counts original = counts();
+    QVERIFY(original.faces > 0);
+    window->setMode(MainWindow::SelectEdge);
+    DLFLObject& mesh = window->mesh();
+    for ( auto e = mesh.beginEdge(); e != mesh.endEdge(); ++e ) view->setSelectedEdge(*e);
+    QAction *collapse = action("Collapse Selected Edges");
+    QVERIFY(collapse);
+    collapse->trigger();
+
+    QCOMPARE(int(mesh.num_edges()), 0);
+    for ( auto f = mesh.beginFace(); f != mesh.endFace(); ++f )
+      QVERIFY2((*f)->size() > 0, "a face without corners");
+    QVERIFY(drawsEachWay());
+    QVERIFY(window->saveFile(dir.filePath("collapsed.obj")));
+    window->undo();
+    QCOMPARE(counts().faces, original.faces);
+    QCOMPARE(counts().vertices, original.vertices);
+    QVERIFY(drawsEachWay());
+  }
+
   // Shift and a click add to the selection. The view took every click with
   // Shift for the camera, which moves with the middle button only.
   void shiftClickAddsToTheSelection() {

@@ -343,6 +343,14 @@ namespace DLFL {
       fvpV1->deleteSelfFromVertex();
       fvpV2->deleteSelfFromVertex();
 
+      // The last self-loop: both faces had this one corner, and f1 has none
+      // left. A point-sphere stays, with one corner and no edge.
+      if (f1->size() == 0) {
+				DLFLFaceVertexPtr point = f1->addVertex(fvpV1);
+				point->addSelfToVertex();
+				point->setEdgePtr(NULL);
+      }
+
       //Free memory for fvpV1 and fvpV2
       delete fvpV1;
       delete fvpV2;
