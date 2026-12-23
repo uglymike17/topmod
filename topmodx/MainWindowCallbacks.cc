@@ -1731,10 +1731,8 @@ void MainWindow::deleteSelected(){
 	DLFLVertexPtrArray svptrarr;
 	DLFLFaceVertexPtrArray sfvptrarr;
 	
-	vector<DLFLFaceVertexPtr>::iterator fvt;
 	vector<DLFLVertexPtr>::iterator vit;
 	vector<DLFLEdgePtr>::iterator eit;
-	vector<DLFLFacePtr>::iterator fit;
 	
 	// undoPush();
 	// setModified(true);
@@ -1850,7 +1848,6 @@ void MainWindow::selectEdgesFromFaces(){
 	DLFLEdgePtrArray septrarr;
 	DLFLFacePtrArray sfptrarr;
 	vector<DLFLFacePtr>::iterator fit;
-	vector<DLFLEdgePtr>::iterator eit;
 	//loop through selected faces, get corresponding edges, select them
 	sfptrarr = active->getSelectedFaces();
 	if ( sfptrarr.size() > 0 && sfptrarr[0] ) {
@@ -2011,7 +2008,6 @@ void MainWindow::growSelection(){
 	vector<DLFLVertexPtr>::iterator vit;
 	vector<DLFLEdgePtr>::iterator eit;
 	vector<DLFLFacePtr>::iterator fit;
-	vector<DLFLFaceVertexPtr>::iterator fvit;
 	
 	DLFLVertexPtr vptr1,vptr2;
 	DLFLFacePtr fptr1,fptr2;
@@ -2111,7 +2107,6 @@ void MainWindow::shrinkSelection(){
 	vector<DLFLVertexPtr>::iterator vit;
 	vector<DLFLEdgePtr>::iterator eit;
 	vector<DLFLFacePtr>::iterator fit;
-	vector<DLFLFaceVertexPtr>::iterator fvit;
 	int i = 0;
 	
 	DLFLVertexPtr vptr1,vptr2;

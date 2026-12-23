@@ -204,3 +204,27 @@ jobs:
           xvfb-run -a -s "-screen 0 1920x1400x24"
           pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
+
+  # Apple Silicon only, with Qt 6.12.1 from Qt. TopMod draws with the
+  # fixed functions of OpenGL 2.1, which macOS still has, as the legacy
+  # profile of its OpenGL (on Apple Silicon, on top of Metal). The runner
+  # is a virtual machine; the tests that draw and pick run in its window
+  # session.
+  macos:
+    name: macOS (Apple Silicon, Clang)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.12.1
+          cache: true
+          # As in the Windows jobs
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      # Compiler warnings fail the build here only, not on your own machine.
+      - run: cmake --preset macos -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DPython3_ROOT_DIR="$pythonLocation"
+      - run: cmake --build --preset macos --parallel
+      - run: ctest --preset macos --parallel 4

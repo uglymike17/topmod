@@ -15,26 +15,40 @@
       "displayName": "Linux, optimized",
       "binaryDir": "${sourceDir}/build/linux",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
-      "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
     },
     {
       "name": "linux-check",
       "displayName": "Linux, debug with memory checking",
       "binaryDir": "${sourceDir}/build/linux-check",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "TOPMOD_SANITIZE": "ON" },
-      "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" }
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS, Apple Silicon, optimized",
+      "description": "For macOS 14.4 or newer, the oldest that Qt 6.12 supports",
+      "binaryDir": "${sourceDir}/build/macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "14.4"
+      },
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" }
     }
   ],
   "buildPresets": [
     { "name": "msvc-debug", "configurePreset": "msvc", "configuration": "Debug" },
     { "name": "msvc-release", "configurePreset": "msvc", "configuration": "Release" },
     { "name": "linux", "configurePreset": "linux" },
-    { "name": "linux-check", "configurePreset": "linux-check" }
+    { "name": "linux-check", "configurePreset": "linux-check" },
+    { "name": "macos", "configurePreset": "macos" }
   ],
   "testPresets": [
     { "name": "msvc-debug", "configurePreset": "msvc", "configuration": "Debug", "output": { "outputOnFailure": true } },
     { "name": "msvc-release", "configurePreset": "msvc", "configuration": "Release", "output": { "outputOnFailure": true } },
     { "name": "linux", "configurePreset": "linux", "output": { "outputOnFailure": true } },
-    { "name": "linux-check", "configurePreset": "linux-check", "output": { "outputOnFailure": true } }
+    { "name": "linux-check", "configurePreset": "linux-check", "output": { "outputOnFailure": true } },
+    { "name": "macos", "configurePreset": "macos", "output": { "outputOnFailure": true } }
   ]
 }

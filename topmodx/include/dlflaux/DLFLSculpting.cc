@@ -615,9 +615,7 @@ namespace DLFL {
 
 				// bool global = false;
 
-				vector<DLFLVertexPtr>::iterator vit;
-				vector<DLFLEdgePtr>::iterator eit,eit2;
-				vector<DLFLFacePtr>::iterator fit,fit2;
+				vector<DLFLFacePtr>::iterator fit;
 				DLFLFacePtrArray sfptrarr = obj->sel_fptr_array;
 
 				DLFLEdgePtrArray edges;
@@ -715,7 +713,6 @@ namespace DLFL {
 	void cutSelectedEdges( DLFLObjectPtr obj, float offsetE,float offsetV, bool global,bool selected) {
 
 		// bool global = false;
-		vector<DLFLVertexPtr>::iterator vit;
 		vector<DLFLEdgePtr>::iterator eit,eit2;
 		DLFLEdgePtrArray septrarr = obj->sel_eptr_array;
 

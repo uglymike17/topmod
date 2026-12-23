@@ -73,4 +73,11 @@ if(TOPMOD_GUI)
       endforeach()
     endif()
   endif()
+
+  # On GitHub's macOS runners each row takes about a second, 10 to 20 times
+  # as long as elsewhere: gui.tools took 541 seconds of its 600.
+  if(APPLE)
+    set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 900)
+    set_tests_properties(gui.tools PROPERTIES TIMEOUT 1800)
+  endif()
 endif()

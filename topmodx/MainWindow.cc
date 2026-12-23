@@ -2068,7 +2068,7 @@ void MainWindow::doDrag(int x, int y) { // brianb
 	DLFLVertexPtrArray svptrarr;
 	DLFLVertexPtrArray::iterator vit;
 	DLFLFacePtrArray sfptrarr;
-	DLFLFacePtrArray::iterator fit,first, last;
+	DLFLFacePtrArray::iterator fit;
 	
 	int drag_endx = x;
 	int drag_endy = y;
@@ -2228,11 +2228,8 @@ void MainWindow::doSelection(int x, int y) {
 	DLFLLocatorPtr slptr = NULL; // brianb
 
 	DLFLEdgePtrArray septrarr;
-	DLFLEdgePtrArray::iterator eit;
 	DLFLEdgePtrArray svptrarr;
-	DLFLEdgePtrArray::iterator vit;
 	DLFLFacePtrArray sfptrarr;
-	DLFLFacePtrArray::iterator first, last;
 
 	switch ( mode ) {
 

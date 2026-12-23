@@ -23,6 +23,10 @@ endif()
 if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)
 endif()
+# Apple keeps OpenGL, which TopMod draws with, but calls it deprecated
+if(APPLE)
+  add_compile_definitions(GL_SILENCE_DEPRECATION)
+endif()
 
 if(TOPMOD_SANITIZE)
   if(MSVC)
