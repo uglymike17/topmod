@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TopMod
+Comment=Topological mesh modeler
+Exec=TopMod %f
+Icon=topmod
+Terminal=false
+Categories=Graphics;3DGraphics;
+MimeType=model/obj;

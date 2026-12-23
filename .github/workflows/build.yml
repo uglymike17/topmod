@@ -133,3 +133,44 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_PYTHON=${{ matrix.python }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
+
+  # The AppImage, on the oldest Ubuntu that GitHub has and Qt 6.12 supports:
+  # it runs on Linux as new as this one or newer (glibc 2.35). Qt 6.12.1
+  # from Qt, and Python built from python.org's source, which the AppImage
+  # takes along.
+  appimage:
+    name: Linux AppImage (x86-64)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.12.1
+          cache: true
+          # As in the Windows jobs
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+      # OpenGL and Qt's plugin for X11, which linuxdeploy copies from here;
+      # and the libraries of Python's modules
+      - run: >
+          sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev libegl1
+          libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1
+          libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libxcb-xfixes0
+          zlib1g-dev libbz2-dev liblzma-dev libffi-dev libsqlite3-dev libzstd-dev uuid-dev
+      - id: python-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/python
+          key: python-${{ env.PYTHON_VERSION }}-ubuntu-22.04-${{ hashFiles('packaging/linux/build-python.sh', 'packaging/linux/downloads.sha256') }}
+      - if: steps.python-cache.outputs.cache-hit != 'true'
+        run: packaging/linux/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
+      - run: >
+          cmake --preset linux -DBUILD_TESTING=OFF -DTOPMOD_BUNDLE_PYTHON=ON
+          -DPython3_ROOT_DIR="$RUNNER_TEMP/python"
+      - run: cmake --build --preset linux --parallel
+      - run: cmake --build --preset linux --target packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-appimage
+          path: build/linux/packages/*.AppImage
+          if-no-files-found: error
+          compression-level: 0

@@ -1536,16 +1536,17 @@ namespace PyDLFL {
 			// anywhere else, not in the registry either.
 			PyConfig_InitIsolatedConfig(&config);
 #ifdef _WIN32
-			const std::wstring folder = home + L"\\";
+			const std::wstring paths[] = { home + L"\\" + bundledLibrary(), home };
 #else
-			const std::wstring folder = home + L"/";
+			const std::wstring lib = home + L"/lib/";
+			const std::wstring paths[] = { lib + bundledLibrary(),
+				lib + L"python" + std::to_wstring(PY_MAJOR_VERSION) + L"." + std::to_wstring(PY_MINOR_VERSION) + L"/lib-dynload" };
 #endif
 			status = PyConfig_SetString(&config, &config.home, home.c_str());
 			config.module_search_paths_set = 1;
-			if( !PyStatus_Exception(status) )
-				status = PyWideStringList_Append(&config.module_search_paths, (folder + bundledLibrary()).c_str());
-			if( !PyStatus_Exception(status) )
-				status = PyWideStringList_Append(&config.module_search_paths, home.c_str());
+			for( const std::wstring &path : paths )
+				if( !PyStatus_Exception(status) )
+					status = PyWideStringList_Append(&config.module_search_paths, path.c_str());
 		}
 		if( !PyStatus_Exception(status) )
 			status = Py_InitializeFromConfig(&config);

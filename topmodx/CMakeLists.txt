@@ -93,8 +93,9 @@ if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
     VERBATIM)
 endif()
 
-# Installing, for now only on Windows: everything in one folder, TopMod.exe at
-# its top. "cmake --install build/msvc --config Release --prefix <folder>"
+# Installing. On Windows everything goes in one folder, TopMod.exe at its top:
+# "cmake --install build/msvc --config Release --prefix <folder>". On Linux
+# into a prefix, as /usr: "cmake --install build/linux --prefix <prefix>".
 if(WIN32)
   install(TARGETS TopMod RUNTIME DESTINATION .)
 
@@ -174,4 +175,47 @@ if(WIN32)
     USES_TERMINAL
     VERBATIM)
   add_dependencies(packages TopMod)
+elseif(UNIX AND NOT APPLE)
+  include(GNUInstallDirs)
+  install(TARGETS TopMod RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(DIRECTORY objs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod/objs FILES_MATCHING PATTERN "*.obj")
+  install(DIRECTORY scripts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod/scripts FILES_MATCHING PATTERN "*.py")
+  install(FILES include/pydlfl/CommandReference.html ${PROJECT_SOURCE_DIR}/COPYING DESTINATION ${CMAKE_INSTALL_DOCDIR})
+  install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/Qt)
+  install(FILES ${PROJECT_SOURCE_DIR}/packaging/linux/topmod.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+  install(FILES images/topmod.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+
+  # For the AppImage: the Python that TopMod was built with goes into the
+  # prefix too, and TopMod then runs it and no other (see PyDLFL::start).
+  # Its interpreter does the copying: <its prefix>/bin/python3.X.
+  option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into its prefix (for the AppImage)" OFF)
+  set(python_library_dir "")
+  if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
+    list(GET Python3_LIBRARIES 0 python_library)
+    get_filename_component(python_library_dir "${python_library}" DIRECTORY)
+    get_filename_component(python_program "${python_library_dir}/../bin/python${Python3_VERSION_MAJOR}.${Python3_VERSION_MINOR}" ABSOLUTE)
+    if(NOT EXISTS "${python_program}")
+      message(FATAL_ERROR "TOPMOD_BUNDLE_PYTHON: ${python_program}, the interpreter of the Python in ${python_library_dir}, is not there")
+    endif()
+    install(CODE "
+      execute_process(
+        COMMAND \"${python_program}\" -I \"${PROJECT_SOURCE_DIR}/packaging/linux/bundle-python.py\"
+          \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\"
+          \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_DOCDIR}/licenses/Python\"
+        COMMAND_ERROR_IS_FATAL ANY)
+      ")
+  endif()
+
+  # The AppImage, from a Release build with TOPMOD_BUNDLE_PYTHON:
+  # cmake --build build/linux --target packages
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND TARGET Qt6::qmake)
+    add_custom_target(packages
+      COMMAND ${PROJECT_SOURCE_DIR}/packaging/linux/make-appimage.sh
+        ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod-${PROJECT_VERSION}-alpha-x86_64
+        $<TARGET_FILE:Qt6::qmake> "${python_library_dir}"
+      COMMENT "Making the AppImage"
+      USES_TERMINAL
+      VERBATIM)
+    add_dependencies(packages TopMod)
+  endif()
 endif()

@@ -18,14 +18,18 @@ namespace PyDLFL {
   // false and puts the reason in *error.
   //
   // With a home folder, Python runs only from there: its library is the
-  // archive bundledLibrary() names and the extension modules in that folder.
-  // It then reads no environment variables (PYTHONHOME, PYTHONPATH and the
-  // others), no registry and no user site-packages. Without one, Python finds
-  // itself as it is installed.
+  // archive bundledLibrary() names, and its extension modules are those in
+  // that folder. On Windows the archive is in the home folder itself, as in
+  // python.org's embeddable package; elsewhere the home folder is a prefix,
+  // as /usr is: <home>/lib/python3XY.zip, and the extension modules in
+  // <home>/lib/python3.Y/lib-dynload. Python then reads no environment
+  // variables (PYTHONHOME, PYTHONPATH and the others), no registry and no
+  // user site-packages. Without one, Python finds itself as it is installed.
   bool start(std::string *error = nullptr, const std::wstring &home = std::wstring());
 
   // The library archive of a Python that comes with the program, as in
   // python.org's embeddable package: python312.zip for Python 3.12
+  // (see start())
   std::wstring bundledLibrary();
 
   // In the window, load() asks the window for the file, and the module never

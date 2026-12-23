@@ -331,12 +331,20 @@ void DLFLScriptEditor::echoCommand( QString cmd ) {
 }
 
 void DLFLScriptEditor::PyInit( ) {
-  // The Windows package has a Python of its own next to TopMod.exe: then
-  // only that one, whatever else is installed
+  // The packages have a Python of its own: on Windows next to TopMod.exe,
+  // in the AppImage in usr/lib, next to usr/bin/TopMod. Then only that one,
+  // whatever else is installed.
   std::wstring home;
+  const QString library = QString::fromStdWString( PyDLFL::bundledLibrary( ) );
   const QString dir = QCoreApplication::applicationDirPath( );
-  if( QFile::exists( dir + "/" + QString::fromStdWString( PyDLFL::bundledLibrary( ) ) ) )
+#ifdef _WIN32
+  if( QFile::exists( dir + "/" + library ) )
     home = QDir::toNativeSeparators( dir ).toStdWString( );
+#else
+  const QString prefix = QDir::cleanPath( dir + "/.." );
+  if( QFile::exists( prefix + "/lib/" + library ) )
+    home = prefix.toStdWString( );
+#endif
   std::string error;
   if( !PyDLFL::start( &error, home ) ) {
     mHistoryBox->append( "# Python could not start: " + QString::fromStdString( error ) );
