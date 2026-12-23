@@ -360,6 +360,30 @@ void addTests(Tests& tests) {
     }
   };
 
+  // Two holes next to each other merge into one: the wall between their two
+  // tunnels is thin, and the cleanup takes it away. That leaves as many
+  // vertices, edges and faces as one hole, through both faces.
+  TEST(crust_holes_next_to_each_other) {
+    Mesh m = load("cube.obj");
+    createCrust(m.get(), 0.1);
+    DLFLFacePtr first = firstFace(*m), next = NULL;
+    DLFLEdgePtrArray edges;
+    first->getEdges(edges);
+    DLFLFacePtr a, b;
+    edges.front()->getFacePointers(a, b);
+    next = a == first ? b : a;
+    const Vector3d places[] = { first->geomCentroid(), next->geomCentroid() };
+    cmMakeHole(m.get(), first);
+    checkCounts(*m, 16, 28, 14, "first hole");
+    cmMakeHole(m.get(), next);
+    checkCounts(*m, 16, 28, 14, "second hole, next to the first");
+    checkMesh(*m, "second hole, next to the first");
+    check(euler(countsOf(*m)) == 2, "two holes next to each other are one hole: " + text(countsOf(*m)));
+    for (auto it = m->beginFace(); it != m->endFace(); ++it)
+      for (const Vector3d& p : places)
+        check(norm((*it)->geomCentroid() - p) > 1e-6, "a face is left where a hole should be");
+  };
+
   // An undo step keeps the crust by the places of its faces in the list, as the
   // mesh read back has new IDs. That needs the faces to come back in the same
   // order.
@@ -383,8 +407,8 @@ void addTests(Tests& tests) {
     cmMakeHole(m.get(), firstFace(*m));
     checkCounts(*m, 16, 28, 14, "hole after the undo");
     checkMesh(*m, "hole after the undo");
-    // The opposite face: a ring. (Next to the first hole, the cleanup takes
-    // the second one away again.)
+    // The opposite face: a ring. (Next to the first hole, the two would merge
+    // into one: see crust_holes_next_to_each_other.)
     cmMakeHole(m.get(), *std::next(m->beginFace(), 5));
     checkCounts(*m, 16, 32, 16, "second hole after the undo");
     checkMesh(*m, "second hole after the undo");
