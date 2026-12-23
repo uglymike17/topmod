@@ -21,16 +21,18 @@ https://sites.google.com/site/topmod3d/
 ## Building
 
 TopMod is being modernized on the `1.0.alpha` branch. The program builds with
-CMake and runs on Qt 6. Python scripting is switched off for now. The tag
-`original` marks the code as it was before.
+CMake and runs on Qt 6. Its script editor runs Python 3, with the `dlfl`
+module for modeling. The tag `original` marks the code as it was before.
 
-You need CMake 3.21 or newer, and Qt 6.4 or newer.
+You need CMake 3.21 or newer, Qt 6.4 or newer, and Python 3.10 or newer with
+its headers and library.
 
 ### Windows
 
-Install Visual Studio 2022 or newer, and Qt with the
+Install Visual Studio 2022 or newer, Python 3 from
+[python.org](https://www.python.org/downloads/windows/) (64-bit), and Qt with the
 [Qt online installer](https://www.qt.io/download-qt-installer-oss). Pick the
-"MSVC 2022 64-bit" component. Tell CMake where that is, for example:
+"MSVC 2022 64-bit" component of Qt. Tell CMake where Qt is, for example:
 
     cmake --preset msvc -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
     cmake --build --preset msvc-release
@@ -38,12 +40,16 @@ Install Visual Studio 2022 or newer, and Qt with the
 
 The program is `build\msvc\topmodx\Release\TopMod.exe`.
 
+CMake takes the newest Python it finds. To choose one, add
+`-DPython3_ROOT_DIR=C:/Python312` or wherever it is. Python from python.org has
+no debug library; the Debug build uses the normal one.
+
 ### Linux
 
 On Debian and Ubuntu, install these packages:
 
     sudo apt install build-essential cmake libgl-dev libglu1-mesa-dev \
-      qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+      qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools python3-dev
 
 Then:
 
@@ -55,6 +61,11 @@ The program is `build/linux/topmodx/TopMod`. The tests open its window. Without
 a screen, run them with `xvfb-run -s "-screen 0 1920x1400x24" ctest --preset linux`.
 
 The `linux-check` preset does the same with memory checking switched on.
+
+### Without Python
+
+Add `-DTOPMOD_PYTHON=OFF` to build the program without the script editor. It
+doesn't need Python then.
 
 ### Without the user interface
 
