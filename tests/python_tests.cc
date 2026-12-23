@@ -118,11 +118,12 @@ class PythonTests : public QObject {
 
   // Where the vertices are, in order, rounded so that the same mesh gives the
   // same list
-  QStringList points() {
+  QStringList points(int decimals = 6) {
+    const QString zero = QString::number(0.0, 'f', decimals);
     QStringList list;
     for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) {
       const Vector3d p = (*v)->getCoords();
-      list << QString::asprintf("%.6f %.6f %.6f", p[0], p[1], p[2]).replace("-0.000000", "0.000000");
+      list << QString::asprintf("%.*f %.*f %.*f", decimals, p[0], decimals, p[1], decimals, p[2]).replace("-" + zero, zero);
     }
     list.sort();
     return list;
@@ -232,6 +233,26 @@ private slots:
     run("dual()");
     QCOMPARE(faces(), 8);
     QCOMPARE(vertices(), 6);
+  }
+
+  // dual() takes the accurate method, as the window does by default, and
+  // dual(False) the other one. That one writes the points as text with 6
+  // digits and reads them back, which shows on a dodecahedron.
+  void dualIsAccurateByDefault() {
+    window->loadDodecahedron();
+    DLFL::createDual(&window->mesh(), true);
+    const QStringList accurate = points(9);
+    window->loadDodecahedron();
+    DLFL::createDual(&window->mesh(), false);
+    const QStringList fast = points(9);
+    QVERIFY(accurate != fast);
+    for ( const char *command : { "dual()", "dual(True)", "dual(False)" } ) {
+      window->setModified(false);
+      window->loadDodecahedron();
+      const QString out = run(command);
+      QVERIFY2(!hasError(out), qPrintable(out));
+      QCOMPARE(points(9), QString(command) == "dual(False)" ? fast : accurate);
+    }
   }
 
   void showsWhatAScriptPrints() {

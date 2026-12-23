@@ -1206,7 +1206,8 @@ static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 static
 PyObject *dlfl_dual(PyObject *self, PyObject *args)
 {
-  int accurate = 0;
+  // The accurate method by default, as in the window
+  int accurate = 1;
   if( !PyArg_ParseTuple(args, "|p", &accurate) )
     return NULL;
   DLFL::DLFLObjectPtr obj = model();
