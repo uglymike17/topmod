@@ -17,6 +17,7 @@
 class Window : public MainWindow {
 public:
   DLFLObject& mesh() { return object; }
+  size_t undoSteps() { return undoList.size(); }
 };
 
 class GuiTests : public QObject {
@@ -77,6 +78,13 @@ class GuiTests : public QObject {
       return QPoint(qRound(x), view->height() - qRound(y));
     }
     return middle();
+  }
+
+  // An action of the window, by the text a user sees
+  QAction *action(const QString& text) {
+    for ( QAction *a : window->findChildren<QAction*>(Qt::FindDirectChildrenOnly) )
+      if ( a->text().remove('&') == text ) return a;
+    return nullptr;
   }
 
   // Each way of drawing: the keys 1 to 7
@@ -199,6 +207,38 @@ private slots:
     // Before counting: saving to count says "File saved"
     QVERIFY2(statusBar()->currentMessage().contains("face"), qPrintable(statusBar()->currentMessage()));
     QCOMPARE(counts().faces, 6);
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // With nothing selected, Delete Selected and Collapse Selected Edges do
+  // nothing: no undo step, and the model isn't marked as modified. They read
+  // the first element of the empty list.
+  void nothingSelectedDoesNothing_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<int>("mode");
+    for ( const char *name : { "Delete Selected", "Collapse Selected Edges" } ) {
+      QTest::newRow(qPrintable(QString(name) + ", edge mode")) << QString(name) << int(MainWindow::SelectEdge);
+      QTest::newRow(qPrintable(QString(name) + ", vertex mode")) << QString(name) << int(MainWindow::SelectVertex);
+    }
+  }
+
+  void nothingSelectedDoesNothing() {
+    QFETCH(QString, name);
+    QFETCH(int, mode);
+    QAction *act = action(name);
+    QVERIFY(act);
+    window->setMode(MainWindow::Mode(mode));
+    // Selected once, then no longer: the lists are empty, and keep their memory
+    view->setSelectedVertex(*window->mesh().beginVertex());
+    view->setSelectedEdge(*window->mesh().beginEdge());
+    view->clearSelected();
+    QCOMPARE(window->undoSteps(), size_t(0));
+    QVERIFY(!window->isModified());
+    act->trigger();
+    QCOMPARE(window->undoSteps(), size_t(0));
+    QVERIFY(!window->isModified());
+    QCOMPARE(counts().faces, 6);
+    QCOMPARE(counts().vertices, 8);
     window->setMode(MainWindow::NormalMode);
   }
 

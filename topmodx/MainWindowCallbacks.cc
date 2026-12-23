@@ -1739,7 +1739,7 @@ void MainWindow::deleteSelected(){
 	switch (selectionmask){
 		case MaskEdges:
 			septrarr = active->getSelectedEdges();
-			if ( septrarr[0] ) {
+			if ( !septrarr.empty() ) {
 				undoPush();
 				setModified(true);
 				vector<DLFLEdgePtr>::iterator eit;
@@ -1757,7 +1757,7 @@ void MainWindow::deleteSelected(){
 		break;
 		case MaskVertices:
 			svptrarr = active->getSelectedVertices();
-			if ( svptrarr[0] ) {
+			if ( !svptrarr.empty() ) {
 				undoPush();
 				setModified(true);
 				for(vit = svptrarr.begin(); vit != svptrarr.end(); vit++){
@@ -1818,7 +1818,7 @@ void MainWindow::collapseSelectedEdges(){
 	DLFLEdgePtrArray septrarr;
 	vector<DLFLEdgePtr>::iterator eit;
 	septrarr = active->getSelectedEdges();
-	if ( septrarr[0] ) {
+	if ( !septrarr.empty() ) {
 		undoPush();
 		setModified(true);
 		vector<DLFLEdgePtr>::iterator eit;
@@ -2208,7 +2208,7 @@ void MainWindow::reorderSelectedFaces(){
 	// vector<DLFLFacePtr>::iterator fit;
 	// //loop through selected corners, get corresponding faces, reorder them to start from the selected fvptr's
 	// svptrarr = active->getSelectedVertices();
-	// if ( svptrarr[0] ) {
+	// if ( !svptrarr.empty() ) {
 	// 	for(vit = svptrarr.begin(); vit != svptrarr.end(); vit++){
 	// 		(*vit)->getFaces(sfptrarr);
 	// 		for(fit = sfptrarr.begin(); fit != sfptrarr.end(); fit++){
