@@ -61,6 +61,16 @@ jobs:
             build/msvc/packages/*.zip
           if-no-files-found: error
           compression-level: 0
+      # For the package test only: an older version to update
+      - if: matrix.config == 'release'
+        run: ./tests/package/make-older-installer.ps1 -Build build/msvc
+      - if: matrix.config == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-older-installer
+          path: build/msvc/packages/older/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
 
   # The packages on a Windows without Qt and without a Python set up for it
   # (the runner's own Python stays, and must not be the one TopMod runs)
@@ -76,12 +86,25 @@ jobs:
         with:
           name: windows-packages
           path: packages
-      - run: Get-ChildItem packages | Format-Table Name, Length
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-older-installer
+          path: older
+      - run: Get-ChildItem packages, older | Format-Table Name, Length
       # No graphics card here: TopMod draws with Qt's Mesa while it runs
       - name: Installer, silently installed, run, uninstalled
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*-setup.exe).FullName
+      - name: Installer with /ASSOCIATE, when another program has .obj files
+        run: >
+          ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
+          -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate
+      - name: Installer over an older version, in a folder of the user's
+        run: >
+          ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
+          -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate
+          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod custom"
       - name: Zip, unpacked and run
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION

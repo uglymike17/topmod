@@ -40,6 +40,20 @@ try:
 except ImportError:
     result["ssl"] = False
 
+# From the folder of this script, which Python looks in while it runs
+try:
+    import checkhelper
+    result["helper"] = checkhelper.WHICH
+except ImportError as e:
+    result["helper"] = str(e)
+# The test runs TopMod in a folder that has cwdonly.py: Python must not
+# look there
+try:
+    import cwdonly
+    result["cwdonly"] = cwdonly.__file__
+except ImportError:
+    result["cwdonly"] = None
+
 out = os.environ["TOPMOD_CHECK_RESULT"]
 with open(out + ".part", "w") as f:
     json.dump(result, f, indent=1)
