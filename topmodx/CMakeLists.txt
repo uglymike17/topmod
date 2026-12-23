@@ -239,6 +239,7 @@ elseif(APPLE)
 
   # Qt's frameworks and plugins, which macdeployqt finds in the app, and
   # the other libraries it needs that macOS doesn't have, as Python's.
+  # They are signed when the .dmg is made (packaging/macos/make-dmg.sh).
   if(TARGET Qt6::macdeployqt)
     install(CODE "
       execute_process(
@@ -273,6 +274,17 @@ elseif(APPLE)
   install(FILES ${PROJECT_SOURCE_DIR}/COPYING DESTINATION ${resources})
   install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION ${resources}/licenses/Qt)
   topmod_install_qt_notices("${app}/Contents" Resources/licenses/Qt)
+
+  # The .dmg, from a Release build with TOPMOD_BUNDLE_PYTHON, signed ad hoc:
+  # cmake --build build/macos --target packages
+  add_custom_target(packages
+    COMMAND ${PROJECT_SOURCE_DIR}/packaging/macos/make-dmg.sh
+      ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod-${PROJECT_VERSION}-alpha-macos-arm64
+      "TopMod ${PROJECT_VERSION}-alpha"
+    COMMENT "Making the .dmg"
+    USES_TERMINAL
+    VERBATIM)
+  add_dependencies(packages TopMod)
 elseif(UNIX AND NOT APPLE)
   include(GNUInstallDirs)
   install(TARGETS TopMod RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

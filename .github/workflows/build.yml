@@ -209,8 +209,8 @@ jobs:
   # TopMod draws with the fixed functions of OpenGL 2.1, which macOS still
   # has, as the legacy profile of its OpenGL (on Apple Silicon, on top of
   # Metal). The runner is a virtual machine; the tests that draw and pick
-  # run in its window session. Then TopMod.app, with Qt and a Python built
-  # from python.org's source.
+  # run in its window session. Then the .dmg, with Qt and a Python built
+  # from python.org's source, signed ad hoc.
   macos:
     name: macOS (Apple Silicon, Clang)
     runs-on: macos-15
@@ -235,5 +235,10 @@ jobs:
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
-      - run: cmake --install build/macos --prefix "$RUNNER_TEMP/app"
-
+      - run: cmake --build --preset macos --target packages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-dmg
+          path: build/macos/packages/*.dmg
+          if-no-files-found: error
+          compression-level: 0
