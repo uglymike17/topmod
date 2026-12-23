@@ -23,6 +23,10 @@ jobs:
         with:
           version: 6.12.1
           cache: true
+          # aqtinstall 3.3.0, the last release, doesn't know how the Qt
+          # server lays out 6.12 ("Failed to locate XML data"); this commit
+          # of it does. Back to a release once there is one that does.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
       # For the script editor: a Python from python.org, which has no debug
       # library. The Debug build must do without it.
       - uses: actions/setup-python@v5
