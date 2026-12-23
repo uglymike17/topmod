@@ -8,6 +8,18 @@
 ; Silent: TopMod-<version>-setup.exe /S [/ASSOCIATE] [/D=<folder>]
 ; /ASSOCIATE also opens .obj files with TopMod; that is off by default.
 ; Uninstalling silently: "<folder>\Uninstall.exe" /S
+;
+; A version installed already is removed first, with its own uninstaller.
+; The new one goes into its folder, unless /D= or the user chose another,
+; and opens .obj files if it did.
+;
+; Neither changes anything while TopMod runs from its folder: the user is
+; asked to close it; silently they end with exit code 3 (ERROR_RUNNING).
+; The uninstaller gives its exit code only when it runs with _?=<folder>:
+; else it starts a copy of itself from the temporary folder and ends at
+; once, with 0. Other exit codes: 1 cancelled, 2 the Visual C++ runtime
+; could not be installed, 4 (ERROR_OLD_VERSION) the version installed could
+; not be removed.
 
 Unicode true
 SetCompressor /SOLID lzma
@@ -20,6 +32,8 @@ SetCompressor /SOLID lzma
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod"
 !define SETTINGS_KEY "Software\TopMod"
 !define PROGID "TopMod.obj"
+!define ERROR_RUNNING 3
+!define ERROR_OLD_VERSION 4
 
 Name "TopMod ${VERSION}"
 OutFile "${OUTFILE}"
@@ -47,9 +61,82 @@ ShowUninstDetails show
 
 !insertmacro MUI_LANGUAGE "English"
 
+; The version installed, which the installer removes first: its folder (or
+; ""), its version, and whether it opened .obj files and what did before
+Var OldDir
+Var OldVersion
+Var OldAssociated
+Var OldPrevious
+
+; Whether TopMod.exe in the folder on top of the stack is running: Windows
+; doesn't let a running program be opened for writing. If it is, asks the
+; user to close it. Leaves "" on the stack, or "running" when it still runs;
+; silently there is no one to ask.
+!macro CloseTopModFunction un
+Function ${un}CloseTopMod
+  Exch $0
+  Push $1
+  StrCpy $1 ""
+  StrCmp $0 "" done
+retry:
+  StrCpy $1 ""
+  IfFileExists "$0\TopMod.exe" 0 done
+  ClearErrors
+  FileOpen $1 "$0\TopMod.exe" a
+  IfErrors running
+  FileClose $1
+  StrCpy $1 ""
+  Goto done
+running:
+  StrCpy $1 "running"
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "TopMod is running ($0\TopMod.exe). Close it, then click Retry." /SD IDCANCEL IDRETRY retry
+done:
+  StrCpy $0 $1
+  Pop $1
+  Exch $0
+FunctionEnd
+!macroend
+!insertmacro CloseTopModFunction ""
+!insertmacro CloseTopModFunction "un."
+
+; Stops, before anything changes, while TopMod runs from the folder
+!macro StopIfRunning un folder
+  Push "${folder}"
+  Call ${un}CloseTopMod
+  Exch $0
+  ${If} $0 != ""
+    Pop $0
+    SetErrorLevel ${ERROR_RUNNING}
+    Abort
+  ${EndIf}
+  Pop $0
+!macroend
+
 Section "TopMod" SecProgram
   SectionIn RO
   SetShellVarContext all
+
+  ; Again: it may have been started since .onInit
+  !insertmacro StopIfRunning "" $OldDir
+  !insertmacro StopIfRunning "" $INSTDIR
+
+  ; The version installed goes first, with its own uninstaller, also when
+  ; this one goes into another folder: then no file stays that only that
+  ; version had. With _?= the uninstaller runs where it is, so ExecWait
+  ; waits for it; it can't delete itself then.
+  ${If} $OldDir != ""
+    DetailPrint "Removing TopMod $OldVersion from $OldDir"
+    ClearErrors
+    ExecWait '"$OldDir\Uninstall.exe" /S _?=$OldDir' $0
+    ${If} ${Errors}
+    ${OrIf} $0 <> 0
+      MessageBox MB_OK|MB_ICONSTOP "TopMod $OldVersion could not be removed from $OldDir (error $0)." /SD IDOK
+      SetErrorLevel ${ERROR_OLD_VERSION}
+      Abort
+    ${EndIf}
+    Delete "$OldDir\Uninstall.exe"
+    RMDir "$OldDir"
+  ${EndIf}
 
   !include "${FILES}"
   SetOutPath "$INSTDIR"
@@ -90,8 +177,13 @@ Section /o "Open .obj files with TopMod" SecAssociate
   WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" '"$INSTDIR\TopMod.exe",0'
   WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\TopMod.exe" "%1"'
   WriteRegStr HKLM "Software\Classes\.obj\OpenWithProgids" "${PROGID}" ""
-  ; Remember the program that opened .obj files before, for the uninstaller
-  ReadRegStr $0 HKLM "Software\Classes\.obj" ""
+  ; Remember the program that opened .obj files before, for the uninstaller.
+  ; Over a version that opened them, the program it remembered.
+  ${If} $OldAssociated = 1
+    StrCpy $0 $OldPrevious
+  ${Else}
+    ReadRegStr $0 HKLM "Software\Classes\.obj" ""
+  ${EndIf}
   ${If} $0 != "${PROGID}"
     WriteRegStr HKLM "${SETTINGS_KEY}" "PreviousObjHandler" "$0"
   ${EndIf}
@@ -117,20 +209,42 @@ Function .onInit
       StrCpy $INSTDIR $0
     ${EndIf}
   ${EndIf}
+
+  ; The version installed, if its uninstaller is there
+  ReadRegStr $OldDir HKLM "${UNINSTALL_KEY}" "InstallLocation"
+  ReadRegStr $OldVersion HKLM "${UNINSTALL_KEY}" "DisplayVersion"
+  ${If} $OldDir != ""
+  ${AndIfNot} ${FileExists} "$OldDir\Uninstall.exe"
+    StrCpy $OldDir ""
+  ${EndIf}
+  ; An update keeps the choice of opening .obj files with TopMod
+  StrCpy $OldAssociated 0
+  ${If} $OldDir != ""
+    ReadRegDWORD $OldAssociated HKLM "${SETTINGS_KEY}" "AssociatedObj"
+    ReadRegStr $OldPrevious HKLM "${SETTINGS_KEY}" "PreviousObjHandler"
+  ${EndIf}
+  ${If} $OldAssociated = 1
+    SectionSetFlags ${SecAssociate} ${SF_SELECTED}
+  ${EndIf}
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/ASSOCIATE" $1
   ${IfNot} ${Errors}
     SectionSetFlags ${SecAssociate} ${SF_SELECTED}
   ${EndIf}
+
+  !insertmacro StopIfRunning "" $OldDir
+  !insertmacro StopIfRunning "" $INSTDIR
 FunctionEnd
 
 Function un.onInit
   SetRegView 64
+  !insertmacro StopIfRunning "un." $INSTDIR
 FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext all
+  !insertmacro StopIfRunning "un." $INSTDIR
 
   !include "${UNFILES}"
   Delete "$INSTDIR\Uninstall.exe"

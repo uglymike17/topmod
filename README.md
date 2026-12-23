@@ -87,5 +87,11 @@ installer also installs the Visual C++ runtime; the zip has it next to
 TopMod.exe. `tests/package/test-package.ps1` tries a package out, as
 GitHub Actions does.
 
+The installer removes a version that is installed already with its own
+uninstaller, and then installs into its folder. While TopMod is running from
+there, neither the installer nor the uninstaller changes anything: silently
+they end with exit code 3. The other exit codes are at the top of
+`packaging/windows/topmod.nsi`.
+
 `cmake --install build/msvc --config Release --prefix <folder>` puts the
 program in a folder, as the zip has it.
