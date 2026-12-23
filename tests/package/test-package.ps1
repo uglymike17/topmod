@@ -1,7 +1,7 @@
 # Tests a Windows package as a user gets it, on a computer without Qt or a
 # Python of its own:
 #   test-package.ps1 -Package TopMod-<version>-win64-setup.exe -PythonVersion 3.14.11
-#     [-Associate] [-Folder <folder>] [-Older TopMod-<older>-win64-setup.exe]
+#     [-Associate] [-Folder <folder>] [-Older TopMod-<older>-win64-setup.exe [-TakenSince]]
 #   test-package.ps1 -Package TopMod-<version>-win64.zip -Folder <where to unzip> -PythonVersion 3.14.11
 #   test-package.ps1 -Package TopMod-<version>-x86_64.AppImage -Folder <where to unpack> -PythonVersion 3.14.11
 # The installer is installed silently, the zip unpacked. The AppImage runs
@@ -20,6 +20,8 @@
 # -Older: an older version is installed first, into -Folder, with a file
 # that only it has. The package, installed without /D=, must go into the
 # same folder, remove that file, and keep the choice of -Associate.
+# -TakenSince, with -Older and -Associate: a third program takes .obj files
+# after the older version was installed; the update must leave them to it.
 #
 # -SoftwareOpenGL: for a computer without a graphics card, such as GitHub's.
 # TopMod calls opengl32.dll itself, so Qt's copy of Mesa is put in as
@@ -31,6 +33,7 @@ param(
   [Parameter(Mandatory = $true)][string]$PythonVersion,
   [switch]$Associate,
   [string]$Older,
+  [switch]$TakenSince,
   [switch]$SoftwareOpenGL,
   [int]$Timeout = 120
 )
@@ -52,10 +55,15 @@ $shortcut = if ($env:ProgramData) { Join-Path $env:ProgramData 'Microsoft\Window
 $objKey = 'HKLM:\Software\Classes\.obj'
 $otherProgram = 'TopModTest.OtherProgram'
 $otherKey = "HKLM:\Software\Classes\$otherProgram"
+$laterProgram = 'TopModTest.LaterProgram'
+$laterKey = "HKLM:\Software\Classes\$laterProgram"
 # Files that only the older version has, one of them in a folder of its own
 $olderFiles = @('scripts\only-in-older.py', 'retired\only-in-older.txt')
 if (($Associate -or $Older) -and -not $isInstaller) { throw '-Associate and -Older are for the installer' }
 if ($Older -and -not $Folder) { throw '-Older needs -Folder' }
+if ($TakenSince -and -not ($Older -and $Associate)) { throw '-TakenSince needs -Older and -Associate' }
+# Who has .obj files at the end
+$objOwner = if ($TakenSince) { $laterProgram } else { $otherProgram }
 
 function Get-Default([string]$key) {
   if (Test-Path $key) { return (Get-Item $key).GetValue('') }
@@ -96,6 +104,13 @@ try {
       $olderVersion = (Get-ItemProperty $uninstallKey).DisplayVersion
       Check ($olderVersion -ne $version) "the older version is listed as installed ($olderVersion)"
       foreach ($file in $olderFiles) { Check (Test-Path (Join-Path $Folder $file)) "the older version has $file" }
+      if ($TakenSince) {
+        Check ((Get-Default $objKey) -eq 'TopMod.obj') "the older version opens .obj files ($(Get-Default $objKey))"
+        New-Item -Force "$laterKey\shell\open\command" | Out-Null
+        Set-ItemProperty "$laterKey\shell\open\command" '(default)' 'notepad.exe "%1"'
+        Set-ItemProperty $objKey '(default)' $laterProgram
+        Write-Host "$laterProgram takes .obj files"
+      }
       # Then the package, without /D= and without /ASSOCIATE: it must find
       # both in what the older version left in the registry
       $options = @()
@@ -119,7 +134,13 @@ try {
       foreach ($file in $olderFiles) { Check (-not (Test-Path (Join-Path $Folder $file))) "$file, which only the older version had, is gone" }
       Check (-not (Test-Path (Join-Path $Folder 'retired'))) 'and so is its folder'
     }
-    if ($Associate) {
+    if ($TakenSince) {
+      Check ((Get-Default $objKey) -eq $laterProgram) ".obj files still open with $laterProgram ($(Get-Default $objKey))"
+      Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod.obj')) 'TopMod.obj is not there'
+      Check ((Get-Setting 'AssociatedObj') -ne 1) "TopMod doesn't count .obj files as its own ($(Get-Setting 'AssociatedObj'))"
+      $openWith = (Get-Item "$objKey\OpenWithProgids" -ErrorAction SilentlyContinue)
+      Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod.obj') '"Open with" does not offer TopMod'
+    } elseif ($Associate) {
       Check ((Get-Default $objKey) -eq 'TopMod.obj') ".obj files open with TopMod ($(Get-Default $objKey))"
       $command = Get-Default 'HKLM:\Software\Classes\TopMod.obj\shell\open\command'
       Check ($command -eq "`"$Folder\TopMod.exe`" `"%1`"") "with the TopMod installed ($command)"
@@ -257,14 +278,14 @@ try {
     Check (-not (Test-Path $shortcut)) 'the Start menu entry is gone'
     Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod.obj')) 'TopMod.obj is gone'
     if ($Associate) {
-      Check ((Get-Default $objKey) -eq $otherProgram) ".obj files open with $otherProgram again ($(Get-Default $objKey))"
+      Check ((Get-Default $objKey) -eq $objOwner) ".obj files open with $objOwner ($(Get-Default $objKey))"
       $openWith = (Get-Item "$objKey\OpenWithProgids" -ErrorAction SilentlyContinue)
       Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod.obj') '"Open with" no longer offers TopMod'
     }
   }
 } finally {
   if ($Associate) {
-    Remove-Item -Recurse -Force $otherKey -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force $otherKey, $laterKey -ErrorAction SilentlyContinue
     if (-not $objExisted) {
       Remove-Item -Recurse -Force $objKey -ErrorAction SilentlyContinue
     } elseif ($null -eq $objBefore) {

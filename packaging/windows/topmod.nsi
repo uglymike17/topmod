@@ -11,7 +11,7 @@
 ;
 ; A version installed already is removed first, with its own uninstaller.
 ; The new one goes into its folder, unless /D= or the user chose another,
-; and opens .obj files if it did.
+; and opens .obj files if it did and they still open with it.
 ;
 ; Neither changes anything while TopMod runs from its folder: the user is
 ; asked to close it; silently they end with exit code 3 (ERROR_RUNNING).
@@ -217,11 +217,18 @@ Function .onInit
   ${AndIfNot} ${FileExists} "$OldDir\Uninstall.exe"
     StrCpy $OldDir ""
   ${EndIf}
-  ; An update keeps the choice of opening .obj files with TopMod
+  ; An update keeps the choice of opening .obj files with TopMod, as long
+  ; as they still open with it: if another program has taken them since,
+  ; they stay with that one
   StrCpy $OldAssociated 0
   ${If} $OldDir != ""
-    ReadRegDWORD $OldAssociated HKLM "${SETTINGS_KEY}" "AssociatedObj"
-    ReadRegStr $OldPrevious HKLM "${SETTINGS_KEY}" "PreviousObjHandler"
+    ReadRegDWORD $0 HKLM "${SETTINGS_KEY}" "AssociatedObj"
+    ReadRegStr $1 HKLM "Software\Classes\.obj" ""
+    ${If} $0 = 1
+    ${AndIf} $1 == "${PROGID}"
+      StrCpy $OldAssociated 1
+      ReadRegStr $OldPrevious HKLM "${SETTINGS_KEY}" "PreviousObjHandler"
+    ${EndIf}
   ${EndIf}
   ${If} $OldAssociated = 1
     SectionSetFlags ${SecAssociate} ${SF_SELECTED}

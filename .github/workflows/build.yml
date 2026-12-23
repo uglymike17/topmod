@@ -105,6 +105,11 @@ jobs:
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate
           -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod custom"
+      - name: Installer over an older version, after another program took .obj files
+        run: >
+          ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
+          -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate -TakenSince
+          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod taken"
       - name: Zip, unpacked and run
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
