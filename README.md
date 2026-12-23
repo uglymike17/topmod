@@ -32,7 +32,7 @@ Install Visual Studio 2022 or newer, and Qt with the
 [Qt online installer](https://www.qt.io/download-qt-installer-oss). Pick the
 "MSVC 2022 64-bit" component. Tell CMake where that is, for example:
 
-    cmake --preset msvc -DCMAKE_PREFIX_PATH=C:/Qt/6.8.3/msvc2022_64
+    cmake --preset msvc -DCMAKE_PREFIX_PATH=C:/Qt/6.12.1/msvc2022_64
     cmake --build --preset msvc-release
     ctest --preset msvc-release
 

@@ -18,9 +18,10 @@ jobs:
         config: [debug, release]
     steps:
       - uses: actions/checkout@v5
+      # A recent Qt here; the Linux jobs take Ubuntu's own, which is older
       - uses: jurplel/install-qt-action@v4
         with:
-          version: 6.8.3
+          version: 6.12.1
           cache: true
       # For the script editor: a Python from python.org, which has no debug
       # library. The Debug build must do without it.
@@ -48,6 +49,8 @@ jobs:
           - { preset: linux, python: "OFF" }
     steps:
       - uses: actions/checkout@v5
+      # Ubuntu's own Qt, older than the one of the Windows jobs: a check that
+      # TopMod still builds and works with it
       - run: >
           sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
           qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
