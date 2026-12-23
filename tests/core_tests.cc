@@ -498,6 +498,29 @@ void addTests(Tests& tests) {
     }
   };
 
+  // A face so small that its edges, shorter than 1e-10, aren't normalized:
+  // then every corner looks as if its angle were 180 degrees. Such a corner
+  // takes the normal of the closest corner that isn't, and there was none.
+  // test01.py made such faces, by scaling 14 extrusions by random numbers.
+  TEST(normals_of_a_tiny_face) {
+    const double s = 1e-11;
+    Vector3dArray square;
+    square.push_back(Vector3d(0, 0, 0)); square.push_back(Vector3d(s, 0, 0));
+    square.push_back(Vector3d(s, s, 0)); square.push_back(Vector3d(0, s, 0));
+    DLFLObject o;
+    o.createFace(square);
+    o.computeNormals();
+    checkMesh(o, "tiny face");
+    for (auto it = o.beginFace(); it != o.endFace(); ++it) {
+      DLFLFaceVertexPtr head = (*it)->front(), c = head;
+      do {
+        const Vector3d n = c->getNormal();
+        check(std::isfinite(n[0]) && std::isfinite(n[1]) && std::isfinite(n[2]), "a corner of the tiny face has no normal");
+        c = c->next();
+      } while ( c != head );
+    }
+  };
+
   // Joining two opposite faces of a cube makes a ring
   TEST(add_handle) {
     Mesh m = load("cube.obj");

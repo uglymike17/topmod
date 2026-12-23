@@ -281,9 +281,11 @@ namespace DLFL {
 
   void DLFLFaceVertex::updateNormal( ) {
     // If this is a winged corner, assign normal of nearest non-winged corner
-    // Otherwise compute for this corner and adjust for concave corners
-    if ( isWingedCorner() ) {
-      DLFLFaceVertexPtr fvp = closestNonWingedCorner();
+    // Otherwise compute for this corner and adjust for concave corners.
+    // In a face too small to have a direction every corner is winged: then
+    // there is no other corner, and this one computes its own.
+    DLFLFaceVertexPtr fvp = isWingedCorner() ? closestNonWingedCorner() : NULL;
+    if ( fvp ) {
       normal = fvp->computeNormal();
     } else {
       // compute the normal using adjacent vertices
