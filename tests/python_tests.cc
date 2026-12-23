@@ -740,6 +740,40 @@ private slots:
     QCOMPARE(run("'__file__' in globals()"), QString("\n'__file__' in globals()\n# False\n"));
   }
 
+  // A file imports modules from its own folder, as with "python file.py",
+  // but only while it runs: afterwards neither the folder nor the module is
+  // found, and a file in another folder finds its own module of that name
+  void aFileImportsFromItsFolder() {
+    auto write = [](const QString& name, const QByteArray& text) {
+      QFile file(name);
+      QVERIFY(file.open(QIODevice::WriteOnly));
+      file.write(text);
+    };
+    QVERIFY(QDir(dir.path()).mkpath("first"));
+    QVERIFY(QDir(dir.path()).mkpath("second"));
+    write(dir.filePath("first/helper.py"), "WHICH = 'first'\n");
+    write(dir.filePath("second/helper.py"), "WHICH = 'second'\n");
+    const QByteArray script = "import sys, os, helper\n"
+      "print('helper:', helper.WHICH, sys.path[0] == os.path.dirname(os.path.abspath(__file__)))\n";
+    write(dir.filePath("first/uses.py"), script);
+    write(dir.filePath("second/uses.py"), script);
+
+    QString before = history->toPlainText();
+    editor->runFile(dir.filePath("first/uses.py"));
+    QString out = history->toPlainText().mid(before.size());
+    QVERIFY2(out.endsWith("\n# helper: first True\n"), qPrintable(out));
+
+    out = run("import sys\nprint('modules:', 'helper' in sys.modules, 'paths:', len([p for p in sys.path if 'first' in str(p)]))");
+    QVERIFY2(out.endsWith("\n# modules: False paths: 0\n"), qPrintable(out));
+    out = run("import helper");
+    QVERIFY2(out.contains("ModuleNotFoundError: No module named 'helper'"), qPrintable(out));
+
+    before = history->toPlainText();
+    editor->runFile(dir.filePath("second/uses.py"));
+    out = history->toPlainText().mid(before.size());
+    QVERIFY2(out.endsWith("\n# helper: second True\n"), qPrintable(out));
+  }
+
   // Save Output saves the history, not the input
   void saveOutputSavesTheHistory() {
     run("print('saved' + ' output')");

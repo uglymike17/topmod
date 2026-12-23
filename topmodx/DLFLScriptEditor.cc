@@ -155,14 +155,40 @@ DLFLScriptEditor::~DLFLScriptEditor( ) {
 // expression shows its value. What the script prints and any error, with
 // its line, come back as text. exit() ends the script but never TopMod, and
 // input() finds no input instead of waiting. A file finds its own name in
-// __file__ while it runs, as with "python file.py".
+// __file__ while it runs, as with "python file.py", and imports modules
+// from its own folder, which comes first in sys.path. Only while it runs:
+// then the folder goes, and so do the modules imported from it, so that
+// nothing finds them afterwards. (A folder that was in sys.path already
+// stays, and so do its modules.)
 static const char *runnerSource =
-"import sys, io, linecache, traceback\n"
+"import sys, os, io, linecache, traceback\n"
+"def same(a, b):\n"
+"    return isinstance(a, str) and os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))\n"
+"def imported_from(folder, before):\n"
+"    inside = os.path.join(os.path.normcase(os.path.abspath(folder)), '')\n"
+"    names = []\n"
+"    for name, module in list(sys.modules.items()):\n"
+"        if name in before:\n"
+"            continue\n"
+"        try:\n"
+"            where = [getattr(module, '__file__', None)] + list(getattr(module, '__path__', None) or [])\n"
+"        except Exception:\n"
+"            continue\n"
+"        if any(isinstance(w, str) and os.path.normcase(os.path.abspath(w)).startswith(inside) for w in where):\n"
+"            names.append(name)\n"
+"    return names\n"
 "def run(source, name, namespace, path):\n"
 "    out = io.StringIO()\n"
+"    folder = None\n"
 "    if path:\n"
 "        before = namespace.get('__file__')\n"
 "        namespace['__file__'] = path\n"
+"        folder = os.path.dirname(os.path.abspath(path))\n"
+"        if any(same(p, folder) for p in sys.path):\n"
+"            folder = None\n"
+"        else:\n"
+"            modules = set(sys.modules)\n"
+"            sys.path.insert(0, folder)\n"
 "    saved = sys.stdin, sys.stdout, sys.stderr\n"
 "    sys.stdin, sys.stdout, sys.stderr = io.StringIO(), out, out\n"
 "    linecache.cache[name] = (len(source), None, source.splitlines(True), name)\n"
@@ -188,6 +214,11 @@ static const char *runnerSource =
 "            namespace.pop('__file__', None)\n"
 "        elif path:\n"
 "            namespace['__file__'] = before\n"
+"        if folder:\n"
+"            sys.path[:] = [p for p in sys.path if p != folder]\n"
+"            for module in imported_from(folder, modules):\n"
+"                sys.modules.pop(module, None)\n"
+"            sys.path_importer_cache.pop(folder, None)\n"
 "    return out.getvalue().encode('utf-8', 'backslashreplace')\n";
 
 // run() above. Python stays until the program ends, and so does this.
