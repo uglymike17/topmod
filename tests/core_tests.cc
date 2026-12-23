@@ -417,6 +417,32 @@ void addTests(Tests& tests) {
     }
   };
 
+  // Each vertex of the hull has the index of its own input point, which the
+  // columns of the crust read. A copy of an input point left out its index,
+  // so the points that the start moved to the front kept the index of the
+  // place they came to.
+  TEST(convex_hull_keeps_the_index) {
+    Vector3dArray cube;
+    for (int i = 0; i < 8; i++) cube.push_back(Vector3d(i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1));
+    Vector3dArray line = cube;
+    line.insert(line.begin() + 2, 0.5*(cube[0] + cube[1]));
+    Vector3dArray twice = cube;
+    twice.insert(twice.begin(), cube[0]);
+    const std::pair<const char*, Vector3dArray> inputs[] = {
+      { "cube", cube }, { "first three on one line", line }, { "first two equal", twice } };
+    for (const auto& input : inputs) {
+      const Vector3dArray& points = input.second;
+      DLFLConvexHull hull;
+      hull.createHull(points);
+      checkCounts(hull, 8, 18, 12, input.first); // in triangles
+      for (auto it = hull.beginVertex(); it != hull.endVertex(); ++it) {
+        const size_t i = (*it)->CHullIndex;
+        check(i < points.size() && normsqr(points[i] - (*it)->getCoords()) < 1e-18,
+              std::string(input.first) + ": a hull vertex has the index " + std::to_string(i) + " of another point");
+      }
+    }
+  };
+
   // Joining two opposite faces of a cube makes a ring
   TEST(add_handle) {
     Mesh m = load("cube.obj");

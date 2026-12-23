@@ -135,10 +135,7 @@ namespace DLFL {
 	// Swap this vertex with the vertex at the beginning of the array
 	// Even if the first vertex in the array is part of the initial triangle, it doesn't
 	// affect anything, since it's already been processed and will not be considered again
-	InputVertex temp = vertices[0];
-	temp.index = vertices[0].index; // Esan
-	vertices[0] = vertices[i]; vertices[i] = temp;
-	vertices[0].index = vertices[i].index; vertices[i].index = temp.index; // Esan
+	std::swap(vertices[0], vertices[i]);
 	break;
       }
     }

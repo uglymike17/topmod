@@ -56,22 +56,22 @@ namespace DLFL {
       size_t index;              // Used in column modeling - Esan
 
       InputVertex()
-	: point(), processed(false), onhull(false)
+	: point(), processed(false), onhull(false), index(0)
       {}
 
       InputVertex(const Vector3d& p)
-	: point(p), processed(false), onhull(false)
+	: point(p), processed(false), onhull(false), index(0)
       {}
           
       InputVertex(const InputVertex& iv)
-	: point(iv.point), processed(iv.processed), onhull(iv.onhull)
+	: point(iv.point), processed(iv.processed), onhull(iv.onhull), index(iv.index)
       {}
 
       ~InputVertex()
       {}
 
       InputVertex& operator = (const InputVertex& iv) {
-	point = iv.point; processed = iv.processed; onhull = iv.onhull;
+	point = iv.point; processed = iv.processed; onhull = iv.onhull; index = iv.index;
 	return (*this);
       }
     };
