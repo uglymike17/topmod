@@ -112,9 +112,29 @@ if(WIN32)
     message(WARNING "windeployqt was not found: installing leaves out the Qt libraries")
   endif()
 
-  if(TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
+  # Python's embeddable package from python.org, the same version as the
+  # build. With it next to TopMod.exe, the program runs no other Python.
+  option(TOPMOD_BUNDLE_PYTHON "Install python.org's embeddable Python with the program" ON)
+  if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
+    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+      message(FATAL_ERROR "Only the 64-bit embeddable Python is installed: -DTOPMOD_BUNDLE_PYTHON=OFF")
+    endif()
+    set(embed_name "python-${Python3_VERSION}-embed-amd64.zip")
+    file(STRINGS ${PROJECT_SOURCE_DIR}/packaging/python-embed.sha256 embed_line REGEX "^[0-9a-f]+ +${embed_name}$")
+    string(REGEX MATCH "^[0-9a-f]+" embed_sha256 "${embed_line}")
+    if(NOT embed_sha256)
+      message(WARNING "packaging/python-embed.sha256 has no checksum for ${embed_name}: "
+        "installing will fail. To install without it: -DTOPMOD_BUNDLE_PYTHON=OFF")
+    endif()
+    install(CODE "
+      set(PYTHON_VERSION \"${Python3_VERSION}\")
+      set(PYTHON_SHA256 \"${embed_sha256}\")
+      set(PYTHON_CACHE \"${CMAKE_BINARY_DIR}/python-embed\")
+      include(\"${PROJECT_SOURCE_DIR}/packaging/install-python.cmake\")
+      ")
+  elseif(TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
+    # Only the library: Python must then be installed as well
     install(FILES "${Python3_RUNTIME_LIBRARY}" DESTINATION .)
-    # The licence of the Python that the program was built with
     get_filename_component(python_dir "${Python3_RUNTIME_LIBRARY}" DIRECTORY)
     install(FILES "${python_dir}/LICENSE.txt" DESTINATION licenses/Python OPTIONAL)
   endif()

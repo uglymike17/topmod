@@ -1,0 +1,10 @@
+# SHA256 sums of python.org's embeddable packages (64-bit). Installing TopMod
+# on Windows takes the package of the same version as the Python it was built
+# with, and only if it has a line here.
+#
+# python.org lists the sums on the page of each release, and in
+# https://www.python.org/api/v2/downloads/release_file/?release=<id>
+# For releases before 3.14 it gives only MD5: the SHA256 below was taken from
+# a download whose MD5 matched python.org's.
+54d4a758fbc87bd425a32b2f390077e6e8c2c0155d9907739240322ee84e44ab  python-3.12.5-embed-amd64.zip
+52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964  python-3.14.11-embed-amd64.zip

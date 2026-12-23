@@ -1512,7 +1512,11 @@ static PyObject *initModule(void)
 
 namespace PyDLFL {
 
-	bool start(std::string *error) {
+	std::wstring bundledLibrary() {
+		return L"python" + std::to_wstring(PY_MAJOR_VERSION) + std::to_wstring(PY_MINOR_VERSION) + L".zip";
+	}
+
+	bool start(std::string *error, const std::wstring &home) {
 		if( Py_IsInitialized() )
 			return true;
 		if( PyImport_AppendInittab("dlfl", initModule) < 0 ) {
@@ -1520,11 +1524,31 @@ namespace PyDLFL {
 			return false;
 		}
 		PyConfig config;
-		PyConfig_InitPythonConfig(&config);
-		// Ctrl+C belongs to TopMod, not to Python
-		config.install_signal_handlers = 0;
-		config.parse_argv = 0;
-		PyStatus status = Py_InitializeFromConfig(&config);
+		PyStatus status = PyStatus_Ok();
+		if( home.empty() ) {
+			PyConfig_InitPythonConfig(&config);
+			// Ctrl+C belongs to TopMod, not to Python
+			config.install_signal_handlers = 0;
+			config.parse_argv = 0;
+		} else {
+			// Isolated: no environment variables and no user site-packages.
+			// With the search path given, Python doesn't look for its library
+			// anywhere else, not in the registry either.
+			PyConfig_InitIsolatedConfig(&config);
+#ifdef _WIN32
+			const std::wstring folder = home + L"\\";
+#else
+			const std::wstring folder = home + L"/";
+#endif
+			status = PyConfig_SetString(&config, &config.home, home.c_str());
+			config.module_search_paths_set = 1;
+			if( !PyStatus_Exception(status) )
+				status = PyWideStringList_Append(&config.module_search_paths, (folder + bundledLibrary()).c_str());
+			if( !PyStatus_Exception(status) )
+				status = PyWideStringList_Append(&config.module_search_paths, home.c_str());
+		}
+		if( !PyStatus_Exception(status) )
+			status = Py_InitializeFromConfig(&config);
 		PyConfig_Clear(&config);
 		if( PyStatus_Exception(status) ) {
 			if( error ) *error = status.err_msg ? status.err_msg : "Python could not start";

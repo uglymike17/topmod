@@ -300,14 +300,22 @@ void DLFLScriptEditor::echoCommand( QString cmd ) {
 }
 
 void DLFLScriptEditor::PyInit( ) {
+  // The Windows package has a Python of its own next to TopMod.exe: then
+  // only that one, whatever else is installed
+  std::wstring home;
+  const QString dir = QCoreApplication::applicationDirPath( );
+  if( QFile::exists( dir + "/" + QString::fromStdWString( PyDLFL::bundledLibrary( ) ) ) )
+    home = QDir::toNativeSeparators( dir ).toStdWString( );
   std::string error;
-  if( !PyDLFL::start( &error ) ) {
+  if( !PyDLFL::start( &error, home ) ) {
     mHistoryBox->append( "# Python could not start: " + QString::fromStdString( error ) );
     return;
   }
   // Tell the module we're working inside the GUI
   PyDLFL::useGUI( true );
-  loadDLFLModule( addToPath );
+  // The bundled Python looks for modules only in its own folder, not in the
+  // current one
+  loadDLFLModule( home.empty() ? addToPath : QString( ) );
   if( mHaveModule && !runner ) {
     runner = makeRunner( );
     if( !runner ) {
@@ -349,7 +357,8 @@ static bool syspath_append( const QString &dirname ) {
 void DLFLScriptEditor::loadDLFLModule( QString newPath ) {
 	if( !Py_IsInitialized() )
 		return;
-	syspath_append( newPath );
+	if( !newPath.isEmpty( ) )
+		syspath_append( newPath );
 	if( mHaveModule )
 		return;
 	// The commands are there in every script, as after "from dlfl import *"

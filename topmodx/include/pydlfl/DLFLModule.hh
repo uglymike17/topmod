@@ -16,7 +16,17 @@ namespace PyDLFL {
   // Starts Python, with the dlfl module built in. Python then stays until the
   // program ends; a second call does nothing. If Python can't start, returns
   // false and puts the reason in *error.
-  bool start(std::string *error = nullptr);
+  //
+  // With a home folder, Python runs only from there: its library is the
+  // archive bundledLibrary() names and the extension modules in that folder.
+  // It then reads no environment variables (PYTHONHOME, PYTHONPATH and the
+  // others), no registry and no user site-packages. Without one, Python finds
+  // itself as it is installed.
+  bool start(std::string *error = nullptr, const std::wstring &home = std::wstring());
+
+  // The library archive of a Python that comes with the program, as in
+  // python.org's embeddable package: python312.zip for Python 3.12
+  std::wstring bundledLibrary();
 
   // In the window, load() asks the window for the file, and the module never
   // creates or deletes the window's model.
