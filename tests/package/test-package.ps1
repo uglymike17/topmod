@@ -189,6 +189,14 @@ try {
     Check (Test-Path (Join-Path $Folder 'vcruntime140.dll')) 'the zip has the Visual C++ runtime'
   }
   Check (Test-Path (Join-Path $Folder $program)) "$program is there"
+  # The copyright notices of the third-party code in the Qt libraries, as
+  # PCRE2 in Qt Core
+  $licences = if ($isAppImage) { Join-Path $Folder 'share/doc/TopMod/licenses' } else { Join-Path $Folder 'licenses' }
+  $notices = Join-Path $licences 'Qt/third-party.txt'
+  $core = if ($isAppImage) { 'lib/libQt6Core.so.6' } else { 'Qt6Core.dll' }
+  $text = if (Test-Path $notices) { Get-Content -Raw -Encoding UTF8 $notices } else { '' }
+  Check ($text -match '(?m)^PCRE2 ' -and $text -match "(?m)^In: .*$([regex]::Escape($core))") "the notices of the code of other projects in Qt are there, as PCRE2 in $core"
+  if ($isAppImage) { Check (Test-Path (Join-Path $licences 'ICU/LICENSE')) "and ICU's licence" }
   $openssl = @(Get-ChildItem $Folder -Recurse -Include 'libcrypto*', 'libssl*', '_ssl.*', '_hashlib.*' | ForEach-Object { $_.Name })
   Check ($openssl.Count -eq 0) "OpenSSL is left out ($($openssl -join ', '))"
 

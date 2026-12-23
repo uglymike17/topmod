@@ -93,6 +93,29 @@ if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
     VERBATIM)
 endif()
 
+# The copyright notices of the third-party code in the Qt libraries and
+# plugins that are installed (licenses/Qt/third-party.txt), from the SBOM
+# of this Qt, at the end of installing into <root>. Needs Qt 6.8 or newer
+# from The Qt Company, which installs its SBOM, and a Python interpreter.
+function(topmod_install_qt_notices root licences)
+  if(NOT EXISTS "${QT6_INSTALL_PREFIX}/sbom")
+    message(WARNING "${QT6_INSTALL_PREFIX} has no SBOM: installing leaves out the notices of the third-party code in Qt")
+    return()
+  endif()
+  find_package(Python3 COMPONENTS Interpreter)
+  if(NOT Python3_Interpreter_FOUND)
+    message(WARNING "No Python interpreter was found: installing leaves out the notices of the third-party code in Qt")
+    return()
+  endif()
+  install(CODE "
+    execute_process(
+      COMMAND \"${Python3_EXECUTABLE}\" -I \"${PROJECT_SOURCE_DIR}/packaging/qt-notices.py\"
+        \"${QT6_INSTALL_PREFIX}\" \"${root}\" \"${PROJECT_SOURCE_DIR}/packaging/licenses/Qt\"
+        \"${root}/${licences}/third-party.txt\"
+      COMMAND_ERROR_IS_FATAL ANY)
+    ")
+endfunction()
+
 # Installing. On Windows everything goes in one folder, TopMod.exe at its top:
 # "cmake --install build/msvc --config Release --prefix <folder>". On Linux
 # into a prefix, as /usr: "cmake --install build/linux --prefix <prefix>".
@@ -147,6 +170,7 @@ if(WIN32)
   install(FILES include/pydlfl/CommandReference.html DESTINATION doc)
   install(FILES ${PROJECT_SOURCE_DIR}/COPYING DESTINATION .)
   install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION licenses/Qt)
+  topmod_install_qt_notices("\${CMAKE_INSTALL_PREFIX}" licenses/Qt)
 
   # The Visual C++ runtime next to TopMod.exe, as a component of its own: the
   # zip has it, the installer runs vc_redist.x64.exe instead

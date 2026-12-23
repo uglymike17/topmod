@@ -81,6 +81,17 @@ for library in "$appdir"/usr/lib/*.so*; do
   echo "$file: the licence of $package"
 done
 
+# The copyright notices of the third-party code in the Qt libraries and
+# plugins that linuxdeploy took, from the SBOM that Qt installs; and the
+# licence of ICU, whose libraries come with Qt's
+licences="$appdir/usr/share/doc/TopMod/licenses"
+python3 -I "$here/../qt-notices.py" "$("$qmake" -query QT_INSTALL_PREFIX)" "$appdir/usr" \
+  "$here/../licenses/Qt" "$licences/Qt/third-party.txt"
+if ls "$appdir"/usr/lib/libicu* > /dev/null 2>&1; then
+  mkdir -p "$licences/ICU"
+  cp "$here/../licenses/ICU/LICENSE" "$licences/ICU/LICENSE"
+fi
+
 # Nothing may bring OpenSSL in
 openssl=$(find "$appdir" -name 'libssl*' -o -name 'libcrypto*' -o -name '_ssl*.so' -o -name '_hashlib*.so')
 if [ -n "$openssl" ]; then
