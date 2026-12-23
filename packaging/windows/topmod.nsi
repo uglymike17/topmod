@@ -23,8 +23,10 @@ SetCompressor /SOLID lzma
 
 Name "TopMod ${VERSION}"
 OutFile "${OUTFILE}"
+; Or the folder of the version installed, which .onInit reads: NSIS's own
+; InstallDirRegKey reads the 32-bit registry, and the settings are in the
+; 64-bit one
 InstallDir "$PROGRAMFILES64\TopMod"
-InstallDirRegKey HKLM "${SETTINGS_KEY}" "InstallDir"
 RequestExecutionLevel admin
 ShowInstDetails show
 ShowUninstDetails show
@@ -104,6 +106,17 @@ Function .onInit
     Abort
   ${EndIf}
   SetRegView 64
+  ; A folder given with /D= stays. NSIS takes /D= off $CMDLINE, which is
+  ; then shorter than the command line the installer was started with.
+  System::Call 'kernel32::GetCommandLineW() w .r0'
+  StrLen $0 $0
+  StrLen $1 $CMDLINE
+  ${If} $0 = $1
+    ReadRegStr $0 HKLM "${SETTINGS_KEY}" "InstallDir"
+    ${If} $0 != ""
+      StrCpy $INSTDIR $0
+    ${EndIf}
+  ${EndIf}
   ${GetParameters} $0
   ClearErrors
   ${GetOptions} $0 "/ASSOCIATE" $1
