@@ -112,7 +112,8 @@ AppImage takes it along: TopMod then runs only that one. The tools that make
 the AppImage (linuxdeploy, its Qt plugin and appimagetool) are downloaded at
 the versions in `packaging/linux/downloads.sha256`, and their checksums are
 checked. GitHub Actions makes it on Ubuntu 22.04, so it runs on Linux with
-glibc 2.35 or newer.
+glibc 2.35 or newer, and tries it out on a newer Ubuntu without Qt, as
+`tests/package/test-package.ps1` does on Linux with PowerShell 7.
 
 `cmake --install build/linux --prefix <prefix>` installs the program into a
 prefix, as /usr: `bin/TopMod`, and the models and scripts in `share/topmod`.

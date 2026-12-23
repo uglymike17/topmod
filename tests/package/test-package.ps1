@@ -3,7 +3,10 @@
 #   test-package.ps1 -Package TopMod-<version>-win64-setup.exe -PythonVersion 3.14.11
 #     [-Associate] [-Folder <folder>] [-Older TopMod-<older>-win64-setup.exe]
 #   test-package.ps1 -Package TopMod-<version>-win64.zip -Folder <where to unzip> -PythonVersion 3.14.11
-# The installer is installed silently, the zip unpacked. Then TopMod opens
+#   test-package.ps1 -Package TopMod-<version>-x86_64.AppImage -Folder <where to unpack> -PythonVersion 3.14.11
+# The installer is installed silently, the zip unpacked. The AppImage runs
+# as it is, on Linux with PowerShell 7, and is unpacked only to see what it
+# has; on a computer without a screen, run the test in xvfb-run. Then TopMod opens
 # cube.obj and runs check.py, which imports dlfl, math, hashlib, random and
 # checkhelper from its own folder, with PYTHONHOME and PYTHONPATH pointing
 # elsewhere and a current folder that has a module of its own. Last, the
@@ -40,9 +43,12 @@ function Check([bool]$ok, [string]$what) {
 
 $Package = (Resolve-Path $Package).Path
 $isInstaller = $Package.EndsWith('.exe')
+$isAppImage = $Package.EndsWith('.AppImage')
+$program = 'TopMod.exe'
+if ($isAppImage) { $program = 'bin/TopMod' }
 $uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod'
 $settingsKey = 'HKLM:\Software\TopMod'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\TopMod.lnk'
+$shortcut = if ($env:ProgramData) { Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\TopMod.lnk' }
 $objKey = 'HKLM:\Software\Classes\.obj'
 $otherProgram = 'TopModTest.OtherProgram'
 $otherKey = "HKLM:\Software\Classes\$otherProgram"
@@ -123,6 +129,37 @@ try {
     }
     $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue
     Check ($runtime -and $runtime.Installed -eq 1) "the Visual C++ runtime is installed ($($runtime.Version))"
+  } elseif ($isAppImage) {
+    $name = [IO.Path]::GetFileName($Package)
+    Check ($name -match '^TopMod-.+-x86_64\.AppImage$') "the AppImage is called TopMod-<version>-x86_64.AppImage ($name)"
+    $qt = @(& ldconfig -p | Select-String 'libQt6')
+    Check ($qt.Count -eq 0) "this computer has no Qt ($($qt.Count) libraries)"
+    New-Item -ItemType Directory -Force $Folder | Out-Null
+    & chmod +x $Package
+    Push-Location $Folder
+    & $Package --appimage-extract | Out-Null
+    Pop-Location
+    $Folder = Join-Path $Folder 'squashfs-root/usr'
+    Write-Host "Unpacked in $Folder"
+    $python = 'python' + ($PythonVersion.Split('.')[0..1] -join '') + '.zip'
+    foreach ($file in @('share/topmod/objs/cube.obj', 'share/topmod/scripts/extrude.py',
+        'share/doc/TopMod/CommandReference.html', 'share/doc/TopMod/COPYING', 'share/doc/TopMod/licenses/Qt/README.txt',
+        'share/doc/TopMod/licenses/Python/LICENSE.txt', "lib/$python", 'plugins/platforms/libqxcb.so')) {
+      Check (Test-Path (Join-Path $Folder $file)) "the AppImage has $file"
+    }
+    $bundled = @(Get-ChildItem (Join-Path $Folder 'lib') -Filter '*.so*' | ForEach-Object { $_.Name })
+    Write-Host "Libraries in the AppImage: $($bundled -join ' ')"
+    # Every one from the system with the copyright file of its package, as
+    # libxcb-cursor (Qt's and Python's are in share/doc/TopMod/licenses)
+    $fromSystem = @($bundled | Where-Object { $_ -notmatch '^(libQt6|libicu|libpython)' })
+    $copyrights = @(Get-ChildItem (Join-Path $Folder 'share/doc') -Recurse -Filter 'copyright')
+    Check ($copyrights.Count -gt 0 -and (Test-Path (Join-Path $Folder 'share/doc/libxcb-cursor0/copyright'))) "the licences of the $($fromSystem.Count) libraries from the system ($($copyrights.Count) copyright files)"
+    # What TopMod and Qt's plugin for X11 need: from the AppImage, or from
+    # every Linux
+    $env:LD_LIBRARY_PATH = Join-Path $Folder 'lib'
+    $missing = @(& ldd (Join-Path $Folder 'bin/TopMod') (Join-Path $Folder 'plugins/platforms/libqxcb.so') | Select-String 'not found' | ForEach-Object { $_.Line.Trim() })
+    Remove-Item Env:LD_LIBRARY_PATH
+    Check ($missing.Count -eq 0) "this computer has the libraries that the AppImage leaves out ($($missing -join '; '))"
   } else {
     New-Item -ItemType Directory -Force $Folder | Out-Null
     Expand-Archive -Path $Package -DestinationPath $Folder
@@ -130,8 +167,8 @@ try {
     Write-Host "Unpacked in $Folder"
     Check (Test-Path (Join-Path $Folder 'vcruntime140.dll')) 'the zip has the Visual C++ runtime'
   }
-  Check (Test-Path (Join-Path $Folder 'TopMod.exe')) 'TopMod.exe is there'
-  $openssl = @(Get-ChildItem $Folder -Recurse -Include 'libcrypto*', 'libssl*', '_ssl.pyd', '_hashlib.pyd' | ForEach-Object { $_.Name })
+  Check (Test-Path (Join-Path $Folder $program)) "$program is there"
+  $openssl = @(Get-ChildItem $Folder -Recurse -Include 'libcrypto*', 'libssl*', '_ssl.*', '_hashlib.*' | ForEach-Object { $_.Name })
   Check ($openssl.Count -eq 0) "OpenSSL is left out ($($openssl -join ', '))"
 
   # TopMod opens cube.obj and runs check.py, in a current folder with a
@@ -142,13 +179,19 @@ try {
   New-Item -ItemType Directory -Force $current | Out-Null
   Set-Content (Join-Path $current 'cwdonly.py') 'FOUND = True'
   $env:TOPMOD_CHECK_RESULT = $result
-  $env:PYTHONHOME = 'C:\no-python-here'
-  $env:PYTHONPATH = 'C:\no-python-here\Lib'
+  $nowhere = if ($isAppImage) { '/no-python-here' } else { 'C:\no-python-here' }
+  $env:PYTHONHOME = $nowhere
+  $env:PYTHONPATH = Join-Path $nowhere 'Lib'
   $mesa = Join-Path $Folder 'opengl32.dll'
   if ($SoftwareOpenGL) { Copy-Item (Join-Path $Folder 'opengl32sw.dll') $mesa }
   $model = Join-Path $Folder 'objs\cube.obj'
+  $start = Join-Path $Folder $program
+  if ($isAppImage) {
+    $model = Join-Path $Folder 'share/topmod/objs/cube.obj'
+    $start = $Package
+  }
   $script = Join-Path $PSScriptRoot 'check.py'
-  $topmod = Start-Process -FilePath (Join-Path $Folder 'TopMod.exe') -ArgumentList "--script `"$script`" `"$model`"" -WorkingDirectory $current -PassThru
+  $topmod = Start-Process -FilePath $start -ArgumentList "--script `"$script`" `"$model`"" -WorkingDirectory $current -PassThru
   $waited = 0
   while (-not (Test-Path $result) -and -not $topmod.HasExited -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
   $exited = $topmod.HasExited
@@ -177,6 +220,11 @@ try {
   if (Test-Path $result) {
     $found = Get-Content $result -Raw | ConvertFrom-Json
     Remove-Item $result
+    if ($isAppImage) {
+      # Where the AppImage was while it ran
+      Check ([bool]$found.appdir) "TopMod ran from the AppImage, in $($found.appdir)"
+      $Folder = "$($found.appdir)/usr"
+    }
     Write-Host "Python $($found.python), sys.prefix $($found.prefix)"
     Write-Host "sys.path: $($found.path -join '; ')"
     Check ($found.python -eq $PythonVersion) "Python is $PythonVersion"

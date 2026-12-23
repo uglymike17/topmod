@@ -16,6 +16,8 @@ result = {
     "prefix": sys.prefix,
     "path": sys.path,
     "flags_isolated": sys.flags.isolated,
+    # Where the AppImage runs from
+    "appdir": os.environ.get("APPDIR"),
     "faces": len(dlfl.faces(False)),
     "edges": len(dlfl.edges(False)),
     "verts": len(dlfl.verts(False)),

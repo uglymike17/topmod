@@ -174,3 +174,28 @@ jobs:
           path: build/linux/packages/*.AppImage
           if-no-files-found: error
           compression-level: 0
+
+  # The AppImage on a newer Ubuntu without Qt or a Python set up for it (the
+  # runner's own Python stays, and must not be the one TopMod runs), with
+  # the libraries that a Linux desktop has and an AppImage leaves out
+  appimage-test:
+    name: Linux AppImage, run
+    needs: appimage
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tests/package
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-appimage
+          path: packages
+      - run: ls -l packages
+      - run: >
+          sudo apt-get update && sudo apt-get install -y xvfb fuse3 libgl1 libgl1-mesa-dri libegl1
+          libopengl0 libfontconfig1 libdbus-1-3
+      - name: AppImage, run
+        run: >
+          xvfb-run -a -s "-screen 0 1920x1400x24"
+          pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
+          -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
