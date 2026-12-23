@@ -92,3 +92,36 @@ if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
     COMMENT "Copying the Python library"
     VERBATIM)
 endif()
+
+# Installing, for now only on Windows: everything in one folder, TopMod.exe at
+# its top. "cmake --install build/msvc --config Release --prefix <folder>"
+if(WIN32)
+  install(TARGETS TopMod RUNTIME DESTINATION .)
+
+  # The Qt libraries and plugins that the program needs, found by windeployqt
+  # in the installed program. The Visual C++ runtime is not Qt's to install.
+  if(TARGET Qt6::windeployqt)
+    install(CODE "
+      execute_process(
+        COMMAND \"$<TARGET_FILE:Qt6::windeployqt>\" --no-translations --no-compiler-runtime
+          \"\${CMAKE_INSTALL_PREFIX}/$<TARGET_FILE_NAME:TopMod>\"
+        OUTPUT_QUIET
+        COMMAND_ERROR_IS_FATAL ANY)
+      ")
+  else()
+    message(WARNING "windeployqt was not found: installing leaves out the Qt libraries")
+  endif()
+
+  if(TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
+    install(FILES "${Python3_RUNTIME_LIBRARY}" DESTINATION .)
+    # The licence of the Python that the program was built with
+    get_filename_component(python_dir "${Python3_RUNTIME_LIBRARY}" DIRECTORY)
+    install(FILES "${python_dir}/LICENSE.txt" DESTINATION licenses/Python OPTIONAL)
+  endif()
+
+  install(DIRECTORY objs/ DESTINATION objs FILES_MATCHING PATTERN "*.obj")
+  install(DIRECTORY scripts/ DESTINATION scripts FILES_MATCHING PATTERN "*.py")
+  install(FILES include/pydlfl/CommandReference.html DESTINATION doc)
+  install(FILES ${PROJECT_SOURCE_DIR}/COPYING DESTINATION .)
+  install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION licenses/Qt)
+endif()
