@@ -71,3 +71,20 @@ doesn't need Python then.
 
 Add `-DTOPMOD_GUI=OFF` to build only the geometry core and its tests. That
 doesn't need Qt.
+
+## Windows packages
+
+From a Release build, this makes an installer and a zip that runs without
+installing:
+
+    cmake --build build/msvc --config Release --target packages
+
+They go to `build/msvc/packages`. It needs [NSIS 3](https://nsis.sourceforge.io)
+(or `-DTOPMOD_MAKENSIS=<makensis.exe>`) and a Python whose version has a line
+in `packaging/python-embed.sha256`: both packages come with python.org's
+embeddable Python of that version, and TopMod then runs only that one. The
+installer also installs the Visual C++ runtime; the zip has it next to
+TopMod.exe.
+
+`cmake --install build/msvc --config Release --prefix <folder>` puts the
+program in a folder, as the zip has it.

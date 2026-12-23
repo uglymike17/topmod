@@ -99,11 +99,13 @@ if(WIN32)
   install(TARGETS TopMod RUNTIME DESTINATION .)
 
   # The Qt libraries and plugins that the program needs, found by windeployqt
-  # in the installed program. The Visual C++ runtime is not Qt's to install.
+  # in the installed program. The Visual C++ runtime is not Qt's to install,
+  # and the Direct3D shader compilers are not needed for OpenGL.
   if(TARGET Qt6::windeployqt)
     install(CODE "
       execute_process(
         COMMAND \"$<TARGET_FILE:Qt6::windeployqt>\" --no-translations --no-compiler-runtime
+          --no-system-d3d-compiler --no-system-dxc-compiler
           \"\${CMAKE_INSTALL_PREFIX}/$<TARGET_FILE_NAME:TopMod>\"
         OUTPUT_QUIET
         COMMAND_ERROR_IS_FATAL ANY)
@@ -144,4 +146,33 @@ if(WIN32)
   install(FILES include/pydlfl/CommandReference.html DESTINATION doc)
   install(FILES ${PROJECT_SOURCE_DIR}/COPYING DESTINATION .)
   install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION licenses/Qt)
+
+  # The Visual C++ runtime next to TopMod.exe, as a component of its own: the
+  # zip has it, the installer runs vc_redist.x64.exe instead
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT vcruntime)
+  set(CMAKE_INSTALL_UCRT_LIBRARIES OFF)
+  include(InstallRequiredSystemLibraries)
+
+  # The installer and the zip, from a Release build:
+  # cmake --build build/msvc --config Release --target packages
+  find_program(TOPMOD_MAKENSIS makensis
+    PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{ProgramFiles\(x86\)}/NSIS"
+    DOC "NSIS's makensis.exe, which makes the installer")
+  set(package_name "TopMod-${PROJECT_VERSION}-alpha-win64")
+  add_custom_target(packages
+    COMMAND ${CMAKE_COMMAND}
+      -DBUILD_DIR=${CMAKE_BINARY_DIR}
+      -DCONFIG=$<CONFIG>
+      -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
+      -DOUT_DIR=${CMAKE_BINARY_DIR}/packages
+      -DNAME=${package_name}
+      -DVERSION=${PROJECT_VERSION}-alpha
+      -DMAKENSIS=${TOPMOD_MAKENSIS}
+      "-DVCREDIST=${MSVC_REDIST_DIR}/vc_redist.x64.exe"
+      -P ${PROJECT_SOURCE_DIR}/packaging/windows/package.cmake
+    COMMENT "Making the installer and the zip"
+    USES_TERMINAL
+    VERBATIM)
+  add_dependencies(packages TopMod)
 endif()
