@@ -31,6 +31,7 @@
 
 #include <QApplication>
 #include <QEvent>
+#include <QStringList>
 // 
 #include "MainWindow.hh"
 
@@ -38,7 +39,10 @@ class TopMod : public QApplication {
 	Q_OBJECT
 
 private:
-		MainWindow *mainWindow;
+		MainWindow *mainWindow = nullptr;
+		// Files that macOS asked to open before the window was there
+		QStringList pendingFiles;
+		void openFile(const QString &fileName);
 		// void loadFile(const QString &fileName);
 
 public:

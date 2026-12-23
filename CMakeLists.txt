@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
 
+# On macOS: the oldest that TopMod runs on, the oldest that Qt 6.12 supports.
+# Before project(), which reads it.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "The oldest macOS to build for")
+
 project(TopMod
   VERSION 1.0.0
   DESCRIPTION "Topological mesh modeler"

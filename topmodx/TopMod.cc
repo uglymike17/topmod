@@ -35,6 +35,7 @@
 
 #include <QCommandLineParser>
 #include <QFileInfo>
+#include <QFileOpenEvent>
 #include <QTimer>
 
 TopMod::~TopMod(){
@@ -49,6 +50,15 @@ TopMod::TopMod(int & argc, char ** argv )
 	mainWindow = new MainWindow();
 
 	processEvents( );
+
+	// What macOS asked to open while the window was being made
+	if ( !pendingFiles.isEmpty() )
+		QTimer::singleShot( 0, mainWindow, [this]() {
+			const QStringList files = pendingFiles;
+			pendingFiles.clear();
+			for ( const QString &file : files )
+				openFile( file );
+		} );
 
 	mainWindow->resize( 1000, 800 );
 	mainWindow->show();
@@ -77,12 +87,28 @@ MainWindow *TopMod::getMainWindow(){
 	return mainWindow;
 }
 
+void TopMod::openFile(const QString &fileName){
+	mainWindow->loadFile(fileName);
+	mainWindow->raise();
+	mainWindow->activateWindow();
+}
+
+// On macOS, a file opened from the Finder (or with "open"), when TopMod
+// starts and while it runs
 bool TopMod::event(QEvent *event){
 
 	switch (event->type()) {
-	case QEvent::FileOpen:
-		mainWindow->loadFile(static_cast<QFileOpenEvent *>(event)->file());        
+	case QEvent::FileOpen: {
+		QFileOpenEvent *open = static_cast<QFileOpenEvent *>(event);
+		const QString file = open->file().isEmpty() ? open->url().toLocalFile() : open->file();
+		if ( file.isEmpty() )
+			return false;
+		if ( mainWindow )
+			openFile(file);
+		else
+			pendingFiles.append(file);
 		return true;
+	}
 	default:
 		return QApplication::event(event);
 	};

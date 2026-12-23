@@ -75,6 +75,21 @@ if(WIN32)
   target_sources(TopMod PRIVATE topmod.rc)
 endif()
 
+# TopMod.app: its Info.plist, with the project's version and the oldest
+# macOS it is built for, and its icon
+if(APPLE)
+  if(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS QT_SUPPORTED_MIN_MACOS_VERSION)
+    message(FATAL_ERROR "CMAKE_OSX_DEPLOYMENT_TARGET is ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
+      "but Qt ${Qt6_VERSION} needs macOS ${QT_SUPPORTED_MIN_MACOS_VERSION} or newer")
+  endif()
+  set(TOPMOD_BUNDLE_ID "io.github.uglymike17.topmod")
+  configure_file(Info.plist.in Info.plist @ONLY)
+  target_sources(TopMod PRIVATE topmod.icns)
+  set_source_files_properties(topmod.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  set_target_properties(TopMod PROPERTIES
+    MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist")
+endif()
+
 # Only French has been translated. The other .ts files hold no translations yet.
 qt_add_translations(TopMod TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
 
