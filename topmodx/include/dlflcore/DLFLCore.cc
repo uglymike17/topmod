@@ -502,6 +502,22 @@ namespace DLFL {
     vp1 = efvp1->getVertexPtr();
     vp2 = efvp2->getVertexPtr();
 
+    // An end without other edges: the two sides of the edge follow each other
+    // on one face, around that end. Deleting the edge leaves that end on its
+    // own, and it goes; the other end stays, in the middle of the edge. When
+    // neither end has other edges, one of them stays on its own.
+    if (efvp1->next() == efvp2 || efvp2->next() == efvp1) {
+      DLFLVertexPtr tip = (efvp1->next() == efvp2) ? vp2 : vp1;
+      DLFLVertexPtr kept = (tip == vp1) ? vp2 : vp1;
+      Vector3d middle = edgeptr->getMidPoint();
+      deleteEdge(obj, edgeptr, false);
+      DLFLFaceVertexPtrArray corners;
+      tip->getFaceVertices(corners);
+      if (!corners.empty()) obj->removePointSphere(corners.front());
+      kept->setCoords(middle);
+      return kept;
+    }
+
     //Adjust coordinates of vp1 to be midpoint of collapsed edge
     vp1->setCoords(edgeptr->getMidPoint());
 
@@ -560,6 +576,8 @@ namespace DLFL {
       if (ep1next->getOtherVertexPointer(vp1) == ep1prev->getOtherVertexPointer(vp1)) {
 				//Remove ep1next
 				deleteEdge(obj, ep1next, true);
+				// It may have been one of the two on the other side as well
+				if (ep2next == ep1next || ep2prev == ep1next) return vp1;
       }
       if (ep2next->getOtherVertexPointer(vp1) == ep2prev->getOtherVertexPointer(vp1)) {
 				//Remove ep2prev

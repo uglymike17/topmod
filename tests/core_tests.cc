@@ -427,6 +427,42 @@ void addTests(Tests& tests) {
     check(euler(countsOf(*m)) == before - 2, "a handle lowers the Euler characteristic by 2");
   };
 
+  // Collapsing one edge after the other, until a single point is left. When
+  // a collapse leaves a face of two sides, it deletes one of them. Near the
+  // end it went on to read an edge that it had just deleted, when two faces
+  // of three sides shared all their edges. And an edge with an end that has
+  // no other edge was freed during its own collapse.
+  TEST(collapse_every_edge) {
+    for (const char* name : { "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj" }) {
+      for (const char* order : { "face by face", "as listed", "backwards" }) {
+        Mesh m = load(name);
+        std::vector<uint> ids;
+        if ( order[0] == 'f' ) {
+          for (auto f = m->beginFace(); f != m->endFace(); ++f) {
+            DLFLEdgePtrArray edges;
+            (*f)->getEdges(edges);
+            for (DLFLEdgePtr e : edges)
+              if ( std::find(ids.begin(), ids.end(), e->getID()) == ids.end() ) ids.push_back(e->getID());
+          }
+        } else {
+          for (auto e = m->beginEdge(); e != m->endEdge(); ++e) ids.push_back((*e)->getID());
+          if ( order[0] == 'b' ) std::reverse(ids.begin(), ids.end());
+        }
+        const std::string what = std::string(name) + ", " + order;
+        printf("  %s\n", what.c_str()); fflush(stdout);
+        const int before = failures;
+        for (uint id : ids) {
+          DLFLEdgePtr e = m->findEdge(id);
+          if ( !e ) continue; // deleted by an earlier collapse
+          collapseEdge(m.get(), e, true);
+          checkMesh(*m, what + ", edge " + std::to_string(id));
+          if ( failures > before ) break;
+        }
+        checkCounts(*m, 1, 0, 1, what);
+      }
+    }
+  };
+
   // Remeshing: a finer or different mesh of the same surface
   OP(dual, SAME, createDual(&o, true));
   OP(dual_fast, SAME, createDual(&o, false));
