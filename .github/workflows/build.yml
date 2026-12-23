@@ -242,3 +242,25 @@ jobs:
           path: build/macos/packages/*.dmg
           if-no-files-found: error
           compression-level: 0
+
+  # The .dmg on a newer macOS without Qt or a Python set up for it (the
+  # runner's own Python stays, and must not be the one TopMod runs): the app
+  # copied out of it, its signature, the libraries it loads, and opening
+  # models as from the Finder
+  macos-package-test:
+    name: macOS .dmg, installed and run
+    needs: macos
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tests/package
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-dmg
+          path: packages
+      - run: ls -l packages
+      - name: .dmg, app copied out and run
+        run: >
+          pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
+          -Package packages/*.dmg -Folder "$RUNNER_TEMP/dmg"

@@ -4,13 +4,23 @@
 #     [-Associate] [-Folder <folder>] [-Older TopMod-<older>-win64-setup.exe [-TakenSince]]
 #   test-package.ps1 -Package TopMod-<version>-win64.zip -Folder <where to unzip> -PythonVersion 3.14.11
 #   test-package.ps1 -Package TopMod-<version>-x86_64.AppImage -Folder <where to unpack> -PythonVersion 3.14.11
+#   test-package.ps1 -Package TopMod-<version>-macos-arm64.dmg -Folder <where to copy the app> -PythonVersion 3.14.11
 # The installer is installed silently, the zip unpacked. The AppImage runs
 # as it is, on Linux with PowerShell 7, and is unpacked only to see what it
-# has; on a computer without a screen, run the test in xvfb-run. Then TopMod opens
+# has; on a computer without a screen, run the test in xvfb-run. The .dmg
+# is mounted and TopMod.app copied out of it, as into Applications. Then TopMod opens
 # cube.obj and runs check.py, which imports dlfl, math, hashlib, random and
 # checkhelper from its own folder, with PYTHONHOME and PYTHONPATH pointing
 # elsewhere and a current folder that has a module of its own. Last, the
 # installer's uninstaller must leave nothing in the program folder.
+#
+# On macOS the app must be signed (ad hoc), for Apple Silicon only, and
+# load no library from outside itself or the system. It is then started by
+# opening a model, as from the Finder, and opens another one while it
+# runs; "Open With" must offer it for .obj and .dlfl files, but it must
+# not be the default for .obj files when another program can open them.
+# Reading its window's title needs System Events and the accessibility
+# permission, which GitHub's runners give.
 #
 # While TopMod runs, the installer and the uninstaller must stop with exit
 # code 3 and change nothing.
@@ -47,8 +57,10 @@ function Check([bool]$ok, [string]$what) {
 $Package = (Resolve-Path $Package).Path
 $isInstaller = $Package.EndsWith('.exe')
 $isAppImage = $Package.EndsWith('.AppImage')
+$isDmg = $Package.EndsWith('.dmg')
 $program = 'TopMod.exe'
 if ($isAppImage) { $program = 'bin/TopMod' }
+if ($isDmg) { $program = 'MacOS/TopMod' }
 $uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod'
 $settingsKey = 'HKLM:\Software\TopMod'
 $shortcut = if ($env:ProgramData) { Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\TopMod.lnk' }
@@ -181,6 +193,52 @@ try {
     $missing = @(& ldd (Join-Path $Folder 'bin/TopMod') (Join-Path $Folder 'plugins/platforms/libqxcb.so') | Select-String 'not found' | ForEach-Object { $_.Line.Trim() })
     Remove-Item Env:LD_LIBRARY_PATH
     Check ($missing.Count -eq 0) "this computer has the libraries that the AppImage leaves out ($($missing -join '; '))"
+  } elseif ($isDmg) {
+    $name = [IO.Path]::GetFileName($Package)
+    Check ($name -match '^TopMod-(.+)-macos-arm64\.dmg$') "the .dmg is called TopMod-<version>-macos-arm64.dmg ($name)"
+    $version = $Matches[1]
+    $qt = @('/opt/homebrew/opt/qt', '/opt/homebrew/opt/qtbase', '/usr/local/opt/qt', (Join-Path $env:HOME 'Qt')) | Where-Object { Test-Path $_ }
+    Check ($qt.Count -eq 0) "this computer has no Qt ($($qt -join ', '))"
+    & codesign --verify --strict $Package 2>&1 | Out-Null
+    Check ($LASTEXITCODE -eq 0) 'the .dmg is signed'
+    # Mounted, and the app copied out of it, as a user drags it to Applications
+    $mount = Join-Path ([IO.Path]::GetTempPath()) "topmod-dmg-$PID"
+    New-Item -ItemType Directory -Force $mount | Out-Null
+    & hdiutil attach -nobrowse -readonly -mountpoint $mount $Package | Out-Null
+    Check ($LASTEXITCODE -eq 0) "the .dmg mounts ($mount)"
+    $link = Get-Item (Join-Path $mount 'Applications') -ErrorAction SilentlyContinue
+    Check ($link -and $link.LinkTarget -eq '/Applications') 'it has a link to Applications'
+    New-Item -ItemType Directory -Force $Folder | Out-Null
+    & ditto (Join-Path $mount 'TopMod.app') (Join-Path $Folder 'TopMod.app')
+    & hdiutil detach $mount | Out-Null
+    Remove-Item $mount -ErrorAction SilentlyContinue
+    $app = Join-Path $Folder 'TopMod.app'
+    $Folder = Join-Path $app 'Contents'
+    Write-Host "Copied to $app"
+    $verify = & codesign --verify --deep --strict --verbose=2 $app 2>&1
+    Check ($LASTEXITCODE -eq 0) "codesign --verify --deep --strict passes ($(($verify | Select-Object -Last 2) -join ' '))"
+    $signature = (& codesign -dv $app 2>&1) -join ' '
+    Check ($signature -match 'Signature=adhoc') 'it is signed ad hoc'
+    $plist = Join-Path $Folder 'Info.plist'
+    $short = & plutil -extract CFBundleShortVersionString raw $plist
+    Check ($version.StartsWith($short)) "Info.plist has the version $short"
+    $minimum = & plutil -extract LSMinimumSystemVersion raw $plist
+    $system = & sw_vers -productVersion
+    Check ($minimum -and [version]$minimum -le [version]$system) "it runs on macOS $minimum or newer (this one is $system)"
+    $python = 'python' + ($PythonVersion.Split('.')[0..1] -join '') + '.zip'
+    $dynload = 'Frameworks/python/lib-dynload'
+    foreach ($file in @('Resources/topmod.icns', 'Resources/objs/cube.obj', 'Resources/scripts/extrude.py',
+        'Resources/doc/CommandReference.html', 'Resources/COPYING', 'Resources/licenses/Qt/README.txt',
+        'Resources/licenses/Python/LICENSE.txt', "Resources/$python", $dynload, 'PlugIns/platforms/libqcocoa.dylib',
+        'Frameworks/QtCore.framework')) {
+      Check (Test-Path (Join-Path $Folder $file)) "the app has $file"
+    }
+    # Every program and library in it is for Apple Silicon only
+    $other = @(Get-ChildItem $Folder -Recurse -File | Where-Object { -not $_.LinkTarget } | ForEach-Object {
+      $archs = & lipo -archs $_.FullName 2>$null
+      if ($LASTEXITCODE -eq 0 -and $archs -ne 'arm64') { "$($_.Name) ($archs)" }
+    })
+    Check ($other.Count -eq 0) "all its code is for arm64 only ($($other -join ', '))"
   } else {
     New-Item -ItemType Directory -Force $Folder | Out-Null
     Expand-Archive -Path $Package -DestinationPath $Folder
@@ -191,9 +249,9 @@ try {
   Check (Test-Path (Join-Path $Folder $program)) "$program is there"
   # The copyright notices of the third-party code in the Qt libraries, as
   # PCRE2 in Qt Core
-  $licences = if ($isAppImage) { Join-Path $Folder 'share/doc/TopMod/licenses' } else { Join-Path $Folder 'licenses' }
+  $licences = if ($isAppImage) { Join-Path $Folder 'share/doc/TopMod/licenses' } elseif ($isDmg) { Join-Path $Folder 'Resources/licenses' } else { Join-Path $Folder 'licenses' }
   $notices = Join-Path $licences 'Qt/third-party.txt'
-  $core = if ($isAppImage) { 'lib/libQt6Core.so.6' } else { 'Qt6Core.dll' }
+  $core = if ($isAppImage) { 'lib/libQt6Core.so.6' } elseif ($isDmg) { 'Frameworks/QtCore.framework/Versions/A/QtCore' } else { 'Qt6Core.dll' }
   $text = if (Test-Path $notices) { Get-Content -Raw -Encoding UTF8 $notices } else { '' }
   Check ($text -match '(?m)^PCRE2 ' -and $text -match "(?m)^In: .*$([regex]::Escape($core))") "the notices of the code of other projects in Qt are there, as PCRE2 in $core"
   if ($isAppImage) { Check (Test-Path (Join-Path $licences 'ICU/LICENSE')) "and ICU's licence" }
@@ -208,7 +266,7 @@ try {
   New-Item -ItemType Directory -Force $current | Out-Null
   Set-Content (Join-Path $current 'cwdonly.py') 'FOUND = True'
   $env:TOPMOD_CHECK_RESULT = $result
-  $nowhere = if ($isAppImage) { '/no-python-here' } else { 'C:\no-python-here' }
+  $nowhere = if ($isAppImage -or $isDmg) { '/no-python-here' } else { 'C:\no-python-here' }
   $env:PYTHONHOME = $nowhere
   $env:PYTHONPATH = Join-Path $nowhere 'Lib'
   $mesa = Join-Path $Folder 'opengl32.dll'
@@ -219,8 +277,17 @@ try {
     $model = Join-Path $Folder 'share/topmod/objs/cube.obj'
     $start = $Package
   }
+  # On macOS, dyld names every library it loads
+  $loaded = Join-Path ([IO.Path]::GetTempPath()) "topmod-dyld-$PID.txt"
+  if ($isDmg) {
+    $model = Join-Path $Folder 'Resources/objs/cube.obj'
+    $env:DYLD_PRINT_LIBRARIES = '1'
+  }
   $script = Join-Path $PSScriptRoot 'check.py'
-  $topmod = Start-Process -FilePath $start -ArgumentList "--script `"$script`" `"$model`"" -WorkingDirectory $current -PassThru
+  $arguments = @{ FilePath = $start; ArgumentList = "--script `"$script`" `"$model`""; WorkingDirectory = $current; PassThru = $true }
+  if ($isDmg) { $arguments.RedirectStandardError = $loaded }
+  $topmod = Start-Process @arguments
+  if ($isDmg) { Remove-Item Env:DYLD_PRINT_LIBRARIES }
   $waited = 0
   while (-not (Test-Path $result) -and -not $topmod.HasExited -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
   $exited = $topmod.HasExited
@@ -245,6 +312,92 @@ try {
   $topmod.WaitForExit()
   if ($SoftwareOpenGL) { Remove-Item $mesa }
   Remove-Item -Recurse $current
+
+  if ($isDmg) {
+    # Libraries from the app or from the system: /usr/lib and /System,
+    # which the dyld cache has
+    $libraries = @(Get-Content $loaded | ForEach-Object { if ($_ -match '^dyld\[[0-9]+\]: (/.*)$') { $Matches[1] } })
+    Remove-Item $loaded
+    $appPath = $app -replace '^/private', ''
+    $outsideLibraries = @($libraries | ForEach-Object { $_ -replace '^/private', '' } | Where-Object {
+      -not $_.StartsWith("$appPath/") -and -not $_.StartsWith('/usr/lib/') -and -not $_.StartsWith('/System/') })
+    $fromApp = @($libraries | Where-Object { ($_ -replace '^/private', '').StartsWith("$appPath/") })
+    Write-Host "dyld loaded $($libraries.Count) libraries, $($fromApp.Count) of them from the app"
+    Check ($libraries.Count -gt 0 -and $fromApp.Count -gt 0) 'dyld named the libraries it loaded'
+    Check ($outsideLibraries.Count -eq 0) "none from outside the app or the system ($($outsideLibraries -join '; '))"
+    $pythonModules = @($fromApp | Where-Object { $_ -match '/lib-dynload/' })
+    Check ($pythonModules.Count -gt 0) "Python's extension modules came from the app ($($pythonModules.Count))"
+
+    # As from the Finder: TopMod starts by opening a model, then opens
+    # another one while it runs, in the same window
+    $lsregister = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
+    & $lsregister -f $app
+    function Get-Title([int]$id) {
+      $title = & osascript -e "tell application `"System Events`" to get name of windows of (first process whose unix id is $id)" 2>&1
+      return ($title -join ' ')
+    }
+    function Wait-Title([int]$id, [string]$file) {
+      $waited = 0
+      while ($waited -lt $Timeout) {
+        $title = Get-Title $id
+        if ($title -match [regex]::Escape($file)) { return $title }
+        Start-Sleep 1; $waited++
+      }
+      return $title
+    }
+    # The processes of this TopMod.app
+    function Get-TopMods { return @(& pgrep -f "$appPath/Contents/MacOS/TopMod" | ForEach-Object { [int]$_ }) }
+    $first = Join-Path $Folder 'Resources/objs/cube.obj'
+    $second = Join-Path $Folder 'Resources/objs/dodecahedron.obj'
+    Start-Sleep 2
+    & open -a $app $first
+    $waited = 0
+    while ((Get-TopMods).Count -eq 0 -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
+    $running = Get-TopMods
+    Check ($running.Count -eq 1) "open -a starts TopMod ($($running.Count) running)"
+    if ($running.Count -ge 1) {
+      $id = $running[0]
+      $title = Wait-Title $id 'cube.obj'
+      Check ($title -match 'cube\.obj') "with the model it was asked to open (its window: $title)"
+      & open -a $app $second
+      $title = Wait-Title $id 'dodecahedron.obj'
+      Check ($title -match 'dodecahedron\.obj') "while it runs, it opens another one (its window: $title)"
+      $running = Get-TopMods
+      Check ($running.Count -eq 1 -and $running[0] -eq $id) "in the TopMod that runs ($($running.Count) running)"
+      Get-TopMods | ForEach-Object { Stop-Process -Id $_ -Force }
+    }
+
+    # "Open With" offers TopMod, which is not the default for .obj files
+    # when another program can open them
+    $dlfl = Join-Path ([IO.Path]::GetTempPath()) "topmod-$PID.dlfl"
+    Set-Content $dlfl '# a DLFL file'
+    $jxa = Join-Path ([IO.Path]::GetTempPath()) "topmod-handlers-$PID.js"
+    Set-Content $jxa @'
+ObjC.import('AppKit');
+function run(argv) {
+  var ws = $.NSWorkspace.sharedWorkspace;
+  var url = $.NSURL.fileURLWithPath(argv[0]);
+  var apps = ws.URLsForApplicationsToOpenURL(url);
+  var names = [];
+  for (var i = 0; i < apps.count; i++) names.push(apps.objectAtIndex(i).path.js);
+  var standard = ws.URLForApplicationToOpenURL(url);
+  return JSON.stringify({ apps: names, standard: standard.isNil() ? null : standard.path.js });
+}
+'@
+    foreach ($file in @($first, $dlfl)) {
+      $handlers = & osascript -l JavaScript $jxa $file | ConvertFrom-Json
+      $ours = @($handlers.apps | Where-Object { ($_ -replace '^/private', '') -eq $appPath })
+      $extension = [IO.Path]::GetExtension($file)
+      Write-Host "$extension files: $($handlers.apps -join ', '); by default $($handlers.standard)"
+      Check ($ours.Count -eq 1) "Open With offers TopMod for $extension files"
+      if ($extension -eq '.obj') {
+        $others = @($handlers.apps | Where-Object { ($_ -replace '^/private', '') -ne $appPath })
+        $isDefault = ($handlers.standard -replace '^/private', '') -eq $appPath
+        Check ($others.Count -eq 0 -or -not $isDefault) "TopMod is not their default when another program opens them ($($others.Count) others)"
+      }
+    }
+    Remove-Item $dlfl, $jxa
+  }
 
   if (Test-Path $result) {
     $found = Get-Content $result -Raw | ConvertFrom-Json
