@@ -50,6 +50,8 @@ if ($isInstaller) {
   Check (Test-Path (Join-Path $Folder 'vcruntime140.dll')) 'the zip has the Visual C++ runtime'
 }
 Check (Test-Path (Join-Path $Folder 'TopMod.exe')) 'TopMod.exe is there'
+$openssl = @(Get-ChildItem $Folder -Recurse -Include 'libcrypto*', 'libssl*', '_ssl.pyd', '_hashlib.pyd' | ForEach-Object { $_.Name })
+Check ($openssl.Count -eq 0) "OpenSSL is left out ($($openssl -join ', '))"
 
 # TopMod opens cube.obj and runs check.py
 $result = Join-Path ([IO.Path]::GetTempPath()) "topmod-check-$PID.json"
@@ -84,6 +86,9 @@ if (Test-Path $result) {
   Check ($found.faces -eq 6 -and $found.edges -eq 12 -and $found.verts -eq 8) "cube.obj is open ($($found.faces) faces, $($found.edges) edges, $($found.verts) vertices)"
   Check (($found.subdivided -join ' ') -eq '24 48 26') "Catmull-Clark gives 24 faces, 48 edges, 26 vertices ($($found.subdivided -join ' '))"
   Check ([math]::Abs($found.farthest - [math]::Sqrt(9.0 / 8.0)) -lt 1e-9) "math works: the farthest vertex is at sqrt(9/8) ($($found.farthest))"
+  Check ($found.sha256 -eq '1ca4cb3030e149372e1d470e68960b1d9c9013b9ab610d9db34e53167c154dbe') "hashlib.sha256 works ($($found.sha256))"
+  Check ([math]::Abs([double]$found.random - 0.3014315110219562) -lt 1e-15) "random works: seeded with a text, it gives 0.3014315110219562 ($($found.random))"
+  Check (-not $found.ssl) 'there is no ssl module'
 }
 
 if ($isInstaller) {

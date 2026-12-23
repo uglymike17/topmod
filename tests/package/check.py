@@ -2,9 +2,11 @@
 #   TopMod.exe --script check.py objs\cube.obj
 # Writes what it found to the JSON file that TOPMOD_CHECK_RESULT names.
 
+import hashlib
 import json
 import math
 import os
+import random
 import sys
 
 import dlfl
@@ -26,6 +28,17 @@ result["subdivided"] = [len(dlfl.faces(False)), len(dlfl.edges(False)), len(dlfl
 # after Catmull-Clark the farthest vertex is nearer, and math must work
 farthest = max(math.sqrt(sum(c * c for c in dlfl.vertexInfo(v)["coords"])) for v in dlfl.verts(False))
 result["farthest"] = farthest
+
+# The bundled Python has no OpenSSL: hashlib takes Python's own SHA-256, and
+# random's seed from a text goes through its SHA-512
+result["sha256"] = hashlib.sha256(b"TopMod").hexdigest()
+random.seed("TopMod")
+result["random"] = random.random()
+try:
+    import ssl
+    result["ssl"] = True
+except ImportError:
+    result["ssl"] = False
 
 out = os.environ["TOPMOD_CHECK_RESULT"]
 with open(out + ".part", "w") as f:
