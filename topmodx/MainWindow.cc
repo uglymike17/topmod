@@ -1886,6 +1886,16 @@ void MainWindow::loadFile(QString fileName) {
 	statusBar()->showMessage(tr("File loaded"), 2000);
 }
 
+void MainWindow::runScript(const QString& fileName) {
+#ifdef WITH_PYTHON
+	mScriptEditorDockWidget->show();
+	mScriptEditor->runFile(fileName);
+#else
+	QMessageBox::warning(this, tr("TopMod"), tr("This TopMod was built without Python: %1 can't run.")
+		.arg(QDir::toNativeSeparators(fileName)));
+#endif
+}
+
 
 // Save under the given name, without asking anything
 bool MainWindow::saveFile(QString fileName) {

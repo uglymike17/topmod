@@ -33,6 +33,10 @@
 
 #include "TopMod.hh"
 
+#include <QCommandLineParser>
+#include <QFileInfo>
+#include <QTimer>
+
 TopMod::~TopMod(){
 	
 }
@@ -48,6 +52,25 @@ TopMod::TopMod(int & argc, char ** argv )
 
 	mainWindow->resize( 1000, 800 );
 	mainWindow->show();
+
+	// TopMod [--script file.py] [model]: opens the model, as a double click
+	// on it does, and then runs the script. Arguments it doesn't know are
+	// left alone.
+	QCommandLineParser parser;
+	const QCommandLineOption script( "script", tr( "Runs a Python script, after opening the model." ), "file.py" );
+	parser.addOption( script );
+	parser.parse( arguments() );
+	const QStringList models = parser.positionalArguments();
+	const QString scriptFile = parser.value( script );
+	if ( models.isEmpty() && scriptFile.isEmpty() )
+		return;
+	// Once the window is up
+	QTimer::singleShot( 0, mainWindow, [this, models, scriptFile]() {
+		if ( !models.isEmpty() )
+			mainWindow->loadFile( QFileInfo( models.first() ).absoluteFilePath() );
+		if ( !scriptFile.isEmpty() )
+			mainWindow->runScript( QFileInfo( scriptFile ).absoluteFilePath() );
+	} );
 }
 
 MainWindow *TopMod::getMainWindow(){
