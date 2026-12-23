@@ -84,7 +84,8 @@ They go to `build/msvc/packages`. It needs [NSIS 3](https://nsis.sourceforge.io)
 in `packaging/python-embed.sha256`: both packages come with python.org's
 embeddable Python of that version, and TopMod then runs only that one. The
 installer also installs the Visual C++ runtime; the zip has it next to
-TopMod.exe.
+TopMod.exe. `tests/package/test-package.ps1` tries a package out, as
+GitHub Actions does.
 
 `cmake --install build/msvc --config Release --prefix <folder>` puts the
 program in a folder, as the zip has it.

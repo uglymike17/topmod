@@ -156,8 +156,9 @@ if(WIN32)
 
   # The installer and the zip, from a Release build:
   # cmake --build build/msvc --config Release --target packages
+  set(program_files_x86 "ProgramFiles(x86)")
   find_program(TOPMOD_MAKENSIS makensis
-    PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{ProgramFiles\(x86\)}/NSIS"
+    PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{${program_files_x86}}/NSIS"
     DOC "NSIS's makensis.exe, which makes the installer")
   set(package_name "TopMod-${PROJECT_VERSION}-alpha-win64")
   add_custom_target(packages
