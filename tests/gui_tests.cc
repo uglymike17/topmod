@@ -8,6 +8,7 @@
 #include <cmath>
 
 #include "MainWindow.hh"
+#include "mesh_check.hh"
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
@@ -239,6 +240,64 @@ private slots:
     QVERIFY(!window->isModified());
     QCOMPARE(counts().faces, 6);
     QCOMPARE(counts().vertices, 8);
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // Delete Selected with several vertices or edges. With vertices it went on
+  // with vertices and edges that an earlier deletion had freed.
+  void deletesWhatIsSelected_data() {
+    QTest::addColumn<int>("mode");
+    QTest::addColumn<int>("count");
+    for ( int n : { 1, 2, 3, 8 } )
+      QTest::newRow(qPrintable(QString("%1 vertices").arg(n))) << int(MainWindow::SelectVertex) << n;
+    for ( int n = 1; n <= 12; n++ )
+      QTest::newRow(qPrintable(QString("%1 edges").arg(n))) << int(MainWindow::SelectEdge) << n;
+  }
+
+  void deletesWhatIsSelected() {
+    QFETCH(int, mode);
+    QFETCH(int, count);
+    const bool vertices = mode == MainWindow::SelectVertex;
+    window->setMode(MainWindow::Mode(mode));
+    DLFLObject& mesh = window->mesh();
+    // The first ones of the mesh, and the edges that go with them
+    QSet<DLFLVertexPtr> selectedVertices;
+    QSet<DLFLEdgePtr> goes;
+    if ( vertices ) {
+      for ( auto v = mesh.beginVertex(); int(selectedVertices.size()) < count; ++v ) {
+        view->setSelectedVertex(*v);
+        selectedVertices.insert(*v);
+      }
+      for ( auto e = mesh.beginEdge(); e != mesh.endEdge(); ++e ) {
+        DLFLVertexPtr a, b;
+        (*e)->getVertexPointers(a, b);
+        if ( selectedVertices.contains(a) || selectedVertices.contains(b) ) goes.insert(*e);
+      }
+    } else {
+      for ( auto e = mesh.beginEdge(); int(goes.size()) < count; ++e ) {
+        view->setSelectedEdge(*e);
+        goes.insert(*e);
+      }
+    }
+    QCOMPARE(int(vertices ? view->numSelectedVertices() : view->numSelectedEdges()), count);
+    QVector<uint> goneIds;
+    for ( DLFLVertexPtr v : selectedVertices ) goneIds << v->getID();
+
+    QAction *remove = action("Delete Selected");
+    QVERIFY(remove);
+    remove->trigger();
+
+    QCOMPARE(int(view->numSelectedVertices() + view->numSelectedEdges()), 0);
+    QCOMPARE(int(mesh.num_edges()), 12 - int(goes.size()));
+    for ( auto v = mesh.beginVertex(); v != mesh.endVertex(); ++v )
+      QVERIFY2(!goneIds.contains((*v)->getID()), "a selected vertex is still there");
+    const std::vector<std::string> problems = meshcheck::problems(mesh);
+    QVERIFY2(problems.empty(), problems.empty() ? "" : problems.front().c_str());
+    QVERIFY(drawsEachWay());
+    QCOMPARE(window->undoSteps(), size_t(1));
+    QVERIFY(window->isModified());
+    window->undo();
+    QCOMPARE(int(mesh.num_edges()), 12);
     window->setMode(MainWindow::NormalMode);
   }
 

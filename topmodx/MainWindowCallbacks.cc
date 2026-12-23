@@ -38,6 +38,8 @@
 
 #include "MainWindow.hh"
 
+#include <set>
+
 using namespace std;
 
 void MainWindow::load_texture() {
@@ -1760,15 +1762,20 @@ void MainWindow::deleteSelected(){
 			if ( !svptrarr.empty() ) {
 				undoPush();
 				setModified(true);
+				// The edges of all of them first, each once. A vertex goes when its
+				// last edge goes, which may come before its own turn, and two of them
+				// may share an edge. An edge goes only when it is deleted itself.
+				DLFLEdgePtrArray edges;
+				std::set<DLFLEdgePtr> found;
 				for(vit = svptrarr.begin(); vit != svptrarr.end(); vit++){
+					septrarr.clear();
 					(*vit)->getEdges(septrarr);
-					vector<DLFLEdgePtr>::iterator eit;
 					for(eit = septrarr.begin(); eit != septrarr.end(); eit++)
-						DLFL::deleteEdge( &object, *eit, true);
-						// active->recomputePatches();
-						// active->recomputeNormals();						
-					}
-			}			
+						if ( *eit && found.insert(*eit).second ) edges.push_back(*eit);
+				}
+				for(eit = edges.begin(); eit != edges.end(); eit++)
+					DLFL::deleteEdge( &object, *eit, true);
+			}
 			active->clearSelectedVertices();
 			active->recomputePatches();
 			active->recomputeNormals();		
