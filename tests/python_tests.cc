@@ -367,6 +367,27 @@ private slots:
     QCOMPARE(out, QString("checked 12"));
   }
 
+  // deleteEdge() removes a vertex that it leaves on its own, unless cleanup
+  // is False. The three edges of a vertex of the cube leave it so.
+  void deleteEdgeCleansUp_data() {
+    QTest::addColumn<QString>("arguments");
+    QTest::addColumn<int>("vertices");
+    QTest::addColumn<int>("faces");
+    QTest::newRow("default") << "" << 7 << 4;
+    QTest::newRow("True") << ", True" << 7 << 4;
+    QTest::newRow("False") << ", False" << 8 << 5;
+  }
+
+  void deleteEdgeCleansUp() {
+    QFETCH(QString, arguments);
+    QFETCH(int, vertices);
+    QFETCH(int, faces);
+    const QString out = errorOf("for e in vertexEdges(verts(False)[0]): deleteEdge(e" + arguments + ")");
+    QVERIFY2(out.isEmpty(), qPrintable(out));
+    QCOMPARE(this->vertices(), vertices);
+    QCOMPARE(this->faces(), faces);
+  }
+
   // A scheme is found by its whole name, and takes the numbers it is given
   void subdivideTakesTheNumbers() {
     run("subdivide('vertex-cut', 0.1)");
@@ -817,6 +838,18 @@ private slots:
       w->getActive()->setSelectedEdge(*w->mesh().beginEdge());
       w->release();
     }) << "e";
+    // The three edges of a vertex, without the cleanup: after the third the
+    // vertex is a point on its own, which stays
+    QTest::newRow("deleteEdge without cleanup") << WindowTool([](Window *w) {
+      Window::delete_edge_cleanup = false;
+      w->setMode(MainWindow::DeleteEdge);
+      DLFLEdgePtrArray edges;
+      (*w->mesh().beginVertex())->getEdges(edges);
+      for ( DLFLEdgePtr e : edges ) {
+        w->getActive()->setSelectedEdge(e);
+        w->release();
+      }
+    }) << "eee";
     QTest::newRow("subdivideEdge") << WindowTool([](Window *w) {
       Window::num_e_subdivs = 3;
       w->setMode(MainWindow::SubdivideEdge);

@@ -459,14 +459,15 @@ static PyObject *
 dlfl_delete_edge(PyObject *self, PyObject *args)
 {
 	int edgeId;
-  if( !PyArg_ParseTuple(args, "i", &edgeId) )
+  int cleanup = 1;
+  if( !PyArg_ParseTuple(args, "i|p", &edgeId, &cleanup) )
     return NULL;
   DLFL::DLFLObjectPtr obj = model();
   if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
   changing( obj );
-  std::vector<int> faceIds = DLFL::deleteEdgeID( obj, edgeId );
+  std::vector<int> faceIds = DLFL::deleteEdgeID( obj, edgeId, cleanup );
   obj->clearSelected( );
 	return intList(faceIds);
 }

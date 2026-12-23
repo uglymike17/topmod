@@ -3169,7 +3169,8 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "deleteEdge(" );
-									cmd += QString().setNum(septr->getID()) + QString(")");
+									cmd += QString().setNum(septr->getID());
+									cmd += MainWindow::delete_edge_cleanup ? QString(", True)") : QString(", False)");
 									emit echoCommand(cmd);
 #endif
 									DLFL::deleteEdge( &object, septr, MainWindow::delete_edge_cleanup);
