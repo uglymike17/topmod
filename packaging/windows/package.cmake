@@ -2,9 +2,10 @@
 # runs without installing. Run by the "packages" target:
 #   cmake --build build/msvc --config Release --target packages
 # With BUILD_DIR, CONFIG, SOURCE_DIR, OUT_DIR, NAME (TopMod-<version>-win64),
-# VERSION, MAKENSIS and VCREDIST set.
+# VERSION and VCREDIST set, and MAKENSIS if makensis.exe is somewhere else
+# than in NSIS's own folder or on PATH.
 
-foreach(var BUILD_DIR CONFIG SOURCE_DIR OUT_DIR NAME VERSION MAKENSIS VCREDIST)
+foreach(var BUILD_DIR CONFIG SOURCE_DIR OUT_DIR NAME VERSION VCREDIST)
   if(NOT DEFINED ${var} OR "${${var}}" STREQUAL "")
     message(FATAL_ERROR "package.cmake: ${var} is not set")
   endif()
@@ -12,7 +13,16 @@ endforeach()
 if(CONFIG STREQUAL "Debug")
   message(FATAL_ERROR "The packages are made from a Release build: its Visual C++ runtime is the one that can be shipped")
 endif()
-if(NOT EXISTS "${MAKENSIS}")
+# Looked for now, not when the build was configured: NSIS may have been
+# installed since
+if(NOT MAKENSIS OR NOT EXISTS "${MAKENSIS}")
+  # -DMAKENSIS= made a cache entry, which find_program would keep
+  unset(MAKENSIS CACHE)
+  unset(MAKENSIS)
+  set(program_files_x86 "ProgramFiles(x86)")
+  find_program(MAKENSIS makensis PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{${program_files_x86}}/NSIS")
+endif()
+if(NOT MAKENSIS OR NOT EXISTS "${MAKENSIS}")
   message(FATAL_ERROR "makensis was not found: install NSIS 3 (https://nsis.sourceforge.io), or pass -DTOPMOD_MAKENSIS=<makensis.exe>")
 endif()
 if(NOT EXISTS "${VCREDIST}")

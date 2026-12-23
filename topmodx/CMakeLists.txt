@@ -156,10 +156,8 @@ if(WIN32)
 
   # The installer and the zip, from a Release build:
   # cmake --build build/msvc --config Release --target packages
-  set(program_files_x86 "ProgramFiles(x86)")
-  find_program(TOPMOD_MAKENSIS makensis
-    PATHS "$ENV{ProgramFiles}/NSIS" "$ENV{${program_files_x86}}/NSIS"
-    DOC "NSIS's makensis.exe, which makes the installer")
+  # makensis is looked for when the packages are made; this only overrides that
+  set(TOPMOD_MAKENSIS "" CACHE FILEPATH "NSIS's makensis.exe, which makes the installer")
   set(package_name "TopMod-${PROJECT_VERSION}-alpha-win64")
   add_custom_target(packages
     COMMAND ${CMAKE_COMMAND}
@@ -169,7 +167,7 @@ if(WIN32)
       -DOUT_DIR=${CMAKE_BINARY_DIR}/packages
       -DNAME=${package_name}
       -DVERSION=${PROJECT_VERSION}-alpha
-      -DMAKENSIS=${TOPMOD_MAKENSIS}
+      "-DMAKENSIS=${TOPMOD_MAKENSIS}"
       "-DVCREDIST=${MSVC_REDIST_DIR}/vc_redist.x64.exe"
       -P ${PROJECT_SOURCE_DIR}/packaging/windows/package.cmake
     COMMENT "Making the installer and the zip"
