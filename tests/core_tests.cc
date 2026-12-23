@@ -30,6 +30,7 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <random>
 #include <set>
 #include <sstream>
 #include <string>
@@ -439,6 +440,36 @@ void addTests(Tests& tests) {
       check(std::fabs(std::fabs(p[0]) - 1) < 1e-9 && std::fabs(std::fabs(p[1]) - 1) < 1e-9 && std::fabs(std::fabs(p[2]) - 1) < 1e-9,
             "hull point that isn't a corner of the cube, " + text(c));
     }
+  };
+
+  // Collapsing random edges until none is left, on every model, in fixed
+  // orders. It must not crash. Some meshes end up damaged on the way, which
+  // isn't repaired yet: a run stops there, and the test reports how often and
+  // after how many collapses, without failing.
+  TEST(collapse_random_edges) {
+    const unsigned seeds[] = { 1, 2, 3, 4, 5 };
+    int runs = 0, damaged = 0;
+    for (const char* name : models) {
+      for (unsigned seed : seeds) {
+        Mesh m = load(name);
+        std::mt19937 random(seed); // the same numbers everywhere, unlike the distributions
+        int collapses = 0;
+        std::string problem;
+        while ( m->num_edges() > 0 && problem.empty() ) {
+          DLFLEdgePtr e = *std::next(m->beginEdge(), random() % m->num_edges());
+          collapseEdge(m.get(), e, true);
+          collapses++;
+          const std::vector<std::string> found = meshcheck::problems(*m);
+          if ( !found.empty() ) problem = found.front();
+        }
+        runs++;
+        if ( !problem.empty() ) damaged++;
+        printf("  %s, seed %u: %d collapses, %s%s\n", name, seed, collapses, text(countsOf(*m)).c_str(),
+               problem.empty() ? "" : (", damaged: " + problem).c_str());
+        fflush(stdout);
+      }
+    }
+    printf("  %d of %d runs ended with a damaged mesh\n", damaged, runs);
   };
 
   // Each vertex of the hull has the index of its own input point, which the

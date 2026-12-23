@@ -427,11 +427,18 @@ namespace DLFL {
 				DLFLFaceVertexPtr fvp;
 				DLFLVertexPtr vp;
 
+				// The vertex goes with its point-sphere, unless it still has
+				// corners in other faces: then only this corner leaves its list.
+				// (A self-loop leaves a point-sphere on each side, both at the
+				// same vertex.)
 				if (f1->size() == 1) {
 					fvp = f1->firstVertex();
 					vp = fvp->vertex;
-					obj->removeVertex(vp);
-					delete vp;
+					if (vp->valence() > 1) fvp->deleteSelfFromVertex();
+					else {
+						obj->removeVertex(vp);
+						delete vp;
+					}
 
 					f1->destroy();
 					obj->removeFace(f1);
@@ -442,8 +449,11 @@ namespace DLFL {
 				if (nfp->size() == 1) {
 					fvp = nfp->firstVertex();
 					vp = fvp->vertex;
-					obj->removeVertex(vp);
-					delete vp;
+					if (vp->valence() > 1) fvp->deleteSelfFromVertex();
+					else {
+						obj->removeVertex(vp);
+						delete vp;
+					}
 
 					nfp->destroy();
 					obj->removeFace(nfp);
