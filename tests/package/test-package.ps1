@@ -315,14 +315,20 @@ try {
 
   if ($isDmg) {
     # Libraries from the app or from the system: /usr/lib and /System,
-    # which the dyld cache has
-    $libraries = @(Get-Content $loaded | ForEach-Object { if ($_ -match '^dyld\[[0-9]+\]: (/.*)$') { $Matches[1] } })
+    # which the dyld cache has. dyld 4 puts the library's UUID before
+    # its path: dyld[1234]: <UUID> /usr/lib/libSystem.B.dylib
+    $stderr = @(Get-Content $loaded)
+    $libraries = @($stderr | ForEach-Object { if ($_ -match '^dyld\[[0-9]+\]: (?:<[^>]*> )?(/.*)$') { $Matches[1] } })
     Remove-Item $loaded
     $appPath = $app -replace '^/private', ''
     $outsideLibraries = @($libraries | ForEach-Object { $_ -replace '^/private', '' } | Where-Object {
       -not $_.StartsWith("$appPath/") -and -not $_.StartsWith('/usr/lib/') -and -not $_.StartsWith('/System/') })
     $fromApp = @($libraries | Where-Object { ($_ -replace '^/private', '').StartsWith("$appPath/") })
     Write-Host "dyld loaded $($libraries.Count) libraries, $($fromApp.Count) of them from the app"
+    if ($libraries.Count -eq 0 -or $fromApp.Count -eq 0) {
+      Write-Host "TopMod's stderr, $($stderr.Count) lines, the first 20:"
+      $stderr | Select-Object -First 20 | ForEach-Object { Write-Host "  $_" }
+    }
     Check ($libraries.Count -gt 0 -and $fromApp.Count -gt 0) 'dyld named the libraries it loaded'
     Check ($outsideLibraries.Count -eq 0) "none from outside the app or the system ($($outsideLibraries -join '; '))"
     $pythonModules = @($fromApp | Where-Object { $_ -match '/lib-dynload/' })
