@@ -79,12 +79,12 @@ files (Open With in the Finder), without making itself their default program.
 3. Click the face, edge, vertex or corner that the tool works on. Some tools
    need two: hold Shift for the second click.
 
-You need a mouse with a middle button (a wheel that clicks) to turn the view.
-
 | Mouse or key | What it does |
 | --- | --- |
 | Middle button, drag | Turn the view |
 | Shift + middle button, drag | Move the view |
+| Alt + left button, drag | Turn the view, without a middle button |
+| Alt + Shift + left button, drag | Move the view, without a middle button |
 | Wheel | Zoom |
 | F | Reset the view |
 | Click | Use the tool, or select |
@@ -104,8 +104,12 @@ You need a mouse with a middle button (a wheel that clicks) to turn the view.
 | Ctrl+Shift+J | Script editor; Ctrl+Return in it runs the script |
 | F1 | This page |
 
-On a Mac, press Command for Ctrl, and Fn+Delete for Del. The menus show the
-other keys, and the Preferences change them.
+On a Mac, press Command for Ctrl, Option for Alt, and Fn+Delete for Del. The
+menus show the other keys, and the Preferences change them.
+
+Some Linux desktops use Alt + drag to move the window, and TopMod doesn't get
+it then. Use the middle button there, or change that key in the settings of the
+desktop.
 
 The commands for scripts are described in `CommandReference.html`, which is in
 the packages, and [in the source](topmodx/include/pydlfl/CommandReference.html).
