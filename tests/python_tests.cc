@@ -659,6 +659,27 @@ private slots:
     QCOMPARE(faces(), 6);
   }
 
+  // load() doesn't ask about unsaved changes, as File > Open does: the run of
+  // the script is the undo step
+  void loadDoesntAsk() {
+    run("subdivide('catmull-clark')");
+    QCOMPARE(faces(), 24);
+    QVERIFY(window->isModified());
+    QStringList asked;
+    QTimer timer;
+    QObject::connect(&timer, &QTimer::timeout, [&asked] {
+      if ( QWidget *box = QApplication::activeModalWidget() ) { asked << box->windowTitle(); box->close(); }
+    });
+    timer.start(50);
+    const QString out = run("load(r'" + QString(TOPMOD_MODELS) + "/tetrahedron.obj')");
+    QVERIFY2(!hasError(out), qPrintable(out));
+    QVERIFY2(asked.isEmpty(), qPrintable(asked.join('\n')));
+    QCOMPARE(faces(), 4);
+    QCOMPARE(window->curFile, QString("tetrahedron.obj"));
+    window->undo();
+    QCOMPARE(faces(), 24);
+  }
+
   void loadSaysWhatIsWrong() {
     const QString missing = dir.filePath("none.obj");
     QVERIFY(errorOf("load(r'" + missing + "')").startsWith("dlfl.error: Can't open " + QDir::toNativeSeparators(missing)));

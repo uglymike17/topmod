@@ -48,6 +48,35 @@ class GuiTests : public QObject {
 
   QStatusBar *statusBar() { return static_cast<QMainWindow*>(window)->statusBar(); }
 
+  // A model of the program under another name in the test folder
+  QString copyModel(const QString& model, const QString& name) {
+    const QString to = dir.filePath(name);
+    QFile::remove(to);
+    return QFile::copy(QString(TOPMOD_MODELS) + "/" + model, to) ? to : QString();
+  }
+  static QByteArray contents(const QString& name) {
+    QFile file(name);
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+  }
+  int faces() { return int(window->mesh().num_faces()); }
+
+  // Answers each message box that comes up with the button, as long as it
+  // lives, and keeps what the boxes said
+  struct Answer {
+    QTimer timer;
+    QStringList told;
+    explicit Answer(QMessageBox::StandardButton button) {
+      QObject::connect(&timer, &QTimer::timeout, [this, button]() {
+        if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) {
+          told << box->text();
+          if ( QAbstractButton *b = box->button(button) ) b->click();
+          else box->close();
+        }
+      });
+      timer.start(50);
+    }
+  };
+
   // The center of the cube, or of what was made from it, is in the middle
   QPoint middle() { return view->rect().center(); }
 
@@ -685,6 +714,49 @@ private slots:
     QVERIFY(drawsEachWay());
   }
 
+  // Opening a file asks about the changes to the model it replaces, and only
+  // then: an unchanged model goes without a question
+  void asksBeforeAnOpen() {
+    const QString a = copyModel("cube.obj", "a.obj"), b = copyModel("tetrahedron.obj", "b.obj");
+    {
+      Answer answer(QMessageBox::Cancel);
+      QVERIFY(window->openFile(a));
+      QVERIFY2(answer.told.isEmpty(), qPrintable(answer.told.join('\n')));
+    }
+    window->makeWireframe();
+    const int changed = faces();
+    {
+      Answer answer(QMessageBox::Yes);
+      QVERIFY(window->openFile(b));
+      QCOMPARE(answer.told.size(), 1);
+      QVERIFY2(answer.told.first().contains("modified"), qPrintable(answer.told.first()));
+    }
+    // Yes saved the changes, to the file that the model came from
+    QCOMPARE(countsIn(a).faces, changed);
+    QCOMPARE(window->curFile, QString("b.obj"));
+    QCOMPARE(faces(), countsIn(b).faces);
+    QVERIFY(!window->isModified());
+  }
+
+  // Cancel keeps the model, its name and its undo steps
+  void cancelKeepsTheModel() {
+    const QString b = copyModel("tetrahedron.obj", "b.obj");
+    window->makeWireframe();
+    const int changed = faces();
+    const size_t steps = window->undoSteps();
+    const QString name = window->curFile, title = window->windowTitle();
+    {
+      Answer answer(QMessageBox::Cancel);
+      QVERIFY(!window->openFile(b));
+      QCOMPARE(answer.told.size(), 1);
+    }
+    QCOMPARE(faces(), changed);
+    QCOMPARE(window->undoSteps(), steps);
+    QCOMPARE(window->curFile, name);
+    QCOMPARE(window->windowTitle(), title);
+    QVERIFY(window->isModified());
+  }
+
   void reportsAFailedSave() {
     // Closes the message box that has to appear
     bool told = false;
@@ -781,6 +853,8 @@ int main(int argc, char **argv) {
   QTemporaryDir settings;
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
+  // Dialogs that a test can answer
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   const QString start = QDir::currentPath();
   QTemporaryDir work;
   QDir::setCurrent(work.path());

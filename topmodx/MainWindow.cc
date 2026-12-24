@@ -1951,6 +1951,9 @@ bool MainWindow::openFile(QString fileName){
 		QMessageBox::warning(this, tr("TopMod"), why);
 		return false;
 	}
+	// Cancel keeps the model, its name and its undo steps
+	if (!maybeSave())
+		return false;
 	if (!curFile.isEmpty())
 		undoPush();
 	readFile(fileName);
