@@ -59,6 +59,12 @@ class GuiTests : public QObject {
     return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
   }
   int faces() { return int(window->mesh().num_faces()); }
+  // The model as an undo step keeps it, materials included
+  std::string model() {
+    StringStream mesh, materials;
+    window->mesh().writeDLFL(mesh, materials);
+    return mesh.str() + materials.str();
+  }
 
   // Answers each message box that comes up with the button, as long as it
   // lives, and keeps what the boxes said
@@ -146,9 +152,10 @@ private slots:
 
   void init() {
     window->setModified(false);
-    window->clearUndoList();
     view->resetCamera();
     window->loadCube();
+    // The model before the cube is an undo step: the tests count from none
+    window->clearUndoList();
     view->clearSelected();
   }
 
@@ -825,6 +832,59 @@ private slots:
     window->newFile();
     QCOMPARE(window->curFile, QString("untitled"));
     QVERIFY(window->windowTitle().startsWith("untitled"));
+  }
+
+  // A primitive replaces the model as a file does: Cancel keeps the model, its
+  // name and its undo steps. An unchanged model goes without a question, and
+  // the primitive can be undone either way.
+  void primitiveAsksFirst_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QString>("file");
+    QTest::newRow("cube") << "Cube" << "cube.obj";
+    QTest::newRow("octahedron") << "Octahedron" << "octahedron.obj";
+    QTest::newRow("tetrahedron") << "Tetrahedron" << "tetrahedron.obj";
+    QTest::newRow("dodecahedron") << "Dodecahedron" << "dodecahedron.obj";
+    QTest::newRow("icosahedron") << "Icosahedron" << "icosahedron.obj";
+    QTest::newRow("soccer ball") << "Soccer ball" << "soccerball.obj";
+    QTest::newRow("geodesic dome") << "Geodesic Dome" << "geodesic.obj";
+  }
+  void primitiveAsksFirst() {
+    QFETCH(QString, name);
+    QFETCH(QString, file);
+    QAction *act = action(name);
+    QVERIFY(act);
+    const QString a = copyModel("tetrahedron.obj", "a.obj");
+    QVERIFY(window->openFile(a));
+    window->makeWireframe();
+    const std::string changed = model();
+    const size_t points = window->mesh().num_vertices(), sides = window->mesh().num_faces();
+    const size_t steps = window->undoSteps();
+    {
+      Answer answer(QMessageBox::Cancel);
+      act->trigger();
+      QCOMPARE(answer.told.size(), 1);
+      QVERIFY2(answer.told.first().contains("modified"), qPrintable(answer.told.first()));
+    }
+    QVERIFY(model() == changed);
+    QCOMPARE(window->undoSteps(), steps);
+    QCOMPARE(window->curFile, QString("a.obj"));
+    QVERIFY(window->isModified());
+
+    QVERIFY(window->saveFile(a));
+    {
+      Answer answer(QMessageBox::Cancel);
+      act->trigger();
+      QVERIFY2(answer.told.isEmpty(), qPrintable(answer.told.join('\n')));
+    }
+    QCOMPARE(window->curFile, file);
+    QVERIFY(model() != changed);
+    QVERIFY(!window->isModified());
+    QCOMPARE(window->undoSteps(), steps + 1);
+    // Read back from the undo step, with new IDs
+    window->undo();
+    QCOMPARE(window->mesh().num_vertices(), points);
+    QCOMPARE(window->mesh().num_faces(), sides);
+    QCOMPARE(window->curFile, QString("a.obj"));
   }
 
   void reportsAFailedSave() {

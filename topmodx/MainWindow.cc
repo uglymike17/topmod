@@ -4685,108 +4685,30 @@ bool MainWindow::appScreenshot(){
 	return false;
 }
 
-void MainWindow::loadCube(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
+// A primitive replaces the model as a file does: it asks about the changes
+// first, and Cancel keeps the model, its name and its undo steps. The model
+// it replaces is an undo step, changed or not.
+bool MainWindow::loadPrimitive(const QString& name) {
+	if (!maybeSave())
+		return false;
+	undoPush();
 	mIsPrimitive = true;
 	mWasPrimitive = true;
-	setCurrentFile(tr("cube.obj"));
-	readObjectQFile(":/cube.obj");
-	
-	
-	//iterate through faces and color them red... just to test the renderer out...
-	// DLFLFacePtrArray fparray;
-	// vector<DLFLFacePtr>::iterator it;
-	// object.getFaces(fparray);
-	// for ( it = fparray.begin(); it != fparray.end(); it++){
-	// 	(*it)->material()->setColor(1.0,0.0,0.0);
-	// }//end for loop
-	
-	
-	
+	setCurrentFile(name);
+	readObjectQFile(":/" + name);
 	//active->recomputePatches();
 	active->recomputeNormals();
 	active->redraw();
+	return true;
 }
 
-void MainWindow::loadOctahedron(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("octahedron.obj"));
-	readObjectQFile(":/octahedron.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
-
-void MainWindow::loadTetrahedron(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("tetrahedron.obj"));
-	readObjectQFile(":/tetrahedron.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
-
-void MainWindow::loadDodecahedron(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("dodecahedron.obj"));
-	readObjectQFile(":/dodecahedron.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
-
-void MainWindow::loadIcosahedron(){	
-	if (isModified())
-		undoPush();
-	setModified(false);	
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("icosahedron.obj"));
-	readObjectQFile(":/icosahedron.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
-
-void MainWindow::loadSoccerball(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("soccerball.obj"));
-	readObjectQFile(":/soccerball.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
-
-void MainWindow::loadGeodesic(){	
-	if (isModified())
-		undoPush();
-	setModified(false);
-	mIsPrimitive = true;
-	mWasPrimitive = true;
-	setCurrentFile(tr("geodesic.obj"));
-	readObjectQFile(":/geodesic.obj");
-	//active->recomputePatches();
-	active->recomputeNormals();
-	active->redraw();
-}
+void MainWindow::loadCube() { loadPrimitive("cube.obj"); }
+void MainWindow::loadOctahedron() { loadPrimitive("octahedron.obj"); }
+void MainWindow::loadTetrahedron() { loadPrimitive("tetrahedron.obj"); }
+void MainWindow::loadDodecahedron() { loadPrimitive("dodecahedron.obj"); }
+void MainWindow::loadIcosahedron() { loadPrimitive("icosahedron.obj"); }
+void MainWindow::loadSoccerball() { loadPrimitive("soccerball.obj"); }
+void MainWindow::loadGeodesic() { loadPrimitive("geodesic.obj"); }
 
 bool MainWindow::isModified(){
 	return mIsModified;

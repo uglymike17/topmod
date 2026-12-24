@@ -31,6 +31,9 @@ class Window : public MainWindow {
   friend class PythonTests;
 public:
   DLFLObject& mesh() { return object; }
+  // A fresh cube to start from: without the question about the changes that
+  // the last script made
+  void loadCube() { setModified(false); MainWindow::loadCube(); }
   // Ends a click of the current tool, after the selection that the press made
   void release() {
     QMouseEvent event(QEvent::MouseButtonRelease, QPointF(), QPointF(), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);

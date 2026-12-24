@@ -605,6 +605,7 @@ private:
 	void createMenus();														//!< create top-level QMenuBar and add actions to each QMenu
 	void createToolBars();												//!< create toolbars with large icons for one-click operations
 	void createStatusBar();												//!< status bar will display extra info about what different operations or buttons do in TopMod interface
+	bool loadPrimitive(const QString& name);					//!< a primitive from the resources, in place of the model
 	bool maybeSave();															//!< save before exit?
 	void initializeHelp();												//!< initialize the help files / create index / load html files
 
