@@ -62,6 +62,26 @@ a screen, run them with `xvfb-run -s "-screen 0 1920x1400x24" ctest --preset lin
 
 The `linux-check` preset does the same with memory checking switched on.
 
+### macOS
+
+TopMod builds for Macs with Apple Silicon and macOS 14.4 or newer, the oldest
+that Qt 6.12 supports. Install Xcode 16 or newer, CMake, Python 3 (from
+[python.org](https://www.python.org/downloads/macos/) or Homebrew), and Qt with
+the [Qt online installer](https://www.qt.io/download-qt-installer-oss): the
+"macOS" component of Qt 6.12. Tell CMake where Qt is, for example:
+
+    cmake --preset macos -DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos
+    cmake --build --preset macos
+    ctest --preset macos
+
+The program is `build/macos/topmodx/TopMod.app`. The tests open its window, so
+run them while you are logged in. TopMod draws with OpenGL 2.1, which macOS
+still has, although Apple calls it deprecated.
+
+To choose a Python, add `-DPython3_ROOT_DIR=<its prefix>`; with
+`-DPython3_FIND_FRAMEWORK=NEVER`, CMake doesn't look for a Python.framework
+first.
+
 ### Without Python
 
 Add `-DTOPMOD_PYTHON=OFF` to build the program without the script editor. It
@@ -117,3 +137,47 @@ glibc 2.35 or newer, and tries it out on a newer Ubuntu without Qt, as
 
 `cmake --install build/linux --prefix <prefix>` installs the program into a
 prefix, as /usr: `bin/TopMod`, and the models and scripts in `share/topmod`.
+
+## macOS .dmg
+
+The .dmg for Apple Silicon comes from a Release build with a Python of its own,
+built from python.org's source as for the AppImage:
+
+    packaging/unix/build-python.sh 3.14.11 $HOME/topmod-python
+    cmake --preset macos -DTOPMOD_BUNDLE_PYTHON=ON -DPython3_ROOT_DIR=$HOME/topmod-python \
+      -DPython3_FIND_FRAMEWORK=NEVER -DCMAKE_PREFIX_PATH=$HOME/Qt/6.12.1/macos
+    cmake --build --preset macos
+    cmake --build --preset macos --target packages
+
+It goes to `build/macos/packages`. TopMod.app has Qt (from macdeployqt) and that
+Python inside it, which has no OpenSSL and takes only the libraries of macOS:
+it has no `lzma` or `compression.zstd`. TopMod then runs only that Python. The
+models, scripts, `CommandReference.html` and the licences are in the app, in
+`Contents/Resources` (in the Finder: Show Package Contents).
+
+Everything in it is signed ad hoc, without an Apple developer account, and it
+isn't notarized by Apple. GitHub Actions makes it on macOS 15 and tries it out
+on macOS 26 without Qt, as `tests/package/test-package.ps1` does on macOS with
+PowerShell 7.
+
+`cmake --install build/macos --prefix <folder>` makes `<folder>/TopMod.app`,
+which runs on that Mac; the `packages` target also thins it to arm64, signs it
+as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
+
+### Opening TopMod on a Mac
+
+Copy TopMod.app from the .dmg to Applications. Because it isn't notarized,
+macOS doesn't open it at first when it comes from the internet: it says that
+Apple could not check it for malicious software. To open it all the same, once:
+
+- macOS 15 or newer: open TopMod, which macOS refuses; click Done. Then in
+  System Settings, Privacy & Security, scroll down to "TopMod was blocked" and
+  click Open Anyway, then Open Anyway again and your password.
+- macOS 14: Control-click TopMod in the Finder, choose Open, then Open.
+
+Or, in Terminal, take away the mark that the browser put on the download:
+
+    xattr -dr com.apple.quarantine /Applications/TopMod.app
+
+After that it opens as other programs do. TopMod offers to open .obj and .dlfl
+files (Open With in the Finder), without making itself their default program.
