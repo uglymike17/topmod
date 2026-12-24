@@ -92,8 +92,12 @@ void MainWindow::renameUndoSteps(const FileState& before) {
 				step = now;
 }
 
+// Called just before the model changes: it keeps the model as it is for undo,
+// and marks it modified, also with undo switched off. Opening a file or
+// loading a primitive clears the mark again afterwards.
 void MainWindow::undoPush(void)
 {
+  setModified(true);
      // Don't do anything unless undo is required
   if ( useUndo == false ) return;
 

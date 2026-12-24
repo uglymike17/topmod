@@ -3036,6 +3036,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 					case PaintFace:
 					if ( active->numSelectedFaces() >= 1 ) {
 						DLFLFacePtr fp = active->getSelectedFace(0);
+						undoPush();
 						// first search for the material in the existing list
 						// DLFLMaterialPtr m = object.findMaterial(RGBColor(paint_bucket_color.redF(),paint_bucket_color.greenF(),paint_bucket_color.blueF() ));
 						fp->setMaterial(object.addMaterial(RGBColor(paint_bucket_color.redF(),paint_bucket_color.greenF(),paint_bucket_color.blueF())) );

@@ -538,19 +538,37 @@ class ToolTests : public QObject {
   // What a try does: it calls step() after each thing the user does
   typedef std::function<void(const std::function<void()>& step)> Run;
 
-  // The counts and the length of the undo list after a step of the user
-  struct Step { Counts counts; int undo; };
-  Step now() { return { counts(), window->undoSteps() }; }
+  // The model as a file holds it: the mesh, its points and its materials
+  QByteArray snapshot() {
+    StringStream mesh, materials;
+    window->mesh().writeDLFL(mesh, materials);
+    return QCryptographicHash::hash(QByteArray::fromStdString(mesh.str() + materials.str()), QCryptographicHash::Sha1);
+  }
+
+  // The counts, the length of the undo list, the model and its "modified" mark
+  // after a step of the user
+  struct Step { Counts counts; int undo; QByteArray snapshot; bool modified; };
+  Step now() { return { counts(), window->undoSteps(), snapshot(), window->isModified() }; }
   static bool same(const Counts& a, const Counts& b) { return a.v == b.v && a.f == b.f; }
 
-  // Checks the mesh and the drawing, and that each step that changed the mesh can
-  // be undone with one undo
+  // Checks the mesh and the drawing, that each step that changed the model marked
+  // it modified, so that closing the window asks to save it, and that the step
+  // can be undone with one undo
   void check(const QString& what, const QVector<Step>& steps, bool undoExpected, QStringList& problems) {
     int shown = 0;
     for ( const std::string& p : meshcheck::problems(window->mesh()) )
       if ( shown++ < 3 ) problems << what + "broken mesh, " + QString::fromStdString(p);
     if ( view->grabFramebuffer().isNull() ) problems << what + "doesn't draw";
-    if ( !undoExpected ) return;
+    // A model just loaded, such as a primitive, has nothing to save
+    if ( !undoExpected ) {
+      if ( steps.last().modified ) problems << what + "the model it loaded is marked modified";
+      return;
+    }
+    for ( int i = 1; i < steps.size(); i++ )
+      if ( steps[i].snapshot != steps[i-1].snapshot && !steps[i].modified ) {
+        problems << what + QString("step %1 changed the model but didn't mark it modified").arg(i);
+        break;
+      }
     for ( int i = steps.size() - 1; i > 0; i-- ) {
       const int pushed = steps[i].undo - steps[i-1].undo;
       if ( pushed == 0 ) {
@@ -580,7 +598,7 @@ class ToolTests : public QObject {
   void attempt(const QString& modelName, const QString& scenario, const Tool& tool,
                const std::function<void()>& prepare, bool again, const Run& run, QStringList& problems) {
     load(modelName);
-    if ( prepare ) { prepare(); window->clearUndoList(); }
+    if ( prepare ) { prepare(); window->clearUndoList(); window->setModified(false); }
     const QHash<QAction*, bool> state = switches();
     const QSet<QWidget*> open = openWindows();
     dialogs.clear();

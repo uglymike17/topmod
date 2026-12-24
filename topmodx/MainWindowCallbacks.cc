@@ -1626,6 +1626,7 @@ void MainWindow::randomAssignTexCoords(void) // Randomly assign texture coordina
 
 void MainWindow::assignTileTexCoords(void) // Assign texture coordinates for tile texturing
 {
+	undoPush();
 	object.assignTileTexCoords(MainWindow::tile_tex_n);
 	redraw();
 }
