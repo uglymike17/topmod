@@ -1054,11 +1054,22 @@ private slots:
   }
 
   void aboutSaysWhatItIs() {
-    Answer ok(QMessageBox::Ok);
+    // Not an Answer: on macOS the box is not modal, and trigger() returns
+    // while it is open
+    QString text;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&text]() {
+      for ( QWidget *w : QApplication::topLevelWidgets() )
+        if ( QMessageBox *box = qobject_cast<QMessageBox*>(w); box && box->isVisible() ) {
+          text = box->text();
+          box->close();
+        }
+    });
+    timer.start(50);
     action("About TopMod")->trigger();
-    QCOMPARE(ok.told.size(), 1);
+    QTRY_VERIFY(!text.isEmpty());
     for ( const char *part : { VER, "Texas A&amp;M", "version 2", "\"https://github.com/uglymike17/topmod\"" } )
-      QVERIFY2(ok.told.first().contains(part), part);
+      QVERIFY2(text.contains(part), part);
   }
 
   void french() {
