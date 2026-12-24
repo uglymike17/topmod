@@ -1,30 +1,119 @@
-# topmod
+# TopMod
 
-![Image of object created with TopMod](http://people.tamu.edu/~ergun/research/topology/thumbnails/cgi08.jpg)
+TopMod is a free 3D modeling program for Windows, Linux and macOS. It makes
+shapes with many holes and handles, wireframes, shells and lattices, starting
+from a simple solid such as a cube. Its tools are made to keep the surface
+closed, which suits sculpture and 3D printing.
 
-TopMod is a fun 3D modeling program originally developed at TAMU.
-The repository at code.google.com has since been frozen, and work
-seems to have been abandoned on it for many years.
+- Extrude faces in many ways, and join faces with handles and holes.
+- Turn a model into a wireframe, a shell or a sponge.
+- Remesh a whole model with more than thirty schemes, such as Catmull-Clark,
+  Doo-Sabin and Loop.
+- Script it all in Python, in the built-in script editor.
+- Open and save .obj files, and export .stl for 3D printing.
 
-This repo contains a git mirror of the original code from
-code.google.com/p/topmod along with some fixes to get it to compile
-on a more modern Linux system.
+![TopMod with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-You can find some info about TopMod on Prof. Akleman's website at:
+This is version 1.0.0-alpha, a first test version. What is new and what
+doesn't work yet is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-http://people.tamu.edu/~ergun/research/topology/index.html
+## Download and start
 
-and on the old Google Sites page:
+Get the file for your system from the
+[releases page](https://github.com/uglymike17/topmod/releases). Nothing else
+has to be installed: Qt and Python are in the package.
 
-https://sites.google.com/site/topmod3d/
+| System | File |
+| --- | --- |
+| Windows 10 (1809 or later) or 11, 64-bit | `...-win64-setup.exe` (installer) or `...-win64.zip` |
+| Linux, x86-64, glibc 2.35 or newer (as Ubuntu 22.04) | `...-x86_64.AppImage` |
+| macOS 14.4 or newer, Apple Silicon | `...-macos-arm64.dmg` |
+
+The packages aren't signed with a paid certificate, so Windows and macOS warn
+about them the first time.
+
+### Windows
+
+Run the installer and start TopMod from the Start menu. Or unpack the whole zip
+into a folder and start `TopMod.exe` there.
+
+If Windows says "Windows protected your PC", click More info, then Run anyway.
+The installer also asks for permission to change your computer, from an unknown
+publisher.
+
+### Linux
+
+Make the file executable and run it:
+
+    chmod +x TopMod-*.AppImage
+    ./TopMod-*.AppImage
+
+If it says that FUSE is missing, install the package `fuse3`, or run it with
+`--appimage-extract-and-run`.
+
+### macOS
+
+Open the .dmg, copy TopMod.app to Applications and open it there. macOS doesn't
+open it at first: it says that Apple could not check it for malicious
+software. To open it all the same, once:
+
+- macOS 15 or newer: click Done. Then in System Settings, Privacy & Security,
+  scroll down to "TopMod was blocked" and click Open Anyway, then Open Anyway
+  again and your password.
+- macOS 14: Control-click TopMod in the Finder, choose Open, then Open.
+
+Or, in Terminal, take away the mark that the browser put on the download:
+
+    xattr -dr com.apple.quarantine /Applications/TopMod.app
+
+If macOS says instead that "TopMod is damaged and can't be opened", the same
+command opens it: that mark is on the download, the app isn't damaged.
+
+After that it opens as other programs do. TopMod offers to open .obj and .dlfl
+files (Open With in the Finder), without making itself their default program.
+
+## First steps
+
+1. Make a solid with the Primitives menu or its toolbar, or open a model.
+2. Choose a tool in the toolbars. Its values are in the Tool Options window.
+3. Click the face, edge, vertex or corner that the tool works on. Some tools
+   need two: hold Shift for the second click.
+
+You need a mouse with a middle button (a wheel that clicks) to turn the view.
+
+| Mouse or key | What it does |
+| --- | --- |
+| Middle button, drag | Turn the view |
+| Shift + middle button, drag | Move the view |
+| Wheel | Zoom |
+| F | Reset the view |
+| Click | Use the tool, or select |
+| Shift + click | Add to the selection |
+| Right click | Menu for the current tool |
+| Esc | Clear the selection |
+| Del | Delete what is selected |
+| Ctrl+Z, Ctrl+Shift+Z | Undo, redo |
+| Ctrl+N, Ctrl+O, Ctrl+S | New, open, save |
+| Ctrl+1 to Ctrl+7 | Cube, octahedron, tetrahedron, dodecahedron, icosahedron, soccer ball, geodesic dome |
+| Ctrl+X | Extrude the selected faces |
+| Ctrl+R | Remesh with the scheme chosen last |
+| 1 to 7 | Ways of drawing: wireframe, normal, lighted, textured, textured and lighted, patches, colorable |
+| W, V, G, X | Show or hide the edges, vertices, grid and axes |
+| O | Show or hide the Tool Options window |
+| Space | Type the name of a command |
+| Ctrl+Shift+J | Script editor; Ctrl+Return in it runs the script |
+| F1 | This page |
+
+On a Mac, press Command for Ctrl, and Fn+Delete for Del. The menus show the
+other keys, and the Preferences change them.
+
+The commands for scripts are described in `CommandReference.html`, which is in
+the packages, and [in the source](topmodx/include/pydlfl/CommandReference.html).
+Example scripts are in [topmodx/scripts](topmodx/scripts).
 
 ## Building
 
-TopMod is being modernized on the `1.0.alpha` branch. The program builds with
-CMake and runs on Qt 6. Its script editor runs Python 3, with the `dlfl`
-module for modeling. The tag `original` marks the code as it was before.
-
-You need CMake 3.21 or newer, Qt 6.4 or newer, and Python 3.10 or newer with
+TopMod builds with CMake. You need CMake 3.21 or newer, Qt 6.4 or newer, and Python 3.10 or newer with
 its headers and library.
 
 ### Windows
@@ -164,23 +253,17 @@ PowerShell 7.
 which runs on that Mac; the `packages` target also thins it to arm64, signs it
 as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
 
-### Opening TopMod on a Mac
+## History and licence
 
-Copy TopMod.app from the .dmg to Applications. Because it isn't notarized,
-macOS doesn't open it at first when it comes from the internet: it says that
-Apple could not check it for malicious software. To open it all the same, once:
+TopMod was created by the TopMod team at Texas A&M University. Prof. Ergun
+Akleman's page on
+[topological mesh modeling](https://people.tamu.edu/~ergun/research/topology/index.html)
+has the research behind it, with papers and pictures. The original code was on
+Google Code, which keeps
+[an archive](https://code.google.com/archive/p/topmod); this repository comes
+from [a copy of it on GitHub](https://github.com/erjiang/topmod). TopMod is
+being modernized on the `1.0.alpha` branch, and the tag `original` marks the
+code as it was before.
 
-- macOS 15 or newer: open TopMod, which macOS refuses; click Done. Then in
-  System Settings, Privacy & Security, scroll down to "TopMod was blocked" and
-  click Open Anyway, then Open Anyway again and your password.
-- macOS 14: Control-click TopMod in the Finder, choose Open, then Open.
-
-Or, in Terminal, take away the mark that the browser put on the download:
-
-    xattr -dr com.apple.quarantine /Applications/TopMod.app
-
-If macOS says instead that "TopMod is damaged and can't be opened", the same
-command opens it: that mark is on the download, the app isn't damaged.
-
-After that it opens as other programs do. TopMod offers to open .obj and .dlfl
-files (Open With in the Finder), without making itself their default program.
+TopMod is free software under the GNU General Public License, version 2: see
+[COPYING](COPYING).
