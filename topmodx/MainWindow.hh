@@ -563,13 +563,6 @@ public :
 	QDockWidget *mToolOptionsDockWidget;					//!< the floating window that displays the current tool's options (spinboxes, checkboxes, etc...)
 	QStackedWidget *mToolOptionsStackedWidget;		//!< the widget that references each tool option widget and handles switching the display
 	
-	QDockWidget *mStartupDialogDockWidget;
-	QWidget *mStartupDialogWidget;
-	QGridLayout *mStartupDialogLayout;
-	bool mShowStartupDialogAtStartup;
-	QLabel *quicktimeLabel;
-	QLabel *downloadQuicktimeLabel;
-	
 protected:
 	void closeEvent( QCloseEvent *event );				//!< what will execute when the main window is closed (on application exit/quit)
 
@@ -619,7 +612,6 @@ private:
 	bool maybeSave();															//!< save before exit?
 	void initializeHelp();												//!< initialize the help files / create index / load html files
 
- 	void createStartupDialog();										//!< initialize the startup screen that will show links to beginner video tutorials / will include link to quicktime website and "disable checkbox"
 	void initializeAnimatedHelp();								//!< initialize the in-context help animated screen captures. these will display in a small floatable window to the right 
 
 	//QAssistantClient *mAssistantClient;						//!< Qt help file viewer, will display html files created by DocBook xml transformation
@@ -803,8 +795,6 @@ private:
 	QAction *mAboutQtAct;
 	QAction *mHelpAct;
 	QAction *mTopModWebAct;
-	QAction *mVideoTutorialsAct;
-	QAction *mTopModResearchAct;
 	QAction *mCheckForUpdatesAct;
 	QAction *mAboutAct;
 
@@ -853,7 +843,6 @@ private:
 
 			
 	QAction *mShowToolOptionsAct;
-	QAction *mShowStartupDialogAct;
 			
 	StyleSheetEditor *mStyleSheetEditor;
 	QAction *mEditStyleSheetAct;
@@ -875,24 +864,6 @@ private:
 			
 	QDoubleSpinBox *mSpinBoxOne,*mSpinBoxTwo,*mSpinBoxThree,*mSpinBoxFour,*mSpinBoxFive,*mSpinBoxSix;
 			
-	//startup dialog actions for loading movies
-	QAction *mTutorialNavigationAct;
-	QAction *mTutorialInterfaceAct;
-	QAction *mTutorialBasicAct;
-	QAction *mTutorialExtrusionAct;
-	QAction *mTutorialRemeshingAct;
-	QAction *mTutorialHighgenusAct;
-	QAction *mTutorialTexturingAct;	
-	//associated toolbuttons
-	QToolButton *mTutorialNavigationButton;
-	QToolButton *mTutorialInterfaceButton;
-	QToolButton *mTutorialBasicButton;
-	QToolButton *mTutorialExtrusionButton;
-	QToolButton *mTutorialRemeshingButton;
-	QToolButton *mTutorialHighgenusButton;
-	QToolButton *mTutorialTexturingButton;
-	QCheckBox *mShowStartupDialogAtStartupCheckBox;
-	
 	//translation stuff for future
 	QTranslator *translator_es;							//!< \todo translation widget spanish
   QTranslator *translator_fr;							//!< \todo translation widget french
@@ -937,11 +908,9 @@ public slots:
 	void setLanguageEnglish();	
 	
 	void about(); 												//!< \todo  topmod developer credits 
-	void help(); 													//!< open the qtassistantclient help viewer
-	void checkForUpdates(); 							//!< check for updates on the topMod home page
+	void help(); 													//!< open the README on GitHub in the default browser
+	void checkForUpdates(); 							//!< open the page with TopMod's versions in the default browser
 	void topModWeb(); 										//!< open the TopMod web page in the default browser
-	void topModBlip(); 										//!< open the http://topmod.blip.tv web page 
-	void topModResearch(); 								//!< open the TopMod research web page in the default browser
 	void documentWasModified();
 	void toggleFullScreen();							//!< fullscreen mode in the mainwindow class... this is a test...
 
@@ -951,17 +920,6 @@ public slots:
 
 	void showAllToolBars();
 	void hideAllToolBars();
-	
-	bool getShowStartupDialogAtStartup();
-	void setShowStartupDialogAtStartup(int b);
-	//load the seven basic tutorial movies
-	void loadNavigationTutorial();
-	void loadInterfaceTutorial();
-	void loadBasicTutorial();
-	void loadExtrusionTutorial();
-	void loadRemeshingTutorial();
-	void loadHighgenusTutorial();
-	void loadTexturingTutorial();	
 	
 	void load_texture();
 	//renderers

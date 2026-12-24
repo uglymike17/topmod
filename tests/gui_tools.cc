@@ -256,11 +256,9 @@ const struct { const char *path, *reason; } skipped[] = {
   { "File/Exit", "closes the window" },
   { "Edit/Preferences", "opens a dialog" },
   { "Tools/Quick Command", "opens the command line as a dialog" },
-  { "Help/Online User Manual", "opens the web browser" },
+  { "Help/Online Help", "opens the web browser" },
   { "Help/Check for Updates", "opens the web browser" },
   { "Help/TopMod on the Web", "opens the web browser" },
-  { "Help/TopMod Video Tutorials on blip.tv", "opens the web browser" },
-  { "Help/TopMod Research Papers", "opens the web browser" },
   { "Help/About TopMod", "opens a dialog" },
   { "Help/About Qt", "opens a dialog" },
 };

@@ -135,7 +135,11 @@ class GuiTests : public QObject {
     return ok;
   }
 
+  QList<QUrl> opened; // by the Help menu, instead of in a browser
+
 private slots:
+  void openedUrl(const QUrl& url) { opened << url; }
+
   void initTestCase() {
     QStandardPaths::setTestModeEnabled(true);
     QVERIFY(dir.isValid());
@@ -1034,6 +1038,27 @@ private slots:
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
     QVERIFY(!view->grabFramebuffer().isNull());
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
+  }
+
+  void helpOpensGitHub() {
+    QDesktopServices::setUrlHandler("https", this, "openedUrl");
+    QStringList urls;
+    for ( const char *text : { "Online Help", "Check for Updates", "TopMod on the Web" } ) {
+      QAction *a = action(text);
+      if ( a ) a->trigger();
+    }
+    QDesktopServices::unsetUrlHandler("https");
+    for ( const QUrl& url : opened ) urls << url.toString();
+    const QString home = "https://github.com/uglymike17/topmod";
+    QCOMPARE(urls, QStringList({ home + "/blob/1.0.alpha/README.md", home + "/releases", home }));
+  }
+
+  void aboutSaysWhatItIs() {
+    Answer ok(QMessageBox::Ok);
+    action("About TopMod")->trigger();
+    QCOMPARE(ok.told.size(), 1);
+    for ( const char *part : { VER, "Texas A&amp;M", "version 2", "\"https://github.com/uglymike17/topmod\"" } )
+      QVERIFY2(ok.told.first().contains(part), part);
   }
 
   void french() {

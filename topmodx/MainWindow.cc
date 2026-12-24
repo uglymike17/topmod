@@ -340,9 +340,6 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	mActionModel = new QStandardItemModel();
 	mActionListWidget = new QWidget;
 
-	//startup dialog
-	mStartupDialogDockWidget = new QDockWidget(tr("Learning Movies"),this);
-
 	createActions();
 
 	//instantiate toolbars
@@ -376,9 +373,6 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	//reposition floating windows:
 	// mToolOptionsDockWidget->setGeometry(10 + this->x()/*this->active->width()-mToolOptionsDockWidget->width()*/,this->y()+150,mToolOptionsDockWidget->width(),mToolOptionsDockWidget->height());
 	// mToolOptionsDockWidget->setFixedSize(mToolOptionsDockWidget->width(),mToolOptionsDockWidget->height());
-	
-	//must happen after preference file is loaded
-	createStartupDialog();
 	
 	retranslateUi();
 	setExtrusionMode(CubicalExtrude);
@@ -700,11 +694,6 @@ void MainWindow::createActions() {
 	sm->registerAction(mShowToolOptionsAct, "Window Menu", "O");
 	mActionListWidget->addAction(mShowToolOptionsAct);
 
-	mShowStartupDialogAct = mStartupDialogDockWidget->toggleViewAction();
-	mShowStartupDialogAct->setStatusTip( tr("Show the startup screen with links to video tutorials") );
-	sm->registerAction(mShowStartupDialogAct, "Window Menu", "");
-	mActionListWidget->addAction(mShowStartupDialogAct);
-	
 	mShowAnimatedHelpAct = mAnimatedHelpDockWidget->toggleViewAction();// new QAction(tr("Show Animated Hel&p"), this);
 	// mShowAnimatedHelpAct->setCheckable(true);
 	mShowAnimatedHelpAct->setStatusTip( tr("Show/Hide the animated help window") );
@@ -1232,32 +1221,20 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(mExtrudeMultipleAct);
 
 	//help menu actions
-	mHelpAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Online User Manual"), this);
-	mHelpAct->setStatusTip( tr("View the User Manual on the TopMod Wiki") );
+	mHelpAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Online Help"), this);
+	mHelpAct->setStatusTip( tr("Read about TopMod and its keys on GitHub") );
 	connect(mHelpAct, SIGNAL(triggered()), this, SLOT(help()));
 	sm->registerAction(mHelpAct, "Help Menu", "F1");
 	mActionListWidget->addAction(mHelpAct);
 
-	mVideoTutorialsAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod Video Tutorials on blip.tv"), this);
-	mVideoTutorialsAct->setStatusTip( tr("Go to http://topmod.blip.tv") );
-	connect(mVideoTutorialsAct, SIGNAL(triggered()), this, SLOT(topModBlip()));
-	sm->registerAction(mVideoTutorialsAct, "Help Menu", "");
-	mActionListWidget->addAction(mVideoTutorialsAct);
-	
 	mTopModWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod on the Web"), this);
-	mTopModWebAct->setStatusTip( tr("Go to the TopMod web page") );
+	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod on GitHub") );
 	connect(mTopModWebAct, SIGNAL(triggered()), this, SLOT(topModWeb()));
 	sm->registerAction(mTopModWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mTopModWebAct);
 
-	mTopModResearchAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod Research Papers"), this);
-	mTopModResearchAct->setStatusTip( tr("Go to the TopMod Research web page") );
-	connect(mTopModResearchAct, SIGNAL(triggered()), this, SLOT(topModResearch()));
-	sm->registerAction(mTopModResearchAct, "Help Menu", "");
-	mActionListWidget->addAction(mTopModResearchAct);
-
 	mCheckForUpdatesAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Check for Updates"), this);
-	mCheckForUpdatesAct->setStatusTip( tr("Check for updates to TopMod Online") );
+	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
 	connect(mCheckForUpdatesAct, SIGNAL(triggered()), this, SLOT(checkForUpdates()));
 	sm->registerAction(mCheckForUpdatesAct, "Help Menu", "");
 	mActionListWidget->addAction(mCheckForUpdatesAct);
@@ -1510,7 +1487,6 @@ void MainWindow::createMenus(){
 
 	mWindowMenu = new QMenu(tr("&Window"));
 	menuBar->addMenu(mWindowMenu);
-	mWindowMenu->addAction(mShowStartupDialogAct);
 	mWindowMenu->addAction(mShowToolOptionsAct);
 	#ifdef WITH_PYTHON
 	mWindowMenu->addAction(mShowScriptEditorAct);
@@ -1535,8 +1511,6 @@ void MainWindow::createMenus(){
 	mHelpMenu->addAction(mHelpAct);
 	mHelpMenu->addAction(mCheckForUpdatesAct);
 	mHelpMenu->addAction(mTopModWebAct);
-	mHelpMenu->addAction(mVideoTutorialsAct);
-	mHelpMenu->addAction(mTopModResearchAct);
 	mHelpMenu->addSeparator();
 	mLanguageMenu = new QMenu(tr("&Language"));
 	// mLanguageMenu->setTearOffEnabled(true);
@@ -1664,139 +1638,6 @@ void MainWindow::createToolBars() {
 	mExperimentalToolBarAct  	= mExperimentalToolBar->toggleViewAction();
 	mRemeshingToolBarAct	    = mRemeshingToolBar->toggleViewAction();
 
-}
-
-void MainWindow::createStartupDialog(){
-	
-	//startup screen - links to video tutorials and free quicktime download
-
-	// mStartupDialogDockWidget->setFeatures(QDockWidget::DockWidgetFloatable | QDockWidget::DockWidgetMovable /* | QDockWidget::DockWidgetClosable*/);
-	mStartupDialogDockWidget->setAllowedAreas(Qt::NoDockWidgetArea);
-	mStartupDialogDockWidget->hide();
-	
-	mStartupDialogWidget = new QWidget;
-	mStartupDialogLayout = new QGridLayout;
-
-	//actions for the startup screen
-	mTutorialNavigationAct = new QAction(QIcon(":/images/tutorial_01.png"),tr("Navigation Basics"), this);
-	connect(mTutorialNavigationAct, SIGNAL(triggered()), this, SLOT(loadNavigationTutorial()));
-	mTutorialNavigationButton = new QToolButton;
-	mTutorialNavigationButton->setFixedWidth(200);
-	mTutorialNavigationButton->setIconSize(QSize(48,48));
-	mTutorialNavigationButton->setDefaultAction(mTutorialNavigationAct);
-	mTutorialNavigationButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialNavigationButton,1,0);
-	
-	mTutorialInterfaceAct = new QAction(QIcon(":/images/tutorial_02.png"),tr("Interface Basics"), this);
-	connect(mTutorialInterfaceAct, SIGNAL(triggered()), this, SLOT(loadInterfaceTutorial()));
-	mTutorialInterfaceButton = new QToolButton;
-	mTutorialInterfaceButton->setFixedWidth(200);
-	mTutorialInterfaceButton->setIconSize(QSize(48,48));
-	mTutorialInterfaceButton->setDefaultAction(mTutorialInterfaceAct);
-	mTutorialInterfaceButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialInterfaceButton,2,0);
-
-	mTutorialBasicAct = new QAction(QIcon(":/images/tutorial_03.png"),tr("Basic Operations"), this);
-	connect(mTutorialBasicAct, SIGNAL(triggered()), this, SLOT(loadBasicTutorial()));
-	mTutorialBasicButton = new QToolButton;
-	mTutorialBasicButton->setFixedWidth(200);
-	mTutorialBasicButton->setIconSize(QSize(48,48));
-	mTutorialBasicButton->setDefaultAction(mTutorialBasicAct);
-	mTutorialBasicButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialBasicButton,3,0);
-
-	mTutorialExtrusionAct = new QAction(QIcon(":/images/tutorial_04.png"),tr("Extrusion Operations"), this);
-	connect(mTutorialExtrusionAct, SIGNAL(triggered()), this, SLOT(loadExtrusionTutorial()));
-	mTutorialExtrusionButton = new QToolButton;
-	mTutorialExtrusionButton->setFixedWidth(200);
-	mTutorialExtrusionButton->setIconSize(QSize(48,48));
-	mTutorialExtrusionButton->setDefaultAction(mTutorialExtrusionAct);
-	mTutorialExtrusionButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialExtrusionButton,4,0);
-
-	mTutorialRemeshingAct = new QAction(QIcon(":/images/tutorial_05.png"),tr("Remeshing Operations"), this);
-	connect(mTutorialRemeshingAct, SIGNAL(triggered()), this, SLOT(loadRemeshingTutorial()));
-	mTutorialRemeshingButton = new QToolButton;
-	mTutorialRemeshingButton->setFixedWidth(200);
-	mTutorialRemeshingButton->setIconSize(QSize(48,48));
-	mTutorialRemeshingButton->setDefaultAction(mTutorialRemeshingAct);
-	mTutorialRemeshingButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialRemeshingButton,1,1);
-
-	mTutorialHighgenusAct = new QAction(QIcon(":/images/tutorial_06.png"),tr("High genus Operations"), this);
-	connect(mTutorialHighgenusAct, SIGNAL(triggered()), this, SLOT(loadHighgenusTutorial()));
-	mTutorialHighgenusButton = new QToolButton;
-	mTutorialHighgenusButton->setFixedWidth(200);
-	mTutorialHighgenusButton->setIconSize(QSize(48,48));
-	mTutorialHighgenusButton->setDefaultAction(mTutorialHighgenusAct);
-	mTutorialHighgenusButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialHighgenusButton,2,1);
-
-	mTutorialTexturingAct = new QAction(QIcon(":/images/tutorial_07.png"),tr("Texturing Operations"), this);
-	connect(mTutorialTexturingAct, SIGNAL(triggered()), this, SLOT(loadTexturingTutorial()));
-	mTutorialTexturingButton = new QToolButton;
-	mTutorialTexturingButton->setFixedWidth(200);
-	mTutorialTexturingButton->setIconSize(QSize(48,48));
-	mTutorialTexturingButton->setDefaultAction(mTutorialTexturingAct);
-	mTutorialTexturingButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-	mStartupDialogLayout->addWidget(mTutorialTexturingButton,3,1);
-	
-	//show on startup? checkbox
-	mShowStartupDialogAtStartupCheckBox = new QCheckBox(tr("Show this dialog at startup"));
-	mShowStartupDialogAtStartupCheckBox->setChecked(mShowStartupDialogAtStartup);
-	connectCheckState(mShowStartupDialogAtStartupCheckBox, this, &MainWindow::setShowStartupDialogAtStartup);
-	mStartupDialogLayout->addWidget(mShowStartupDialogAtStartupCheckBox,5,0);
-	
-	//download quicktime link label
-	quicktimeLabel = new QLabel(tr("Quicktime 7.2 or greater recommended."));
-	downloadQuicktimeLabel = new QLabel(tr("<h5>Quicktime 7.2 or greater recommended.<br /><a href=\"http://apple.com/quicktime/\">Download now.</a></h5>"));
-	downloadQuicktimeLabel->setOpenExternalLinks(true);
-	mStartupDialogLayout->addWidget(downloadQuicktimeLabel,5,1, Qt::AlignRight);
-		
-	mStartupDialogLayout->setColumnStretch(2,1);
-	mStartupDialogLayout->setRowStretch(6,1);
-	mStartupDialogWidget->setLayout(mStartupDialogLayout);
-	mStartupDialogDockWidget->setWidget(mStartupDialogWidget);
-	mStartupDialogDockWidget->setFloating(true);
-	mStartupDialogDockWidget->move(this->width()/2 + this->x() - mStartupDialogDockWidget->width()/2, this->y() + height()/2 - mStartupDialogDockWidget->height()/2);
-	if (!mShowStartupDialogAtStartup)
-		mStartupDialogDockWidget->hide();
-}
-
-void MainWindow::setShowStartupDialogAtStartup(int b){
-	mShowStartupDialogAtStartup = (bool)b;
-}
-
-bool MainWindow::getShowStartupDialogAtStartup(){
-	return mShowStartupDialogAtStartup;
-}
-
-void MainWindow::loadNavigationTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_navigation.mov"));
-}
-
-void MainWindow::loadInterfaceTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_interface.mov"));
-}
-
-void MainWindow::loadBasicTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_basic.mov"));
-}
-
-void MainWindow::loadExtrusionTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_extrusion.mov"));
-}
-
-void MainWindow::loadRemeshingTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_remeshing.mov"));
-}
-
-void MainWindow::loadHighgenusTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_highgenus.mov"));
-}
-
-void MainWindow::loadTexturingTutorial(){
-	QDesktopServices::openUrl(QUrl::fromLocalFile("video/tutorial_texturing.mov"));
 }
 
 void MainWindow::showAllToolBars(){
@@ -1980,8 +1821,17 @@ bool MainWindow::openFile(QString fileName){
 	return true;
 }
 
+// The pages of TopMod on the web, for the Help menu and About TopMod
+static const char *const homePage = "https://github.com/uglymike17/topmod";
+static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/1.0.alpha/README.md";
+static const char *const releasesPage = "https://github.com/uglymike17/topmod/releases";
+
 void MainWindow::about() {
-	QString s = QString("TopMod Topological Mesh Modeler v%1 <br /><a href=\"http://www.topmod3d.org/\">TopMod Home Page</a><br /><a href=\"http://code.google.com/p/topmod/downloads/list\">Check for Updates.</a>").arg(VER);
+	const QString s = tr("<h3>TopMod %1</h3>"
+		"<p>Topological mesh modeler</p>"
+		"<p>Originally created by the TopMod team at Texas A&amp;M University.</p>"
+		"<p>Free software under the GNU General Public License, version 2.</p>").arg(VER)
+		+ QString("<p><a href=\"%1\">%1</a></p>").arg(homePage);
 	QMessageBox::about(this, tr("About TopMod"), s);
 }
 
@@ -1992,34 +1842,25 @@ void MainWindow::initializeHelp(){
 	//   mAssistantClient->setArguments(arguments);
 }
 
-/** 
-* \brief show the help file in the QAssistant help file viewer 
+/**
+* \brief opens the README on GitHub in the default web browser
 */
 void MainWindow::help() {
-	// mAssistantClient->openAssistant();//showPage(QString("userdoc/index.html"));
-	QDesktopServices::openUrl(QUrl("http://www.topmod3d.org/wiki"));
+	QDesktopServices::openUrl(QUrl(readmePage));
 }
 
 /**
-* \brief will eventually check for updates on the TopMod website and download the necessary files
+* \brief opens the page with TopMod's versions in the default web browser
 */
 void MainWindow::checkForUpdates(){
-	QDesktopServices::openUrl(QUrl("http://code.google.com/p/topmod/downloads/list"));
+	QDesktopServices::openUrl(QUrl(releasesPage));
 }
 
 /**
-* \brief opens the current TopMod homepage in the user's default web browser
+* \brief opens TopMod's home page in the default web browser
 */
 void MainWindow::topModWeb(){
-	QDesktopServices::openUrl(QUrl("http://www.topmod3d.org/"));
-}
-
-void MainWindow::topModBlip(){
-	QDesktopServices::openUrl(QUrl("http://topmod.blip.tv/"));
-}
-
-void MainWindow::topModResearch(){
-	QDesktopServices::openUrl(QUrl("http://www.topmod3d.org/wiki/index.php?title=Research"));
+	QDesktopServices::openUrl(QUrl(homePage));
 }
 
 void MainWindow::documentWasModified() {
@@ -5030,7 +4871,6 @@ void MainWindow::retranslateUi() {
 	mConicalMode->retranslateUi();
 	mExperimentalMode->retranslateUi();
 	
-	mStartupDialogDockWidget->setWindowTitle(tr("Learning Movies"));
 	mToolOptionsDockWidget->setWindowTitle(mToolOptionsDockWidget->windowTitle());
 
 	#ifdef WITH_PYTHON
@@ -5139,7 +4979,6 @@ void MainWindow::retranslateUi() {
 	#endif
 
 	mShowToolOptionsAct->setStatusTip( tr("Show the tool options window") );
-	mShowStartupDialogAct->setStatusTip( tr("Show the startup screen with links to video tutorials") );
 	mShowAnimatedHelpAct->setStatusTip( tr("Show/Hide the animated help window") );
 
 	//Renderer Menu Actions
@@ -5271,16 +5110,12 @@ void MainWindow::retranslateUi() {
 	mExtrudeMultipleAct->setStatusTip( tr("Check this if you want to be able to select multiple faces and then hit CTRL+X to extrude the selected faces") );
 
 	//help menu actions
-	mHelpAct->setText(tr("&Online User Manual"));
-	mHelpAct->setStatusTip( tr("View the User Manual on the TopMod Wiki") );
+	mHelpAct->setText(tr("&Online Help"));
+	mHelpAct->setStatusTip( tr("Read about TopMod and its keys on GitHub") );
 	mTopModWebAct->setText(tr("&TopMod on the Web"));
-	mTopModWebAct->setStatusTip( tr("Go to the TopMod web page") );
-	mVideoTutorialsAct->setText(tr("&TopMod Video Tutorials on blip.tv"));
-	mVideoTutorialsAct->setStatusTip( tr("Go to http://topmod.blip.tv") );
-	mTopModResearchAct->setText(tr("&TopMod Research Papers"));
-	mTopModResearchAct->setStatusTip( tr("Go to the TopMod Research web page") );
+	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod on GitHub") );
 	mCheckForUpdatesAct->setText(tr("&Check for Updates"));
-	mCheckForUpdatesAct->setStatusTip( tr("Check for updates to TopMod Online") );
+	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
 	mAboutAct->setText(tr("&About TopMod"));
 	mAboutAct->setStatusTip( tr("About TopMod") );
 	mAboutQtAct->setText(tr("About &Qt"));
@@ -5304,17 +5139,5 @@ void MainWindow::retranslateUi() {
 	mTexturingToolBar->setWindowTitle(tr("Texturing Tools"));
 	mRemeshingToolBar->setWindowTitle(tr("Remeshing Tools"));
 	mExperimentalToolBar->setWindowTitle(tr("Experimental Tools"));
-
-	//createStartupDialog
-	mTutorialNavigationAct->setText(tr("Navigation Basics"));	
-	mTutorialInterfaceAct->setText(tr("Interface Basics"));
-	mTutorialBasicAct->setText(tr("Basic Operations"));
-	mTutorialExtrusionAct->setText(tr("Extrusion Operations"));
-	mTutorialRemeshingAct->setText(tr("Remeshing Operations"));
-	mTutorialHighgenusAct->setText(tr("High genus Operations"));
-	mTutorialTexturingAct->setText(tr("Texturing Operations"));
-	mShowStartupDialogAtStartupCheckBox->setText(tr("Show this dialog at startup"));
-	quicktimeLabel->setText(tr("Quicktime 7.2 or greater recommended."));
-	downloadQuicktimeLabel->setText(tr("<h5>Quicktime 7.2 or greater recommended.<br /><a href=\"http://apple.com/quicktime/\">Download now.</a></h5>"));
 
 }//end retranslateUi

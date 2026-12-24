@@ -148,7 +148,6 @@ void TopModPreferences::saveSettings(){
 	mSettings->setValue("pos", ((MainWindow*)mParent)->pos());
 	mSettings->setValue("size", ((MainWindow*)mParent)->size());
 	// std::cout << "size = " << ((MainWindow*)mParent)->size().width();
-	mSettings->setValue("showStartupDialogAtStartup", ((MainWindow*)mParent)->getShowStartupDialogAtStartup());
 	mSettings->setValue("toolOptionsPos", ((MainWindow*)mParent)->mToolOptionsDockWidget->pos());
 	mSettings->setValue("CommandCompleterIndex", mCommandCompleterIndexToggle->checkState());
 	mSettings->setValue("SingleClickExtrude", mSingleClickExtrudeCheckBox->checkState());
@@ -259,12 +258,10 @@ void TopModPreferences::readSettings(){
 	QSize scriptEditorSize = mSettings->value("scriptEditorSize", QSize(500,300)).toSize();
 	QPoint scriptEditorPos = mSettings->value("scriptEditorPos", QPoint(20, QGuiApplication::primaryScreen()->availableGeometry().height()-500)).toPoint();	
 	#endif
-	mShowStartupDialogAtStartup = mSettings->value("showStartupDialogAtStartup", false).toBool();
 	mSettings->endGroup();
 
 	((MainWindow*)mParent)->resize(size.width(),size.height());
 	((MainWindow*)mParent)->move(pos);
-	((MainWindow*)mParent)->setShowStartupDialogAtStartup((int)mShowStartupDialogAtStartup);
 	((MainWindow*)mParent)->mToolOptionsDockWidget->setGeometry(10 + ((MainWindow*)mParent)->x(),((MainWindow*)mParent)->y()+150,((MainWindow*)mParent)->mToolOptionsDockWidget->width(),((MainWindow*)mParent)->mToolOptionsDockWidget->height());	
 	#ifdef WITH_PYTHON
 	((MainWindow*)mParent)->mScriptEditorDockWidget->resize(scriptEditorSize.width(),scriptEditorSize.height());
@@ -453,10 +450,6 @@ void TopModPreferences::setupMain(){
 	// mResetCameraButton = new QPushButton(tr("Reset"));
 	// connect(mResetCameraButton,SIGNAL(clicked()),
 	// 				((MainWindow*)mParent), SLOT(switchPerspView()));
-	
-	// mShowStartupDialogAtStartupCheckBox = new QCheckBox(tr("Show Tutorial Dialog at Startup"));
-	// mShowStartupDialogAtStartupCheckBox->setChecked(mShowStartupDialogAtStartup);
-	// connect(mShowStartupDialogAtStartupCheckBox,SIGNAL(stateChanged(int)),this,SLOT(setShowStartupDialogAtStartup(int)));
 	
 	QPalette p;
 

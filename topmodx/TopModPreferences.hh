@@ -210,8 +210,6 @@ private:
 	float mCameraNearPlane,mCameraNearPlaneDefault;
 	float mCameraFarPlane,mCameraFarPlaneDefault;	
 	
-	bool mShowStartupDialogAtStartup;
-	
 	QCheckBox *mAutoSaveCheckBox;
 	QCheckBox *mIncrementalSaveCheckBox;
 	bool mIncrementalSave, mIncrementalSaveDefault;

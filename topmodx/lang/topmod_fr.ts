@@ -980,6 +980,11 @@ Facteur de Seuil:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../MainWindow.cc" line="1870"/>
+        <source>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Originally created by the TopMod team at Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;Créé à l&apos;origine par l&apos;équipe TopMod de l&apos;université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="5244"/>
         <source>About TopMod</source>
         <translation>Au Sujet de TopMod</translation>
@@ -1310,11 +1315,6 @@ Facteur de Seuil:</translation>
         <translation>Option des Outils - Insérer Coté </translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4981"/>
-        <source>Learning Movies</source>
-        <translation>Tuts Vidéos</translation>
-    </message>
-    <message>
         <location filename="../MainWindow.cc" line="5016"/>
         <source>Save &amp;Patch OBJ...</source>
         <translation>Sauver &amp;Patch OBJ...</translation>
@@ -1533,11 +1533,6 @@ Facteur de Seuil:</translation>
         <location filename="../MainWindow.cc" line="5095"/>
         <source>Show the tool options window</source>
         <translation>Voir la fenêtre d&apos;option des outils</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5096"/>
-        <source>Show the startup screen with links to video tutorials</source>
-        <translation>Montrer l&apos;écran de départ des tuts vidéos</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5097"/>
@@ -1805,13 +1800,13 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5233"/>
-        <source>&amp;Online User Manual</source>
-        <translation>Manuel &amp;On line</translation>
+        <source>&amp;Online Help</source>
+        <translation>Aide en &amp;ligne</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5234"/>
-        <source>View the User Manual on the TopMod Wiki</source>
-        <translation>Voir le Manuel Utilisateur sur le Wiki TopMod</translation>
+        <source>Read about TopMod and its keys on GitHub</source>
+        <translation>Lire la présentation de TopMod et ses raccourcis sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5235"/>
@@ -1820,18 +1815,8 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5236"/>
-        <source>Go to the TopMod web page</source>
-        <translation>Aller à la page Web de TopMod</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5239"/>
-        <source>&amp;TopMod Research Papers</source>
-        <translation>RThèse de Rescherche &amp;TopMod</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5240"/>
-        <source>Go to the TopMod Research web page</source>
-        <translation>Aller vers la page Web des theses TopMod</translation>
+        <source>Go to the page of TopMod on GitHub</source>
+        <translation>Aller à la page de TopMod sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5241"/>
@@ -1840,8 +1825,8 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5242"/>
-        <source>Check for updates to TopMod Online</source>
-        <translation>Contrôler pour les mises à jourOn Line TopMod</translation>
+        <source>See the versions of TopMod on GitHub</source>
+        <translation>Voir les versions de TopMod sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5243"/>
@@ -1937,56 +1922,6 @@ Facteur de Seuil:</translation>
         <location filename="../MainWindow.cc" line="5264"/>
         <source>Remeshing Tools</source>
         <translation>Outils de Remaillage</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5267"/>
-        <source>Navigation Basics</source>
-        <translation>Navigation Basique</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5268"/>
-        <source>Interface Basics</source>
-        <translation>Interface basique</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5269"/>
-        <source>Basic Operations</source>
-        <translation>Opérations Basiques</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5270"/>
-        <source>Extrusion Operations</source>
-        <translation>Opérations d&apos;Extrusion</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5271"/>
-        <source>Remeshing Operations</source>
-        <translation>Opération de Remaillage</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5272"/>
-        <source>High genus Operations</source>
-        <translation>Opérations Genres Outils avancés</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5273"/>
-        <source>Texturing Operations</source>
-        <translation>Opérations Texturages</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5274"/>
-        <source>Show this dialog at startup</source>
-        <translation>Voir cette boite de dialogue au démarrage</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5275"/>
-        <source>Quicktime 7.2 or greater recommended.</source>
-        <translation>Quick Time 7.2 ou supérieur recommandé.</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5276"/>
-        <source>&lt;h5&gt;Quicktime 7.2 or greater recommended.&lt;br /&gt;&lt;a href=&quot;http://apple.com/quicktime/&quot;&gt;Download now.&lt;/a&gt;&lt;/h5&gt;</source>
-        <translation>&lt;h5&gt;Quick Time 7.2 ou supérieur recommandé.&lt;br /&gt;&lt;a href=&quot;http://apple.com/quicktime/&quot;&gt;Charger maintenant.&lt;/a&gt;&lt;/h5&gt;</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1773"/>
@@ -2907,16 +2842,6 @@ Voulez-vous enregistrer vos changements?</translation>
     <message>
         <location filename="../MainWindowCallbacks.cc" line="116"/>
         <source>TopMod Error</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5237"/>
-        <source>&amp;TopMod Video Tutorials on blip.tv</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="5238"/>
-        <source>Go to http://topmod.blip.tv</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
