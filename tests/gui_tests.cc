@@ -817,6 +817,16 @@ private slots:
     QCOMPARE(countsIn(c).faces, countsIn(a).faces);
   }
 
+  // After File > New, Save asks for a name instead of writing the empty model
+  // over the file of the last one
+  void newFileIsUntitled() {
+    const QString a = copyModel("cube.obj", "a.obj");
+    QVERIFY(window->openFile(a));
+    window->newFile();
+    QCOMPARE(window->curFile, QString("untitled"));
+    QVERIFY(window->windowTitle().startsWith("untitled"));
+  }
+
   void reportsAFailedSave() {
     // Closes the message box that has to appear
     bool told = false;

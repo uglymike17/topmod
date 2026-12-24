@@ -1858,6 +1858,9 @@ void MainWindow::newFile(){
 		clearSelected();
 		// As a new object: destroy() would also remove the default material
 		object.reset();
+		// Save asks for a name, instead of writing over the file of the last model
+		setCurrentFile("untitled");
+		mWasPrimitive = mIsPrimitive = false;
 		// The patches point into the old mesh
 		active->recomputePatches();
 		active->redraw();
