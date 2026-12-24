@@ -525,7 +525,8 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(mRedoAct);
 
 	mClearUndoListAct = new QAction(tr("&Clear Undo List"), this);
-	sm->registerAction(mClearUndoListAct, "Edit Menu", "CTRL+SHIFT+Z");
+	// No shortcut: Ctrl+Shift+Z is Redo, and this one can't be undone
+	sm->registerAction(mClearUndoListAct, "Edit Menu", "");
 	mClearUndoListAct->setStatusTip(tr("Clear the Undo List to free up some memory"));
 	connect(mClearUndoListAct, SIGNAL(triggered()), this, SLOT(clearUndoList()));
 	mActionListWidget->addAction(mClearUndoListAct);
@@ -688,7 +689,8 @@ void MainWindow::createActions() {
 #ifdef WITH_PYTHON
 	mShowScriptEditorAct = mScriptEditorDockWidget->toggleViewAction();//new QAction(tr("Show Script &Editor"), this);
 	mShowScriptEditorAct->setStatusTip( tr("Show the script editor to execute DLFL commands") );
-	sm->registerAction(mShowScriptEditorAct, "Window Menu", "SHIFT+CTRL+E");
+	// Not Ctrl+Shift+E, which is Subdivide Selected Edges
+	sm->registerAction(mShowScriptEditorAct, "Window Menu", "CTRL+SHIFT+J");
 	mActionListWidget->addAction(mShowScriptEditorAct);
 #endif
 
@@ -1099,7 +1101,9 @@ void MainWindow::createActions() {
 	connect( mSelectFacesMaskAct , SIGNAL( triggered() ), this, SLOT( selectionMaskFaces() ) );
 	mActionListWidget->addAction(mSelectFacesMaskAct);
 
-	mSelectCornersMaskAct = new QAction(QIcon(":images/selection-mask-corners.png"), tr("Select &Corner"), this);
+	// Plural, as for the other masks: the shortcut manager knows an action by
+	// its text, and "Select &Corner" is the Select Corner mode, on Shift+C
+	mSelectCornersMaskAct = new QAction(QIcon(":images/selection-mask-corners.png"), tr("Select &Corners"), this);
 	mSelectCornersMaskAct->setCheckable(true);
 	sm->registerAction(mSelectCornersMaskAct, "Selection", "");
 	mSelectCornersMaskAct->setStatusTip(tr("Select by Component type: Corners"));
@@ -5287,7 +5291,7 @@ void MainWindow::retranslateUi() {
 	mSelectEdgesMaskAct->setStatusTip(tr("Select by Component type: Edges"));
 	mSelectFacesMaskAct->setText(tr("Select &Faces"));
 	mSelectFacesMaskAct->setStatusTip(tr("Select by Component type: Faces"));
-	mSelectCornersMaskAct->setText(tr("Select &Corner"));
+	mSelectCornersMaskAct->setText(tr("Select &Corners"));
 	mSelectCornersMaskAct->setStatusTip(tr("Select by Component type: Corners"));
 
 	//SETTINGS ACTIONS	

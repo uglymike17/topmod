@@ -1685,6 +1685,10 @@ Facteur de Seuil:</translation>
         <translation>Sélectionner &amp;FAces</translation>
     </message>
     <message>
+        <source>Select &amp;Corners</source>
+        <translation>Sélectionner &amp;Coins</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="5187"/>
         <source>Select by Component type: Faces</source>
         <translation>Sélectionner par type: Faces</translation>

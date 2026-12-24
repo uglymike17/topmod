@@ -856,6 +856,23 @@ private slots:
     }
   }
 
+  // With two actions on one shortcut, Qt runs neither ("Ambiguous shortcut")
+  void noTwoActionsShareAShortcut() {
+    QHash<QString, QStringList> byKey;
+    for ( QAction *a : window->findChildren<QAction*>() )
+      for ( const QKeySequence& key : a->shortcuts() )
+        if ( !key.isEmpty() ) byKey[key.toString(QKeySequence::PortableText)] << a->text().remove('&');
+    for ( QShortcut *s : window->findChildren<QShortcut*>() )
+      for ( const QKeySequence& key : s->keys() )
+        if ( !key.isEmpty() ) byKey[key.toString(QKeySequence::PortableText)] << "a shortcut of " + QString(s->parent()->metaObject()->className());
+    QVERIFY2(byKey.size() > 50, qPrintable(QString::number(byKey.size())));
+    QStringList shared;
+    for ( auto it = byKey.begin(); it != byKey.end(); ++it )
+      if ( it.value().size() > 1 ) shared << it.key() + ": " + it.value().join(", ");
+    shared.sort();
+    QVERIFY2(shared.isEmpty(), qPrintable(shared.join("\n   ")));
+  }
+
   void keepsTheShortcutsInTheSettingsFolder() {
     // main() runs the tests in an empty folder, and test mode keeps Qt away
     // from the user's own settings folder
