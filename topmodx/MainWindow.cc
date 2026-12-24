@@ -1862,6 +1862,7 @@ void MainWindow::newFile(){
 		clearSelected();
 		// As a new object: destroy() would also remove the default material
 		object.reset();
+		modelReplaced();
 		// Save asks for a name, instead of writing over the file of the last model
 		setCurrentFile("untitled");
 		mWasPrimitive = mIsPrimitive = false;
@@ -1952,6 +1953,7 @@ void MainWindow::readFile(const QString& fileName) {
 	setCurrentFile(fileName);
 	readObject(QFile::encodeName(info.absoluteFilePath()).constData(), QFile::encodeName(materialFile(info.absoluteFilePath())).constData());
 	active->createPatchObject( );
+	modelReplaced();
 }
 
 bool MainWindow::openFile(QString fileName){
@@ -4475,7 +4477,7 @@ bool MainWindow::writeFile(const QString& fileName, bool with_normals, bool with
 		setModified(true);
 		return false;
 	}
-	setModified(false);
+	modelSaved();
 	statusBar()->showMessage(tr("File saved"), 2000);
 	return true;
 }
@@ -4696,6 +4698,7 @@ bool MainWindow::loadPrimitive(const QString& name) {
 	mWasPrimitive = true;
 	setCurrentFile(name);
 	readObjectQFile(":/" + name);
+	modelReplaced();
 	//active->recomputePatches();
 	active->recomputeNormals();
 	active->redraw();
@@ -4714,9 +4717,30 @@ bool MainWindow::isModified(){
 	return mIsModified;
 }
 
+// True: the model changed, into a state that it hasn't had before. False only
+// takes the mark away.
 void MainWindow::setModified(bool isModified){
-	mIsModified = isModified;
-	setWindowModified(mIsModified);	
+	if (isModified)
+		mModelState = ++mLastState;
+	showModified(isModified);
+}
+
+// The mark alone, as an undo or redo sets it
+void MainWindow::showModified(bool modified) {
+	mIsModified = modified;
+	setWindowModified(mIsModified);
+}
+
+// The file holds the model as it is now
+void MainWindow::modelSaved() {
+	mSavedState = mModelState;
+	showModified(false);
+}
+
+// A model from a file or the primitives, or a new one, in place of the last
+void MainWindow::modelReplaced() {
+	mModelState = ++mLastState;
+	modelSaved();
 }
 
 void MainWindow::switchPerspView(){

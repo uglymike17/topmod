@@ -19,6 +19,7 @@ class Window : public MainWindow {
 public:
   DLFLObject& mesh() { return object; }
   size_t undoSteps() { return undoList.size(); }
+  size_t redoSteps() { return redoList.size(); }
 };
 
 class GuiTests : public QObject {
@@ -885,6 +886,70 @@ private slots:
     QCOMPARE(window->mesh().num_vertices(), points);
     QCOMPARE(window->mesh().num_faces(), sides);
     QCOMPARE(window->curFile, QString("a.obj"));
+  }
+
+  // After an undo or redo the model is modified unless it is the one last
+  // saved or opened, as the file holds it
+  void undoComparesWithTheFile() {
+    const QString a = copyModel("cube.obj", "a.obj");
+    QVERIFY(window->openFile(a));
+    window->clearUndoList();
+    window->makeWireframe();
+    QVERIFY(window->saveFile(a));
+    // Back at the start: the model as it was opened, which isn't in the file now
+    window->undo();
+    QCOMPARE(window->undoSteps(), size_t(0));
+    QCOMPARE(faces(), 6);
+    QCOMPARE(window->curFile, QString("a.obj"));
+    QVERIFY(window->isModified());
+    window->redo();
+    QVERIFY(!window->isModified());
+
+    // A save between the steps
+    window->makeWireframe();
+    QVERIFY(window->isModified());
+    window->undo();
+    QVERIFY(!window->isModified());
+    window->undo();
+    QVERIFY(window->isModified());
+    window->redo();
+    QVERIFY(!window->isModified());
+    window->redo();
+    QVERIFY(window->isModified());
+
+    // Opened, changed and undone: the model is as in the file
+    {
+      Answer answer(QMessageBox::No);
+      QVERIFY(window->openFile(a));
+    }
+    window->clearUndoList();
+    window->makeWireframe();
+    window->undo();
+    QVERIFY(!window->isModified());
+    window->redo();
+    QVERIFY(window->isModified());
+  }
+
+  // The undo limit drops the oldest steps: undoing all that are left doesn't
+  // give back the model that was opened
+  void undoLimitKeepsTheMark() {
+    const QString a = copyModel("cube.obj", "a.obj");
+    QVERIFY(window->openFile(a));
+    window->clearUndoList();
+    auto limit = qScopeGuard([this]() { window->setUndoLimit(20); });
+    window->setUndoLimit(1);
+    for ( int i = 0; i < 3; i++ ) window->makeWireframe();
+    QVERIFY(window->undoSteps() < size_t(3));
+    while ( window->undoSteps() > 0 ) window->undo();
+    QVERIFY(faces() != 6);
+    QVERIFY(window->isModified());
+
+    // Saved there, then redone and undone as far as it goes
+    QVERIFY(window->saveFile(a));
+    while ( window->redoSteps() > 0 ) window->redo();
+    QVERIFY(window->isModified());
+    while ( window->undoSteps() > 0 ) window->undo();
+    QVERIFY(!window->isModified());
   }
 
   void reportsAFailedSave() {

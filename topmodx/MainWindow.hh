@@ -451,6 +451,16 @@ protected :
 	FileState fileState() const;
 	void restoreFileState(const FileState& state);
 	void renameUndoSteps(const FileState& before);
+	// Each state of the model has a number, and each undo and redo step the
+	// number of the state it gives back: the model is modified after an undo
+	// or redo when the number isn't that of the model last saved or opened
+	typedef unsigned long long ModelState;
+	std::list<ModelState> undoStateList;           //!< The state of each undo step
+	std::list<ModelState> redoStateList;           //!< The same for redo
+	ModelState mModelState = 0, mSavedState = 0, mLastState = 0;
+	void modelSaved();
+	void modelReplaced();
+	void showModified(bool modified);
 	size_t undolimit;                              //!< Limit for undo
 	bool useUndo;            											//!< Flag to indicate if undo will be used
 

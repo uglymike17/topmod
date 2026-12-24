@@ -51,6 +51,7 @@ void MainWindow::clearUndoList(void) {
   undoMtlList.clear();
   undoCrustList.clear();
   undoFileList.clear();
+  undoStateList.clear();
 }
 
 void MainWindow::clearRedoList(void)
@@ -68,6 +69,7 @@ void MainWindow::clearRedoList(void)
 	redoMtlList.clear();
 	redoCrustList.clear();
 	redoFileList.clear();
+	redoStateList.clear();
 }
 
 MainWindow::FileState MainWindow::fileState() const {
@@ -97,6 +99,7 @@ void MainWindow::renameUndoSteps(const FileState& before) {
 // loading a primitive clears the mark again afterwards.
 void MainWindow::undoPush(void)
 {
+  const ModelState before = mModelState;
   setModified(true);
      // Don't do anything unless undo is required
   if ( useUndo == false ) return;
@@ -112,6 +115,7 @@ void MainWindow::undoPush(void)
 		undoMtlList.pop_front();
 		undoCrustList.pop_front();
 		undoFileList.pop_front();
+		undoStateList.pop_front();
   }
 
 	StringStreamPtr curobj = new StringStream;
@@ -125,6 +129,7 @@ void MainWindow::undoPush(void)
 	// An undo reads the mesh back with new IDs: the crust is kept by place
 	undoCrustList.push_back(DLFL::crustPlaces(&object));
 	undoFileList.push_back(fileState());
+	undoStateList.push_back(before);
 	// Evertime a new operation is done, previous state is put into UndoList
 	// At the same time the redo list should be cleared, because we have
 	// nothing to redo immediately after an operation.
@@ -147,6 +152,7 @@ void MainWindow::undo(void) {
 		redoMtlList.push_back(curobjmtl);
 		redoCrustList.push_back(DLFL::crustPlaces(&object));
 		redoFileList.push_back(fileState());
+		redoStateList.push_back(mModelState);
 
 		StringStreamPtr oldobj = undoList.back();
 		StringStreamPtr oldobjmtl = undoMtlList.back();
@@ -158,21 +164,23 @@ void MainWindow::undo(void) {
 		undoList.pop_back(); delete oldobj;
 		undoMtlList.pop_back(); delete oldobjmtl;
 		undoCrustList.pop_back();
-		// Before setModified(), as it clears the mark
+		// Before the mark is set, as it clears it
 		restoreFileState(undoFileList.back());
 		undoFileList.pop_back();
+		mModelState = undoStateList.back();
+		undoStateList.pop_back();
 		
 		active->recomputePatches();
 		active->recomputeNormals();
 		// Clear selection lists to avoid dangling pointers
 		MainWindow::clearSelected();
 		redraw();
-		/* is document modified? - dave */
-		setModified(true);
+		// Modified unless it is the model last saved or opened: also after
+		// a save, and when the undo limit has dropped the oldest steps
+		showModified(mModelState != mSavedState);
 		mIsPrimitive = false; 
 	}
 	if (undoList.empty()) {
-		setModified(false);
 		if (mWasPrimitive)
 			mIsPrimitive = true;
 	}
@@ -191,6 +199,7 @@ void MainWindow::redo(void) {
 		undoMtlList.push_back(curobjmtl);
 		undoCrustList.push_back(DLFL::crustPlaces(&object));
 		undoFileList.push_back(fileState());
+		undoStateList.push_back(mModelState);
 
 		StringStreamPtr newobj = redoList.back();
 		StringStreamPtr newobjmtl = redoMtlList.back();
@@ -201,14 +210,15 @@ void MainWindow::redo(void) {
 		redoCrustList.pop_back();
 		restoreFileState(redoFileList.back());
 		redoFileList.pop_back();
+		mModelState = redoStateList.back();
+		redoStateList.pop_back();
 
 		active->recomputePatches();
 		active->recomputeNormals();
 		// Clear selection lists to avoid dangling pointers
 		MainWindow::clearSelected();
 		redraw();
-		/* is document modified? - dave */
-		setModified(true);
+		showModified(mModelState != mSavedState);
 		mIsPrimitive = false;
 	}
 }
