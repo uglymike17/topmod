@@ -35,7 +35,7 @@ jobs:
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
       # For the script editor: a Python from python.org, which has no debug
       # library. The Debug build must do without it.
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # Compiler warnings fail the build here only, not on your own machine.
@@ -53,7 +53,7 @@ jobs:
       - if: matrix.config == 'release'
         run: cmake --build --preset msvc-release --target packages
       - if: matrix.config == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-packages
           path: |
@@ -65,7 +65,7 @@ jobs:
       - if: matrix.config == 'release'
         run: ./tests/package/make-older-installer.ps1 -Build build/msvc
       - if: matrix.config == 'release'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-older-installer
           path: build/msvc/packages/older/*-setup.exe
@@ -82,11 +82,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: tests/package
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: windows-packages
           path: packages
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: windows-older-installer
           path: older
@@ -162,7 +162,7 @@ jobs:
           libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libxcb-xfixes0
           zlib1g-dev libbz2-dev liblzma-dev libffi-dev libsqlite3-dev libzstd-dev uuid-dev
       - id: python-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/python
           key: python-${{ env.PYTHON_VERSION }}-ubuntu-22.04-${{ hashFiles('packaging/unix/build-python.sh', 'packaging/unix/downloads.sha256') }}
@@ -173,7 +173,7 @@ jobs:
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python"
       - run: cmake --build --preset linux --parallel
       - run: cmake --build --preset linux --target packages
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-appimage
           path: build/linux/packages/*.AppImage
@@ -191,7 +191,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: tests/package
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: linux-appimage
           path: packages
@@ -223,7 +223,7 @@ jobs:
           # As in the Windows jobs
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
       - id: python-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/python
           key: python-${{ env.PYTHON_VERSION }}-macos-15-${{ hashFiles('packaging/unix/build-python.sh', 'packaging/unix/downloads.sha256') }}
@@ -236,7 +236,7 @@ jobs:
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
       - run: cmake --build --preset macos --target packages
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-dmg
           path: build/macos/packages/*.dmg
@@ -255,7 +255,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: tests/package
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: macos-dmg
           path: packages
