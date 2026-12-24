@@ -74,6 +74,10 @@ void Camera::Reset() {
 void Camera::HandleMouseEvent(Qt::MouseButton button, QEvent::Type state, int x, int y) {
 
     MOUSE.set(x,y,0);
+    // Alt and the left button do what the middle button does, for a mouse or
+    // a touchpad without one
+    if (button == Qt::LeftButton && QApplication::keyboardModifiers() & Qt::AltModifier)
+        button = Qt::MiddleButton;
     MOUSEBUTTON=button;
     CONSTRAINED_AXIS.set(0,0,0);
     // int mod = glutGetModifiers();

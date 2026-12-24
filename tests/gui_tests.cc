@@ -7,6 +7,7 @@
 
 #include <cmath>
 
+#include "Camera3.hh"
 #include "MainWindow.hh"
 #include "mesh_check.hh"
 
@@ -658,6 +659,189 @@ private slots:
     double change = 0;
     for ( int i = 0; i < 16; i++ ) change += std::fabs(after[i] - before[i]);
     QVERIFY2(change > 0.1, "the view didn't turn");
+  }
+
+  // Presses the button, drags and releases it, with the keys held that the
+  // modifiers name. The keys are pressed too, as the view asks the keyboard.
+  void drag(Qt::MouseButton button, Qt::KeyboardModifiers modifiers, QPoint from, QPoint to, bool altGoesFirst = false) {
+    if ( modifiers & Qt::ShiftModifier ) QTest::keyPress(view, Qt::Key_Shift, Qt::ShiftModifier);
+    if ( modifiers & Qt::AltModifier ) QTest::keyPress(view, Qt::Key_Alt, modifiers);
+    QTest::mousePress(view, button, modifiers, from);
+    const Qt::KeyboardModifiers left = altGoesFirst ? modifiers & ~Qt::AltModifier : modifiers;
+    if ( altGoesFirst ) QTest::keyRelease(view, Qt::Key_Alt, left);
+    QMouseEvent move(QEvent::MouseMove, QPointF(to), view->mapToGlobal(QPointF(to)), Qt::NoButton, button, left);
+    QApplication::sendEvent(view, &move);
+    QTest::mouseRelease(view, button, left, to);
+    if ( left & Qt::AltModifier ) QTest::keyRelease(view, Qt::Key_Alt, modifiers & ~Qt::AltModifier);
+    if ( modifiers & Qt::ShiftModifier ) QTest::keyRelease(view, Qt::Key_Shift);
+    QCoreApplication::processEvents();
+  }
+
+  QVector<double> camera() {
+    GLdouble model[16], proj[16]; GLint area[4];
+    view->getView(model, proj, area);
+    return QVector<double>(model, model + 16);
+  }
+
+  static double change(const QVector<double>& a, const QVector<double>& b, int from, int to) {
+    double sum = 0;
+    for ( int i = from; i < to; i++ ) sum += std::fabs(a[i] - b[i]);
+    return sum;
+  }
+
+  // Alt and the left button turn the view, and with Shift they move it, exactly
+  // as the middle button does. Also when Alt is released before the button.
+  void altDragsAsTheMiddleButton_data() {
+    QTest::addColumn<bool>("shift");
+    QTest::addColumn<bool>("altGoesFirst");
+    QTest::newRow("turn") << false << false;
+    QTest::newRow("turn, Alt released first") << false << true;
+    QTest::newRow("move") << true << false;
+    QTest::newRow("move, Alt released first") << true << true;
+  }
+
+  void altDragsAsTheMiddleButton() {
+    QFETCH(bool, shift);
+    QFETCH(bool, altGoesFirst);
+    const Qt::KeyboardModifiers with = shift ? Qt::ShiftModifier : Qt::NoModifier;
+    const QPoint from = middle(), to = middle() + QPoint(60, 25);
+    const QVector<double> before = camera();
+    drag(Qt::MiddleButton, with, from, to);
+    const QVector<double> expected = camera();
+    // The first twelve numbers are the direction, the others the place
+    if ( shift ) {
+      QVERIFY(change(before, expected, 0, 12) < 1e-4);
+      QVERIFY2(change(before, expected, 12, 16) > 0.1, "the view didn't move");
+    } else QVERIFY2(change(before, expected, 0, 12) > 0.1, "the view didn't turn");
+
+    view->resetCamera();
+    drag(Qt::LeftButton, with | Qt::AltModifier, from, to, altGoesFirst);
+    QVERIFY2(change(camera(), expected, 0, 16) < 1e-4, "not as with the middle button");
+    // It ends with the button
+    QMouseEvent move(QEvent::MouseMove, QPointF(from), view->mapToGlobal(QPointF(from)),
+                     Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(view, &move);
+    QVERIFY(change(camera(), expected, 0, 16) < 1e-4);
+  }
+
+  // With Alt held, a click or a drag selects nothing and uses no tool. Some
+  // tools work at the release of the button, on what is selected already.
+  void altUsesNoTool_data() {
+    QTest::addColumn<int>("mode");
+    QTest::addColumn<bool>("altGoesFirst");
+    const QList<QPair<const char *, int>> modes = {
+      { "select a face", MainWindow::SelectFace }, { "select an edge", MainWindow::SelectEdge },
+      { "select a vertex", MainWindow::SelectVertex }, { "extrude", MainWindow::ExtrudeFace },
+      { "paint", MainWindow::PaintFace }, { "edit a vertex", MainWindow::EditVertex },
+    };
+    for ( const auto& mode : modes ) {
+      QTest::newRow(mode.first) << mode.second << false;
+      QTest::newRow(qPrintable(QString(mode.first) + ", Alt released first")) << mode.second << true;
+    }
+  }
+
+  void altUsesNoTool() {
+    QFETCH(int, mode);
+    QFETCH(bool, altGoesFirst);
+    auto restore = qScopeGuard([&] { window->setMode(MainWindow::NormalMode); });
+    const QPoint at = mode == MainWindow::SelectEdge || mode == MainWindow::SelectVertex || mode == MainWindow::EditVertex
+      ? middle() : middle() + QPoint(0, -25);
+    const std::string before = model();
+    auto selected = [&] {
+      return view->numSelectedVertices() + view->numSelectedEdges() + view->numSelectedFaces() + view->numSelectedCorners()
+        + ( view->getLocatorPtr()->getActiveVertex() ? 1 : 0 );
+    };
+    window->setMode(MainWindow::Mode(mode));
+    for ( const Qt::KeyboardModifiers keys : { Qt::KeyboardModifiers(Qt::AltModifier), Qt::AltModifier | Qt::ShiftModifier } ) {
+      drag(Qt::LeftButton, keys, at, at, altGoesFirst);
+      drag(Qt::LeftButton, keys, at, at + QPoint(30, 0), altGoesFirst);
+      view->resetCamera();
+    }
+    QCOMPARE(int(selected()), 0);
+
+    // With something selected before
+    view->setSelectedFace(*window->mesh().beginFace());
+    drag(Qt::LeftButton, Qt::AltModifier, at, at, altGoesFirst);
+    view->resetCamera();
+    QCOMPARE(int(selected()), 1);
+    QCOMPARE(window->undoSteps(), size_t(0));
+    QVERIFY(!window->isModified());
+    QVERIFY(model() == before);
+    view->clearSelected();
+
+    // And without Alt the tool works again
+    QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, at);
+    const int then = int(selected());
+    QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, at);
+    QVERIFY(then > 0);
+  }
+
+  // Alt pressed during a tool's drag leaves the drag to the tool
+  void altLeavesAToolsDragAlone() {
+    window->setMode(MainWindow::PaintFace);
+    const QVector<double> before = camera();
+    const QPoint at = middle() + QPoint(0, -25);
+    QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, at);
+    QCOMPARE(int(view->numSelectedFaces()), 1);
+    QTest::keyPress(view, Qt::Key_Alt, Qt::NoModifier);
+    QTest::mouseRelease(view, Qt::LeftButton, Qt::AltModifier, at);
+    QTest::keyRelease(view, Qt::Key_Alt);
+    QCOMPARE(window->undoSteps(), size_t(1)); // painted at the release
+    QCOMPARE(int(view->numSelectedFaces()), 0);
+    QVERIFY(change(camera(), before, 0, 16) < 1e-6);
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // The keyboard repeats Alt while it is held after the drag. The menu bar took
+  // that and the release for Alt alone, and the next key opened a menu.
+  void altDragLeavesTheMenuBarAlone() {
+    QMenuBar *bar = static_cast<QMainWindow*>(window)->menuBar();
+    if ( !bar->style()->styleHint(QStyle::SH_MenuBar_AltKeyNavigation, nullptr, bar) )
+      QSKIP("Alt doesn't open the menu bar here");
+    auto repeatAlt = [this] {
+      // Without the modifier: QKeyEvent adds that of the key itself
+      QKeyEvent repeat(QEvent::ShortcutOverride, Qt::Key_Alt, Qt::NoModifier, QString(), true);
+      repeat.ignore(); // as Qt sends it, so that it goes on to the window
+      QApplication::sendEvent(view, &repeat);
+    };
+    QTest::keyPress(view, Qt::Key_Alt, Qt::NoModifier);
+    QTest::mousePress(view, Qt::LeftButton, Qt::AltModifier, middle());
+    QTest::mouseRelease(view, Qt::LeftButton, Qt::AltModifier, middle());
+    repeatAlt();
+    QTest::keyRelease(view, Qt::Key_Alt);
+    QVERIFY2(!bar->activeAction(), "the menu bar waits for a key");
+
+    // Alt alone still does it
+    QTest::keyPress(view, Qt::Key_Alt, Qt::NoModifier);
+    repeatAlt();
+    QTest::keyRelease(view, Qt::Key_Alt);
+    const bool opens = bar->activeAction();
+    QTest::keyClick(bar, Qt::Key_Escape);
+    QVERIFY(opens);
+    QVERIFY(!bar->activeAction());
+  }
+
+  // The camera of a 2D view: Alt, Shift and the left button move it, as Shift
+  // and the middle button do. It can't turn.
+  void altMovesA2DView() {
+    auto moved = [this](Qt::MouseButton button, Qt::KeyboardModifiers keys) {
+      OrthoCamera camera('z');
+      const Vector3d eye = camera.getEye(), center = camera.getCenter();
+      // The camera asks the keyboard, which a key event sets here
+      QTest::keyPress(view, Qt::Key_Shift, keys);
+      camera.HandleMouseEvent(button, QEvent::MouseButtonPress, 100, 100);
+      camera.HandleMouseMotion(160, 125, 400, 400);
+      camera.HandleMouseEvent(button, QEvent::MouseButtonRelease, 160, 125);
+      QTest::keyRelease(view, Qt::Key_Shift);
+      camera.HandleMouseMotion(300, 300, 400, 400); // no longer
+      const Vector3d by = camera.getCenter() - center;
+      return norm(camera.getEye() - eye - by) < 1e-6 ? by : Vector3d(-1, -1, -1);
+    };
+    const Vector3d middleButton = moved(Qt::MiddleButton, Qt::ShiftModifier);
+    QVERIFY(norm(middleButton - Vector3d(-1.5, 0.625, 0)) < 1e-5);
+    QVERIFY(norm(moved(Qt::LeftButton, Qt::AltModifier | Qt::ShiftModifier) - middleButton) < 1e-6);
+    QVERIFY(norm(moved(Qt::LeftButton, Qt::AltModifier)) < 1e-6);
+    QVERIFY(norm(moved(Qt::LeftButton, Qt::ShiftModifier)) < 1e-6);
   }
 
   void savesAndReloads_data() {

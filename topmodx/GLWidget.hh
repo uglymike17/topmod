@@ -853,11 +853,12 @@ DLFLFaceVertexPtr selectFaceVertex(DLFLFacePtr fp, int mx, int my, int w=40, int
 DLFLFaceVertexPtrArray selectFaceVertices(DLFLFacePtr fp, int mx, int my, int w=40, int h=40);
 
 	// Event handler for the viewport. handles only mouse events when glwidget has focus
-	// which relate to navigational controls (ALT + push/drag/release)
+	// which relate to navigational controls (the middle button, or ALT + push/drag/release)
 void mouseMoveEvent(QMouseEvent *event);
 void mousePressEvent(QMouseEvent *event);
 void mouseReleaseEvent(QMouseEvent *event);
 void wheelEvent(QWheelEvent *event);
+bool eventFilter(QObject *watched, QEvent *event);
 
 // void keyPressEvent(QKeyEvent *event);
 // void keyReleaseEvent(QKeyEvent *event);
@@ -885,6 +886,9 @@ double mSelectedVertexThickness;
 QColor mSelectedFaceColor;
 QColor mSelectedEdgeColor;
 double mSelectedEdgeThickness;
+
+// The button that moves the camera, from its press to its release
+Qt::MouseButton mCameraButton;
 
 double mBrushSize;
 double mStartDragX;

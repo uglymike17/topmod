@@ -93,6 +93,7 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
   mShowHUD = false;
   mBrushSize = 2.5;
   mShowBrush = false;
+  mCameraButton = Qt::NoButton;
   mShowSelectionWindow = false;
   mSelectionWindowStartX = mSelectionWindowStartY = 0;
   setMouseTracking(true);
@@ -1051,13 +1052,22 @@ void GLWidget::wheelEvent(QWheelEvent *event) {
   // 	repaint();
   // }
 }
-// The camera moves with the middle button, and Shift with it pans. A click
-// with Shift and the left button goes on to the window, where it adds to the
-// selection.
+// The camera moves with the middle button, or with Alt and the left button,
+// and Shift with either pans. A click with Shift and the left button goes on to
+// the window, where it adds to the selection.
+// The press decides whether a drag is the camera's or the window's, and it
+// stays so until the button is released: Alt may be released before the button,
+// and the window uses some tools at the release.
 void GLWidget::mousePressEvent(QMouseEvent *event) {
 	
-  if ( event->buttons() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & Qt::AltModifier ) {
+  const bool alt = QApplication::keyboardModifiers() & Qt::AltModifier;
+  // The first button that goes down
+  if ( event->buttons() == event->button() )
+    mCameraButton = ( event->button() == Qt::MiddleButton || alt ) ? event->button() : Qt::NoButton;
+  else if ( mCameraButton != Qt::NoButton ) return; // another one during a drag
+
+  if ( mCameraButton != Qt::NoButton ) {
+    if ( alt ) qApp->installEventFilter(this);
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();
   }	
@@ -1129,8 +1139,7 @@ void GLWidget::mousePressEvent(QMouseEvent *event) {
 
 // this has been modified for the QT interface, so it handles focus automatically
 void GLWidget::mouseMoveEvent(QMouseEvent *event) {	
-  if ( event->buttons() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & Qt::AltModifier ) {
+  if ( event->buttons() & mCameraButton ) {
     mCamera->HandleMouseMotion(event->position().x(), event->position().y(), width(), height() );
     repaint();
   }	
@@ -1158,11 +1167,13 @@ void GLWidget::mouseMoveEvent(QMouseEvent *event) {
 }
 
 void GLWidget::mouseReleaseEvent(QMouseEvent *event) {
-  if ( event->button() == Qt::MiddleButton ||
-       QApplication::keyboardModifiers() & Qt::AltModifier ) {
+  if ( event->button() == Qt::MiddleButton || event->button() == mCameraButton ) {
+    mCameraButton = Qt::NoButton;
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
     repaint();	
   }	
+  // Another button, during a drag that moves the camera
+  else if ( mCameraButton != Qt::NoButton ) return;
   else event->ignore();
 
   // int x = event->x(), y = event->y();
@@ -1183,6 +1194,20 @@ void GLWidget::mouseReleaseEvent(QMouseEvent *event) {
   // 	// mBrushStartY = 0;
   // }
   // else event->ignore();
+}
+
+// After a drag with Alt, until Alt is released. While it is held down the
+// keyboard repeats it, and the menu bar takes the last repeat and the release
+// for a press of Alt alone: it would open for the keyboard.
+bool GLWidget::eventFilter(QObject *watched, QEvent *event) {
+  if ( event->type() == QEvent::ShortcutOverride || event->type() == QEvent::KeyRelease ) {
+    QKeyEvent *key = static_cast<QKeyEvent*>(event);
+    if ( key->key() == Qt::Key_Alt ) {
+      if ( key->isAutoRepeat() ) return true;
+      qApp->removeEventFilter(this);
+    }
+  }
+  return QOpenGLWidget::eventFilter(watched, event);
 }
 
 // void GLWidget::switchTo(VPView view){
