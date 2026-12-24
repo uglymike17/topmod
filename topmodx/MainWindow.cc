@@ -1821,9 +1821,10 @@ bool MainWindow::openFile(QString fileName){
 	return true;
 }
 
-// The pages of TopMod on the web, for the Help menu and About TopMod
+// The pages of TopMod on the web, for the Help menu and About TopMod. The
+// README is that of this version, at its tag, not the newest one.
 static const char *const homePage = "https://github.com/uglymike17/topmod";
-static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/1.0.alpha/README.md";
+static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/v" VER "/README.md";
 static const char *const releasesPage = "https://github.com/uglymike17/topmod/releases";
 
 void MainWindow::about() {

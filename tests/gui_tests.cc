@@ -1234,7 +1234,7 @@ private slots:
     QDesktopServices::unsetUrlHandler("https");
     for ( const QUrl& url : opened ) urls << url.toString();
     const QString home = "https://github.com/uglymike17/topmod";
-    QCOMPARE(urls, QStringList({ home + "/blob/1.0.alpha/README.md", home + "/releases", home }));
+    QCOMPARE(urls, QStringList({ home + "/blob/v" VER "/README.md", home + "/releases", home }));
   }
 
   void aboutSaysWhatItIs() {
