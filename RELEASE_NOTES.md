@@ -23,8 +23,7 @@ Public License, version 2.
 **Your work is safer**
 
 - TopMod asks about unsaved changes before you open a file or make a new solid.
-- Undo and redo also work across opening a file, and punching a hole into a
-  shell can be undone.
+- Undo and redo also work across opening a file.
 - When saving fails, TopMod says so. Exporting STL no longer changes your model.
 - Many crashes are fixed, for instance when deleting, collapsing, undoing or
   opening damaged files.
@@ -32,6 +31,8 @@ Public License, version 2.
 **The tools work as they were meant to**
 
 - Shift and a click adds to the selection again, so Connect Faces works again.
+- You can turn the view without a middle button: hold Alt (Option on a Mac)
+  and drag with the left button. With Shift too, it moves the view.
 - The right-click menu shows the actions for the current tool again.
 - No two actions share a shortcut anymore. The script editor is on
   Ctrl+Shift+J.
@@ -105,6 +106,7 @@ There is no package for Macs with an Intel processor.
   extrusions, handles and wireframes. The commands that are written only fit the
   exact model they were made on: they name its faces, edges and corners by
   number.
-- Packages that weren't tested on a real computer: *(to be filled in)*
+- The Linux AppImage was only tested on GitHub's virtual computers, not on a
+  real one yet.
 
 Something else wrong? Tell us at <https://github.com/uglymike17/topmod/issues>.
