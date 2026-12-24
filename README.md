@@ -179,5 +179,8 @@ Or, in Terminal, take away the mark that the browser put on the download:
 
     xattr -dr com.apple.quarantine /Applications/TopMod.app
 
+If macOS says instead that "TopMod is damaged and can't be opened", the same
+command opens it: that mark is on the download, the app isn't damaged.
+
 After that it opens as other programs do. TopMod offers to open .obj and .dlfl
 files (Open With in the Finder), without making itself their default program.
