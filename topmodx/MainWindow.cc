@@ -1233,6 +1233,18 @@ void MainWindow::createActions() {
 	sm->registerAction(mTopModWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mTopModWebAct);
 
+	mMeshModelingWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("Topological Mesh Modeling (Texas A&&M)"), this);
+	mMeshModelingWebAct->setStatusTip( tr("Go to the page of the research behind TopMod") );
+	connect(mMeshModelingWebAct, SIGNAL(triggered()), this, SLOT(meshModelingWeb()));
+	sm->registerAction(mMeshModelingWebAct, "Help Menu", "");
+	mActionListWidget->addAction(mMeshModelingWebAct);
+
+	mTopMod3DWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("TopMod 3D by AMAXIMAL (separate project)"), this);
+	mTopMod3DWebAct->setStatusTip( tr("Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod") );
+	connect(mTopMod3DWebAct, SIGNAL(triggered()), this, SLOT(topMod3DWeb()));
+	sm->registerAction(mTopMod3DWebAct, "Help Menu", "");
+	mActionListWidget->addAction(mTopMod3DWebAct);
+
 	mCheckForUpdatesAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Check for Updates"), this);
 	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
 	connect(mCheckForUpdatesAct, SIGNAL(triggered()), this, SLOT(checkForUpdates()));
@@ -1511,6 +1523,8 @@ void MainWindow::createMenus(){
 	mHelpMenu->addAction(mHelpAct);
 	mHelpMenu->addAction(mCheckForUpdatesAct);
 	mHelpMenu->addAction(mTopModWebAct);
+	mHelpMenu->addAction(mMeshModelingWebAct);
+	mHelpMenu->addAction(mTopMod3DWebAct);
 	mHelpMenu->addSeparator();
 	mLanguageMenu = new QMenu(tr("&Language"));
 	// mLanguageMenu->setTearOffEnabled(true);
@@ -1826,13 +1840,20 @@ bool MainWindow::openFile(QString fileName){
 static const char *const homePage = "https://github.com/uglymike17/topmod";
 static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/v" VER "/README.md";
 static const char *const releasesPage = "https://github.com/uglymike17/topmod/releases";
+// Related work, which isn't part of this project
+static const char *const meshModelingPage = "https://people.tamu.edu/~ergun/research/topology/index.html";
+static const char *const topMod3DPage = "https://github.com/AMAXIMAL/topmod3d";
 
 void MainWindow::about() {
 	const QString s = tr("<h3>TopMod %1</h3>"
 		"<p>Topological mesh modeler</p>"
-		"<p>Originally created by the TopMod team at Texas A&amp;M University.</p>"
+		"<p>Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University.</p>"
 		"<p>Free software under the GNU General Public License, version 2.</p>").arg(VER)
-		+ QString("<p><a href=\"%1\">%1</a></p>").arg(homePage);
+		+ QString("<p><a href=\"%1\">%1</a></p>").arg(homePage)
+		// The names as in the Help menu, where && stands for &
+		+ QString("<p>%1<br><a href=\"%2\">%3</a><br><a href=\"%4\">%5</a></p>").arg(tr("See also"),
+			meshModelingPage, tr("Topological Mesh Modeling (Texas A&&M)").replace("&&", "&amp;"),
+			topMod3DPage, tr("TopMod 3D by AMAXIMAL (separate project)"));
 	QMessageBox::about(this, tr("About TopMod"), s);
 }
 
@@ -1862,6 +1883,20 @@ void MainWindow::checkForUpdates(){
 */
 void MainWindow::topModWeb(){
 	QDesktopServices::openUrl(QUrl(homePage));
+}
+
+/**
+* \brief opens Texas A&M's page on topological mesh modeling in the default web browser
+*/
+void MainWindow::meshModelingWeb(){
+	QDesktopServices::openUrl(QUrl(meshModelingPage));
+}
+
+/**
+* \brief opens the page of TopMod 3D, a separate project, in the default web browser
+*/
+void MainWindow::topMod3DWeb(){
+	QDesktopServices::openUrl(QUrl(topMod3DPage));
 }
 
 void MainWindow::documentWasModified() {
@@ -5115,6 +5150,10 @@ void MainWindow::retranslateUi() {
 	mHelpAct->setStatusTip( tr("Read about TopMod and its keys on GitHub") );
 	mTopModWebAct->setText(tr("&TopMod on the Web"));
 	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod on GitHub") );
+	mMeshModelingWebAct->setText(tr("Topological Mesh Modeling (Texas A&&M)"));
+	mMeshModelingWebAct->setStatusTip( tr("Go to the page of the research behind TopMod") );
+	mTopMod3DWebAct->setText(tr("TopMod 3D by AMAXIMAL (separate project)"));
+	mTopMod3DWebAct->setStatusTip( tr("Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod") );
 	mCheckForUpdatesAct->setText(tr("&Check for Updates"));
 	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
 	mAboutAct->setText(tr("&About TopMod"));

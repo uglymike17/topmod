@@ -981,8 +981,8 @@ Facteur de Seuil:</translation>
     <name>MainWindow</name>
     <message>
         <location filename="../MainWindow.cc" line="1870"/>
-        <source>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Originally created by the TopMod team at Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;Créé à l&apos;origine par l&apos;équipe TopMod de l&apos;université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;TopMod original par Ergun Akleman, Vinod Srinivasan et Jianer Chen, université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5244"/>
@@ -1817,6 +1817,31 @@ Facteur de Seuil:</translation>
         <location filename="../MainWindow.cc" line="5236"/>
         <source>Go to the page of TopMod on GitHub</source>
         <translation>Aller à la page de TopMod sur GitHub</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cc" line="5237"/>
+        <source>Topological Mesh Modeling (Texas A&amp;&amp;M)</source>
+        <translation>Modélisation topologique de maillages (Texas A&amp;&amp;M)</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cc" line="5238"/>
+        <source>Go to the page of the research behind TopMod</source>
+        <translation>Aller à la page des recherches à l&apos;origine de TopMod</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cc" line="5239"/>
+        <source>TopMod 3D by AMAXIMAL (separate project)</source>
+        <translation>TopMod 3D par AMAXIMAL (projet distinct)</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cc" line="5240"/>
+        <source>Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod</source>
+        <translation>Aller à la page de TopMod 3D sur GitHub, un nouveau programme inspiré de TopMod</translation>
+    </message>
+    <message>
+        <location filename="../MainWindow.cc" line="1877"/>
+        <source>See also</source>
+        <translation>Voir aussi</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5241"/>

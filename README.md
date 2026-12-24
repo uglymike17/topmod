@@ -257,13 +257,19 @@ PowerShell 7.
 which runs on that Mac; the `packages` target also thins it to arm64, signs it
 as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
 
+## Background and related projects
+
+- [Topological Mesh Modeling](https://people.tamu.edu/~ergun/research/topology/index.html),
+  Prof. Ergun Akleman's page at Texas A&M University, has the research behind
+  TopMod, with papers and pictures.
+- [TopMod 3D](https://github.com/AMAXIMAL/topmod3d) by AMAXIMAL is a new program
+  inspired by TopMod, which runs in the browser and on iPhone and iPad. It is a
+  separate project and not part of this one.
+
 ## History and licence
 
-TopMod was created by the TopMod team at Texas A&M University. Prof. Ergun
-Akleman's page on
-[topological mesh modeling](https://people.tamu.edu/~ergun/research/topology/index.html)
-has the research behind it, with papers and pictures. The original code was on
-Google Code, which keeps
+The original TopMod is by Ergun Akleman, Vinod Srinivasan and Jianer Chen of
+Texas A&M University. Its code was on Google Code, which keeps
 [an archive](https://code.google.com/archive/p/topmod); this repository comes
 from [a copy of it on GitHub](https://github.com/erjiang/topmod). TopMod is
 being modernized on the `1.0.alpha` branch, and the tag `original` marks the

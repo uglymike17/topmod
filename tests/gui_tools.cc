@@ -259,6 +259,8 @@ const struct { const char *path, *reason; } skipped[] = {
   { "Help/Online Help", "opens the web browser" },
   { "Help/Check for Updates", "opens the web browser" },
   { "Help/TopMod on the Web", "opens the web browser" },
+  { "Help/Topological Mesh Modeling (Texas A&M)", "opens the web browser" },
+  { "Help/TopMod 3D by AMAXIMAL (separate project)", "opens the web browser" },
   { "Help/About TopMod", "opens a dialog" },
   { "Help/About Qt", "opens a dialog" },
 };
@@ -684,7 +686,8 @@ class ToolTests : public QObject {
   void collectActions(QMenu *menu, const QString& path, QSet<QAction*>& seen) {
     for ( QAction *a : menu->actions() ) {
       if ( a->isSeparator() ) continue;
-      const QString name = path + "/" + a->text().remove('&');
+      // A single & marks the key of an item, && stands for &
+      const QString name = path + "/" + a->text().replace("&&", "\n").remove('&').replace('\n', '&');
       if ( a->menu() ) { collectActions(a->menu(), name, seen); continue; }
       // The same action can be in two menus
       if ( seen.contains(a) ) continue;

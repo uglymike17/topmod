@@ -118,10 +118,14 @@ class GuiTests : public QObject {
     return middle();
   }
 
+  // The text of an action as a user sees it: a single & marks its key, and &&
+  // stands for &
+  static QString shown(const QAction *a) { return a->text().replace("&&", "\n").remove('&').replace('\n', '&'); }
+
   // An action of the window, by the text a user sees
   QAction *action(const QString& text) {
     for ( QAction *a : window->findChildren<QAction*>(Qt::FindDirectChildrenOnly) )
-      if ( a->text().remove('&') == text ) return a;
+      if ( shown(a) == text ) return a;
     return nullptr;
   }
 
@@ -1227,39 +1231,67 @@ private slots:
   void helpOpensGitHub() {
     QDesktopServices::setUrlHandler("https", this, "openedUrl");
     QStringList urls;
-    for ( const char *text : { "Online Help", "Check for Updates", "TopMod on the Web" } ) {
+    const QStringList items = { "Online Help", "Check for Updates", "TopMod on the Web",
+      "Topological Mesh Modeling (Texas A&M)", "TopMod 3D by AMAXIMAL (separate project)" };
+    for ( const QString& text : items ) {
       QAction *a = action(text);
       if ( a ) a->trigger();
     }
     QDesktopServices::unsetUrlHandler("https");
     for ( const QUrl& url : opened ) urls << url.toString();
     const QString home = "https://github.com/uglymike17/topmod";
-    QCOMPARE(urls, QStringList({ home + "/blob/v" VER "/README.md", home + "/releases", home }));
+    QCOMPARE(urls, QStringList({ home + "/blob/v" VER "/README.md", home + "/releases", home,
+      "https://people.tamu.edu/~ergun/research/topology/index.html", "https://github.com/AMAXIMAL/topmod3d" }));
+
+    // In this order in the menu, the related work without a shortcut
+    QStringList menu;
+    for ( const QAction *top : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      if ( top->menu() && shown(top) == "Help" )
+        for ( const QAction *a : top->menu()->actions() ) if ( !a->isSeparator() ) menu << shown(a);
+    QCOMPARE(menu.mid(menu.indexOf(items[0]), items.size()), items);
+    QVERIFY(action(items[3])->shortcut().isEmpty());
+    QVERIFY(action(items[4])->shortcut().isEmpty());
   }
 
   void aboutSaysWhatItIs() {
     // Not an Answer: on macOS the box is not modal, and trigger() returns
     // while it is open
     QString text;
+    bool opensLinks = false;
     QTimer timer;
-    connect(&timer, &QTimer::timeout, [&text]() {
+    connect(&timer, &QTimer::timeout, [&]() {
       for ( QWidget *w : QApplication::topLevelWidgets() )
         if ( QMessageBox *box = qobject_cast<QMessageBox*>(w); box && box->isVisible() ) {
           text = box->text();
+          if ( QLabel *label = box->findChild<QLabel*>("qt_msgbox_label") )
+            opensLinks = label->openExternalLinks() && ( label->textInteractionFlags() & Qt::LinksAccessibleByMouse );
           box->close();
         }
     });
     timer.start(50);
     action("About TopMod")->trigger();
     QTRY_VERIFY(!text.isEmpty());
-    for ( const char *part : { VER, "Texas A&amp;M", "version 2", "\"https://github.com/uglymike17/topmod\"" } )
+    for ( const char *part : { VER, "Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University", "version 2",
+            "\"https://github.com/uglymike17/topmod\"", "See also",
+            "\"https://people.tamu.edu/~ergun/research/topology/index.html\">Topological Mesh Modeling (Texas A&amp;M)</a>",
+            "\"https://github.com/AMAXIMAL/topmod3d\">TopMod 3D by AMAXIMAL (separate project)</a>" } )
       QVERIFY2(text.contains(part), part);
+    QVERIFY2(opensLinks, "the links don't open in the browser");
   }
 
   void french() {
     window->setLanguageFrench();
     window->retranslateUi();
     QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("Fichier"));
+    QVERIFY(action(QString::fromUtf8("Mod\xc3\xa9lisation topologique de maillages (Texas A&M)")));
+    QVERIFY(action("TopMod 3D par AMAXIMAL (projet distinct)"));
+    // The texts of the About window
+    const QString about = QCoreApplication::translate("MainWindow", "<h3>TopMod %1</h3>"
+      "<p>Topological mesh modeler</p>"
+      "<p>Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University.</p>"
+      "<p>Free software under the GNU General Public License, version 2.</p>");
+    QVERIFY2(about.contains("TopMod original par Ergun Akleman"), qPrintable(about));
+    QCOMPARE(QCoreApplication::translate("MainWindow", "See also"), QString("Voir aussi"));
     window->setLanguageEnglish();
     window->retranslateUi();
     QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("File"));

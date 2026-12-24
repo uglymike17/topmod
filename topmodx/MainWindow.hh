@@ -795,6 +795,8 @@ private:
 	QAction *mAboutQtAct;
 	QAction *mHelpAct;
 	QAction *mTopModWebAct;
+	QAction *mMeshModelingWebAct;
+	QAction *mTopMod3DWebAct;
 	QAction *mCheckForUpdatesAct;
 	QAction *mAboutAct;
 
@@ -911,6 +913,8 @@ public slots:
 	void help(); 													//!< open the README on GitHub in the default browser
 	void checkForUpdates(); 							//!< open the page with TopMod's versions in the default browser
 	void topModWeb(); 										//!< open the TopMod web page in the default browser
+	void meshModelingWeb(); 							//!< open Texas A&M's page on topological mesh modeling in the default browser
+	void topMod3DWeb(); 									//!< open the page of TopMod 3D, a separate project, in the default browser
 	void documentWasModified();
 	void toggleFullScreen();							//!< fullscreen mode in the mainwindow class... this is a test...
 
