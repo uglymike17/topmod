@@ -50,6 +50,7 @@ void MainWindow::clearUndoList(void) {
   undoList.clear();
   undoMtlList.clear();
   undoCrustList.clear();
+  undoFileList.clear();
 }
 
 void MainWindow::clearRedoList(void)
@@ -66,6 +67,29 @@ void MainWindow::clearRedoList(void)
 	redoList.clear();
 	redoMtlList.clear();
 	redoCrustList.clear();
+	redoFileList.clear();
+}
+
+MainWindow::FileState MainWindow::fileState() const {
+	return { curFile, mSaveDirectory, mWasPrimitive };
+}
+
+// The name in the title, the folder that Save writes to, and whether the model
+// is a primitive that has no file of its own yet
+void MainWindow::restoreFileState(const FileState& state) {
+	mSaveDirectory = state.directory;
+	setCurrentFile(QDir(state.directory).filePath(state.name));
+	mWasPrimitive = state.wasPrimitive;
+}
+
+// After Save As: the steps of the model, which had the name before, have the
+// new one, as the model has
+void MainWindow::renameUndoSteps(const FileState& before) {
+	const FileState now = fileState();
+	for ( std::list<FileState>* steps : { &undoFileList, &redoFileList } )
+		for ( FileState& step : *steps )
+			if ( step.name == before.name && step.directory == before.directory && step.wasPrimitive == before.wasPrimitive )
+				step = now;
 }
 
 void MainWindow::undoPush(void)
@@ -83,6 +107,7 @@ void MainWindow::undoPush(void)
 		undoList.pop_front();
 		undoMtlList.pop_front();
 		undoCrustList.pop_front();
+		undoFileList.pop_front();
   }
 
 	StringStreamPtr curobj = new StringStream;
@@ -95,6 +120,7 @@ void MainWindow::undoPush(void)
 	undoMtlList.push_back(curobjmtl);
 	// An undo reads the mesh back with new IDs: the crust is kept by place
 	undoCrustList.push_back(DLFL::crustPlaces(&object));
+	undoFileList.push_back(fileState());
 	// Evertime a new operation is done, previous state is put into UndoList
 	// At the same time the redo list should be cleared, because we have
 	// nothing to redo immediately after an operation.
@@ -116,6 +142,7 @@ void MainWindow::undo(void) {
 		redoList.push_back(curobj);
 		redoMtlList.push_back(curobjmtl);
 		redoCrustList.push_back(DLFL::crustPlaces(&object));
+		redoFileList.push_back(fileState());
 
 		StringStreamPtr oldobj = undoList.back();
 		StringStreamPtr oldobjmtl = undoMtlList.back();
@@ -127,6 +154,9 @@ void MainWindow::undo(void) {
 		undoList.pop_back(); delete oldobj;
 		undoMtlList.pop_back(); delete oldobjmtl;
 		undoCrustList.pop_back();
+		// Before setModified(), as it clears the mark
+		restoreFileState(undoFileList.back());
+		undoFileList.pop_back();
 		
 		active->recomputePatches();
 		active->recomputeNormals();
@@ -156,6 +186,7 @@ void MainWindow::redo(void) {
 		undoList.push_back(curobj);
 		undoMtlList.push_back(curobjmtl);
 		undoCrustList.push_back(DLFL::crustPlaces(&object));
+		undoFileList.push_back(fileState());
 
 		StringStreamPtr newobj = redoList.back();
 		StringStreamPtr newobjmtl = redoMtlList.back();
@@ -164,6 +195,8 @@ void MainWindow::redo(void) {
 		redoList.pop_back(); delete newobj;
 		redoMtlList.pop_back(); delete newobjmtl;
 		redoCrustList.pop_back();
+		restoreFileState(redoFileList.back());
+		redoFileList.pop_back();
 
 		active->recomputePatches();
 		active->recomputeNormals();

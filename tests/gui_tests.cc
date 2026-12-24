@@ -757,6 +757,66 @@ private slots:
     QVERIFY(window->isModified());
   }
 
+  // An undo across an open gives back the file name with the model, so that
+  // Save writes the model to its own file and not over the one opened after
+  void undoAcrossAnOpenGivesBackTheFile() {
+    const QString a = copyModel("cube.obj", "a.obj"), b = copyModel("tetrahedron.obj", "b.obj");
+    const QByteArray original = contents(b);
+    QVERIFY(!original.isEmpty());
+    QVERIFY(window->openFile(a));
+    window->makeWireframe();
+    const int changed = faces();
+    {
+      Answer answer(QMessageBox::No);
+      QVERIFY(window->openFile(b));
+      QCOMPARE(answer.told.size(), 1);
+    }
+    QCOMPARE(window->curFile, QString("b.obj"));
+    window->undo();
+    QCOMPARE(faces(), changed);
+    QCOMPARE(window->curFile, QString("a.obj"));
+    QVERIFY(window->windowTitle().startsWith("a.obj"));
+    QVERIFY(window->isModified());
+    QVERIFY(window->saveFile());
+    QCOMPARE(contents(b), original);
+    QCOMPARE(countsIn(a).faces, changed);
+    // Redo gives back the other file, with its name
+    window->redo();
+    QCOMPARE(window->curFile, QString("b.obj"));
+    QCOMPARE(faces(), countsIn(b).faces);
+    // Further back, before the open of a.obj, is the cube, which has no file
+    // of its own
+    for ( int i = 0; i < 3; i++ ) window->undo();
+    QCOMPARE(window->curFile, QString("cube.obj"));
+    {
+      // Save asks for a name
+      bool asked = false;
+      QTimer timer;
+      connect(&timer, &QTimer::timeout, this, [&asked]() {
+        if ( QFileDialog *d = qobject_cast<QFileDialog*>(QApplication::activeModalWidget()) ) { asked = true; d->reject(); }
+      });
+      timer.start(50);
+      QVERIFY(!window->saveFile());
+      QVERIFY(asked);
+    }
+    QCOMPARE(contents(b), original);
+  }
+
+  // Save As takes the steps of the model along to the new name: an undo after
+  // it doesn't go back to writing to the old file
+  void undoAfterSaveAsKeepsTheNewName() {
+    const QString a = copyModel("cube.obj", "a.obj"), c = dir.filePath("c.obj");
+    const QByteArray original = contents(a);
+    QVERIFY(window->openFile(a));
+    window->makeWireframe();
+    QVERIFY(window->saveFile(c));
+    window->undo();
+    QCOMPARE(window->curFile, QString("c.obj"));
+    QVERIFY(window->saveFile());
+    QCOMPARE(contents(a), original);
+    QCOMPARE(countsIn(c).faces, countsIn(a).faces);
+  }
+
   void reportsAFailedSave() {
     // Closes the message box that has to appear
     bool told = false;

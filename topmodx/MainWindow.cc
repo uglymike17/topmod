@@ -1899,9 +1899,11 @@ void MainWindow::runScript(const QString& fileName) {
 
 // Save under the given name, without asking anything
 bool MainWindow::saveFile(QString fileName) {
+	const FileState before = fileState();
 	setCurrentFile(fileName);
 	mWasPrimitive = mIsPrimitive = false;
 	mSaveDirectory = QFileInfo(fileName).absolutePath();
+	renameUndoSteps(before);
 	return writeFile(fileName, true, true);
 }
 
@@ -4520,11 +4522,13 @@ bool MainWindow::saveFileAs(bool with_normals, bool with_tex_coords) {
 	incremental_save_count = 0;
 	if (mIncrementalSave)
 		fileName.insert(fileName.lastIndexOf("."),"000");
+	const FileState before = fileState();
 	setCurrentFile(fileName);
 	mWasPrimitive = mIsPrimitive = false;
 
 	mSaveDirectory = QFileInfo(fileName).absolutePath();
 	mPreferencesDialog->setSaveDirectory(mSaveDirectory);
+	renameUndoSteps(before);
 
 	bool saved = writeFile(fileName, with_normals, with_tex_coords);
 	if (saved && mIncrementalSave)

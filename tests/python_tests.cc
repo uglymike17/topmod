@@ -660,7 +660,7 @@ private slots:
   }
 
   // load() doesn't ask about unsaved changes, as File > Open does: the run of
-  // the script is the undo step
+  // the script is the undo step, and an undo gives back the name too
   void loadDoesntAsk() {
     run("subdivide('catmull-clark')");
     QCOMPARE(faces(), 24);
@@ -678,6 +678,7 @@ private slots:
     QCOMPARE(window->curFile, QString("tetrahedron.obj"));
     window->undo();
     QCOMPARE(faces(), 24);
+    QCOMPARE(window->curFile, QString("cube.obj"));
   }
 
   void loadSaysWhatIsWrong() {

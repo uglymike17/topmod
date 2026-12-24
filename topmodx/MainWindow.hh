@@ -443,6 +443,14 @@ protected :
 	StringStreamPtrList redoMtlList;                 //!< Mtl List for Redo
 	std::list<DLFL::CrustPlaces> undoCrustList;    //!< The crust of each undo step, to punch holes into after an undo
 	std::list<DLFL::CrustPlaces> redoCrustList;    //!< The same for redo
+	// The file a model belongs to: an undo across File > Open gives back the
+	// name too, so that Save writes the model to its own file
+	struct FileState { QString name, directory; bool wasPrimitive; };
+	std::list<FileState> undoFileList;             //!< The file of each undo step
+	std::list<FileState> redoFileList;             //!< The same for redo
+	FileState fileState() const;
+	void restoreFileState(const FileState& state);
+	void renameUndoSteps(const FileState& before);
 	size_t undolimit;                              //!< Limit for undo
 	bool useUndo;            											//!< Flag to indicate if undo will be used
 
