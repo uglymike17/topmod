@@ -43,6 +43,7 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 #include <MeshFile.hh>
+#include <Description.hh>
 #include <Tubes.hh>
 
 #include <algorithm>
@@ -75,6 +76,7 @@ static PyObject *dlfl_subdivide_edge(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args);
 static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args);
+static PyObject *dlfl_values(PyObject *self, PyObject *args);
 static PyObject *dlfl_surface(PyObject *self, PyObject *args, PyObject *names);
 static PyObject *dlfl_tubes(PyObject *self, PyObject *args, PyObject *names);
 static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args);
@@ -153,6 +155,7 @@ static PyMethodDef DLFLMethods[] = {
   {"collapseEdge",   dlfl_collapse_edge,  METH_VARARGS, "Collapse an Edge."},
   {"subdivideEdge",  dlfl_subdivide_edge, METH_VARARGS, "Subdivide an Edge."},
 	{"createMesh",     dlfl_create_mesh,    METH_VARARGS, "Replace the model with one made from points and faces: createMesh(points, faces)"},
+	{"values",         dlfl_values,         METH_VARARGS, "The values of a generator, by name: values(GENERATOR)"},
 	{"surface",        (PyCFunction)(void(*)(void))dlfl_surface, METH_VARARGS | METH_KEYWORDS,
 	 "The points and faces around the negative values of a grid: surface(values, (nx,ny,nz), cell, (x,y,z)[, largest, crossing])"},
 	{"tubes",          (PyCFunction)(void(*)(void))dlfl_tubes, METH_VARARGS | METH_KEYWORDS,
@@ -893,6 +896,120 @@ static PyObject *dlfl_tubes(PyObject *self, PyObject *args, PyObject *names) {
 			return NULL;
 		}
 		return surfaceLists(surface);
+	} catch( const std::exception & ) { // such as std::bad_alloc
+		return PyErr_NoMemory();
+	}
+}
+
+/**
+ * values(): the values that a generator describes
+ */
+
+static Shapes::Settings currentValues;
+static bool haveValues = false;
+
+void PyDLFL::setValues(const Shapes::Settings *settings) {
+	haveValues = settings != NULL;
+	currentValues = settings ? *settings : Shapes::Settings();
+}
+
+// Python's own objects as the description that is read from a file; gives
+// what is wrong, or nothing
+static std::string literalOf(PyObject *object, Shapes::Literal &literal, int depth) {
+	const auto text = [](PyObject *o, std::string &s) {
+		Py_ssize_t size = 0;
+		const char *utf8 = PyUnicode_Check(o) ? PyUnicode_AsUTF8AndSize(o, &size) : NULL;
+		if( utf8 )
+			s.assign(utf8, size);
+		else
+			PyErr_Clear();
+		return utf8 != NULL;
+	};
+	const std::string wrong = "GENERATOR has something in it that is not a text, a number, True, False, a list or a dictionary";
+	if( depth > 20 )
+		return wrong;
+	if( object == Py_None )
+		return std::string();
+	if( PyBool_Check(object) ) {
+		literal.kind = Shapes::Literal::Truth;
+		literal.number = object == Py_True;
+	} else if( PyFloat_Check(object) || PyLong_Check(object) ) {
+		literal.kind = Shapes::Literal::Number;
+		literal.number = PyFloat_AsDouble(object);
+		if( PyErr_Occurred() ) {
+			PyErr_Clear();
+			return "GENERATOR has a number that is too large";
+		}
+	} else if( PyUnicode_Check(object) ) {
+		literal.kind = Shapes::Literal::Text;
+		if( !text(object, literal.text) )
+			return wrong;
+	} else if( PyList_Check(object) || PyTuple_Check(object) ) {
+		literal.kind = Shapes::Literal::List;
+		for( Py_ssize_t i = 0; i < PySequence_Fast_GET_SIZE(object); i++ ) {
+			literal.items.push_back(Shapes::Literal());
+			const std::string error = literalOf(PySequence_Fast_GET_ITEM(object, i), literal.items.back(), depth + 1);
+			if( !error.empty() )
+				return error;
+		}
+	} else if( PyDict_Check(object) ) {
+		literal.kind = Shapes::Literal::Dictionary;
+		PyObject *key, *value;
+		Py_ssize_t place = 0;
+		while( PyDict_Next(object, &place, &key, &value) ) {
+			literal.entries.push_back({ std::string(), Shapes::Literal() });
+			if( !text(key, literal.entries.back().first) )
+				return "GENERATOR has a name that is not a text";
+			const std::string error = literalOf(value, literal.entries.back().second, depth + 1);
+			if( !error.empty() )
+				return error;
+		}
+	} else
+		return wrong;
+	return std::string();
+}
+
+static PyObject *dlfl_values(PyObject *self, PyObject *args) {
+	PyObject *dictionary;
+	if( !PyArg_ParseTuple(args, "O", &dictionary) )
+		return NULL;
+	try {
+		Shapes::Literal literal;
+		Shapes::Description description;
+		std::string error = literalOf(dictionary, literal, 0);
+		if( error.empty() )
+			error = Shapes::describe(literal, description);
+		Reference result(PyDict_New());
+		if( !result.object )
+			return NULL;
+		for( const Shapes::Value &value : description.values ) {
+			Shapes::Setting setting = value.standard;
+			if( haveValues ) {
+				const auto set = currentValues.find(value.name);
+				if( set != currentValues.end() ) {
+					setting = set->second;
+					error = value.check(setting);
+					if( !error.empty() )
+						break;
+				}
+			}
+			PyObject *object;
+			switch( value.type ) {
+				case Shapes::Value::Choice: object = PyUnicode_FromStringAndSize(setting.text.data(), setting.text.size()); break;
+				case Shapes::Value::YesNo: object = PyBool_FromLong(setting.number != 0); break;
+				case Shapes::Value::WholeNumber: object = PyLong_FromDouble(setting.number); break;
+				default: object = PyFloat_FromDouble(setting.number);
+			}
+			Reference held(object);
+			if( !object || PyDict_SetItemString(result.object, value.name.c_str(), object) != 0 )
+				return NULL;
+		}
+		if( !error.empty() ) {
+			PyErr_SetString(DLFLError, error.c_str());
+			return NULL;
+		}
+		Py_INCREF(result.object);
+		return result.object;
 	} catch( const std::exception & ) { // such as std::bad_alloc
 		return PyErr_NoMemory();
 	}

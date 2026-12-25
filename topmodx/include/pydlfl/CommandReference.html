@@ -35,6 +35,7 @@
 <option value="obj">Object Management</option>
 <option value="core">Core Operations</option>
 <option value="aux">Auxiliary Operations</option>
+<option value="generators">Generators</option>
 <option value="ids">Finding IDs</option>
 <option value="corners">Corners</option>
 <option value="info">Object Information</option>
@@ -51,46 +52,47 @@
 <option value="6">removeVertex</option>
 <option value="7">createFace</option>
 <option value="8">createMesh</option>
-<option value="9">surface</option>
-<option value="10">tubes</option>
-<option value="11">insertEdge</option>
-<option value="12">deleteEdge</option>
-<option value="13">collapseEdge</option>
-<option value="14">subdivideEdge</option>
-<option value="15">extrude</option>
-<option value="16">subdivide</option>
-<option value="17">subdivideFace</option>
-<option value="18">subdivideFaces</option>
-<option value="19">dual</option>
-<option value="20">connectEdges</option>
-<option value="21">connectCorners</option>
-<option value="22">connectFaces</option>
-<option value="23">addHandle</option>
-<option value="24">rind</option>
-<option value="25">wireframe</option>
-<option value="26">column</option>
-<option value="27">faces</option>
-<option value="28">edges</option>
-<option value="29">verts</option>
-<option value="30">corners</option>
-<option value="31">vertexEdges</option>
-<option value="32">walk</option>
-<option value="33">cornerWalk</option>
-<option value="34">next</option>
-<option value="35">prev</option>
-<option value="36">getCorner</option>
-<option value="37">saveCorner</option>
-<option value="38">restoreCorner</option>
-<option value="39">printObject</option>
-<option value="40">vertexInfo</option>
-<option value="41">edgeInfo</option>
-<option value="42">faceInfo</option>
-<option value="43">cornerInfo</option>
-<option value="44">centroid</option>
-<option value="45">translate</option>
-<option value="46">scale</option>
-<option value="47">freezeTrans</option>
-<option value="48">move</option>
+<option value="9">insertEdge</option>
+<option value="10">deleteEdge</option>
+<option value="11">collapseEdge</option>
+<option value="12">subdivideEdge</option>
+<option value="13">extrude</option>
+<option value="14">subdivide</option>
+<option value="15">subdivideFace</option>
+<option value="16">subdivideFaces</option>
+<option value="17">dual</option>
+<option value="18">connectEdges</option>
+<option value="19">connectCorners</option>
+<option value="20">connectFaces</option>
+<option value="21">addHandle</option>
+<option value="22">rind</option>
+<option value="23">wireframe</option>
+<option value="24">column</option>
+<option value="25">surface</option>
+<option value="26">tubes</option>
+<option value="27">values</option>
+<option value="28">faces</option>
+<option value="29">edges</option>
+<option value="30">verts</option>
+<option value="31">corners</option>
+<option value="32">vertexEdges</option>
+<option value="33">walk</option>
+<option value="34">cornerWalk</option>
+<option value="35">next</option>
+<option value="36">prev</option>
+<option value="37">getCorner</option>
+<option value="38">saveCorner</option>
+<option value="39">restoreCorner</option>
+<option value="40">printObject</option>
+<option value="41">vertexInfo</option>
+<option value="42">edgeInfo</option>
+<option value="43">faceInfo</option>
+<option value="44">cornerInfo</option>
+<option value="45">centroid</option>
+<option value="46">translate</option>
+<option value="47">scale</option>
+<option value="48">freezeTrans</option>
+<option value="49">move</option>
 </select>
 </form>
 
@@ -112,17 +114,6 @@
 <pre>createMesh([(-1,0,-1), (1,0,-1), (1,0,1), (-1,0,1), (0,1.5,0)],
            [(0,1,2,3), (1,0,4), (2,1,4), (3,2,4), (0,3,4)])</pre>
 <p class="description">It checks everything first: a wrong number or point, an edge with more than 2 faces, or neighbouring faces that go around in opposite directions raise <tt>dlfl.error</tt> and change nothing. Points that no face uses are left out. Open edges, which have a face on one side only, are allowed, but some tools give wrong results on such a model. The result is their number: 0 for a closed model.</p><div class="result">Result:</div><div class="resultdesc">number of open edges</div></div>
-<div class="command"><a name="surface"><span class="fn">surface</span>(<span class="args">values,(nx,ny,nz),cell,(x,y,z)[,largest,crossing]</span>)</a><p class="description">The points and faces of the surface around part of a grid, for <tt>createMesh()</tt>. <tt>values</tt> is a list or an <tt>array.array</tt> with a number for each of the nx*ny*nz grid points, x first, then y, then z. Points with a negative number are inside. <tt>cell</tt> is the distance between two grid points, and (x,y,z) the place of the first one. The surface is closed and its faces look outwards; for that, the numbers on the outside of the grid must not be negative. For example, a ball:</p>
-<pre>n = 20
-places = [(i - (n - 1)/2)*0.15 for i in range(n)]
-values = [x*x + y*y + z*z - 1 for z in places for y in places for x in places]
-createMesh(*surface(values, (n,n,n), 0.15, (places[0],)*3))</pre>
-<p class="description">With <tt>largest</tt> True it leaves out all parts but the one with the most faces. The surface runs where the numbers would be 0 if they changed evenly from one grid point to the next. To be more exact, give a function <tt>crossing(point,axis)</tt>: how far, from 0 to 1, the surface is on the way from this grid point to the next one along the axis (0, 1 or 2). A wrong number of values, and values that aren't numbers, raise <tt>dlfl.error</tt>. The model itself doesn't change.</p><div class="result">Result:</div><div class="resultdesc">[(x,y,z),...],[(point,...),...]</div></div>
-<div class="command"><a name="tubes"><span class="fn">tubes</span>(<span class="args">lines,cell[,blend]</span>)</a><p class="description">The points and faces of one closed surface around lines, for <tt>createMesh()</tt>. Each line is (start,end,radius) or (start,end,radius at the start,radius at the end), where start and end are points (x,y,z). It becomes a round bar with round ends; a line that starts and ends in the same point becomes a ball. Where lines meet or cross there are no walls inside. For example, a cross and a cone:</p>
-<pre>createMesh(*tubes([((-1,0,0), (1,0,0), 0.2),
-                   ((0,-1,0), (0,1,0), 0.2),
-                   ((0,0,0), (0,0,1), 0.3, 0.1)], 0.08))</pre>
-<p class="description"><tt>cell</tt> is the size of the grid cells that the surface is made with: smaller is finer, and slower. A radius that is smaller than a cell raises <tt>dlfl.error</tt>. <tt>blend</tt> is the radius of the rounding that fills the corners between lines; it is half of the smallest radius by default, and 0 leaves the corners sharp. Lines that don't touch give several closed parts. The model itself doesn't change.</p><div class="result">Result:</div><div class="resultdesc">[(x,y,z),...],[(point,...),...]</div></div>
 <div class="command"><a name="insertEdge"><span class="fn">insertEdge</span>(<span class="args">(faceid,vertexid),(faceid,vertexid)[,check]</span>)</a><p class="description">Inserts an edge between two corners, each given as (faceid,vertexid). The corners then belong to the same face. With <tt>check</tt> True, the default, it checks the corners first. Because the IDs of the faces change, it returns them too.</p><div class="result">Result:</div><div class="resultdesc">edgeid,(faceid,vertexid),(faceid,vertexid),(faceid,vertexid),(faceid,vertexid)</div></div>
 <div class="command"><a name="deleteEdge"><span class="fn">deleteEdge</span>(<span class="args">edgeid[,cleanup]</span>)</a><p class="description">Deletes an edge. If its sides belonged to two faces, one face remains, and the list holds its ID. If both sides belonged to the same face, it becomes two faces, and the list holds both IDs. With <tt>cleanup</tt> True, the default, a vertex left on its own is removed, with its point-sphere; with False it stays.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="collapseEdge"><span class="fn">collapseEdge</span>(<span class="args">edgeid</span>)</a><p class="description">Collapses an edge into a vertex.</p><div class="result">Result:</div><div class="resultdesc">vertexid</div></div>
@@ -152,6 +143,73 @@ createMesh(*surface(values, (n,n,n), 0.15, (places[0],)*3))</pre>
 <div class="command"><a name="rind"><span class="fn">rind</span>(<span class="args">faceids,useScaling,value[,uniform]</span>)</a><p class="description">Makes a crust, as the window's crust tool does, and punches the faces in the list; with an empty list it punches none. <tt>value</tt> is the thickness if <tt>useScaling</tt> is False, otherwise the scale factor. The faces are given by their IDs before the crust.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="wireframe"><span class="fn">wireframe</span>(<span class="args">[thickness,split]</span>)</a><p class="description">Makes a solid wireframe of the model. <tt>thickness</tt> is 0.1 and <tt>split</tt> True by default; a thickness of 0 does nothing.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="column"><span class="fn">column</span>(<span class="args">thickness,segments</span>)</a><p class="description">Makes a solid wireframe of the model with columns of at least 4 sides.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
+<a name="generators"><h2>Generators</h2></a>
+<p class="description">A generator is a script that replaces the model with a new one. TopMod27 lists the scripts in its folder <tt>scripts/generators</tt> in the Generators menu. A generator can describe itself in a list at its top. Then choosing it shows its values in the Tool Options window, and "Create" runs it with them. A generator without a list runs at once.</p>
+<div class="command"><a name="surface"><span class="fn">surface</span>(<span class="args">values,(nx,ny,nz),cell,(x,y,z)[,largest,crossing]</span>)</a><p class="description">The points and faces of the surface around part of a grid, for <tt>createMesh()</tt>. <tt>values</tt> is a list or an <tt>array.array</tt> with a number for each of the nx*ny*nz grid points, x first, then y, then z. Points with a negative number are inside. <tt>cell</tt> is the distance between two grid points, and (x,y,z) the place of the first one. The surface is closed and its faces look outwards; for that, the numbers on the outside of the grid must not be negative. For example, a ball:</p>
+<pre>n = 20
+places = [(i - (n - 1)/2)*0.15 for i in range(n)]
+values = [x*x + y*y + z*z - 1 for z in places for y in places for x in places]
+createMesh(*surface(values, (n,n,n), 0.15, (places[0],)*3))</pre>
+<p class="description">With <tt>largest</tt> True it leaves out all parts but the one with the most faces. The surface runs where the numbers would be 0 if they changed evenly from one grid point to the next. To be more exact, give a function <tt>crossing(point,axis)</tt>: how far, from 0 to 1, the surface is on the way from this grid point to the next one along the axis (0, 1 or 2). A wrong number of values, and values that aren't numbers, raise <tt>dlfl.error</tt>. The model itself doesn't change.</p><div class="result">Result:</div><div class="resultdesc">[(x,y,z),...],[(point,...),...]</div></div>
+<div class="command"><a name="tubes"><span class="fn">tubes</span>(<span class="args">lines,cell[,blend]</span>)</a><p class="description">The points and faces of one closed surface around lines, for <tt>createMesh()</tt>. Each line is (start,end,radius) or (start,end,radius at the start,radius at the end), where start and end are points (x,y,z). It becomes a round bar with round ends; a line that starts and ends in the same point becomes a ball. Where lines meet or cross there are no walls inside. For example, a cross and a cone:</p>
+<pre>createMesh(*tubes([((-1,0,0), (1,0,0), 0.2),
+                   ((0,-1,0), (0,1,0), 0.2),
+                   ((0,0,0), (0,0,1), 0.3, 0.1)], 0.08))</pre>
+<p class="description"><tt>cell</tt> is the size of the grid cells that the surface is made with: smaller is finer, and slower. A radius that is smaller than a cell raises <tt>dlfl.error</tt>. <tt>blend</tt> is the radius of the rounding that fills the corners between lines; it is half of the smallest radius by default, and 0 leaves the corners sharp. Lines that don't touch give several closed parts. The model itself doesn't change.</p><div class="result">Result:</div><div class="resultdesc">[(x,y,z),...],[(point,...),...]</div></div>
+<div class="command"><a name="values"><span class="fn">values</span>(<span class="args">GENERATOR</span>)</a><p class="description">The values of a generator, as a dictionary with their names: those from the Tool Options window, or the defaults if the script runs from the script editor or with <tt>--script</tt>. <tt>GENERATOR</tt> is the list at the top of the script. For example, a generator for a box:</p>
+<pre>from dlfl import createMesh, values
+
+GENERATOR = {
+    "group": "Structural",
+    "help": "A box, or a pyramid of the same size.",
+    "values": [
+        {"name": "shape", "label": "Shape", "type": "choice",
+         "choices": ["Box", "Pyramid"], "default": "Box",
+         "help": "What to make"},
+        {"name": "height", "label": "Height", "type": "number",
+         "default": 1.5, "min": 0.1, "max": 10,
+         "help": "From the bottom to the top"},
+        {"name": "sides", "label": "Sides", "type": "whole number",
+         "default": 4, "min": 3, "max": 100,
+         "help": "How many sides it has around it"},
+        {"name": "turned", "label": "Upside down", "type": "yes/no",
+         "default": False,
+         "help": "Whether the bottom is at the top"},
+    ],
+}
+
+def make():
+    from math import cos, pi, sin
+    v = values(GENERATOR)
+    n, h = v["sides"], v["height"]
+    ring = [(cos(2*pi*i/n), sin(2*pi*i/n)) for i in range(n)]
+    points = [(x, y, 0) for x, y in ring]
+    faces = [range(n - 1, -1, -1)]
+    if v["shape"] == "Box":
+        points += [(x, y, h) for x, y in ring]
+        faces += [(i, (i + 1)%n, n + (i + 1)%n, n + i) for i in range(n)]
+        faces += [range(n, 2*n)]
+    else:
+        points += [(0, 0, h)]
+        faces += [(i, (i + 1)%n, n) for i in range(n)]
+    if v["turned"]:
+        points = [(x, -y, h - z) for x, y, z in points]
+    createMesh(points, faces)
+
+make()</pre>
+<p class="description">TopMod27 reads the list without running the script. So it must start with <tt>GENERATOR = {</tt> on a line of its own and hold only plain values: texts in quotes, numbers, <tt>True</tt>, <tt>False</tt>, lists and dictionaries, but no names and no calculations. It has these parts:<ul>
+<li>"group": the part of the Generators menu where the script goes. "Mathematical", "Growth" and "Structural" come first, then other groups. Without it, the script comes last. Optional.</li>
+<li>"help": an explanation that is shown above the values. Optional.</li>
+<li>"values": the values, in the order in which they are shown.</li></ul>
+Each value has:<ul>
+<li>"name": the name for the script, of the letters a to z, digits and _</li>
+<li>"label": the name that is shown</li>
+<li>"type": "number", "whole number", "choice" or "yes/no"</li>
+<li>"default": a number; one of the choices; or <tt>True</tt> or <tt>False</tt></li>
+<li>"min" and "max": the smallest and the largest number, only for "number" and "whole number"</li>
+<li>"choices": a list of texts, only for "choice"</li>
+<li>"help": a short explanation</li></ul>
+A mistake in the list raises <tt>dlfl.error</tt>, and choosing the generator in the menu shows a message that says where it is. If values don't go together, raise an error with a text of your own, such as <tt>raise ValueError("...")</tt>: TopMod27 shows it and leaves the model as it is.</p><div class="result">Result:</div><div class="resultdesc">{'name': value,...}</div></div>
 <a name="ids"><h2>Finding IDs</h2></a>
 <div class="command"><a name="faces"><span class="fn">faces</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the faces. With <tt>selected</tt> True only the selected ones, which is the default in TopMod27's window; otherwise all. Without the window the default is all.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="edges"><span class="fn">edges</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the edges, selected or all, as for <tt>faces()</tt>.</p><div class="result">Result:</div><div class="resultdesc">[edgeid,...]</div></div>

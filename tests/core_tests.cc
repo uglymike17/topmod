@@ -21,6 +21,7 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
+#include <Description.hh>
 #include <Tubes.hh>
 
 #include "mesh_check.hh"
@@ -780,6 +781,106 @@ void addTests(Tests& tests) {
     wrong({ a }, 0, 0, "The size of a cell");
     wrong({ a }, 0.1, -1, "The rounding");
     wrong({ line(-x*1e5, x*1e5 + y*1e5, 1, 1) }, 0.1, 0, "use larger cells");
+  };
+
+  // What a script says about its values, read without running it
+  TEST(description) {
+    using namespace Shapes;
+    const std::string values = R"("values": [
+        {"name": "n", "label": "Cells )" "\xc3\xa9" R"(", "type": "whole number", 'default': 1_0, "min": -2, "max": 1e2, "help": "How "  # a comment
+            "many"},
+        {"name": 'x', "label": "X", "type": "number", "default": .5, "min": -1.5e-3, "max": +2, "help": """a "b"
+c\\\n"""},
+        {"name": "way", "label": "Way", "type": "choice", "choices": ("a'b", 'c"d',), "default": 'c"d', "help": ''},
+        {"name": "on", "label": "On", "type": "yes/no", "default": (True), "help": "",},
+    ])";
+    const std::string good = "GENERATOR = { \"group\": \"Growth\", 'help': 'All\\'s well', " + values + "}  # the end\nmake()\n";
+    Description d;
+    bool found = false;
+    const auto read = [&](const std::string& script) { return readDescription(script, d, found); };
+    for (const char* before : { "", "\xef\xbb\xbf# A script\n", "'''\nGENERATOR = 5\n'''\nimport x\n", "a = [\nGENERATOR == 1,\n\"]\", ')']\nr = r'\\\\'  \n",
+                                "GENERATOR == 3\nGENERATORS = 4\nif a:\n  GENERATOR = 5\nb = 1 + \\\nGENERATOR\n" })
+      for (const char* end : { "\n", "\r\n", "\r" }) {
+        std::string script = before + good;
+        for (size_t i = 0; (i = script.find('\n', i)) != std::string::npos; i += strlen(end)) script.replace(i, 1, end);
+        const std::string error = read(script);
+        check(error.empty() && found, "a good description after \"" + std::string(before) + "\": " + error);
+        check(d.group == "Growth" && d.help == "All's well" && d.values.size() == 4, "the description");
+        if ( d.values.size() != 4 ) return;
+        const Value &n = d.values[0], &x = d.values[1], &way = d.values[2], &on = d.values[3];
+        check(n.type == Value::WholeNumber && n.standard == 10 && n.least == -2 && n.most == 100 && n.help == "How many" && n.label == "Cells \xc3\xa9", "a whole number");
+        check(x.type == Value::Number && x.standard == 0.5 && x.least == -0.0015 && x.most == 2, "a number");
+        check(x.help == "a \"b\"" + std::string(end) + "c\\\n", "a text over lines");
+        check(way.type == Value::Choice && way.choices == std::vector<std::string>({ "a'b", "c\"d" }) && way.standard == std::string("c\"d"), "a choice");
+        check(on.type == Value::YesNo && on.standard == 1, "yes or no");
+        const Settings standard = d.standard();
+        check(standard.size() == 4 && standard.at("n") == 10, "the defaults");
+        // What can be set
+        check(n.check(-2).empty() && n.check(100).empty() && x.check(2).empty() && way.check(std::string("a'b")).empty() && on.check(0).empty(), "good settings");
+        check(n.check(101) == "Cells \xc3\xa9 must be from -2 to 100, not 101", n.check(101));
+        check(n.check(1.5) == "Cells \xc3\xa9 must be a whole number, not 1.5", n.check(1.5));
+        check(x.check(-0.1) == "X must be from -0.0015 to 2, not -0.1", x.check(-0.1));
+        check(!x.check(std::numeric_limits<double>::quiet_NaN()).empty() && !on.check(2).empty(), "bad settings");
+        check(way.check(std::string("e")) == "Way must be \"a'b\" or \"c\"d\", not \"e\"", way.check(std::string("e")));
+      }
+    // None, and never a wrong one
+    for (const char* script : { "", "GENERATOR", "import dlfl\ndlfl.dual()\n", "'''GENERATOR = {", "  GENERATOR = {}\n", "x = '\nGENERATOR = 1", "\\", "'\\", "GENERATOR\\" }) {
+      check(read(script).empty() && !found, "a script without one: " + std::string(script));
+      check(d.values.empty(), "values out of nothing");
+    }
+
+    const auto wrong = [&](const std::string& script, const std::string& text) {
+      const std::string error = read(script);
+      check(found && error.find(text) != std::string::npos, "\"" + error + "\" doesn't say \"" + text + "\"");
+      check(d.values.empty() && d.group.empty(), text + ": a description all the same");
+    };
+    const auto change = [&](const std::string& what, const std::string& to, const std::string& text) {
+      const size_t at = good.find(what);
+      check(at != std::string::npos, "the test changes nothing: " + what);
+      std::string script = good;
+      script.replace(at, what.size(), to);
+      wrong(script, text);
+    };
+    wrong("GENERATOR = 5\n", "GENERATOR is not a { }");
+    wrong("GENERATOR = {}\n", "GENERATOR has no \"values\"");
+    wrong("\n\nGENERATOR = {'values': [\n", "Line 4: a [ without its ]");
+    wrong("\nGENERATOR = {'values': [\n]", "Line 3: a { without its }");
+    wrong("GENERATOR = {'values': 5}", "\"values\" is not a list");
+    wrong("GENERATOR = {'values': [5]}", "Value 1 is not a { }");
+    wrong("GENERATOR = {'values': []} + 1", "Line 1: there is more after the end");
+    wrong("GENERATOR = {'values': [], 'values': []}", "\"values\" is there twice");
+    wrong("GENERATOR = {'values': 'abc", "Line 1: a text without an end");
+    wrong("GENERATOR =", "the description has no end");
+    wrong("GENERATOR = {'values': " + std::string(5000, '['), "too many brackets");
+    change("Growth\"", "Growth\", \"grup\": 1", "GENERATOR has \"grup\", which isn't known");
+    change("1_0", "SIZE", "Line 2: \"SIZE\" can't be read without running the script");
+    change("1_0", "1.0.0", "Line 2: \"1.0.0\" is not a number");
+    change("1_0", "5*2", "Line 2: a , or a } is missing");
+    change("1_0", "2.5", "The default of Value 1 (\"n\") is wrong: Cells \xc3\xa9 must be a whole number, not 2.5");
+    change("1_0", "101", "must be from -2 to 100, not 101");
+    change("1_0", "True", "The default of Value 1 (\"n\") must be a number");
+    change("1_0,", "10 # no comma\n", "Line 3: a , or a } is missing");
+    change("\"min\": -2, ", "", "Value 1 (\"n\") has no \"min\"");
+    change("\"min\": -2", "\"min\": -2.5", "must be whole numbers");
+    change("\"min\": -2", "\"min\": 200", "is more than its max");
+    change("\"label\"", "\"lable\"", "Value 1 (\"n\") has \"lable\", which isn't known. It can have \"name\", \"label\"");
+    change("\"whole number\"", "\"int\"", "has the type \"int\". It must be \"number\", \"whole number\", \"choice\" or \"yes/no\"");
+    change("'default'", "default", "Line 2: a name in quotes is missing");
+    change("'x'", "'n'", "Value 2 (\"n\") has the name of an earlier one");
+    change("'x'", "'a b'", "must be of the letters");
+    change("\"X\"", "\"\"", "Value 2 (\"x\") has an empty label");
+    change("\"X\"", "7", "The label of Value 2 (\"x\") must be a text");
+    change("\\\\\\n", "\\x41", "a text with a \\");
+    change("'c\"d', \"help\"", "'e', \"help\"", "The default of Value 3 (\"way\") is wrong: Way must be");
+    change("'c\"d',)", "\"a'b\")", "has a choice twice");
+    change("(\"a'b\", 'c\"d',)", "[]", "has no choices");
+    change("(True)", "1", "must be True or False");
+    change("(True)", "True, \"min\": 0", "which only numbers have");
+    // Cut off anywhere it is read or refused, never more
+    for (size_t i = 0; i < good.size(); i++) {
+      read(good.substr(0, i));
+      read(good.substr(0, i) + good.substr(i + 1));
+    }
   };
 
   TEST(open_ply) {

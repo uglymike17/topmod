@@ -947,6 +947,7 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QTest::addColumn<int>("faces");
     QTest::newRow("surface") << "surface" << 842;
     QTest::newRow("tubes") << "tubes" << 1398;
+    QTest::newRow("values") << "values" << 6;
   }
 
   void referenceExamples() {
@@ -958,6 +959,51 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     run(code);
     QTEST(faces(), "faces");
     QCOMPARE(DLFL::countOpenEdges(window->mesh()), size_t(0));
+  }
+
+  // values() gives the defaults, or what the window sets. The example of the
+  // reference page has a value of each type.
+  void valuesOfAGenerator() {
+    QFile file(TOPMOD_REFERENCE);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString script = QString::fromUtf8(file.readAll()).section("<a name=\"values\">", 1).section("<pre>", 1, 1).section("</pre>", 0, 0);
+    Shapes::Description description;
+    bool found = false;
+    QCOMPARE(QString::fromStdString(Shapes::readDescription(script.toStdString(), description, found)), QString());
+    QVERIFY(found);
+    QCOMPARE(QString::fromStdString(description.group), QString("Structural"));
+    QCOMPARE(int(description.values.size()), 4);
+    run(script);
+    const QString print = "print(values(GENERATOR))";
+    QCOMPARE(errorOf(print), QString("{'shape': 'Box', 'height': 1.5, 'sides': 4, 'turned': False}"));
+    // The window reads what the script reads
+    Shapes::Settings settings = description.standard();
+    const auto unset = qScopeGuard([]() { PyDLFL::setValues(nullptr); });
+    PyDLFL::setValues(&settings);
+    QCOMPARE(errorOf(print), QString("{'shape': 'Box', 'height': 1.5, 'sides': 4, 'turned': False}"));
+    settings["shape"] = std::string("Pyramid");
+    settings["sides"] = 7;
+    settings["turned"] = 1;
+    settings["other"] = 3; // of another script
+    PyDLFL::setValues(&settings);
+    QCOMPARE(errorOf(print), QString("{'shape': 'Pyramid', 'height': 1.5, 'sides': 7, 'turned': True}"));
+    run("make()");
+    QCOMPARE(faces(), 8);
+    QCOMPARE(meshcheck::problems(window->mesh()).size(), size_t(0));
+    settings["sides"] = 2;
+    PyDLFL::setValues(&settings);
+    QCOMPARE(errorOf("values(GENERATOR)"), QString("dlfl.error: Sides must be from 3 to 100, not 2"));
+    PyDLFL::setValues(nullptr);
+    QCOMPARE(errorOf(print), QString("{'shape': 'Box', 'height': 1.5, 'sides': 4, 'turned': False}"));
+    run("make()");
+    QCOMPARE(faces(), 6);
+
+    QCOMPARE(errorOf("values(5)"), QString("dlfl.error: GENERATOR is not a { } with \"values\""));
+    QCOMPARE(errorOf("values({'values': [{'name': 'a'}]})"), QString("dlfl.error: Value 1 (\"a\") has no \"label\""));
+    QVERIFY(errorOf("values({'values': [{'name': print}]})").startsWith("dlfl.error: GENERATOR has something in it"));
+    QVERIFY(errorOf("values({5: []})").startsWith("dlfl.error: GENERATOR has a name that is not a text"));
+    QVERIFY(errorOf("values({'values': 10**400})").startsWith("dlfl.error: GENERATOR has a number that is too large"));
+    QVERIFY(errorOf("a = []; a.append(a); values({'values': a})").startsWith("dlfl.error: GENERATOR has something in it"));
   }
 
   // The scripts in scripts/generators, as they are

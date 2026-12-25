@@ -6,6 +6,8 @@
 #ifndef _DLFL_MODULE_HH_
 #define _DLFL_MODULE_HH_
 
+#include <Description.hh>
+
 #include <functional>
 #include <string>
 
@@ -57,6 +59,10 @@ namespace PyDLFL {
   // window's model, and then forgotten. The window keeps an undo step there
   // and clears its selection; each run of a script sets the hook again.
   void setChangeHook(std::function<void()> hook);
+
+  // What values() gives a script in place of the defaults, until it is set
+  // again. A null pointer means the defaults.
+  void setValues(const Shapes::Settings *settings);
 
 } // namespace PyDLFL
 

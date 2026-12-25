@@ -58,6 +58,7 @@ target_include_directories(meshio PUBLIC meshio)
 target_link_libraries(meshio PUBLIC dlflcore)
 
 add_library(shapes STATIC
+  shapes/Description.cc
   shapes/GridSurface.cc
   shapes/Tubes.cc)
 target_include_directories(shapes PUBLIC shapes)
