@@ -50,44 +50,45 @@
 <option value="5">createVertex</option>
 <option value="6">removeVertex</option>
 <option value="7">createFace</option>
-<option value="8">insertEdge</option>
-<option value="9">deleteEdge</option>
-<option value="10">collapseEdge</option>
-<option value="11">subdivideEdge</option>
-<option value="12">extrude</option>
-<option value="13">subdivide</option>
-<option value="14">subdivideFace</option>
-<option value="15">subdivideFaces</option>
-<option value="16">dual</option>
-<option value="17">connectEdges</option>
-<option value="18">connectCorners</option>
-<option value="19">connectFaces</option>
-<option value="20">addHandle</option>
-<option value="21">rind</option>
-<option value="22">wireframe</option>
-<option value="23">column</option>
-<option value="24">faces</option>
-<option value="25">edges</option>
-<option value="26">verts</option>
-<option value="27">corners</option>
-<option value="28">vertexEdges</option>
-<option value="29">walk</option>
-<option value="30">cornerWalk</option>
-<option value="31">next</option>
-<option value="32">prev</option>
-<option value="33">getCorner</option>
-<option value="34">saveCorner</option>
-<option value="35">restoreCorner</option>
-<option value="36">printObject</option>
-<option value="37">vertexInfo</option>
-<option value="38">edgeInfo</option>
-<option value="39">faceInfo</option>
-<option value="40">cornerInfo</option>
-<option value="41">centroid</option>
-<option value="42">translate</option>
-<option value="43">scale</option>
-<option value="44">freezeTrans</option>
-<option value="45">move</option>
+<option value="8">createMesh</option>
+<option value="9">insertEdge</option>
+<option value="10">deleteEdge</option>
+<option value="11">collapseEdge</option>
+<option value="12">subdivideEdge</option>
+<option value="13">extrude</option>
+<option value="14">subdivide</option>
+<option value="15">subdivideFace</option>
+<option value="16">subdivideFaces</option>
+<option value="17">dual</option>
+<option value="18">connectEdges</option>
+<option value="19">connectCorners</option>
+<option value="20">connectFaces</option>
+<option value="21">addHandle</option>
+<option value="22">rind</option>
+<option value="23">wireframe</option>
+<option value="24">column</option>
+<option value="25">faces</option>
+<option value="26">edges</option>
+<option value="27">verts</option>
+<option value="28">corners</option>
+<option value="29">vertexEdges</option>
+<option value="30">walk</option>
+<option value="31">cornerWalk</option>
+<option value="32">next</option>
+<option value="33">prev</option>
+<option value="34">getCorner</option>
+<option value="35">saveCorner</option>
+<option value="36">restoreCorner</option>
+<option value="37">printObject</option>
+<option value="38">vertexInfo</option>
+<option value="39">edgeInfo</option>
+<option value="40">faceInfo</option>
+<option value="41">cornerInfo</option>
+<option value="42">centroid</option>
+<option value="43">translate</option>
+<option value="44">scale</option>
+<option value="45">freezeTrans</option>
+<option value="46">move</option>
 </select>
 </form>
 
@@ -105,6 +106,10 @@
 <div class="command"><a name="createVertex"><span class="fn">createVertex</span>(<span class="args">(x,y,z)</span>)</a><p class="description">Creates a vertex on its own, with its point-sphere, at a point. No edge is made. Without the window and without a model, it makes a new model. This is one of the minimal operators.</p><div class="result">Result:</div><div class="resultdesc">(faceid,vertexid)</div></div>
 <div class="command"><a name="removeVertex"><span class="fn">removeVertex</span>(<span class="args">vertexid</span>)</a><p class="description">Removes a vertex on its own and its point-sphere, as <tt>createVertex()</tt> makes it. A vertex with edges raises <tt>dlfl.error</tt>. This is one of the minimal operators.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="createFace"><span class="fn">createFace</span>(<span class="args">points[,bothNew]</span>)</a><p class="description">Creates a face from a list of at least 3 points, each a 3-tuple (x,y,z). It makes two faces, one for each side, and returns both; the second gets the type "new", and both do if <tt>bothNew</tt> is True.</p><div class="result">Result:</div><div class="resultdesc">(faceid,faceid)</div></div>
+<div class="command"><a name="createMesh"><span class="fn">createMesh</span>(<span class="args">points,faces</span>)</a><p class="description">Replaces the current model with one made from a list of points, each (x,y,z), and a list of faces. A face is a list of at least 3 point numbers, which start at 0, in counterclockwise order as seen from outside. Without the window and without a model, it makes a new model. For example, a pyramid:</p>
+<pre>createMesh([(-1,0,-1), (1,0,-1), (1,0,1), (-1,0,1), (0,1.5,0)],
+           [(0,1,2,3), (1,0,4), (2,1,4), (3,2,4), (0,3,4)])</pre>
+<p class="description">It checks everything first: a wrong number or point, an edge with more than 2 faces, or neighbouring faces that go around in opposite directions raise <tt>dlfl.error</tt> and change nothing. Points that no face uses are left out. Open edges, which have a face on one side only, are allowed, but some tools give wrong results on such a model. The result is their number: 0 for a closed model.</p><div class="result">Result:</div><div class="resultdesc">number of open edges</div></div>
 <div class="command"><a name="insertEdge"><span class="fn">insertEdge</span>(<span class="args">(faceid,vertexid),(faceid,vertexid)[,check]</span>)</a><p class="description">Inserts an edge between two corners, each given as (faceid,vertexid). The corners then belong to the same face. With <tt>check</tt> True, the default, it checks the corners first. Because the IDs of the faces change, it returns them too.</p><div class="result">Result:</div><div class="resultdesc">edgeid,(faceid,vertexid),(faceid,vertexid),(faceid,vertexid),(faceid,vertexid)</div></div>
 <div class="command"><a name="deleteEdge"><span class="fn">deleteEdge</span>(<span class="args">edgeid[,cleanup]</span>)</a><p class="description">Deletes an edge. If its sides belonged to two faces, one face remains, and the list holds its ID. If both sides belonged to the same face, it becomes two faces, and the list holds both IDs. With <tt>cleanup</tt> True, the default, a vertex left on its own is removed, with its point-sphere; with False it stays.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="collapseEdge"><span class="fn">collapseEdge</span>(<span class="args">edgeid</span>)</a><p class="description">Collapses an edge into a vertex.</p><div class="result">Result:</div><div class="resultdesc">vertexid</div></div>

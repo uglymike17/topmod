@@ -13,6 +13,7 @@
 
 #include "MainWindow.hh"
 #include "DLFLScriptEditor.hh"
+#include "mesh_check.hh"
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
@@ -31,6 +32,7 @@ class Window : public MainWindow {
   friend class PythonTests;
 public:
   DLFLObject& mesh() { return object; }
+  size_t undoSteps() { return undoList.size(); }
   // A fresh cube to start from: without the question about the changes that
   // the last script made
   void loadCube() { setModified(false); MainWindow::loadCube(); }
@@ -682,6 +684,72 @@ private slots:
     window->undo();
     QCOMPARE(faces(), 24);
     QCOMPARE(window->curFile, QString("cube.obj"));
+  }
+
+  // createMesh() replaces the model, as one undo step with the rest of the script
+  void createMeshReplacesTheModel() {
+    const QString pyramid = "[(-1,0,-1), (1,0,-1), (1,0,1), (-1,0,1), (0,1.5,0)], [(0,1,2,3), (1,0,4), (2,1,4), (3,2,4), (0,3,4)]";
+    const size_t steps = window->undoSteps();
+    const QString out = run("subdivide('doo-sabin')\nprint(createMesh(" + pyramid + "))\nprint(len(verts(False)), len(edges(False)), len(faces(False)))\nextrude('cubical', faces(False)[0])\n");
+    QVERIFY2(out.contains("\n# 0\n") && out.contains("5 8 5"), qPrintable(out));
+    QCOMPARE(faces(), 9);
+    QCOMPARE(meshcheck::problems(window->mesh()).size(), size_t(0));
+    QVERIFY(window->isModified());
+    QCOMPARE(window->undoSteps(), steps + 1);
+    window->undo();
+    QCOMPARE(faces(), 6);
+    window->redo();
+    QCOMPARE(faces(), 9);
+    // Any kind of list, and the number of open edges
+    QCOMPARE(errorOf("print(createMesh(([x, y, 0.5] for y in range(3) for x in range(3)), iter([(0,1,4,3), [1,2,5,4]])))"), QString("6"));
+    // The current model without the window, and a new one when there is none
+    const QString script = "print = lambda *a: None\nn = dlfl.createMesh(" + pyramid + ")\nraise Exception(n, len(dlfl.faces()))\n";
+    QCOMPARE(errorOutsideTheWindow(script.toUtf8().constData()), QString("Exception: (0, 5)"));
+  }
+
+  // The example of the reference page works as it stands there
+  void createMeshExample() {
+    QFile file(TOPMOD_REFERENCE);
+    QVERIFY(file.open(QIODevice::ReadOnly));
+    const QRegularExpressionMatch m = QRegularExpression("<pre>(createMesh.*?)</pre>", QRegularExpression::DotMatchesEverythingOption)
+      .match(QString::fromUtf8(file.readAll()));
+    QVERIFY(m.hasMatch());
+    QCOMPARE(errorOf("print(" + m.captured(1).remove('\r') + ")"), QString("0"));
+    QCOMPARE(faces(), 5);
+  }
+
+  void createMeshSaysWhatIsWrong_data() {
+    QTest::addColumn<QString>("arguments");
+    QTest::addColumn<QString>("error");
+    const QString three = "[(0,0,0),(1,0,0),(0,1,0)], ";
+    QTest::newRow("no points") << "5, [(0,1,2)]" << "dlfl.error: The points are not a list";
+    QTest::newRow("no faces") << three + "None" << "dlfl.error: The faces are not a list";
+    QTest::newRow("empty") << "[], []" << "dlfl.error: ";
+    QTest::newRow("two numbers") << "[(0,0,0),(1,0)], [(0,1,2)]" << "dlfl.error: Point 1 is not three numbers";
+    QTest::newRow("a word") << "[(0,0,0),(1,0,'x')], [(0,1,2)]" << "dlfl.error: Point 1 is not three numbers";
+    QTest::newRow("not a number") << "[(0,0,0),(1,0,0),(0,float('nan'),0)], [(0,1,2)]" << "dlfl.error: Point 2";
+    QTest::newRow("too large to be a float") << "[(0,0,10**400),(1,0,0),(0,1,0)], [(0,1,2)]" << "dlfl.error: Point 0";
+    QTest::newRow("a fraction") << three + "[(0,1,2.0)]" << "dlfl.error: Face 0 is not a list of point numbers";
+    QTest::newRow("a face that is a number") << three + "[(0,1,2),3]" << "dlfl.error: Face 1 is not a list of point numbers";
+    QTest::newRow("a point that isn't there") << three + "[(0,1,3)]" << "dlfl.error: Face 0 uses point 3";
+    QTest::newRow("negative") << three + "[(0,1,-1)]" << "dlfl.error: Face 0 uses point -1";
+    QTest::newRow("huge") << three + "[(0,1,10**30)]" << "dlfl.error: Face 0 has a point number that is too large";
+    QTest::newRow("two corners") << three + "[(0,1)]" << "dlfl.error: Face 0";
+    QTest::newRow("three faces at an edge") << "[(0,0,0),(1,0,0),(0,1,0),(0,0,1),(0,-1,0)], [(0,1,2),(1,0,3),(0,1,4)]" << "dlfl.error: ";
+    QTest::newRow("opposite directions") << "[(0,0,0),(1,0,0),(0,1,0),(0,-1,0)], [(0,1,2),(0,1,3)]" << "dlfl.error: ";
+    QTest::newRow("one list") << "[(0,0,0)]" << "TypeError: ";
+    QTest::newRow("the script's own error") << "(1/0 for i in [1]), []" << "ZeroDivisionError: ";
+  }
+
+  void createMeshSaysWhatIsWrong() {
+    QFETCH(QString, arguments);
+    QFETCH(QString, error);
+    const size_t steps = window->undoSteps();
+    const QString told = errorOf("createMesh(" + arguments + ")");
+    QVERIFY2(told.startsWith(error) && told.size() > error.size() - 1, qPrintable(told));
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified());
+    QCOMPARE(window->undoSteps(), steps);
   }
 
   // load() reads the files of other programs too, in the window and without it

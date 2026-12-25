@@ -72,6 +72,7 @@ static PyObject *dlfl_collapse_edge(PyObject *self, PyObject *args);
 static PyObject *dlfl_subdivide_edge(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args);
+static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args);
 static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args);
@@ -147,6 +148,7 @@ static PyMethodDef DLFLMethods[] = {
   {"deleteEdge",     dlfl_delete_edge,    METH_VARARGS, "Delete an Edge."},
   {"collapseEdge",   dlfl_collapse_edge,  METH_VARARGS, "Collapse an Edge."},
   {"subdivideEdge",  dlfl_subdivide_edge, METH_VARARGS, "Subdivide an Edge."},
+	{"createMesh",     dlfl_create_mesh,    METH_VARARGS, "Replace the model with one made from points and faces: createMesh(points, faces)"},
 	{"createVertex",   dlfl_create_vertex,  METH_VARARGS, "Create a vertex at (x,y,z)"},
 	{"removeVertex",   dlfl_remove_vertex,  METH_VARARGS, "Remove a vertex by ID"},
 	/*{"destroyVertex",  dlfl_destroy_vertex, METH_VARARGS, "Remove a vertex from the object"},
@@ -568,6 +570,108 @@ static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args) {
 	obj->removePointSphere( corners.front() );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
+}
+
+/**
+ * createMesh(): the points and faces out of Python's own lists
+ */
+
+// Owns a reference
+struct Reference {
+	PyObject *object;
+	explicit Reference(PyObject *o) : object(o) {}
+	~Reference() { Py_XDECREF(object); }
+	Reference(const Reference &) = delete;
+	Reference &operator=(const Reference &) = delete;
+};
+
+// A value that isn't what it should be raises dlfl.error with this text. Other
+// errors stay: they come from the script's own code, or it was stopped.
+static bool wrongInput(const std::string &what) {
+	if( !PyErr_Occurred() || PyErr_ExceptionMatches(PyExc_TypeError) || PyErr_ExceptionMatches(PyExc_ValueError)
+			|| PyErr_ExceptionMatches(PyExc_OverflowError) )
+		PyErr_SetString(DLFLError, what.c_str());
+	return false;
+}
+
+static bool meshPoints(PyObject *list, DLFL::Vector3dArray &points) {
+	Reference items(PySequence_Tuple(list));
+	if( !items.object )
+		return wrongInput("The points are not a list");
+	const Py_ssize_t size = PyTuple_GET_SIZE(items.object);
+	points.reserve(size);
+	for( Py_ssize_t i = 0; i < size; i++ ) {
+		const auto wrong = [i]() { return wrongInput("Point " + std::to_string(i) + " is not three numbers (x, y, z)"); };
+		Reference point(PySequence_Tuple(PyTuple_GET_ITEM(items.object, i)));
+		if( !point.object || PyTuple_GET_SIZE(point.object) != 3 )
+			return wrong();
+		Vector3d p;
+		for( int k = 0; k < 3; k++ ) {
+			p[k] = PyFloat_AsDouble(PyTuple_GET_ITEM(point.object, k));
+			if( PyErr_Occurred() )
+				return wrong();
+		}
+		points.push_back(p);
+	}
+	return true;
+}
+
+static bool meshFaces(PyObject *list, DLFL::MeshFaceArray &faces) {
+	Reference items(PySequence_Tuple(list));
+	if( !items.object )
+		return wrongInput("The faces are not a list");
+	const Py_ssize_t size = PyTuple_GET_SIZE(items.object);
+	faces.reserve(size);
+	for( Py_ssize_t i = 0; i < size; i++ ) {
+		const auto wrong = [i]() { return wrongInput("Face " + std::to_string(i) + " is not a list of point numbers"); };
+		Reference corners(PySequence_Tuple(PyTuple_GET_ITEM(items.object, i)));
+		if( !corners.object )
+			return wrong();
+		DLFL::MeshFace face;
+		for( Py_ssize_t k = 0; k < PyTuple_GET_SIZE(corners.object); k++ ) {
+			// Whole numbers only, also those of other types than int
+			Reference number(PyNumber_Index(PyTuple_GET_ITEM(corners.object, k)));
+			if( !number.object )
+				return wrong();
+			int overflow = 0;
+			long long point = PyLong_AsLongLongAndOverflow(number.object, &overflow);
+			if( overflow )
+				return wrongInput("Face " + std::to_string(i) + " has a point number that is too large");
+			if( point == -1 && PyErr_Occurred() )
+				return wrong();
+			face.push_back(point);
+		}
+		faces.push_back(face);
+	}
+	return true;
+}
+
+static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args) {
+	PyObject *pointList, *faceList;
+	if( !PyArg_ParseTuple(args, "OO", &pointList, &faceList) )
+		return NULL;
+	try {
+		DLFL::Vector3dArray points;
+		DLFL::MeshFaceArray faces;
+		if( !meshPoints(pointList, points) || !meshFaces(faceList, faces) )
+			return NULL;
+		const std::string error = DLFL::checkMesh(points, faces).error;
+		if( !error.empty() ) {
+			PyErr_SetString(DLFLError, error.c_str());
+			return NULL;
+		}
+		if( !usingGUI && currObj == NULL ) {
+			currObj = new DLFL::DLFLObject;
+			objArray.push_back( currObj );
+		}
+		DLFL::DLFLObjectPtr obj = model();
+		if( !obj )
+			return NULL;
+		changing( obj );
+		return PyLong_FromSize_t( DLFL::buildMesh(*obj, points, faces).openEdges );
+	} catch( const std::exception & ) { // such as std::bad_alloc
+		return PyErr_NoMemory();
+	}
 }
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
