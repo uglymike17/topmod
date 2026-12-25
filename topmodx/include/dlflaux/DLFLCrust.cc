@@ -106,6 +106,18 @@ namespace DLFL {
 
     void makeHole(DLFLObjectPtr obj, size_t index, bool cleanup);
 
+    // How far to move a vertex along the average of its normals, to be the
+    // given distance from each of its faces. Where the two cancel out, as at
+    // the edge of a flat double-sided model, there is no such distance.
+    double uniformThickness(double thickness, const Vector3d& avenormal, const Vector3dArray& normals) {
+      double sum = 0.0;
+      for (size_t i=0; i < normals.size(); ++i) {
+        const double along = avenormal*normals[i];
+        sum += isNonZero(along) ? thickness/along : thickness;
+      }
+      return normals.empty() ? thickness : sum/normals.size();
+    }
+
   } // namespace
 
   /*
@@ -176,10 +188,7 @@ namespace DLFL {
 				// If uniform thickness is required, adjust thickness appropriately
 				if ( uniform ) {
 				  avenormal = vp->getNormals(normals);
-				  mod_thickness = 0.0;
-				  for (size_t i=0; i < normals.size(); ++i)
-				    mod_thickness += thickness/(avenormal*normals[i]);
-				  mod_thickness /= normals.size();
+				  mod_thickness = uniformThickness(thickness, avenormal, normals);
 				} else {
 				  avenormal = vp->averageNormal();
 				  mod_thickness = thickness;
@@ -199,10 +208,7 @@ namespace DLFL {
 				// If uniform thickness is required, adjust thickness appropriately
 				if ( uniform ) {
 				  avenormal = vp->getNormals(normals);
-				  mod_thickness = 0.0;
-				  for (size_t i=0; i < normals.size(); ++i)
-				    mod_thickness += thickness/(avenormal*normals[i]);
-				  mod_thickness /= normals.size();
+				  mod_thickness = uniformThickness(thickness, avenormal, normals);
 				}
 				else {
 				  avenormal = vp->averageNormal();
@@ -459,10 +465,7 @@ namespace DLFL {
 					// If uniform thickness is required, adjust thickness appropriately
 					if ( uniform ) {
 					  avenormal = vp->getNormals(normals);
-					  mod_thickness = 0.0;
-					  for (size_t i=0; i < normals.size(); ++i)
-					    mod_thickness += thickness/(avenormal*normals[i]);
-					  mod_thickness /= normals.size();
+					  mod_thickness = uniformThickness(thickness, avenormal, normals);
 					} else {
 					  avenormal = vp->averageNormal();
 					  mod_thickness = thickness;

@@ -1315,6 +1315,16 @@ private slots:
   // --- Models with open edges, which have a face on one side only. gui_tools
   // tries every tool on them; open_edges_tests every operation.
 
+  // Opens a model with open edges, and closes the message that says so
+  void openWithOpenEdges(const QString& name) {
+    window->setModified(false);
+    QVERIFY(window->openFile(name));
+    QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    QVERIFY(box && box->text().startsWith("This model has open edges"));
+    box->button(QMessageBox::Ok)->click();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+  }
+
   // Opens 2x2 squares, with 8 open edges
   void openSheet() {
     QFile file(dir.filePath("sheet.obj"));
@@ -1322,8 +1332,8 @@ private slots:
     file.write("v -1 -1 0\nv 0 -1 0\nv 1 -1 0\nv -1 0 0\nv 0 0 0\nv 1 0 0\nv -1 1 0\nv 0 1 0\nv 1 1 0\n"
                "f 1 2 5 4\nf 2 3 6 5\nf 4 5 8 7\nf 5 6 9 8\n");
     file.close();
-    window->setModified(false);
-    QVERIFY(window->openFile(file.fileName()));
+    openWithOpenEdges(file.fileName());
+    if ( QTest::currentTestFailed() ) return;
     window->clearUndoList();
     window->clearSelected();
     QCOMPARE(DLFL::countOpenEdges(window->mesh()), size_t(8));
@@ -1419,16 +1429,27 @@ private slots:
     QAction *remesh = action("Perform Remeshing");
     QVERIFY(remesh && !remesh->shortcut().isEmpty());
     checkRefused([&]() { remesh->trigger(); });
-    window->activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(window));
-    view->setFocus();
+    if ( QTest::currentTestFailed() ) return;
     const QKeyCombination key = remesh->shortcut()[0];
-    checkRefused([&]() { QTest::keyClick(view, key.key(), key.keyboardModifiers()); QCoreApplication::processEvents(); });
+    checkRefused([&]() {
+      // Without a window manager, the window isn't active after a message box
+      window->activateWindow();
+      QVERIFY(QTest::qWaitForWindowActive(window));
+      view->setFocus();
+      QTest::keyClick(view, key.key(), key.keyboardModifiers());
+      QCoreApplication::processEvents();
+    });
+    if ( QTest::currentTestFailed() ) { qWarning("with the shortcut"); return; }
 
     int row = 0;
     const QList<QAction*> listed = window->mActionListWidget->actions();
     while ( row < listed.size() && listed[row] != remesh ) row++;
     QVERIFY(row < listed.size());
+    // The line takes any end of the typing for a Return, also when it loses the focus
+    struct KeepFocus : QObject {
+      bool eventFilter(QObject *, QEvent *e) override { return e->type() == QEvent::FocusOut; }
+    } keepFocus;
+    window->findChild<CommandCompleter*>()->findChild<QLineEdit*>()->installEventFilter(&keepFocus);
     checkRefused([&]() {
       QTimer typing;
       connect(&typing, &QTimer::timeout, [&]() {
@@ -1445,6 +1466,7 @@ private slots:
       typing.start(50);
       window->getCommand();
     });
+    if ( QTest::currentTestFailed() ) qWarning("with the command line");
   }
 
   // Each button of the option windows, also those of hidden pages. What isn't
@@ -1495,8 +1517,8 @@ private slots:
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\n");
     file.close();
-    window->setModified(false);
-    QVERIFY(window->openFile(file.fileName()));
+    openWithOpenEdges(file.fileName());
+    if ( QTest::currentTestFailed() ) return;
     QVERIFY(window->saveFileSTL(dir.filePath("square.stl")));
     const QByteArray stl = contents(dir.filePath("square.stl"));
     QCOMPARE(int(stl.count("facet normal")), 4);

@@ -201,7 +201,7 @@ namespace DLFL {
 		DLFLEdgePtr ep;
 		DLFLFaceVertexPtrArray corner_list, newcorners;
 
-		Vector3d p1, p2,pnew;
+		Vector3d p1, p2;
 
 		edgestodel.clear(); edges.clear();
 
@@ -229,10 +229,8 @@ namespace DLFL {
 					edgestodel.push_back(vnew->getEdgeTo(vp2));
 
 	//make planar
-				pnew = vnew->getCoords();
-				Vector3d ne = normalized(p2-p1);
-				double t = ( normal * ( P0 - pnew) ) / (normal * ne);
-				vnew->setCoords(pnew + ne*t);		
+				// The distances of the ends from the plane differ, also on a tiny edge
+				vnew->setCoords(p1 + (p2-p1)*(d1/(d1-d2)));
 
 				vnew->getFaceVertices(corner_list);	
 				newcorners.push_back(corner_list.at(0));
@@ -309,10 +307,8 @@ namespace DLFL {
 						//edges2del[e2dsize++] = vnew->getEdgeTo(vp2);
 					}
 					//make planar
-					Vector3d pnew = vnew->getCoords();
-					Vector3d ne = normalized(p2-p1);
-					double t = ( normal * ( P0 - pnew) ) / (normal * ne);
-					vnew->setCoords(pnew + ne*t);
+					// The distances of the ends from the plane differ, also on a tiny edge
+					vnew->setCoords(p1 + (p2-p1)*(d1/(d1-d2)));
 					DLFLFaceVertexPtrArray fvlist;
 					vnew->getFaceVertices(fvlist);	
 					newcorners[ncsize++] = fvlist.at(0);
@@ -377,7 +373,8 @@ namespace DLFL {
 		for(int i=0;i<e2dsize;i++){
 			deleteEdge(obj, edges2del[i]);
 		}
-
+		delete [] newcorners;
+		delete [] edges2del;
 	}
 	// void localCut( DLFLObjectPtr obj, DLFLVertexPtr vp,Vector3d normal,Vector3d P0 ){
 	// 
@@ -452,7 +449,7 @@ namespace DLFL {
 			e->getVertexPointers(v1,v2);
 
 			int vnum=0;
-			Vector3d * vlocs = new Vector3d[v1->valence() + v2->valence()];
+			Vector3dArray vlocs(v1->valence() + v2->valence());
 
 			for(int j=0;j<2;j++){
 				v =(j)?v2:v1;
@@ -506,7 +503,7 @@ namespace DLFL {
 			vp->getEdges(vedges);
 
 			int vnum=0;
-			Vector3d * vlocs = new Vector3d[vp->valence()];
+			Vector3dArray vlocs(vp->valence());
 
 			for(size_t k=0;k<vedges.size();k++){
 
@@ -552,7 +549,7 @@ namespace DLFL {
 					fverts.push_back(fv->getVertexPtr());
 				}
 
-				Vector3d * vlocs = new Vector3d[fverts.size()*10];
+				Vector3dArray vlocs(fverts.size()*10);
 
 				for(size_t j=0;j<fverts.size();j++){
 					v = fverts.at(j);
@@ -654,7 +651,7 @@ namespace DLFL {
 						fverts.push_back(fv->getVertexPtr());
 					}
 
-					Vector3d * vlocs = new Vector3d[fverts.size()*10];
+					Vector3dArray vlocs(fverts.size()*10);
 
 					for(size_t j=0;j<fverts.size();j++){
 						v = fverts.at(j);
@@ -743,7 +740,7 @@ namespace DLFL {
 		(*eit)->getVertexPointers(vp1,vp2);
 
 		int vnum=0;
-		Vector3d * vlocs = new Vector3d[vp1->valence() + vp2->valence()];
+		Vector3dArray vlocs(vp1->valence() + vp2->valence());
 
 		for(int j=0;j<2;j++){
 		v =(j)?vp2:vp1;
@@ -834,7 +831,7 @@ namespace DLFL {
 			(*vit)->getEdges(vedges);
 
 			int vnum=0;
-			Vector3d * vlocs = new Vector3d[(*vit)->valence()];
+			Vector3dArray vlocs((*vit)->valence());
 
 		//loop through the edges for the current vertex
 			for(eit = vedges.begin(); eit != vedges.end(); eit++){

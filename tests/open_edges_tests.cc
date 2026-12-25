@@ -107,6 +107,7 @@ void use(DLFLObject& o) {
   std::stringstream mesh, materials;
   o.writeDLFL(mesh, materials);
   copy.readDLFL(mesh, materials);
+  check(copy.num_faces() == o.num_faces(), "the model can't be read back");
   triangulateAllFaces(&copy);
   copy.writeSTL(stl);
   std::ostringstream off;

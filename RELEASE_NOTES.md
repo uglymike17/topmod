@@ -54,8 +54,8 @@ under the GNU General Public License, version 2.
   crash it or make it hang in our tests. Tools that can't work on them say so
   and leave the model as it is; see "Known problems".
 - Exporting a model of a single face as STL no longer crashes.
-- Undo no longer loses a model that Modified Corner Cutting was used on when
-  the model has spikes.
+- Undo and Save no longer lose a model with spikes or flat, double-sided parts
+  after Modified Corner Cutting, a crust, a cut or the dual convex hull.
 
 ## What is new since the original TopMod
 

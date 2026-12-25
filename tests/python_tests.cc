@@ -500,6 +500,7 @@ private slots:
                           "E, e = %1walk(F)[1][0], %1walk(G)[1][1]\n";
     window->setModified(false);
     QVERIFY(window->openFile(name));
+    if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) box->button(QMessageBox::Ok)->click(); // it has open edges
     window->clearUndoList();
     window->showModified(false);
     run(names.arg("", "False"));
@@ -1005,6 +1006,7 @@ private slots:
     window->setModified(false);
     asked = 0;
     menu->actions()[1]->trigger();
+    QCOMPARE(asked, 0);
     QVERIFY2(!told().contains("faces"), qPrintable(told()));
     QCOMPARE(faces(), before);
     QVERIFY(!window->isModified());
