@@ -1309,16 +1309,27 @@ private slots:
     QAction *remesh = action("Perform Remeshing");
     QVERIFY(remesh && !remesh->shortcut().isEmpty());
     checkRefused([&]() { remesh->trigger(); });
-    window->activateWindow();
-    QVERIFY(QTest::qWaitForWindowActive(window));
-    view->setFocus();
+    if ( QTest::currentTestFailed() ) return;
     const QKeyCombination key = remesh->shortcut()[0];
-    checkRefused([&]() { QTest::keyClick(view, key.key(), key.keyboardModifiers()); QCoreApplication::processEvents(); });
+    checkRefused([&]() {
+      // Without a window manager, the window isn't active after a message box
+      window->activateWindow();
+      QVERIFY(QTest::qWaitForWindowActive(window));
+      view->setFocus();
+      QTest::keyClick(view, key.key(), key.keyboardModifiers());
+      QCoreApplication::processEvents();
+    });
+    if ( QTest::currentTestFailed() ) { qWarning("with the shortcut"); return; }
 
     int row = 0;
     const QList<QAction*> listed = window->mActionListWidget->actions();
     while ( row < listed.size() && listed[row] != remesh ) row++;
     QVERIFY(row < listed.size());
+    // The line takes any end of the typing for a Return, also when it loses the focus
+    struct KeepFocus : QObject {
+      bool eventFilter(QObject *, QEvent *e) override { return e->type() == QEvent::FocusOut; }
+    } keepFocus;
+    window->findChild<CommandCompleter*>()->findChild<QLineEdit*>()->installEventFilter(&keepFocus);
     checkRefused([&]() {
       QTimer typing;
       connect(&typing, &QTimer::timeout, [&]() {
@@ -1335,6 +1346,7 @@ private slots:
       typing.start(50);
       window->getCommand();
     });
+    if ( QTest::currentTestFailed() ) qWarning("with the command line");
   }
 
   // Each button of the option windows, also those of hidden pages. What isn't
