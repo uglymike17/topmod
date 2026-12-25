@@ -8,6 +8,7 @@ import math
 import os
 import random
 import sys
+import time
 
 import dlfl
 
@@ -55,6 +56,24 @@ try:
     result["cwdonly"] = cwdonly.__file__
 except ImportError:
     result["cwdonly"] = None
+
+# A generator of the package, in the folder of the Generators menu. Reading
+# it from here leaves no __pycache__ in the package.
+folders = [os.path.join(sys.prefix, *path) for path in (
+    ("scripts", "generators"), ("share", "topmod27", "scripts", "generators"), ("Resources", "scripts", "generators"))]
+folder = next((f for f in folders if os.path.isdir(f)), None)
+result["generators"] = sorted(os.listdir(folder)) if folder else []
+if "gyroid.py" in result["generators"]:
+    started = time.perf_counter()
+    with open(os.path.join(folder, "gyroid.py"), encoding="utf-8") as f:
+        generator = {"__name__": "__main__"}
+        exec(compile(f.read(), "gyroid.py", "exec"), generator)
+    result["gyroid"] = {
+        "seconds": round(time.perf_counter() - started, 1),
+        "open_edges": generator["open_edges"],
+        "faces": len(dlfl.faces(False)),
+        "made": len(generator["faces"]),
+    }
 
 out = os.environ["TOPMOD_CHECK_RESULT"]
 with open(out + ".part", "w") as f:

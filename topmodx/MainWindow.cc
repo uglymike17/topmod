@@ -1423,6 +1423,21 @@ void MainWindow::createMenus(){
 	mPrimitivesMenu->addAction(pSoccerBallAct);
 	mPrimitivesMenu->addAction(pGeodesicAct);
 
+#ifdef WITH_PYTHON
+	mGeneratorsMenu = new QMenu(tr("&Generators"));
+	menuBar->addMenu(mGeneratorsMenu);
+	// Filled now, because macOS leaves out an empty menu, and each time it
+	// opens, for scripts that were added
+	connect(mGeneratorsMenu, &QMenu::aboutToShow, this, [this]() { setGeneratorsFolder(mGeneratorsFolder); });
+	// Next to the program as the zip, the installer and the build folder have
+	// it, and as the AppImage and TopMod27.app do
+	const QDir program(QCoreApplication::applicationDirPath());
+	QString generators;
+	for ( const char *folder : { "scripts/generators", "../share/topmod27/scripts/generators", "../Resources/scripts/generators" } )
+		if ( generators.isEmpty() && program.exists(folder) ) generators = QDir::cleanPath(program.filePath(folder));
+	setGeneratorsFolder(generators);
+#endif
+
 	mSelectionMenu = new QMenu(tr("&Selection"));
 	menuBar->addMenu(mSelectionMenu);
 	mSelectionMenu->addAction(selectAllAct);
@@ -1779,6 +1794,37 @@ void MainWindow::runScript(const QString& fileName) {
 #endif
 }
 
+
+#ifdef WITH_PYTHON
+void MainWindow::setGeneratorsFolder(const QString& folder) {
+	mGeneratorsFolder = folder;
+	mGeneratorsMenu->clear();
+	const QStringList names = folder.isEmpty() ? QStringList()
+		: QDir(folder).entryList(QStringList("*.py"), QDir::Files | QDir::Readable, QDir::Name | QDir::IgnoreCase);
+	for ( const QString& name : names ) {
+		// my_shape.py is shown as My shape
+		QString text = QFileInfo(name).completeBaseName().replace('_', ' ').replace("&", "&&");
+		text[0] = text[0].toUpper();
+		const QString fileName = QDir(folder).filePath(name);
+		QAction *action = mGeneratorsMenu->addAction(text);
+		action->setStatusTip(tr("Replace the model with one that %1 makes").arg(QDir::toNativeSeparators(fileName)));
+		connect(action, &QAction::triggered, this, [this, fileName]() { runGenerator(fileName); });
+	}
+	if ( names.isEmpty() )
+		mGeneratorsMenu->addAction(tr("No generators found"))->setEnabled(false);
+}
+
+// A generator replaces the model as a primitive does: it asks about the
+// changes first, and the model it replaces is one undo step
+void MainWindow::runGenerator(const QString& fileName) {
+	if ( !maybeSave() ) return;
+	mGenerator = QFileInfo(fileName).completeBaseName() + ".obj";
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	runScript(fileName);
+	QApplication::restoreOverrideCursor();
+	mGenerator.clear();
+}
+#endif
 
 // Save under the given name, without asking anything
 bool MainWindow::saveFile(QString fileName) {
@@ -5012,6 +5058,7 @@ void MainWindow::retranslateUi() {
 	mShowIDsMenu->setTitle(tr("&Show IDs"));
 	mNewMenu->setTitle(tr("&New"));
 	mPrimitivesMenu->setTitle(tr("&Primitives"));
+	if ( mGeneratorsMenu ) mGeneratorsMenu->setTitle(tr("&Generators"));
 	mSelectionMenu->setTitle(tr("&Selection"));
 	mToolsMenu->setTitle(tr("&Tools"));
 	mObjectMenu->setTitle(tr("&Object"));

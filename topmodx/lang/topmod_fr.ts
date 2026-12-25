@@ -1280,6 +1280,66 @@ Facteur de Seuil:</translation>
         <translation>&amp;Primitives</translation>
     </message>
     <message>
+        <source>Export PLY...</source>
+        <translation>Exporter en PLY...</translation>
+    </message>
+    <message>
+        <source>Export a polygon (*.ply) file, which keeps faces with more than 3 sides</source>
+        <translation>Exporter un fichier de polygones (*.ply), qui garde les faces de plus de 3 côtés</translation>
+    </message>
+    <message>
+        <source>Export OFF...</source>
+        <translation>Exporter en OFF...</translation>
+    </message>
+    <message>
+        <source>Export an object file format (*.off) file, which keeps faces with more than 3 sides</source>
+        <translation>Exporter un fichier OFF (*.off), qui garde les faces de plus de 3 côtés</translation>
+    </message>
+    <message>
+        <source>PLY Files (*.ply);;All Files (*)</source>
+        <translation>Fichiers PLY (*.ply);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>OFF Files (*.off);;All Files (*)</source>
+        <translation>Fichiers OFF (*.off);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>&amp;Generators</source>
+        <translation>&amp;Générateurs</translation>
+    </message>
+    <message>
+        <source>No generators found</source>
+        <translation>Aucun générateur trouvé</translation>
+    </message>
+    <message>
+        <source>Replace the model with one that %1 makes</source>
+        <translation>Remplacer le modèle par celui que fait %1</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1: %2</source>
+        <translation>Impossible de lire %1 : %2</translation>
+    </message>
+    <message>
+        <source>TopMod27 opens only .obj, .dlfl, .stl, .ply and .off files, not %1</source>
+        <translation>TopMod27 n&apos;ouvre que les fichiers .obj, .dlfl, .stl, .ply et .off, pas %1</translation>
+    </message>
+    <message>
+        <source>All Supported Files (*.obj *.dlfl *.stl *.ply *.off);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;STL Files (*.stl);;PLY Files (*.ply);;OFF Files (*.off);;All Files (*)</source>
+        <translation>Fichiers supportés (*.obj *.dlfl *.stl *.ply *.off);;Fichiers Wavefront OBJ (*.obj);;Fichiers DLFL (*.dlfl);;Fichiers STL (*.stl);;Fichiers PLY (*.ply);;Fichiers OFF (*.off);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>This model has open edges (%1): some tools give wrong results on it</source>
+        <translation>Ce modèle a des arêtes ouvertes (%1) : certains outils y donnent des résultats faux</translation>
+    </message>
+    <message>
+        <source>This model has open edges: %1. An open edge has a face on one side only.
+
+Some tools give wrong results on such a model: Catmull-Clark subdivision, for example, makes too many faces. Some others, such as the dual, can make TopMod27 crash or stop responding. Save your work before you use them.</source>
+        <translation>Ce modèle a des arêtes ouvertes : %1. Une arête ouverte n&apos;a de face que d&apos;un seul côté.
+
+Certains outils donnent des résultats faux sur un tel modèle : la subdivision Catmull-Clark, par exemple, fait trop de faces. D&apos;autres, comme le dual, peuvent faire planter ou bloquer TopMod27. Enregistrez votre travail avant de les utiliser.</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="5002"/>
         <source>&amp;Object</source>
         <translation>&amp;Objet</translation>

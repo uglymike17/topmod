@@ -826,6 +826,79 @@ private slots:
     QCOMPARE(faces(), 6);
   }
 
+  // The Generators menu lists the scripts of its folder and runs one: it asks
+  // about unsaved changes first, and one Undo brings the old model back
+  void generatorsMenu() {
+    QMenu *menu = nullptr;
+    for ( const QAction *a : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      if ( a->text().remove('&') == "Generators" ) menu = a->menu();
+    QVERIFY(menu);
+    const auto texts = [menu]() {
+      QStringList list;
+      for ( const QAction *a : menu->actions() ) list << a->text();
+      return list;
+    };
+    // The test program has no scripts next to it
+    QCOMPARE(texts(), QStringList("No generators found"));
+    QVERIFY(!menu->actions().first()->isEnabled());
+
+    QVERIFY(QDir(dir.path()).mkpath("generators"));
+    const auto write = [&](const QString& name, const QByteArray& text) {
+      QFile file(dir.filePath("generators/" + name));
+      return file.open(QIODevice::WriteOnly) && file.write(text) == text.size();
+    };
+    QVERIFY(write("a_tetra.py", "from dlfl import *\ncreateMesh([(0,0,0),(1,0,0),(0,1,0),(0,0,1)], [(0,2,1),(0,1,3),(1,2,3),(0,3,2)])\nsubdivideFace(faces(False)[0], 0)\n"));
+    QVERIFY(write("Broken.py", "from dlfl import *\ncreateMesh([(0,0,0)], [(0,1,2)])\n"));
+    QVERIFY(write("readme.txt", "not a script"));
+    window->setGeneratorsFolder(dir.filePath("generators"));
+    QCOMPARE(texts(), QStringList({ "A tetra", "Broken" }));
+    QVERIFY(write("later.py", "from dlfl import *\n"));
+    emit menu->aboutToShow();
+    QCOMPARE(texts(), QStringList({ "A tetra", "Broken", "Later" }));
+
+    // Unsaved changes: Cancel keeps everything, No goes on
+    QCOMPARE(errorOf("subdivide('doo-sabin')"), QString());
+    QVERIFY(window->isModified());
+    const int before = faces();
+    const size_t steps = window->undoSteps();
+    int asked = 0;
+    QMessageBox::StandardButton answer = QMessageBox::Cancel;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&]() {
+      if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) { asked++; box->button(answer)->click(); }
+    });
+    timer.start(20);
+    menu->actions()[0]->trigger();
+    QCOMPARE(asked, 1);
+    QCOMPARE(faces(), before);
+    QCOMPARE(window->undoSteps(), steps);
+    answer = QMessageBox::No;
+    menu->actions()[0]->trigger();
+    QCOMPARE(asked, 2);
+    QCOMPARE(faces(), 6); // 3 triangles in place of one of 4
+    QCOMPARE(int(window->mesh().num_vertices()), 5);
+    QVERIFY(!QApplication::overrideCursor());
+    // A name of its own, which Save asks about, and one undo step
+    QCOMPARE(window->curFile, QString("a_tetra.obj"));
+    QVERIFY(window->isModified());
+    QVERIFY(!window->hasOwnFile());
+    QCOMPARE(window->undoSteps(), steps + 1);
+    window->undo();
+    QCOMPARE(faces(), before);
+    QCOMPARE(window->curFile, QString("cube.obj"));
+
+    // A generator that fails changes nothing, and the next script isn't one
+    window->setModified(false);
+    menu->actions()[1]->trigger();
+    QCOMPARE(asked, 2);
+    QCOMPARE(faces(), before);
+    QVERIFY(!window->isModified());
+    QVERIFY2(history->toPlainText().section('\n', -4).contains("dlfl.error") || history->toPlainText().section('\n', -4).contains("error: Face 0"), qPrintable(history->toPlainText().section('\n', -6)));
+    QCOMPARE(errorOf("dual()"), QString());
+    QCOMPARE(window->curFile, QString("cube.obj"));
+    window->setGeneratorsFolder(QString());
+  }
+
   // Other values at the top of a script, and values that can't work
   void generatorValues_data() {
     QTest::addColumn<QString>("name");

@@ -253,6 +253,9 @@ const struct { const char *path, *reason; } skipped[] = {
   { "File/Export/Export STL...", "opens a file dialog" },
   { "File/Export/Export PLY...", "opens a file dialog" },
   { "File/Export/Export OFF...", "opens a file dialog" },
+#ifdef WITH_PYTHON
+  { "Generators/No generators found", "the tests have no scripts next to them; python_tests runs them" },
+#endif
   { "File/Save Viewport Screenshot...", "opens a file dialog" },
   { "File/Save App Screenshot...", "opens a file dialog" },
   { "File/Load Texture...", "opens a file dialog" },

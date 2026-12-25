@@ -547,6 +547,10 @@ public :
 	void setToolOptions(QWidget *optionsWidget);				//!< set the current tool option widget to be displayed in mToolOptionsDockWidget
 	void loadFile(QString fileName);										//!< load a model from a file
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
+#ifdef WITH_PYTHON
+	void setGeneratorsFolder(const QString& folder);		//!< the scripts for the Generators menu
+	void runGenerator(const QString& fileName);					//!< as runScript(), after asking about the changes to the model
+#endif
 	// Why a file can't be opened, or nothing. An STL, PLY or OFF file is read
 	// and checked for that, into the mesh.
 	QString cannotOpen(const QString& fileName, MeshFile::Mesh& mesh);
@@ -629,6 +633,9 @@ private:
 	QMenu *mViewMenu;															//!< probably going to remove... but could contain choices for which view to use (persp or left / right /top/ bottom etc...)
 	QMenu *mShowIDsMenu;													//!< submenu of mDisplayMenu
 	QMenu *mRendererMenu;													//!< now a submenu of mDisplayMenu
+	QMenu *mGeneratorsMenu = nullptr;							//!< the scripts in scripts/generators
+	QString mGeneratorsFolder;										//!< where they are; empty if there are none
+	QString mGenerator;														//!< the name for the model of the generator that runs
 	QMenu *mPrimitivesMenu;												//!< stores actions for one-click loading of primitive objects
 	QMenu *mNewMenu;															//!< stores same actions as the primitives menu plus a "new file" command that loads a blank object
 	QMenu *mObjectMenu;														//!< \todo  needs to be removed. not necessary
@@ -1152,6 +1159,11 @@ public slots:
 	void scriptChanging() {
 		clearSelected();
 		undoPush();
+		// As a primitive: Save asks for a name
+		if ( !mGenerator.isEmpty() ) {
+			setCurrentFile(mGenerator);
+			mWasPrimitive = true;
+		}
 		setModified(true);
 	}
 	// After each run of a script, also one that failed halfway

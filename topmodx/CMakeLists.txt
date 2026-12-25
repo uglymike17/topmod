@@ -114,6 +114,22 @@ if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
     VERBATIM)
 endif()
 
+# The scripts of the Generators menu, so that it works from the build folder
+if(TOPMOD_PYTHON)
+  file(GLOB generators CONFIGURE_DEPENDS scripts/generators/*.py)
+  if(APPLE)
+    set(generators_dir "$<TARGET_BUNDLE_CONTENT_DIR:TopMod27>/Resources/scripts/generators")
+  else()
+    set(generators_dir "$<TARGET_FILE_DIR:TopMod27>/scripts/generators")
+  endif()
+  add_custom_target(generators ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${generators_dir}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${generators} "${generators_dir}"
+    COMMENT "Copying the generators"
+    VERBATIM)
+  add_dependencies(generators TopMod27)
+endif()
+
 # The copyright notices of the third-party code in the Qt libraries and
 # plugins that are installed (licenses/Qt/third-party.txt), from the SBOM
 # of this Qt, at the end of installing into <root>. Needs Qt 6.8 or newer
