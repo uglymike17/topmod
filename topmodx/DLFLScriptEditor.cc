@@ -17,7 +17,7 @@
 DLFLScriptEditor::DLFLScriptEditor( DLFLObjectPtr obj, QWidget *parent, Qt::WindowFlags f ) 
 	: QWidget(parent), mHaveModule(false), mObject(obj), mEchoing(true),pathPython(""),mTabWidth(3),addToPath(".") {
 
-	setMinimumSize( 350, 200 );
+	setMinimumSize( 250, 120 );
 
 	// Text Edit
   mHistoryBox = new QTextEdit;

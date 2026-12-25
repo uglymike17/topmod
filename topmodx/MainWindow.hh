@@ -555,8 +555,9 @@ public :
 	struct Places { QRect window, toolOptions, scriptEditor; };
 	static Places startPlaces(const QRect& available, const QMargins& frame, const QRect& toolOptions, const QRect& scriptEditor);
 	// Puts them there. A second call only corrects a frame that wasn't known
-	// before; it leaves a window that is maximized or was moved alone.
-	void placeAtStart();
+	// before; it leaves a window that is maximized or was moved alone. Tests give
+	// the free area of a smaller screen.
+	void placeAtStart(const QRect& area = QRect());
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
 #ifdef WITH_PYTHON
 	void setGeneratorsFolder(const QString& folder);		//!< the scripts for the Generators menu

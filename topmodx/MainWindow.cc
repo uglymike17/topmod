@@ -1745,7 +1745,7 @@ MainWindow::Places MainWindow::startPlaces(const QRect& available, const QMargin
 	return places;
 }
 
-void MainWindow::placeAtStart() {
+void MainWindow::placeAtStart(const QRect& area) {
 	const bool again = mStartPlaces.window.isValid();
 	winId(); // makes the window, whose frame is known then on Windows and macOS
 	const QMargins frame = windowHandle()->frameMargins();
@@ -1764,7 +1764,7 @@ void MainWindow::placeAtStart() {
 #ifdef WITH_PYTHON
 	scripts = withFrame(mScriptEditorDockWidget);
 #endif
-	mStartPlaces = startPlaces(screen->availableGeometry(), frame, withFrame(mToolOptionsDockWidget), scripts);
+	mStartPlaces = startPlaces(area.isValid() ? area : screen->availableGeometry(), frame, withFrame(mToolOptionsDockWidget), scripts);
 	mStartFrame = frame;
 	setGeometry(mStartPlaces.window.marginsRemoved(frame));
 	mToolOptionsDockWidget->move(mStartPlaces.toolOptions.topLeft());

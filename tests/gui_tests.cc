@@ -242,9 +242,18 @@ private slots:
     }
   }
 
-  // The same on this screen. Not with a second window: there is only ever one,
+  // The same on this screen, and as on smaller ones. Not with a second window: there is only ever one,
   // and the windows of its tools outlive it.
+  void startsOnThisScreen_data() {
+    QTest::addColumn<QRect>("available");
+    const QRect screen = window->screen()->availableGeometry();
+    QTest::newRow("this screen") << screen;
+    for ( const QSize& size : { QSize(1024, 720), QSize(911, 464), QSize(683, 480) } )
+      if ( screen.contains(QRect(screen.topLeft(), size)) )
+        QTest::addRow("%d x %d", size.width(), size.height()) << QRect(screen.topLeft(), size);
+  }
   void startsOnThisScreen() {
+    QFETCH(QRect, available);
     Window& start = *window;
     const QRect before = start.geometry();
     QList<QDockWidget*> docks = { start.mToolOptionsDockWidget };
@@ -260,15 +269,19 @@ private slots:
       QCoreApplication::processEvents();
     });
     start.hide();
-    start.placeAtStart();
+    for ( QDockWidget *dock : docks ) dock->hide();
+    start.mStartPlaces = MainWindow::Places();
+    start.placeAtStart(available);
     start.show();
     QVERIFY(QTest::qWaitForWindowExposed(&start));
-    start.placeAtStart();
+    start.placeAtStart(available);
     for ( QDockWidget *dock : docks ) dock->show();
     QCoreApplication::processEvents();
-    const QRect available = start.screen()->availableGeometry();
     const auto text = [&](const QRect& r) {
-      return qPrintable(QTest::toString(r) + QString(" in ") + QTest::toString(available));
+      QString all;
+      for ( const QRect& one : { r, available } )
+        all += QString("%1 x %2 at %3, %4; ").arg(one.width()).arg(one.height()).arg(one.x()).arg(one.y());
+      return all.toUtf8();
     };
     QTRY_VERIFY2(available.contains(start.frameGeometry()), text(start.frameGeometry()));
     QVERIFY2((start.frameGeometry().center() - available.center()).manhattanLength() <= 4, text(start.frameGeometry()));
@@ -285,7 +298,7 @@ private slots:
     start.move(available.topLeft());
     QCoreApplication::processEvents();
     const QSize smaller = start.size();
-    start.placeAtStart();
+    start.placeAtStart(available);
     QCOMPARE(start.size(), smaller);
   }
 
