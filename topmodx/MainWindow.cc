@@ -1716,6 +1716,55 @@ void MainWindow::hideAllToolBars(){
 	
 }
 
+MainWindow::Places MainWindow::startPlaces(const QRect& available, const QMargins& frame, const QRect& toolOptions, const QRect& scriptEditor) {
+	Places places;
+	places.window = QRect(QPoint(), QSize(1400, 1120).grownBy(frame).boundedTo(available.size()));
+	places.window.moveTo(available.x() + (available.width() - places.window.width())/2, available.y() + (available.height() - places.window.height())/2);
+	const QRect inside = places.window.marginsRemoved(frame);
+	// Where the model is
+	const int half = qMin(inside.width(), inside.height())/6;
+	const QRect middle(inside.center() - QPoint(half, half), QSize(2*half, 2*half));
+
+	// Below the tool bars, on the left; on a low screen as far down as it fits
+	places.toolOptions = QRect(inside.topLeft() + QPoint(10, 150), toolOptions.size().boundedTo(available.size()));
+	places.toolOptions.moveBottom(qMin(places.toolOptions.bottom(), available.bottom()));
+
+	// Where it was the last time. If that is over the model or the tool
+	// options, or not on this screen: above the status bar, on the right
+	places.scriptEditor = scriptEditor;
+	if ( !available.contains(scriptEditor) || scriptEditor.intersects(middle) || scriptEditor.intersects(places.toolOptions) ) {
+		const QPoint corner = inside.bottomRight() - QPoint(10, 30);
+		const int room = corner.x() - middle.right();
+		places.scriptEditor.setSize(scriptEditor.size().boundedTo(QSize(room, corner.y() - inside.top())));
+		places.scriptEditor.moveBottomRight(corner);
+	}
+	return places;
+}
+
+void MainWindow::placeAtStart() {
+	const bool again = mStartPlaces.window.isValid();
+	winId(); // makes the window, whose frame is known then on Windows and macOS
+	const QMargins frame = windowHandle()->frameMargins();
+	if ( again && (frame == mStartFrame || isMaximized() || isFullScreen()
+			|| (pos() != mStartPlaces.window.topLeft() && geometry().topLeft() != mStartPlaces.window.marginsRemoved(mStartFrame).topLeft())) )
+		return;
+	// The screen where the window was the last time, if it is still there
+	const QScreen *screen = QGuiApplication::screenAt(geometry().center());
+	if ( !screen ) screen = QGuiApplication::primaryScreen();
+	QRect scripts;
+#ifdef WITH_PYTHON
+	scripts = mScriptEditorDockWidget->frameGeometry();
+#endif
+	mStartPlaces = startPlaces(screen->availableGeometry(), frame, mToolOptionsDockWidget->frameGeometry(), scripts);
+	mStartFrame = frame;
+	setGeometry(mStartPlaces.window.marginsRemoved(frame));
+	mToolOptionsDockWidget->move(mStartPlaces.toolOptions.topLeft());
+#ifdef WITH_PYTHON
+	mScriptEditorDockWidget->resize(mScriptEditorDockWidget->size() + mStartPlaces.scriptEditor.size() - scripts.size());
+	mScriptEditorDockWidget->move(mStartPlaces.scriptEditor.topLeft());
+#endif
+}
+
 void MainWindow::setToolOptions(QWidget *optionsWidget) {
 	mToolOptionsDockWidget->setWindowTitle(tr("Tool Options - ") + optionsWidget->windowTitle());
 	mToolOptionsStackedWidget->setCurrentWidget(optionsWidget);

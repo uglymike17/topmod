@@ -205,6 +205,87 @@ private slots:
     qInfo("scale factor %g, view of %d by %d", view->devicePixelRatioF(), view->width(), view->height());
   }
 
+  // The start of the program on a screen of each size: the free area, without
+  // the task bar. The scaled ones are as Qt counts them, 1920 x 1080 at 150%.
+  void startPlaces_data() {
+    QTest::addColumn<QRect>("available");
+    QTest::addColumn<QSize>("size"); // of the window without its frame
+    QTest::newRow("large, 2560 x 1440") << QRect(0, 0, 2560, 1392) << QSize(1400, 1120);
+    QTest::newRow("large, second screen") << QRect(-3840, 200, 3840, 2100) << QSize(1400, 1120);
+    QTest::newRow("1920 x 1080") << QRect(0, 0, 1920, 1032) << QSize(1400, 1001);
+    QTest::newRow("small, 1920 x 1080 at 150%") << QRect(0, 0, 1280, 672) << QSize(1280, 641);
+    QTest::newRow("small, MacBook 1440 x 900") << QRect(0, 33, 1440, 797) << QSize(1400, 766);
+    QTest::newRow("small, 1024 x 768") << QRect(0, 0, 1024, 720) << QSize(1024, 689);
+  }
+  void startPlaces() {
+    QFETCH(QRect, available);
+    QFETCH(QSize, size);
+    const QMargins frame(0, 31, 0, 0);
+    // The script editor where nothing was saved, where it fits, over the
+    // model, and on a screen that is gone
+    for ( const QRect& scripts : { QRect(20, available.bottom() - 500, 500, 300), QRect(available.topRight() - QPoint(300, -10), QSize(290, 120)),
+                                   QRect(available.center() - QPoint(250, 150), QSize(500, 300)), QRect(9000, 9000, 500, 300) } ) {
+      const MainWindow::Places p = MainWindow::startPlaces(available, frame, QRect(0, 0, 200, 300), scripts);
+      QCOMPARE(p.window.marginsRemoved(frame).size(), size);
+      QVERIFY(available.contains(p.window));
+      QVERIFY((p.window.center() - available.center()).manhattanLength() <= 2);
+      const QRect model(p.window.center() - QPoint(80, 80), QSize(160, 160));
+      for ( const QRect& r : { p.toolOptions, p.scriptEditor } ) {
+        QVERIFY(available.contains(r));
+        QVERIFY(!r.intersects(model));
+      }
+      QVERIFY(!p.toolOptions.intersects(p.scriptEditor));
+      QCOMPARE(p.toolOptions.size(), QSize(200, 300));
+      QVERIFY(p.scriptEditor.width() >= 290 && p.scriptEditor.height() >= 120);
+    }
+  }
+
+  // The same on this screen. Not with a second window: there is only ever one,
+  // and the windows of its tools outlive it.
+  void startsOnThisScreen() {
+    Window& start = *window;
+    const QRect before = start.geometry();
+    QList<QDockWidget*> docks = { start.mToolOptionsDockWidget };
+#ifdef WITH_PYTHON
+    docks << start.mScriptEditorDockWidget;
+#endif
+    QList<QRect> places;
+    QList<bool> shown;
+    for ( const QDockWidget *dock : docks ) { places << dock->geometry(); shown << dock->isVisible(); }
+    const auto restore = qScopeGuard([&]() {
+      for ( int i = 0; i < docks.size(); i++ ) { docks[i]->setGeometry(places[i]); docks[i]->setVisible(shown[i]); }
+      start.setGeometry(before);
+      QCoreApplication::processEvents();
+    });
+    start.hide();
+    start.placeAtStart();
+    start.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&start));
+    start.placeAtStart();
+    for ( QDockWidget *dock : docks ) dock->show();
+    QCoreApplication::processEvents();
+    const QRect available = start.screen()->availableGeometry();
+    const auto text = [&](const QRect& r) {
+      return qPrintable(QTest::toString(r) + QString(" in ") + QTest::toString(available));
+    };
+    QTRY_VERIFY2(available.contains(start.frameGeometry()), text(start.frameGeometry()));
+    QVERIFY2((start.frameGeometry().center() - available.center()).manhattanLength() <= 4, text(start.frameGeometry()));
+    const QSize room = available.size().shrunkBy(start.windowHandle()->frameMargins());
+    QCOMPARE(start.size(), QSize(1400, 1120).boundedTo(room));
+    const GLWidget *model = start.getActive();
+    const QPoint middle = model->mapToGlobal(model->rect().center());
+    for ( const QWidget *dock : docks ) {
+      QVERIFY2(available.contains(dock->frameGeometry()), text(dock->frameGeometry()));
+      QVERIFY2(!dock->frameGeometry().contains(middle), text(dock->frameGeometry()));
+    }
+    // Called again, it leaves a window that was moved alone
+    start.resize(800, 600);
+    start.move(available.topLeft());
+    QCoreApplication::processEvents();
+    start.placeAtStart();
+    QCOMPARE(start.size(), QSize(800, 600));
+  }
+
   void init() {
     window->setModified(false);
     view->resetCamera();

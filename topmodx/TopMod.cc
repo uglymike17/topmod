@@ -60,8 +60,10 @@ TopMod::TopMod(int & argc, char ** argv )
 				openFile( file );
 		} );
 
-	mainWindow->resize( 1000, 800 );
+	mainWindow->placeAtStart();
 	mainWindow->show();
+	// On Linux the window gets its title bar and borders once it is up
+	QTimer::singleShot( 200, mainWindow, [this]() { mainWindow->placeAtStart(); } );
 
 	// TopMod27 [--script file.py] [model]: opens the model, as a double click
 	// on it does, and then runs the script. Arguments it doesn't know are

@@ -547,6 +547,14 @@ public :
 	void setSelectionMask(SelectionMask m);							//!< set the current selection mask (verts, edges, faces, multiple?)
 	void setToolOptions(QWidget *optionsWidget);				//!< set the current tool option widget to be displayed in mToolOptionsDockWidget
 	void loadFile(QString fileName);										//!< load a model from a file
+
+	// Where the windows are when TopMod27 starts, on a screen with this free
+	// area. The rectangles include the title bars and borders.
+	struct Places { QRect window, toolOptions, scriptEditor; };
+	static Places startPlaces(const QRect& available, const QMargins& frame, const QRect& toolOptions, const QRect& scriptEditor);
+	// Puts them there. A second call only corrects a frame that wasn't known
+	// before; it leaves a window that is maximized or was moved alone.
+	void placeAtStart();
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
 #ifdef WITH_PYTHON
 	void setGeneratorsFolder(const QString& folder);		//!< the scripts for the Generators menu
@@ -569,6 +577,8 @@ public :
 #endif
 
 
+	Places mStartPlaces;														//!< where placeAtStart() put the windows
+	QMargins mStartFrame;														//!< the title bar and borders it counted with
 	QDockWidget *mToolOptionsDockWidget;					//!< the floating window that displays the current tool's options (spinboxes, checkboxes, etc...)
 	QStackedWidget *mToolOptionsStackedWidget;		//!< the widget that references each tool option widget and handles switching the display
 	
