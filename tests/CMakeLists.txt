@@ -1,5 +1,5 @@
 add_executable(core_tests core_tests.cc)
-target_link_libraries(core_tests PRIVATE dlflaux)
+target_link_libraries(core_tests PRIVATE dlflaux meshio)
 target_compile_definitions(core_tests PRIVATE TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
 
 set(models "${PROJECT_SOURCE_DIR}/topmodx/objs")

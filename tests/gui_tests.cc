@@ -142,6 +142,47 @@ class GuiTests : public QObject {
 
   QList<QUrl> opened; // by the Help menu, instead of in a browser
 
+  // A cube of 8 points and 6 faces in a file of another program. The STL file
+  // has two triangles for each face.
+  QString writeCube(const QString& name) {
+    static const int points[8][3] = { {0,0,0}, {1,0,0}, {0,1,0}, {1,1,0}, {0,0,1}, {1,0,1}, {0,1,1}, {1,1,1} };
+    static const int sides[6][4] = { {0,2,3,1}, {4,5,7,6}, {0,1,5,4}, {2,6,7,3}, {0,4,6,2}, {1,3,7,5} };
+    return writeModel(name, points, 8, sides, 6);
+  }
+  QString writeModel(const QString& name, const int (*points)[3], int numPoints, const int (*sides)[4], int numSides) {
+    QByteArray text;
+    const auto point = [&](int p) { return QByteArray::number(points[p][0]) + ' ' + QByteArray::number(points[p][1]) + ' ' + QByteArray::number(points[p][2]); };
+    if ( name.endsWith("stl", Qt::CaseInsensitive) ) {
+      text = "solid test\n";
+      for ( int s = 0; s < numSides; s++ )
+        for ( int half = 0; half < 2; half++ ) {
+          text += "facet normal 0 0 0\nouter loop\n";
+          for ( int corner : { 0, half + 1, half + 2 } ) text += "vertex " + point(sides[s][corner]) + '\n';
+          text += "endloop\nendfacet\n";
+        }
+      text += "endsolid test\n";
+    } else {
+      const QByteArray p = QByteArray::number(numPoints), f = QByteArray::number(numSides);
+      text = name.endsWith("ply", Qt::CaseInsensitive)
+        ? "ply\nformat ascii 1.0\nelement vertex " + p + "\nproperty float x\nproperty float y\nproperty float z\nelement face " + f
+          + "\nproperty list uchar int vertex_indices\nend_header\n"
+        : "OFF\n" + p + ' ' + f + " 0\n";
+      for ( int i = 0; i < numPoints; i++ ) text += point(i) + '\n';
+      for ( int s = 0; s < numSides; s++ ) {
+        text += '4';
+        for ( int corner : { 0, 1, 2, 3 } ) text += ' ' + QByteArray::number(sides[s][corner]);
+        text += '\n';
+      }
+    }
+    return writeText(name, text);
+  }
+  QString writeText(const QString& name, const QByteArray& text) {
+    const QString to = dir.filePath(name);
+    QFile file(to);
+    if ( !file.open(QIODevice::WriteOnly) || file.write(text) != text.size() ) return QString();
+    return to;
+  }
+
 private slots:
   void openedUrl(const QUrl& url) { opened << url; }
 
@@ -912,6 +953,75 @@ private slots:
     QCOMPARE(counts().faces, before.faces);
     QCOMPARE(counts().vertices, before.vertices);
     QVERIFY(drawsEachWay());
+  }
+
+  void opensOtherFiles_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<int>("faces");
+    QTest::newRow("stl") << "cube.stl" << 12;
+    QTest::newRow("ply") << "cube.ply" << 6;
+    QTest::newRow("off") << "cube.off" << 6;
+    QTest::newRow("upper case") << "CUBE.STL" << 12;
+    QTest::newRow("accents") << QString::fromUtf8("mod\xc3\xa8le \xc3\xa9t\xc3\xa9.ply") << 6;
+  }
+
+  // Files of other programs open as OBJ files do: with their name, without the
+  // mark, and as an undo step
+  void opensOtherFiles() {
+    QFETCH(QString, name);
+    QFETCH(int, faces);
+    window->makeWireframe();
+    const int before = this->faces();
+    window->setModified(false);
+    const QString file = writeCube(name);
+    const size_t steps = window->undoSteps();
+    Answer answer(QMessageBox::Ok);
+    window->loadFile(file); // as from the command line
+    QVERIFY2(answer.told.isEmpty(), qPrintable(answer.told.join('\n')));
+    QCOMPARE(this->faces(), faces);
+    QCOMPARE(int(window->mesh().num_vertices()), 8);
+    QCOMPARE(meshcheck::problems(window->mesh()).size(), size_t(0));
+    QCOMPARE(window->curFile, name);
+    QVERIFY(!window->isModified());
+    QCOMPARE(window->undoSteps(), steps + 1);
+    QVERIFY(drawsEachWay());
+    window->subdivideCatmullClark();
+    QCOMPARE(this->faces(), faces == 12 ? 36 : 24);
+    window->undo();
+    QCOMPARE(this->faces(), faces);
+    window->undo();
+    QCOMPARE(this->faces(), before);
+  }
+
+  // A damaged file says why, and the model, its name and its undo steps stay
+  void refusesDamagedFiles_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QByteArray>("text");
+    QTest::addColumn<QString>("error");
+    QTest::newRow("stl") << "bad.stl" << QByteArray("solid\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1") << "cut off";
+    QTest::newRow("ply") << "bad.ply" << QByteArray("ply\nformat ascii 1.0\nelement vertex 99999999999\nproperty float x\nend_header\n") << "can't hold";
+    QTest::newRow("off") << "bad.off" << QByteArray("OFF\n3 1 0\n0 0 0\n1 0 0\n0 1 0\n3 0 1 3\n") << "Face 0 uses point 3";
+    QTest::newRow("empty") << "empty.stl" << QByteArray() << "The file is empty";
+  }
+
+  void refusesDamagedFiles() {
+    QFETCH(QString, name);
+    QFETCH(QByteArray, text);
+    QFETCH(QString, error);
+    window->makeWireframe();
+    const std::string before = model();
+    const size_t steps = window->undoSteps();
+    const QString file = writeText(name, text);
+    {
+      Answer answer(QMessageBox::Ok);
+      QVERIFY(!window->openFile(file));
+      QCOMPARE(answer.told.size(), 1);
+      QVERIFY2(answer.told.first().contains(error), qPrintable(answer.told.first()));
+    }
+    QVERIFY(model() == before);
+    QCOMPARE(window->undoSteps(), steps);
+    QCOMPARE(window->curFile, QString("cube.obj"));
+    QVERIFY(window->isModified());
   }
 
   // Opening a file asks about the changes to the model it replaces, and only

@@ -49,7 +49,7 @@ qt_add_library(topmodgui OBJECT
 
 target_include_directories(topmodgui PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} include/Graphics include/Light)
-target_link_libraries(topmodgui PUBLIC dlflaux OpenGL::GL OpenGL::GLU
+target_link_libraries(topmodgui PUBLIC dlflaux meshio OpenGL::GL OpenGL::GLU
   Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml)
 
 # QCOMPLETER: the command line that pops up in the main window

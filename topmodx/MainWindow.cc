@@ -303,11 +303,15 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	// load() in a script: like File > Open, but it gives what is wrong instead
 	// of showing it, and the run of the script keeps the undo step. The model
 	// stays marked as changed, because the rest of the script may change it.
-	mScriptEditor->setLoader( [this]( const QString& fileName, bool read ) {
-		const QString why = cannotOpen( fileName );
-		if ( why.isEmpty() && read )
-			readFile( fileName );
-		return why;
+	// It is called twice, to check the file and to read it: the first call
+	// keeps the mesh of an STL, PLY or OFF file for the second.
+	auto mesh = std::make_shared<MeshFile::Mesh>();
+	mScriptEditor->setLoader( [this, mesh]( const QString& fileName, bool read ) {
+		if ( !read )
+			return cannotOpen( fileName, *mesh );
+		readFile( fileName, *mesh );
+		*mesh = MeshFile::Mesh();
+		return QString();
 	} );
 #endif
 
@@ -1785,34 +1789,49 @@ static bool onlyCurvedSurfaces(const QString& fileName) {
 	return surfaces;
 }
 
-QString MainWindow::cannotOpen(const QString& fileName) {
+// The type of an STL, PLY or OFF file, or None
+static MeshFile::Type importType(const QString& fileName) {
+	return MeshFile::typeOf(fileName.toStdString());
+}
+
+QString MainWindow::cannotOpen(const QString& fileName, MeshFile::Mesh& mesh) {
 	QFileInfo info(fileName);
 	const QString name = QDir::toNativeSeparators(fileName);
 	if ( !info.isFile() || !info.isReadable() )
 		return tr("Can't open %1").arg(name);
+	if ( importType(fileName) != MeshFile::None ) {
+		const std::string why = MeshFile::read(info.absoluteFilePath().toStdString(), mesh);
+		return why.empty() ? QString() : tr("Can't read %1: %2").arg(name, QString::fromStdString(why));
+	}
 	const QString suffix = info.suffix().toLower();
 	if ( suffix != "obj" && suffix != "dlfl" )
-		return tr("TopMod27 opens only .obj and .dlfl files, not %1").arg(name);
+		return tr("TopMod27 opens only .obj, .dlfl, .stl, .ply and .off files, not %1").arg(name);
 	if ( onlyCurvedSurfaces(fileName) )
 		return tr("%1 holds only curved surfaces, such as the patches TopMod27 exports. "
 			"TopMod27 can open only models made of polygons.").arg(name);
 	return QString();
 }
 
-void MainWindow::readFile(const QString& fileName) {
+void MainWindow::readFile(const QString& fileName, const MeshFile::Mesh& mesh) {
 	QFileInfo info(fileName);
 	mWasPrimitive = false;
 	mIsPrimitive = false;
 
 	mSaveDirectory = info.absolutePath();
 	setCurrentFile(fileName);
-	readObject(QFile::encodeName(info.absoluteFilePath()).constData(), QFile::encodeName(materialFile(info.absoluteFilePath())).constData());
+	if ( importType(fileName) != MeshFile::None ) {
+		active->clearSelected();
+		DLFL::buildMesh(object, mesh.points, mesh.faces);
+	}
+	else
+		readObject(QFile::encodeName(info.absoluteFilePath()).constData(), QFile::encodeName(materialFile(info.absoluteFilePath())).constData());
 	active->createPatchObject( );
 	modelReplaced();
 }
 
 bool MainWindow::openFile(QString fileName){
-	const QString why = cannotOpen(fileName);
+	MeshFile::Mesh mesh;
+	const QString why = cannotOpen(fileName, mesh);
 	if ( !why.isEmpty() ) {
 		QMessageBox::warning(this, tr("TopMod27"), why);
 		return false;
@@ -1822,7 +1841,7 @@ bool MainWindow::openFile(QString fileName){
 		return false;
 	if (!curFile.isEmpty())
 		undoPush();
-	readFile(fileName);
+	readFile(fileName, mesh);
 
 #ifdef WITH_PYTHON
 	// Emit and send to python script editor
@@ -4327,7 +4346,7 @@ void MainWindow::writeSTL( const char *filename) {
 // File handling
 void MainWindow::openFile(void) {
 	QString fileName = QFileDialog::getOpenFileName(this, tr("Open File..."),
-		mSaveDirectory, tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"));
+		mSaveDirectory, tr("All Supported Files (*.obj *.dlfl *.stl *.ply *.off);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;STL Files (*.stl);;PLY Files (*.ply);;OFF Files (*.off);;All Files (*)"));
 	if (!fileName.isEmpty())
 		openFile(fileName);
 }
@@ -4390,7 +4409,7 @@ bool MainWindow::saveFile(bool with_normals, bool with_tex_coords) {
 
 bool MainWindow::saveFileAs(bool with_normals, bool with_tex_coords) {
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save File As..."),
-		mSaveDirectory + "/" + curFile,
+		mSaveDirectory + "/" + name,
 		tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"));
 	if (fileName.isEmpty())
 		return false;

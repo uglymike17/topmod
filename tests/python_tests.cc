@@ -684,6 +684,54 @@ private slots:
     QCOMPARE(window->curFile, QString("cube.obj"));
   }
 
+  // load() reads the files of other programs too, in the window and without it
+  void loadsOtherFiles_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QByteArray>("text");
+    QTest::newRow("stl") << "t.stl" << QByteArray("solid t\n"
+      "facet normal 0 0 0 outer loop vertex 0 0 0 vertex 0 1 0 vertex 1 0 0 endloop endfacet\n"
+      "facet normal 0 0 0 outer loop vertex 0 0 0 vertex 1 0 0 vertex 0 0 1 endloop endfacet\n"
+      "facet normal 0 0 0 outer loop vertex 1 0 0 vertex 0 1 0 vertex 0 0 1 endloop endfacet\n"
+      "facet normal 0 0 0 outer loop vertex 0 0 0 vertex 0 0 1 vertex 0 1 0 endloop endfacet\nendsolid t\n");
+    const QByteArray body = "0 0 0\n1 0 0\n0 1 0\n0 0 1\n3 0 2 1\n3 0 1 3\n3 1 2 3\n3 0 3 2\n";
+    QTest::newRow("ply") << "t.ply" << "ply\nformat ascii 1.0\nelement vertex 4\nproperty float x\nproperty float y\n"
+      "property float z\nelement face 4\nproperty list uchar int vertex_indices\nend_header\n" + body;
+    QTest::newRow("off") << "t.off" << "OFF\n4 4 6\n" + body;
+  }
+
+  void loadsOtherFiles() {
+    QFETCH(QString, name);
+    QFETCH(QByteArray, text);
+    const auto write = [&](const QString& to, const QByteArray& what) {
+      QFile file(dir.filePath(to));
+      QVERIFY(file.open(QIODevice::WriteOnly));
+      file.write(what);
+    };
+    write(name, text);
+    write("bad-" + name, text.left(text.size() - 20));
+    const QString good = "load(r'" + dir.filePath(name) + "')", bad = "load(r'" + dir.filePath("bad-" + name) + "')";
+
+    const QString error = errorOf(bad);
+    QVERIFY2(error.startsWith("dlfl.error: Can't read ") && error.contains("cut off"), qPrintable(error));
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified());
+    const QString out = run("print(" + good + ", len(faces(False)))\nsubdivide('catmull-clark')\n");
+    QVERIFY2(out.contains("\n# 0 4\n"), qPrintable(out));
+    QCOMPARE(faces(), 12);
+    QCOMPARE(window->curFile, name);
+    window->undo();
+    QCOMPARE(faces(), 6);
+    QCOMPARE(window->curFile, QString("cube.obj"));
+
+    // Without a name, save() doesn't write over the file
+    const QString script = "dlfl." + good + "\ntry:\n  dlfl.save()\nexcept dlfl.error as e:\n"
+      "  raise Exception('%d faces, then %s' % (len(dlfl.faces()), e))\n";
+    QCOMPARE(errorOutsideTheWindow(script.toUtf8().constData()),
+             QString("Exception: 4 faces, then The model has no file name yet: give one"));
+    const QString outside = errorOutsideTheWindow(QString("dlfl." + bad).toUtf8().constData());
+    QVERIFY2(outside.startsWith("error: Can't read ") && outside.contains("cut off"), qPrintable(outside));
+  }
+
   void loadSaysWhatIsWrong() {
     const QString missing = dir.filePath("none.obj");
     QVERIFY(errorOf("load(r'" + missing + "')").startsWith("dlfl.error: Can't open " + QDir::toNativeSeparators(missing)));
@@ -692,7 +740,7 @@ private slots:
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write("v 0 0 0\n");
     file.close();
-    QVERIFY2(errorOf("load(r'" + text + "')").startsWith("dlfl.error: TopMod27 opens only .obj and .dlfl files"),
+    QVERIFY2(errorOf("load(r'" + text + "')").startsWith("dlfl.error: TopMod27 opens only .obj, .dlfl, .stl, .ply and .off files"),
              qPrintable(errorOf("load(r'" + text + "')")));
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());

@@ -19,6 +19,7 @@
 #include <DLFLMultiConnect.hh>
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
+#include <MeshFile.hh>
 
 #include "mesh_check.hh"
 
@@ -30,6 +31,7 @@
 #include <functional>
 #include <iterator>
 #include <limits>
+#include <locale>
 #include <map>
 #include <memory>
 #include <random>
@@ -152,6 +154,166 @@ std::string snapshot(DLFLObject& o) {
   std::stringstream mesh, materials;
   o.writeDLFL(mesh, materials);
   return mesh.str() + materials.str();
+}
+
+// A number as a file has it, with a point in every language
+std::string number(double n, int digits = 9) {
+  std::ostringstream s;
+  s.imbue(std::locale::classic());
+  s.precision(digits);
+  s << n;
+  return s.str();
+}
+
+// The bytes of a number, in either order
+template <class T> std::string bytes(T n, bool bigEndian = false) {
+  std::string s(sizeof n, '\0');
+  memcpy(&s[0], &n, sizeof n);
+  const int one = 1;
+  if ( (*(const char*)&one == 1) == bigEndian ) std::reverse(s.begin(), s.end());
+  return s;
+}
+
+// The triangles of a mesh, each as three points
+std::vector<Vector3dArray> trianglesOf(const Lists& m) {
+  std::vector<Vector3dArray> triangles;
+  for (const MeshFace& f : m.faces)
+    for (size_t i = 2; i < f.size(); i++)
+      triangles.push_back({ m.points[f[0]], m.points[f[i-1]], m.points[f[i]] });
+  return triangles;
+}
+
+std::string textSTL(const Lists& m, int digits = 9) {
+  std::string s = "solid a name with facet in it\n";
+  for (const Vector3dArray& t : trianglesOf(m)) {
+    s += "  facet normal nan 0 0\n    outer loop\n";
+    for (const Vector3d& p : t) s += "      vertex " + number(p[0], digits) + " " + number(p[1], digits) + " " + number(p[2], digits) + "\n";
+    s += "    endloop\n  endfacet\n";
+  }
+  return s + "endsolid a name\n";
+}
+
+std::string binarySTL(const Lists& m, std::string header = "made by a test") {
+  header.resize(80);
+  const std::vector<Vector3dArray> triangles = trianglesOf(m);
+  std::string s = header + bytes(uint32_t(triangles.size()));
+  for (const Vector3dArray& t : triangles) {
+    s += std::string(12, '\0');
+    for (const Vector3d& p : t) for (int i = 0; i < 3; i++) s += bytes(float(p[i]));
+    s += std::string(2, '\7');
+  }
+  return s;
+}
+
+// With values around those that count, which a reader has to skip
+std::string anyPLY(const Lists& m, const std::string& format, const std::string& lineEnd = "\n") {
+  const bool text = format == "ascii", big = format == "binary_big_endian";
+  std::string s;
+  const std::string header[] = { "ply", "format " + format + " 1.0", "comment element vertex 99", "obj_info nothing",
+    "element camera 1", "property double far", "property list uchar short view",
+    "element vertex " + std::to_string(m.points.size()), "property uchar red", "property float x", "property double y",
+    "property list ushort float weights", "property float z",
+    "element face " + std::to_string(m.faces.size()), "property short flags", "property list uchar int vertex_indices", "property float area",
+    "element edge 0", "property int vertex1", "end_header" };
+  for (const std::string& line : header) s += line + lineEnd;
+  if ( text ) s += "1.5 3 1 -2 3" + lineEnd;
+  else s += bytes(1.5, big) + bytes(uint8_t(3)) + bytes(int16_t(1), big) + bytes(int16_t(-2), big) + bytes(int16_t(3), big);
+  int n = 0;
+  for (const Vector3d& p : m.points) {
+    const int weights = n++ % 3;
+    if ( text ) {
+      s += "200 " + number(p[0]) + " " + number(p[1]) + " " + std::to_string(weights);
+      for (int i = 0; i < weights; i++) s += " 0.5";
+      s += " " + number(p[2]) + lineEnd;
+    } else {
+      s += bytes(uint8_t(200)) + bytes(float(p[0]), big) + bytes(double(p[1]), big) + bytes(uint16_t(weights), big);
+      for (int i = 0; i < weights; i++) s += bytes(0.5f, big);
+      s += bytes(float(p[2]), big);
+    }
+  }
+  for (const MeshFace& f : m.faces) {
+    if ( text ) {
+      s += "-7 " + std::to_string(f.size());
+      for (long long p : f) s += " " + std::to_string(p);
+      s += " 0.25" + lineEnd;
+    } else {
+      s += bytes(int16_t(-7), big) + bytes(uint8_t(f.size()));
+      for (long long p : f) s += bytes(int32_t(p), big);
+      s += bytes(0.25f, big);
+    }
+  }
+  return s;
+}
+
+std::string anyOFF(const Lists& m) {
+  std::string s = "COFF # colours\n# a comment\n\n" + std::to_string(m.points.size()) + " " + std::to_string(m.faces.size()) + " 0 # counts\n";
+  for (const Vector3d& p : m.points) s += number(p[0]) + " " + number(p[1]) + "\t" + number(p[2]) + " 1 0 0 1\n#\n";
+  for (const MeshFace& f : m.faces) {
+    s += std::to_string(f.size());
+    for (long long p : f) s += " " + std::to_string(p);
+    s += "  0.5 0.5 1 # blue\n";
+  }
+  return s;
+}
+
+// Reads a file as File > Open does. Says so if the text can't be read.
+void open(DLFLObject& o, MeshFile::Type type, const std::string& contents, const std::string& what) {
+  MeshFile::Mesh mesh;
+  const std::string error = MeshFile::parse(type, contents, mesh);
+  check(error.empty(), what + ": " + error);
+  if ( error.empty() ) check(buildMesh(o, mesh.points, mesh.faces).ok(), what + ": parse() accepts what buildMesh() doesn't");
+}
+
+void checkCube(MeshFile::Type type, const std::string& contents, const std::string& what) {
+  DLFLObject o;
+  open(o, type, contents, what);
+  if ( type == MeshFile::STL ) checkCounts(o, 8, 18, 12, what);
+  else checkCounts(o, 8, 12, 6, what);
+  checkMesh(o, what);
+  check(countOpenEdges(o) == 0, what + ": open edges");
+  // The sides of the cube are 1 long
+  check(std::fabs(signedVolume(o) - 6) < 1e-4, what + ": the shape is wrong");
+}
+
+void checkRefused(MeshFile::Type type, const std::string& contents, const std::string& text) {
+  MeshFile::Mesh mesh;
+  const std::string error = MeshFile::parse(type, contents, mesh);
+  check(error.find(text) != std::string::npos, "expected \"" + text + "\", got \"" + error + "\"");
+}
+
+std::string replaced(std::string s, const std::string& from, const std::string& to) {
+  const size_t at = s.find(from);
+  if ( at == std::string::npos ) { fail("\"" + from + "\" is not in the test file"); return s; }
+  return s.replace(at, from.size(), to);
+}
+
+// Cuts the file off at each length and changes its bytes. Whatever comes of
+// it, nothing crashes, and what is accepted can be built.
+void damage(MeshFile::Type type, const std::string& contents, const std::string& what) {
+  const auto survive = [&](const std::string& damaged) {
+    MeshFile::Mesh mesh;
+    if ( !MeshFile::parse(type, damaged, mesh).empty() ) return;
+    DLFLObject o;
+    check(buildMesh(o, mesh.points, mesh.faces).ok(), what + ": parse() accepts what buildMesh() doesn't");
+    check(std::isfinite(signedVolume(o)), what + ": a damaged file gives a model that can't be measured");
+  };
+  for (size_t size = 0; size < contents.size(); size++) survive(contents.substr(0, size));
+  std::mt19937 random(27);
+  const char bad[] = { '\0', '\n', '\r', ' ', '-', '9', 'e', '.', '\x7f', '\xff' };
+  for (int i = 0; i < 6000; i++) {
+    std::string s = contents;
+    for (int n = 1 + int(random() % 3); n > 0; n--) {
+      const size_t at = random() % s.size();
+      switch ( random() % 4 ) {
+      case 0: s[at] = char(random() % 256); break;
+      case 1: s[at] = bad[random() % sizeof bad]; break;
+      case 2: s.erase(at, 1 + random() % 8); break;
+      default: s.insert(at, 1 + random() % 8, bad[random() % sizeof bad]);
+      }
+      if ( s.empty() ) break;
+    }
+    survive(s);
+  }
 }
 
 typedef std::function<void(DLFLObject&)> Operation;
@@ -327,6 +489,193 @@ void addTests(Tests& tests) {
     const MeshReport open = buildMesh(o, points, { {1,2,3}, {1,5,6} });
     check(open.ok() && open.openEdges == 6 && open.splitPoints == 1 && open.unusedPoints == 3, "two triangles that touch");
     checkCounts(o, 6, 6, 2, "two triangles");
+  };
+
+  TEST(open_stl) {
+    const Lists cube = cubeLists();
+    const std::string text = textSTL(cube), binary = binarySTL(cube);
+    checkCube(MeshFile::STL, text, "text");
+    checkCube(MeshFile::STL, binary, "binary");
+    checkCube(MeshFile::STL, binarySTL(cube, "solid with a misleading name"), "binary that starts with solid");
+    checkCube(MeshFile::STL, textSTL({ cube.points, { cube.faces[0], cube.faces[1], cube.faces[2] } })
+      + textSTL({ cube.points, { cube.faces[3], cube.faces[4], cube.faces[5] } }), "two solids in a file");
+    std::string other = text;
+    std::transform(other.begin(), other.end(), other.begin(), [](char c) { return char(c == '\n' ? '\r' : toupper(c)); });
+    checkCube(MeshFile::STL, replaced(other, "NAN", "0"), "capitals and old line ends");
+    // The export of the program, with a point in the middle of each face
+    Mesh m = load("cube.obj");
+    triangulateAllFaces(m.get());
+    std::stringstream saved;
+    m->writeSTL(saved);
+    DLFLObject o;
+    open(o, MeshFile::STL, saved.str(), "exported");
+    checkCounts(o, 14, 36, 24, "exported");
+    checkMesh(o, "exported");
+
+    checkRefused(MeshFile::STL, "", "empty");
+    checkRefused(MeshFile::STL, "solid nothing\nendsolid nothing\n", "no triangles");
+    checkRefused(MeshFile::STL, binary.substr(0, 84), "cut off");
+    checkRefused(MeshFile::STL, binary.substr(0, binary.size()-1), "cut off");
+    checkRefused(MeshFile::STL, binary + "x", "it has 685 bytes, but a binary one with 12 triangles has 684");
+    checkRefused(MeshFile::STL, binary.substr(0, 80) + "\xff\xff\xff\xff" + binary.substr(84), "4294967295 triangles");
+    checkRefused(MeshFile::STL, text.substr(0, text.size() - 30), "cut off");
+    checkRefused(MeshFile::STL, replaced(text, "vertex 0", "vertex nan"), "Line 4: \"nan\" is not a number");
+    checkRefused(MeshFile::STL, replaced(text, "vertex 0", "vertex 1e999"), "\"1e999\" is not a number");
+    checkRefused(MeshFile::STL, replaced(text, "vertex 0", "vertex 1e250"), "too far away");
+    checkRefused(MeshFile::STL, replaced(text, "vertex 0", "vertex 0,5"), "\"0,5\" is not a number");
+    checkRefused(MeshFile::STL, replaced(text, "endloop", "vertex 1"), "is not a number");
+    std::string infinite = binary;
+    infinite.replace(84 + 12, 4, bytes(std::numeric_limits<float>::infinity()));
+    checkRefused(MeshFile::STL, infinite, "Triangle 1 has a coordinate that is not a number");
+  };
+
+  // Points that differ only by rounding are one point, but the details of a
+  // model stay
+  TEST(open_stl_joins_points) {
+    Lists cube = cubeLists();
+    // Away from 0, where numbers have fewer digits after the point
+    for (Vector3d& p : cube.points) p += Vector3d(1000, -2000, 0.5);
+    std::vector<Vector3dArray> triangles = trianglesOf(cube);
+    std::mt19937 random(27);
+    for (double by : { 1e-3, 1e-1 }) {
+      std::string text = "solid\n";
+      Lists soup;
+      for (const Vector3dArray& t : triangles) {
+        text += "facet normal 0 0 1\nouter loop\n";
+        for (Vector3d p : t) {
+          for (int i = 0; i < 3; i++) p[i] += by * (int(random() % 3) - 1);
+          text += "vertex " + number(p[0], 12) + " " + number(p[1], 12) + " " + number(p[2], 12) + "\n";
+        }
+        text += "endloop\nendfacet\n";
+      }
+      DLFLObject o;
+      open(o, MeshFile::STL, text + "endsolid\n", "rounded");
+      if ( by < 2e-3 ) checkCounts(o, 8, 18, 12, "rounded");
+      check((countOpenEdges(o) == 0) == (by < 2e-3), "rounded: open edges");
+    }
+    // Binary numbers, one step up or down
+    std::string binary = binarySTL(cube);
+    for (size_t t = 0; t < 12; t++)
+      for (int c = 0; c < 9; c++) binary[84 + 50*t + 12 + 4*c] = char(binary[84 + 50*t + 12 + 4*c] ^ (random() % 2));
+    DLFLObject o;
+    open(o, MeshFile::STL, binary, "rounded, binary");
+    checkCounts(o, 8, 18, 12, "rounded, binary");
+    checkMesh(o, "rounded, binary");
+
+    // A closed model with a detail smaller than that keeps it
+    Lists thin = cubeLists();
+    for (int i = 4; i < 8; i++) thin.points[i][2] = 1e-7;
+    open(o, MeshFile::STL, textSTL(thin), "a very thin box");
+    checkCounts(o, 8, 18, 12, "a very thin box");
+    // Triangles that are only lines go, and their neighbours meet
+    std::string lines = textSTL(cubeLists());
+    lines = replaced(lines, "facet normal", "facet normal 0 0 1 outer loop vertex 0 0 0 vertex 1 1 0 vertex 0 0 0 endloop endfacet facet normal");
+    checkCube(MeshFile::STL, lines, "with a triangle that is a line");
+    // -0 is 0
+    checkCube(MeshFile::STL, replaced(textSTL(cubeLists()), "vertex 0 0 0", "vertex -0 0 -0.0e5"), "minus zero");
+    // A sheet stays open
+    open(o, MeshFile::STL, textSTL(sheetLists(2)), "a sheet");
+    checkCounts(o, 9, 16, 8, "a sheet");
+    check(countOpenEdges(o) == 8, "a sheet has 8 open edges");
+  };
+
+  TEST(open_ply) {
+    const Lists cube = cubeLists();
+    for (const char* format : { "ascii", "binary_little_endian", "binary_big_endian" })
+      for (const char* lineEnd : { "\n", "\r\n", "\r" }) checkCube(MeshFile::PLY, anyPLY(cube, format, lineEnd), format);
+    const std::string text = anyPLY(cube, "ascii"), binary = anyPLY(cube, "binary_little_endian");
+    checkCube(MeshFile::PLY, replaced(text, "vertex_indices", "vertex_index"), "vertex_index");
+    // Faces first, and a first number that looks like a line end
+    const std::string first = "ply\r\nformat binary_little_endian 1.0\r\nelement face 1\r\nproperty list uchar uint8 vertex_index\r\n"
+      "element vertex 10\r\nproperty int8 x\r\nproperty int8 y\r\nproperty int8 z\r\nend_header\r\n";
+    std::string body = "\x0a";
+    for (char i = 0; i < 10; i++) body += i;
+    for (int i = 0; i < 10; i++) { body += char(i); body += char(i*i); body += '\0'; }
+    DLFLObject o;
+    open(o, MeshFile::PLY, first + body, "faces first");
+    checkCounts(o, 10, 10, 1, "faces first");
+
+    checkRefused(MeshFile::PLY, "plywood\n", "not a PLY file");
+    checkRefused(MeshFile::PLY, "ply\nformat ascii 1.0\nelement vertex 8\n", "cut off in its header");
+    checkRefused(MeshFile::PLY, replaced(text, "ascii", "ebcdic"), "a line that can't be read: \"format ebcdic 1.0\"");
+    checkRefused(MeshFile::PLY, replaced(text, "element vertex 8", "element vertex -8"), "element vertex -8");
+    checkRefused(MeshFile::PLY, replaced(text, "element vertex 8", "element vertex 99999999999999999999"), "can't be read");
+    checkRefused(MeshFile::PLY, replaced(text, "element vertex 8", "element vertex 999999999999999999"), "it can't hold 999999999999999999 elements");
+    checkRefused(MeshFile::PLY, replaced(binary, "element vertex 8", "element vertex 4000000000"), "it can't hold 4000000000 elements");
+    checkRefused(MeshFile::PLY, replaced(text, "property float x", "property float u"), "The points have no x");
+    checkRefused(MeshFile::PLY, replaced(text, "vertex_indices", "nothing"), "The faces have no list of points");
+    checkRefused(MeshFile::PLY, text.substr(0, text.size() - 8), "cut off");
+    checkRefused(MeshFile::PLY, binary.substr(0, binary.size() - 1), "cut off");
+    checkRefused(MeshFile::PLY, text + "1", "goes on after its last element");
+    checkRefused(MeshFile::PLY, binary + "1", "goes on after its last element");
+    checkRefused(MeshFile::PLY, replaced(text, "4 0 2 3 1", "4 0 2 3 8"), "Face 0 uses point 8");
+    checkRefused(MeshFile::PLY, replaced(text, "4 0 2 3 1", "4 0 2 3 -1"), "Face 0 uses point -1");
+    checkRefused(MeshFile::PLY, replaced(text, "4 0 2 3 1", "4000000000 0 2 3 1"), "can't hold a list of 4000000000");
+    checkRefused(MeshFile::PLY, "ply\nformat ascii 1.0\nelement vertex 1\nproperty float x\nproperty float y\nproperty float z\nend_header\n0 0 0\n", "no faces, only points");
+    // An element without values has nothing to read, however many there are
+    checkCube(MeshFile::PLY, replaced(text, "element camera", "element nothing 999999999999999999\nelement camera"), "empty elements");
+  };
+
+  TEST(open_off) {
+    const Lists cube = cubeLists();
+    const std::string text = anyOFF(cube);
+    checkCube(MeshFile::OFF, text, "colours and comments");
+    checkCube(MeshFile::OFF, replaced(text, "COFF # colours\n", "OFF "), "the counts after OFF");
+    checkCube(MeshFile::OFF, replaced(text, "COFF # colours\n", ""), "without OFF");
+    checkCube(MeshFile::OFF, replaced(text, "8 6 0", "8 6"), "without the number of edges");
+    checkCube(MeshFile::OFF, replaced(text, "COFF", "STCNOFF"), "STCNOFF");
+    checkRefused(MeshFile::OFF, "hello\n", "not an OFF file");
+    checkRefused(MeshFile::OFF, replaced(text, "COFF", "4OFF"), "not in 3D");
+    checkRefused(MeshFile::OFF, replaced(text, "COFF", "OFF BINARY"), "Binary OFF files");
+    checkRefused(MeshFile::OFF, replaced(text, "8 6 0", "8 7 0"), "cut off");
+    checkRefused(MeshFile::OFF, replaced(text, "8 6 0", "8 5 0"), "goes on after its last face");
+    checkRefused(MeshFile::OFF, replaced(text, "8 6 0", "8 99999999999 0"), "can't hold 8 points and 99999999999 faces");
+    checkRefused(MeshFile::OFF, replaced(text, "8 6 0", "-8 6 0"), "can't hold -8 points");
+    checkRefused(MeshFile::OFF, replaced(text, "4 0 2 3 1", "4 0 2 3 1.5"), "\"1.5\" is not a number");
+    checkRefused(MeshFile::OFF, replaced(text, "4 0 2 3 1", "4000 0 2 3 1"), "a face can't have 4000 corners");
+    checkRefused(MeshFile::OFF, replaced(text, "4 0 2 3 1  0.5 0.5 1", "6 0 2 3 1"), "a number is missing");
+    checkRefused(MeshFile::OFF, replaced(text, "4 0 2 3 1", "4 0 2 3 0"), "Face 0 has point 0 twice in a row");
+  };
+
+  // Files that are cut off or changed anywhere give an error or a model, but
+  // never a crash
+  TEST(open_damaged) {
+    const Lists cube = cubeLists();
+    damage(MeshFile::STL, textSTL(cube), "text STL");
+    damage(MeshFile::STL, binarySTL(cube), "binary STL");
+    damage(MeshFile::PLY, anyPLY(cube, "ascii"), "text PLY");
+    damage(MeshFile::PLY, anyPLY(cube, "binary_little_endian"), "binary PLY");
+    damage(MeshFile::PLY, anyPLY(cube, "binary_big_endian"), "binary PLY, big-endian");
+    damage(MeshFile::OFF, anyOFF(cube), "OFF");
+  };
+
+  // The same numbers in a system whose decimal point is a comma
+  TEST(open_in_every_language) {
+    struct Comma : std::numpunct<char> {
+      char do_decimal_point() const override { return ','; }
+      char do_thousands_sep() const override { return '.'; }
+      std::string do_grouping() const override { return "\3"; }
+    };
+    const std::locale before = std::locale::global(std::locale(std::locale::classic(), new Comma));
+    for (const char* name : { "de_DE.UTF-8", "de-DE", "fr_FR.UTF-8" }) if ( setlocale(LC_ALL, name) ) break;
+    // A cube from 0.5 to 1.5, which "0" and "1" can't be taken for, and
+    // numbers with more digits than a double has
+    Lists cube = cubeLists();
+    for (Vector3d& p : cube.points) p += Vector3d(0.5, 0.5, 0.5);
+    checkCube(MeshFile::STL, textSTL(cube), "STL");
+    checkCube(MeshFile::PLY, anyPLY(cube, "ascii"), "PLY");
+    checkCube(MeshFile::OFF, anyOFF(cube), "OFF");
+    const std::pair<const char*, double> numbers[] = { { "0.1234567890123456789012345", 0.1234567890123456789012345 },
+      { "1234567.0625e-3", 1234.5670625 }, { "+.5", 0.5 }, { "-3.", -3 }, { "6.02214076e+23", 6.02214076e+23 },
+      { "1.7976931348623157e-290", 1.7976931348623157e-290 }, { "1e-999", 0 }, { "0e99999999999999999999", 0 },
+      { "123456789012345678901234567890", 1.2345678901234568e29 }, { "0.000000000000000000000000000001", 1e-30 } };
+    for (const auto& n : numbers) {
+      MeshFile::Mesh mesh;
+      const std::string error = MeshFile::parse(MeshFile::OFF, std::string("OFF 3 1 0\n") + n.first + " 0 0\n1 0 0\n0 1 0\n3 0 1 2\n", mesh);
+      check(error.empty() && mesh.points[0][0] == n.second, std::string(n.first) + " is read as another number " + error);
+    }
+    setlocale(LC_ALL, "C");
+    std::locale::global(before);
   };
 
   // A vertex on its own, as createPointSphere makes it, can be removed again.

@@ -41,6 +41,7 @@
 #include <DLFLDual.hh>
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
+#include <MeshFile.hh>
 
 #include <algorithm>
 #include <climits>
@@ -339,7 +340,19 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     return NULL;
 
   if( !usingGUI ) {
-    DLFL::DLFLObjectPtr obj = DLFL::readObjectFile( filename );
+    DLFL::DLFLObjectPtr obj;
+    if( MeshFile::typeOf( filename ) != MeshFile::None ) {
+      MeshFile::Mesh mesh;
+      const std::string error = MeshFile::read( filename, mesh );
+      if( !error.empty() ) {
+        PyErr_Format(DLFLError, "Can't read %s: %s", filename, error.c_str());
+        return NULL;
+      }
+      // Without a file name, so that save() doesn't write over this file
+      obj = new DLFL::DLFLObject;
+      DLFL::buildMesh( *obj, mesh.points, mesh.faces );
+    } else
+      obj = DLFL::readObjectFile( filename );
     if( !obj ) {
       PyErr_Format(DLFLError, "Could not read %s", filename);
       return NULL;

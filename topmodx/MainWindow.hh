@@ -39,6 +39,7 @@
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
+#include <MeshFile.hh>
 
 #include <iostream>
 #include <QMainWindow>
@@ -544,10 +545,13 @@ public :
 	void setRemeshingScheme(RemeshingScheme scheme);		//!< switch the current remeshing scheme
 	void setSelectionMask(SelectionMask m);							//!< set the current selection mask (verts, edges, faces, multiple?)
 	void setToolOptions(QWidget *optionsWidget);				//!< set the current tool option widget to be displayed in mToolOptionsDockWidget
-	void loadFile(QString fileName);										//!< load an OBJ or a DLFL file
+	void loadFile(QString fileName);										//!< load a model from a file
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
-	QString cannotOpen(const QString& fileName);				//!< why a file can't be opened, or nothing
-	void readFile(const QString& fileName);							//!< read a file that cannotOpen() accepts
+	// Why a file can't be opened, or nothing. An STL, PLY or OFF file is read
+	// and checked for that, into the mesh.
+	QString cannotOpen(const QString& fileName, MeshFile::Mesh& mesh);
+	// Reads a file that cannotOpen() accepts, with the mesh it gave
+	void readFile(const QString& fileName, const MeshFile::Mesh& mesh);
 	
 	/**
 	* \brief this will store pointers to the current mode's spinboxes so we can do keyboard interaction with them

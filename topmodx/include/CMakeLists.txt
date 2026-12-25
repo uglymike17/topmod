@@ -2,6 +2,7 @@
 #   vecmat    vectors, matrices and quaternions
 #   dlflcore  the doubly linked face list mesh structure, and file reading/writing
 #   dlflaux   the modeling and remeshing operations
+#   meshio    files of other programs: STL, PLY and OFF
 
 find_package(OpenGL REQUIRED)
 
@@ -43,3 +44,12 @@ add_library(dlflaux STATIC
   dlflaux/DLFLSubdiv.cc)
 target_include_directories(dlflaux PUBLIC dlflaux)
 target_link_libraries(dlflaux PUBLIC dlflcore)
+
+add_library(meshio STATIC
+  meshio/MeshFile.cc
+  meshio/OFFFile.cc
+  meshio/PLYFile.cc
+  meshio/STLFile.cc
+  meshio/Text.cc)
+target_include_directories(meshio PUBLIC meshio)
+target_link_libraries(meshio PUBLIC dlflcore)
