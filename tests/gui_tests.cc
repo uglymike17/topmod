@@ -214,6 +214,7 @@ private slots:
     QTest::newRow("large, second screen") << QRect(-3840, 200, 3840, 2100) << QSize(1400, 1120);
     QTest::newRow("1920 x 1080") << QRect(0, 0, 1920, 1032) << QSize(1400, 1001);
     QTest::newRow("small, 1920 x 1080 at 150%") << QRect(0, 0, 1280, 672) << QSize(1280, 641);
+    QTest::newRow("small, 1366 x 768 at 150%") << QRect(0, 0, 911, 464) << QSize(911, 433);
     QTest::newRow("small, MacBook 1440 x 900") << QRect(0, 33, 1440, 797) << QSize(1400, 766);
     QTest::newRow("small, 1024 x 768") << QRect(0, 0, 1024, 720) << QSize(1024, 689);
   }
@@ -229,7 +230,8 @@ private slots:
       QCOMPARE(p.window.marginsRemoved(frame).size(), size);
       QVERIFY(available.contains(p.window));
       QVERIFY((p.window.center() - available.center()).manhattanLength() <= 2);
-      const QRect model(p.window.center() - QPoint(80, 80), QSize(160, 160));
+      const int half = qMin(80, p.window.height()/7);
+      const QRect model(p.window.center() - QPoint(half, half), QSize(2*half, 2*half));
       for ( const QRect& r : { p.toolOptions, p.scriptEditor } ) {
         QVERIFY(available.contains(r));
         QVERIFY(!r.intersects(model));
@@ -279,11 +281,12 @@ private slots:
       QVERIFY2(!dock->frameGeometry().contains(middle), text(dock->frameGeometry()));
     }
     // Called again, it leaves a window that was moved alone
-    start.resize(800, 600);
+    start.resize(start.size() - QSize(40, 20));
     start.move(available.topLeft());
     QCoreApplication::processEvents();
+    const QSize smaller = start.size();
     start.placeAtStart();
-    QCOMPARE(start.size(), QSize(800, 600));
+    QCOMPARE(start.size(), smaller);
   }
 
   void init() {

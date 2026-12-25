@@ -262,7 +262,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	// active->switchTo(VPPersp);	
 	setRenderer(lit);
 	active->redraw();
-	active->setMinimumSize(400,400);
+	active->setMinimumSize(200,200); // so that the window fits on a small screen
 	active->setFocusPolicy(Qt::StrongFocus);
 	setFocusPolicy(Qt::StrongFocus);
 	// active->setResizeEnabled(true);
@@ -1755,11 +1755,16 @@ void MainWindow::placeAtStart() {
 	// The screen where the window was the last time, if it is still there
 	const QScreen *screen = QGuiApplication::screenAt(geometry().center());
 	if ( !screen ) screen = QGuiApplication::primaryScreen();
+	// A window that hasn't been shown yet doesn't know its frame: count the one
+	// of the main window, which is at least as large
+	const auto withFrame = [&frame](const QDockWidget *dock) {
+		return dock->frameGeometry() == dock->geometry() ? dock->geometry().marginsAdded(frame) : dock->frameGeometry();
+	};
 	QRect scripts;
 #ifdef WITH_PYTHON
-	scripts = mScriptEditorDockWidget->frameGeometry();
+	scripts = withFrame(mScriptEditorDockWidget);
 #endif
-	mStartPlaces = startPlaces(screen->availableGeometry(), frame, mToolOptionsDockWidget->frameGeometry(), scripts);
+	mStartPlaces = startPlaces(screen->availableGeometry(), frame, withFrame(mToolOptionsDockWidget), scripts);
 	mStartFrame = frame;
 	setGeometry(mStartPlaces.window.marginsRemoved(frame));
 	mToolOptionsDockWidget->move(mStartPlaces.toolOptions.topLeft());
