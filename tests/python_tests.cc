@@ -898,11 +898,55 @@ raise Exception('the same, %d faces' % seen[0])
     QVERIFY(!window->isModified());
   }
 
+  // tubes() makes the bars that voronoi.py made in Python: the same shape
+  void tubesAsInPython() {
+    const char *code = R"(
+import dlfl
+text = open(r')" TOPMOD_TEST_DATA R"(/python/voronoi.py').read()
+old = {}
+exec(text[:text.rindex('make()')], old)
+points, faces = old['voronoi']()
+r, size = old['RADIUS'], old['SIZE']
+new = dlfl.tubes([(a, b, r) for a, b in old['frame_edges'](size/2 - r)], size/old['RESOLUTION'], blend=0)
+assert [list(f) for f in new[1]] == faces and len(points) == len(new[0])
+raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in zip(points, new[0]) for a, b in zip(p, q))))
+)";
+    const QString error = errorOutsideTheWindow(code);
+    const QRegularExpressionMatch m = QRegularExpression("^Exception: (\\d{4,}) faces, (\\S+) apart$").match(error);
+    QVERIFY2(m.hasMatch() && m.captured(2).toDouble() < 1e-9, qPrintable(error));
+  }
+
+  void tubesSaysWhatIsWrong_data() {
+    QTest::addColumn<QString>("arguments");
+    QTest::addColumn<QString>("error");
+    const QString line = "[((0,0,0),(1,0,0),0.2)], ";
+    const QString shape = "dlfl.error: Line 0 is not two points (x, y, z) and one or two radiuses";
+    QTest::newRow("no list") << "5, 1" << "dlfl.error: The lines are not a list";
+    QTest::newRow("empty") << "[], 1" << "dlfl.error: There are no lines";
+    QTest::newRow("no radius") << "[((0,0,0),(1,0,0))], 0.1" << shape;
+    QTest::newRow("a flat point") << "[((0,0,0),(1,0),1)], 0.1" << shape;
+    QTest::newRow("a word") << "[((0,0,0),(1,0,0),1,'x')], 0.1" << shape;
+    QTest::newRow("too thin") << line + "0.25" << "dlfl.error: Line 0 is too thin for this grid: its radius is 0.2, and a cell 0.25. Use a radius of at least 0.25";
+    QTest::newRow("cell") << line + "0" << "dlfl.error: The size of a cell";
+    QTest::newRow("blend") << line + "0.1, 'much'" << "dlfl.error: The rounding is not a number";
+    QTest::newRow("negative blend") << line + "0.1, -1" << "dlfl.error: The rounding must be 0 or more";
+  }
+
+  void tubesSaysWhatIsWrong() {
+    QFETCH(QString, arguments);
+    QFETCH(QString, error);
+    const QString told = errorOf("tubes(" + arguments + ")");
+    QVERIFY2(told.startsWith(error), qPrintable(told));
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified());
+  }
+
   // The examples of the reference page work as they stand there
   void referenceExamples_data() {
     QTest::addColumn<QString>("command");
     QTest::addColumn<int>("faces");
     QTest::newRow("surface") << "surface" << 842;
+    QTest::newRow("tubes") << "tubes" << 1398;
   }
 
   void referenceExamples() {

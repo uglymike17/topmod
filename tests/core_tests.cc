@@ -21,7 +21,7 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
-#include <GridSurface.hh>
+#include <Tubes.hh>
 
 #include "mesh_check.hh"
 
@@ -685,6 +685,101 @@ void addTests(Tests& tests) {
     wrong([](Shapes::Grid& g) { g.values[200] = std::numeric_limits<double>::quiet_NaN(); }, "Value 200 is not a number");
     wrong([](Shapes::Grid& g) { g.values[3] = -1; }, "Value 3, on the outside of the grid");
     wrong([](Shapes::Grid& g) { g.position[1] = std::numeric_limits<double>::infinity(); }, "position");
+  };
+
+  // One closed surface around lines, whatever way they meet
+  TEST(tubes) {
+    const auto line = [](Vector3d a, Vector3d b, double r, double s) {
+      Shapes::Line l;
+      l.start = a; l.end = b; l.startRadius = r; l.endRadius = s;
+      return l;
+    };
+    const auto parts = [](const Shapes::Surface& surface) {
+      std::vector<size_t> part(surface.points.size());
+      for (size_t i = 0; i < part.size(); i++) part[i] = i;
+      const std::function<size_t(size_t)> root = [&part](size_t p) { while (part[p] != p) p = part[p] = part[part[p]]; return p; };
+      size_t count = part.size();
+      for (const MeshFace& f : surface.faces)
+        for (long long p : f) if ( root(size_t(p)) != root(size_t(f[0])) ) { part[root(size_t(p))] = root(size_t(f[0])); count--; }
+      return count;
+    };
+    const auto make = [&](const std::vector<Shapes::Line>& lines, double cell, double blend, size_t pieces, const std::string& what) {
+      Shapes::Surface surface;
+      const std::string error = Shapes::tubes(lines, cell, blend, surface);
+      check(error.empty(), what + ": " + error);
+      DLFLObject o;
+      const MeshReport report = buildMesh(o, surface.points, surface.faces);
+      check(report.ok() && report.openEdges == 0 && report.splitPoints == 0, what + ": not closed " + report.error);
+      checkMesh(o, what);
+      if ( pieces ) check(parts(surface) == pieces, what + ": " + std::to_string(parts(surface)) + " parts");
+      double volume = 0;
+      for (const MeshFace& f : surface.faces)
+        for (size_t i = 1; i + 1 < f.size(); i++)
+          volume += surface.points[size_t(f[0])] * (surface.points[size_t(f[i])] % surface.points[size_t(f[i+1])])/6;
+      return volume;
+    };
+    const auto close = [](double a, double b, double share, const std::string& what) {
+      check(std::fabs(a - b) < share*b, what + ": " + std::to_string(a) + " instead of " + std::to_string(b));
+    };
+    const double pi = 3.14159265358979;
+    const Vector3d o(0, 0, 0), x(1, 0, 0), y(0, 1, 0), z(0, 0, 1);
+
+    // The volumes that a formula gives
+    close(make({ line(o, o, 0.5, 0.5) }, 0.04, 0, 1, "ball"), pi/6, 0.02, "ball");
+    const double bar = pi*0.04*2 + 4*pi/3*0.008;
+    close(make({ line(-x, x, 0.2, 0.2) }, 0.02, 0, 1, "bar"), bar, 0.02, "bar");
+    close(make({ line(-x, x, 0.3, 0.1) }, 0.02, 0, 1, "cone"), pi/3*2*(0.09 + 0.03 + 0.01) + 2*pi/3*(0.027 + 0.001), 0.03, "cone");
+    close(make({ line(o, x*0.1, 0.5, 0.1) }, 0.04, 0, 1, "one ball in the other"), pi/6, 0.02, "one ball in the other");
+    // In pieces, the rounding makes a straight bar no thicker
+    close(make({ line(-x, -x*0.3, 0.2, 0.2), line(-x*0.3, x*0.4, 0.2, 0.2), line(x, x*0.4, 0.2, 0.2) }, 0.02, 0.15, 1, "in pieces"), bar, 0.02, "in pieces");
+    // The same whatever the order and the direction, and twice the same line
+    const Shapes::Line a = line(-x, x, 0.2, 0.15), b = line(-y, y, 0.1, 0.2), c = line(o, z, 0.12, 0.12);
+    Shapes::Surface one, other;
+    Shapes::tubes({ a, b, c }, 0.05, 0.1, one);
+    Shapes::tubes({ c, a, b, a }, 0.05, 0.1, other);
+    check(one.faces == other.faces, "the order of the lines matters");
+    for (size_t i = 0; i < one.points.size() && i < other.points.size(); i++) check(norm(one.points[i] - other.points[i]) < 1e-12, "the order moves points");
+
+    // Lines that meet and cross: no walls inside. The rounding adds a little.
+    double last = 0;
+    for (double blend : { 0.0, 0.05, 0.1, 0.3 }) {
+      const double volume = make({ line(-x, x, 0.1, 0.1), line(-y, y, 0.1, 0.1), line(-z, z, 0.1, 0.1) }, 0.04, blend, 1, "a cross");
+      check(volume > last && volume < 0.4, "the rounding of the cross");
+      last = volume;
+    }
+    make({ line(-x, x, 0.1, 0.1), line(-x + y*0.5, x + y*0.5, 0.1, 0.1) }, 0.04, 0.05, 2, "two parts");
+    // Eight balls that shut a hollow in
+    std::vector<Shapes::Line> box;
+    for (int i = 0; i < 6; i++) {
+      Vector3d m = (i/2 == 0 ? x : i/2 == 1 ? y : z)*(i % 2 ? 1 : -1);
+      box.push_back(line(m, m, 0.9, 0.9));
+    }
+    make(box, 0.1, 0, 1, "a hollow");
+    // Many at random, as thin as they may be
+    std::mt19937 random(3);
+    const auto number = [&random]() { return double(random())/4294967296.0; };
+    for (int run = 0; run < 12; run++) {
+      std::vector<Shapes::Line> lines;
+      for (int i = 0; i < 25; i++) {
+        const Vector3d p(number(), number(), number()), q(number(), number(), number());
+        lines.push_back(line(p, q, 0.04 + 0.1*number()*(run % 3), 0.04 + 0.1*number()*(run % 2)));
+      }
+      make(lines, 0.04, run % 4*0.03, 0, "random lines " + std::to_string(run));
+      make({ lines[0] }, 0.04, 0, 1, "random line " + std::to_string(run));
+    }
+
+    const auto wrong = [&](const std::vector<Shapes::Line>& lines, double cell, double blend, const std::string& text) {
+      const std::string error = Shapes::tubes(lines, cell, blend, one);
+      check(error.find(text) != std::string::npos, "\"" + error + "\" doesn't say \"" + text + "\"");
+      check(one.faces.empty(), text + ": a surface all the same");
+    };
+    wrong({}, 0.1, 0, "no lines");
+    wrong({ a, line(o, x, 0.2, 0.05) }, 0.1, 0, "Line 1 is too thin for this grid: its radius is 0.05, and a cell 0.1. Use a radius of at least 0.1, or smaller cells");
+    wrong({ line(o, x, 0, 1) }, 0.1, 0, "Line 0 has a radius that is not more than 0");
+    wrong({ line(o, x*std::numeric_limits<double>::infinity(), 1, 1) }, 0.1, 0, "not a number");
+    wrong({ a }, 0, 0, "The size of a cell");
+    wrong({ a }, 0.1, -1, "The rounding");
+    wrong({ line(-x*1e5, x*1e5 + y*1e5, 1, 1) }, 0.1, 0, "use larger cells");
   };
 
   TEST(open_ply) {

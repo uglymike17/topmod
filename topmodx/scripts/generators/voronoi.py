@@ -14,10 +14,10 @@ RADIUS = 0.055       # of the bars, in the units of SIZE
 SEED = 1             # another number gives another frame
 RESOLUTION = 56      # grid cells across the width: more is finer, and slower
 
-from math import atan2, ceil, floor, sqrt
+from math import atan2, sqrt
 from random import Random
 
-from dlfl import createMesh, surface
+from dlfl import createMesh, tubes
 
 
 def clipped(faces, normal, distance):
@@ -104,49 +104,8 @@ def voronoi():
     if RADIUS > SIZE/4:
         raise ValueError("The bars are too thick for the cube: use a RADIUS of at most %.3g" % (SIZE/4))
 
-    # The distance of each grid point to the nearest edge, less the radius. Only
-    # points close to an edge count. The bars just touch the sides of the cube,
-    # and there is one layer of grid points around it.
-    n = RESOLUTION + 2
-    middle = (n - 1)/2
-    far = (RADIUS + 2*cell)/cell
-    nearest = [far*far]*(n*n*n)
-    for a, b in frame_edges(SIZE/2 - RADIUS):
-        a, b = [p/cell + middle for p in a], [p/cell + middle for p in b]
-        d = [q - p for p, q in zip(a, b)]
-        dd = sum(x*x for x in d)
-        low = [max(0, ceil(min(p, q) - far)) for p, q in zip(a, b)]
-        high = [min(n - 1, floor(max(p, q) + far)) for p, q in zip(a, b)]
-        for z in range(low[2], high[2] + 1):
-            pz = z - a[2]
-            for y in range(low[1], high[1] + 1):
-                py = y - a[1]
-                # Along x, the points within reach of the line are a stretch
-                yz = py*d[1] + pz*d[2]
-                start, stop = low[0], high[0]
-                if dd - d[0]*d[0] > 1e-9*dd:
-                    # |p|^2 - (p*d)^2/dd <= far^2, a quadratic in px
-                    qa = 1 - d[0]*d[0]/dd
-                    qb = -d[0]*yz/dd
-                    qc = py*py + pz*pz - yz*yz/dd - far*far
-                    root = qb*qb - qa*qc
-                    if root < 0:
-                        continue
-                    root = sqrt(root)
-                    start = max(start, ceil(a[0] + (-qb - root)/qa))
-                    stop = min(stop, floor(a[0] + (-qb + root)/qa))
-                row = (z*n + y)*n
-                for x in range(start, stop + 1):
-                    px = x - a[0]
-                    t = (px*d[0] + yz)/dd
-                    t = 0.0 if t < 0 else 1.0 if t > 1 else t
-                    ex, ey, ez = px - t*d[0], py - t*d[1], pz - t*d[2]
-                    distance = ex*ex + ey*ey + ez*ez
-                    if distance < nearest[row + x]:
-                        nearest[row + x] = distance
-    radius = RADIUS/cell
-    values = [sqrt(distance) - radius for distance in nearest]
-    return surface(values, (n, n, n), cell, (-middle*cell, -middle*cell, -middle*cell), largest=True)
+    # The bars just touch the sides of the cube
+    return tubes([(a, b, RADIUS) for a, b in frame_edges(SIZE/2 - RADIUS)], cell, blend=0)
 
 
 def make():

@@ -43,7 +43,7 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 #include <MeshFile.hh>
-#include <GridSurface.hh>
+#include <Tubes.hh>
 
 #include <algorithm>
 #include <climits>
@@ -76,6 +76,7 @@ static PyObject *dlfl_subdivide_edge(PyObject *self, PyObject *args);
 static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args);
 static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args);
 static PyObject *dlfl_surface(PyObject *self, PyObject *args, PyObject *names);
+static PyObject *dlfl_tubes(PyObject *self, PyObject *args, PyObject *names);
 static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args);
@@ -154,6 +155,8 @@ static PyMethodDef DLFLMethods[] = {
 	{"createMesh",     dlfl_create_mesh,    METH_VARARGS, "Replace the model with one made from points and faces: createMesh(points, faces)"},
 	{"surface",        (PyCFunction)(void(*)(void))dlfl_surface, METH_VARARGS | METH_KEYWORDS,
 	 "The points and faces around the negative values of a grid: surface(values, (nx,ny,nz), cell, (x,y,z)[, largest, crossing])"},
+	{"tubes",          (PyCFunction)(void(*)(void))dlfl_tubes, METH_VARARGS | METH_KEYWORDS,
+	 "The points and faces of one surface around lines: tubes([(start, end, radius[, end radius]),...], cell[, blend])"},
 	{"createVertex",   dlfl_create_vertex,  METH_VARARGS, "Create a vertex at (x,y,z)"},
 	{"removeVertex",   dlfl_remove_vertex,  METH_VARARGS, "Remove a vertex by ID"},
 	/*{"destroyVertex",  dlfl_destroy_vertex, METH_VARARGS, "Remove a vertex from the object"},
@@ -817,6 +820,76 @@ static PyObject *dlfl_surface(PyObject *self, PyObject *args, PyObject *names) {
 		if( !error.empty() ) {
 			if( !PyErr_Occurred() )
 				PyErr_SetString(DLFLError, error.c_str());
+			return NULL;
+		}
+		return surfaceLists(surface);
+	} catch( const std::exception & ) { // such as std::bad_alloc
+		return PyErr_NoMemory();
+	}
+}
+
+// Three numbers
+static bool pointOf(PyObject *object, Vector3d &point) {
+	Reference numbers(PySequence_Tuple(object));
+	if( !numbers.object || PyTuple_GET_SIZE(numbers.object) != 3 )
+		return false;
+	for( int k = 0; k < 3; k++ ) {
+		point[k] = PyFloat_AsDouble(PyTuple_GET_ITEM(numbers.object, k));
+		if( PyErr_Occurred() )
+			return false;
+	}
+	return true;
+}
+
+static PyObject *dlfl_tubes(PyObject *self, PyObject *args, PyObject *names) {
+	static const char *keywords[] = { "lines", "cell", "blend", NULL };
+	PyObject *list, *cellSize, *rounding = Py_None;
+	if( !PyArg_ParseTupleAndKeywords(args, names, "OO|O", const_cast<char**>(keywords), &list, &cellSize, &rounding) )
+		return NULL;
+	try {
+		Reference items(PySequence_Tuple(list));
+		if( !items.object ) {
+			wrongInput("The lines are not a list");
+			return NULL;
+		}
+		std::vector<Shapes::Line> lines;
+		double thinnest = 0;
+		for( Py_ssize_t i = 0; i < PyTuple_GET_SIZE(items.object); i++ ) {
+			Reference parts(PySequence_Tuple(PyTuple_GET_ITEM(items.object, i)));
+			const Py_ssize_t size = parts.object ? PyTuple_GET_SIZE(parts.object) : 0;
+			Shapes::Line line;
+			bool right = (size == 3 || size == 4) && pointOf(PyTuple_GET_ITEM(parts.object, 0), line.start)
+				&& pointOf(PyTuple_GET_ITEM(parts.object, 1), line.end);
+			if( right ) {
+				line.startRadius = PyFloat_AsDouble(PyTuple_GET_ITEM(parts.object, 2));
+				right = !PyErr_Occurred();
+			}
+			if( right ) {
+				line.endRadius = size == 4 ? PyFloat_AsDouble(PyTuple_GET_ITEM(parts.object, 3)) : line.startRadius;
+				right = !PyErr_Occurred();
+			}
+			if( !right ) {
+				wrongInput("Line " + std::to_string(i) + " is not two points (x, y, z) and one or two radiuses");
+				return NULL;
+			}
+			lines.push_back(line);
+			const double thin = std::min(line.startRadius, line.endRadius);
+			thinnest = i == 0 ? thin : std::min(thinnest, thin);
+		}
+		const double cell = PyFloat_AsDouble(cellSize);
+		if( PyErr_Occurred() ) {
+			wrongInput("The size of a cell is not a number");
+			return NULL;
+		}
+		const double blend = rounding == Py_None ? std::max(0.0, thinnest/2) : PyFloat_AsDouble(rounding);
+		if( PyErr_Occurred() ) {
+			wrongInput("The rounding is not a number");
+			return NULL;
+		}
+		Shapes::Surface surface;
+		const std::string error = Shapes::tubes(lines, cell, blend, surface);
+		if( !error.empty() ) {
+			PyErr_SetString(DLFLError, error.c_str());
 			return NULL;
 		}
 		return surfaceLists(surface);
