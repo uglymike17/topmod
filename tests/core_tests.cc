@@ -7,6 +7,7 @@
 // it on an empty mesh, as when nothing is loaded. FACE_OP entries do the same
 // with an operation on one face, which an empty mesh doesn't have.
 
+#include <DLFLBuild.hh>
 #include <DLFLCore.hh>
 #include <DLFLCast.hh>
 #include <DLFLConnect.hh>
@@ -28,6 +29,7 @@
 #include <fstream>
 #include <functional>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <memory>
 #include <random>
@@ -91,6 +93,67 @@ const char* const models[] = {
 // sides an OBJ file can't tell apart from those of the faces next to them.
 const char* const damaged[] = { TOPMOD_TEST_DATA "/beveledcube.obj", TOPMOD_TEST_DATA "/soccerballdual.obj" };
 
+// The points and faces of a mesh, as buildMesh() takes them
+struct Lists {
+  Vector3dArray points;
+  MeshFaceArray faces;
+};
+
+Lists listsOf(DLFLObject& o) {
+  Lists lists;
+  std::map<DLFLVertexPtr, long long> number;
+  for (auto v = o.beginVertex(); v != o.endVertex(); ++v) {
+    number[*v] = (long long)lists.points.size();
+    lists.points.push_back((*v)->coords);
+  }
+  for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+    DLFLFaceVertexPtrArray corners;
+    (*f)->getCorners(corners);
+    MeshFace face;
+    for (DLFLFaceVertexPtr c : corners) face.push_back(number[c->vertex]);
+    lists.faces.push_back(face);
+  }
+  return lists;
+}
+
+Lists cubeLists() {
+  Lists cube;
+  for (int i = 0; i < 8; i++) cube.points.push_back(Vector3d(i & 1, (i >> 1) & 1, i >> 2));
+  cube.faces = { {0,2,3,1}, {4,5,7,6}, {0,1,5,4}, {2,6,7,3}, {0,4,6,2}, {1,3,7,5} };
+  return cube;
+}
+
+// A flat sheet of n x n squares, open all around
+Lists sheetLists(int n) {
+  Lists sheet;
+  for (int y = 0; y <= n; y++)
+    for (int x = 0; x <= n; x++) sheet.points.push_back(Vector3d(x, y, 0));
+  for (int y = 0; y < n; y++)
+    for (int x = 0; x < n; x++) {
+      const long long p = y*(n+1) + x;
+      sheet.faces.push_back({ p, p+1, p+n+2, p+n+1 });
+    }
+  return sheet;
+}
+
+// Six times the volume: positive when the faces of a closed mesh look outwards
+double signedVolume(DLFLObject& o) {
+  double volume = 0;
+  for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+    Vector3dArray p;
+    (*f)->getVertexCoords(p);
+    for (size_t i = 2; i < p.size(); i++) volume += p[0] * (p[i-1] % p[i]);
+  }
+  return volume;
+}
+
+// The mesh as an undo step keeps it
+std::string snapshot(DLFLObject& o) {
+  std::stringstream mesh, materials;
+  o.writeDLFL(mesh, materials);
+  return mesh.str() + materials.str();
+}
+
 typedef std::function<void(DLFLObject&)> Operation;
 
 void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
@@ -153,6 +216,117 @@ void addTests(Tests& tests) {
       (*it)->getOrderedCornerAuxCoords(coords);
       check(corners.empty() && coords.empty(), "points only: a vertex has corners");
     }
+  };
+
+  // Every model, built again from its points and faces, is the same mesh
+  TEST(build_models) {
+    for (const char* name : models) {
+      Mesh m = load(name);
+      const Counts c = countsOf(*m);
+      const Lists lists = listsOf(*m);
+      DLFLObject o;
+      const MeshReport r = buildMesh(o, lists.points, lists.faces);
+      check(r.ok(), std::string(name) + ": " + r.error);
+      check(r.openEdges == 0 && r.unusedPoints == 0 && r.splitPoints == 0, std::string(name) + ": not closed");
+      checkCounts(o, c.v, c.e, c.f, name);
+      checkMesh(o, name);
+      check(countOpenEdges(o) == 0, std::string(name) + ": countOpenEdges");
+    }
+    const Lists cube = cubeLists();
+    DLFLObject o;
+    check(buildMesh(o, cube.points, cube.faces).ok(), "cube");
+    checkCounts(o, 8, 12, 6, "cube");
+    check(signedVolume(o) > 5.9 && signedVolume(o) < 6.1, "the faces of the cube look inwards");
+    catmullClarkSubdivide(&o);
+    checkCounts(o, 26, 48, 24, "Catmull-Clark on a built cube");
+    checkMesh(o, "Catmull-Clark on a built cube");
+  };
+
+  TEST(build_open_edges) {
+    const Lists sheet = sheetLists(2);
+    DLFLObject o;
+    const MeshReport r = buildMesh(o, sheet.points, sheet.faces);
+    check(r.ok(), "sheet: " + r.error);
+    check(r.openEdges == 8 && countOpenEdges(o) == 8, "a sheet of 2x2 squares has 8 open edges");
+    checkCounts(o, 9, 12, 4, "sheet");
+    // Every corner knows the edge that starts at it
+    for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+      DLFLFaceVertexPtrArray corners;
+      (*f)->getCorners(corners);
+      for (DLFLFaceVertexPtr c : corners) {
+        DLFLVertexPtr a, b;
+        check(c->getEdgePtr() != NULL, "a corner without an edge");
+        if ( !c->getEdgePtr() ) continue;
+        c->getEdgePtr()->getVertexPointers(a, b);
+        const DLFLVertexPtr n = c->next()->vertex;
+        check((a == c->vertex && b == n) || (b == c->vertex && a == n), "a corner has the edge of another");
+      }
+    }
+    // One triangle on its own
+    check(buildMesh(o, sheet.points, { {0,1,3} }).openEdges == 3, "a triangle has 3 open edges");
+    checkCounts(o, 3, 3, 1, "triangle");
+    // An edge that ends inside a face has both its sides there
+    const MeshReport inside = buildMesh(o, { Vector3d(0,0,0), Vector3d(4,0,0), Vector3d(0,4,0), Vector3d(1,1,0) }, { {0,3,0,1,2}, {0,2,1} });
+    check(inside.ok() && inside.openEdges == 0 && countOpenEdges(o) == 0, "an edge into a face: " + inside.error);
+    checkMesh(o, "an edge into a face");
+  };
+
+  // What is wrong is said, and the object stays as it was
+  TEST(build_says_what_is_wrong) {
+    const Lists cube = cubeLists();
+    const double inf = std::numeric_limits<double>::infinity(), nan = std::numeric_limits<double>::quiet_NaN();
+    DLFLObject o;
+    buildMesh(o, cube.points, cube.faces);
+    const std::string before = snapshot(o);
+    const auto wrong = [&](const Vector3dArray& points, const MeshFaceArray& faces, const std::string& text) {
+      const MeshReport r = buildMesh(o, points, faces);
+      check(r.error.find(text) != std::string::npos, "expected \"" + text + "\", got \"" + r.error + "\"");
+      check(DLFL::checkMesh(points, faces).error == r.error, "checkMesh says something else than buildMesh");
+      check(snapshot(o) == before, "\"" + text + "\" changed the object");
+    };
+    const auto withFace = [&](const MeshFace& face) { MeshFaceArray f = cube.faces; f.push_back(face); return f; };
+    const auto withPoint = [&](const Vector3d& point) { Vector3dArray p = cube.points; p[3] = point; return p; };
+    wrong(cube.points, {}, "no faces");
+    wrong({}, {}, "no faces");
+    wrong({}, { {0,1,2} }, "there are no points");
+    wrong(cube.points, withFace({0,1,8}), "Face 6 uses point 8, but the points are numbered 0 to 7");
+    wrong(cube.points, withFace({0,-1,2}), "uses point -1");
+    wrong(cube.points, withFace({0,1,std::numeric_limits<long long>::max()}), "uses point 9223372036854775807");
+    wrong(cube.points, withFace({}), "Face 6 has 0 different points");
+    wrong(cube.points, withFace({0,1}), "Face 6 has 2 different points");
+    wrong(cube.points, withFace({0,1,0,1}), "Face 6 has 2 different points");
+    wrong(cube.points, { {0,0,1,2} }, "Face 0 has point 0 twice in a row");
+    wrong(cube.points, { {0,1,2,0} }, "Face 0 has point 0 twice in a row");
+    wrong(cube.points, withFace({0,1,6}), "The edge between points 0 and 1 is used 3 times, by faces 0, 2 and 6");
+    MeshFaceArray turned = cube.faces;
+    std::reverse(turned[1].begin(), turned[1].end());
+    wrong(cube.points, turned, "go around in opposite directions");
+    wrong(withPoint(Vector3d(nan, 0, 0)), cube.faces, "Point 3 has a coordinate that is not a number");
+    wrong(withPoint(Vector3d(0, inf, 0)), cube.faces, "Point 3 has a coordinate that is not a number");
+    wrong(withPoint(Vector3d(0, 0, 1e200)), cube.faces, "Point 3 is too far away");
+  };
+
+  // Two tetrahedra that touch in a point are two surfaces: each gets a vertex
+  // of its own there. Points without a face are left out.
+  TEST(build_touching_parts) {
+    const Vector3dArray points = { Vector3d(9,9,9), Vector3d(0,0,0), Vector3d(1,0,0), Vector3d(0,1,0), Vector3d(0,0,1),
+      Vector3d(-1,0,0), Vector3d(0,-1,0), Vector3d(0,0,-1) };
+    const MeshFaceArray faces = { {1,3,2}, {1,2,4}, {2,3,4}, {1,4,3}, {1,5,6}, {1,7,5}, {5,7,6}, {1,6,7} };
+    DLFLObject o;
+    const MeshReport r = buildMesh(o, points, faces);
+    check(r.ok(), r.error);
+    check(r.openEdges == 0 && r.unusedPoints == 1 && r.splitPoints == 1, "the report of the two tetrahedra");
+    checkCounts(o, 8, 12, 8, "two tetrahedra");
+    checkMesh(o, "two tetrahedra");
+    for (auto v = o.beginVertex(); v != o.endVertex(); ++v) {
+      DLFLFaceVertexPtrArray corners;
+      (*v)->getOrderedCorners(corners);
+      check(corners.size() == 3, "the walk around a vertex misses a face");
+    }
+    // The same with open edges: two triangles
+    const MeshReport open = buildMesh(o, points, { {1,2,3}, {1,5,6} });
+    check(open.ok() && open.openEdges == 6 && open.splitPoints == 1 && open.unusedPoints == 3, "two triangles that touch");
+    checkCounts(o, 6, 6, 2, "two triangles");
   };
 
   // A vertex on its own, as createPointSphere makes it, can be removed again.

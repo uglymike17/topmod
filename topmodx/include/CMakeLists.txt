@@ -15,6 +15,7 @@ add_library(vecmat STATIC
 target_include_directories(vecmat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} vecmat)
 
 add_library(dlflcore STATIC
+  dlflcore/DLFLBuild.cc
   dlflcore/DLFLCommon.cc
   dlflcore/DLFLCore.cc
   dlflcore/DLFLCoreExt.cc
