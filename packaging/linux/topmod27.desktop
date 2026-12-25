@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=TopMod
+Name=TopMod27
 Comment=Topological mesh modeler
-Exec=TopMod %f
-Icon=topmod
+Exec=topmod27 %f
+Icon=topmod27
 Terminal=false
 Categories=Graphics;3DGraphics;
 MimeType=model/obj;

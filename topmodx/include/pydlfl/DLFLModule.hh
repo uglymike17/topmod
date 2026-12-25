@@ -1,5 +1,5 @@
 /*
- * The dlfl Python module, built into TopMod. These calls need no Python
+ * The dlfl Python module, built into TopMod27. These calls need no Python
  * header, so that only the files that run Python include it.
  */
 
@@ -21,7 +21,7 @@ namespace PyDLFL {
   // archive bundledLibrary() names, and its extension modules are those in
   // that folder. On Windows the archive is in the home folder itself, as in
   // python.org's embeddable package; on macOS the home folder is
-  // TopMod.app/Contents: <home>/Resources/python3XY.zip, and the extension
+  // TopMod27.app/Contents: <home>/Resources/python3XY.zip, and the extension
   // modules in <home>/Frameworks/python/lib-dynload; elsewhere the home
   // folder is a prefix, as /usr is: <home>/lib/python3XY.zip, and the
   // extension modules in <home>/lib/python3.Y/lib-dynload. Python then reads no environment

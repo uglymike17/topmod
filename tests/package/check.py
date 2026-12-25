@@ -1,5 +1,5 @@
-# Run by the package test in TopMod's window, with cube.obj open:
-#   TopMod.exe --script check.py objs\cube.obj
+# Run by the package test in TopMod27's window, with cube.obj open:
+#   topmod27.exe --script check.py objs\cube.obj
 # Writes what it found to the JSON file that TOPMOD_CHECK_RESULT names.
 
 import hashlib
@@ -48,7 +48,7 @@ try:
     result["helper"] = checkhelper.WHICH
 except ImportError as e:
     result["helper"] = str(e)
-# The test runs TopMod in a folder that has cwdonly.py: Python must not
+# The test runs TopMod27 in a folder that has cwdonly.py: Python must not
 # look there
 try:
     import cwdonly

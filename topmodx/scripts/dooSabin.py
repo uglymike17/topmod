@@ -1,5 +1,5 @@
 # Doo-Sabin remeshing, written with the commands of the dlfl module.
-# Run it in TopMod's script editor: it remeshes the model in the window.
+# Run it in TopMod27's script editor: it remeshes the model in the window.
 
 from dlfl import *
 import math

@@ -1,5 +1,5 @@
 # Extrusions written with the commands of the dlfl module. Run it in
-# TopMod's script editor, then call the functions, for example:
+# TopMod27's script editor, then call the functions, for example:
 #   myextrude(faces(False)[0], 0.5, 3)
 #   mywaveextrude(faces(False)[0], 0.2, 8)
 

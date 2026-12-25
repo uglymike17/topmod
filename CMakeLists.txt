@@ -1,10 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
 
-# On macOS: the oldest that TopMod runs on, the oldest that Qt 6.12 supports.
+# On macOS: the oldest that TopMod27 runs on, the oldest that Qt 6.12 supports.
 # Before project(), which reads it.
 set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "The oldest macOS to build for")
 
-project(TopMod
+project(TopMod27
   VERSION 1.0.0
   DESCRIPTION "Topological mesh modeler"
   LANGUAGES CXX)
@@ -27,7 +27,7 @@ endif()
 if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)
 endif()
-# Apple keeps OpenGL, which TopMod draws with, but calls it deprecated
+# Apple keeps OpenGL, which TopMod27 draws with, but calls it deprecated
 if(APPLE)
   add_compile_definitions(GL_SILENCE_DEPRECATION)
 endif()

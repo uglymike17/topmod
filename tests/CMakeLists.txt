@@ -62,7 +62,7 @@ if(TOPMOD_GUI)
   endif()
 
   if(WIN32)
-    # The Qt DLLs are next to TopMod.exe, and Qt6Test.dll is in the Qt folder
+    # The Qt DLLs are next to topmod27.exe, and Qt6Test.dll is in the Qt folder
     set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
       "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
     # Python finds its library next to its DLL

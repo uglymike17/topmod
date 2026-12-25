@@ -981,13 +981,13 @@ Facteur de Seuil:</translation>
     <name>MainWindow</name>
     <message>
         <location filename="../MainWindow.cc" line="1870"/>
-        <source>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;TopMod %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;TopMod original par Ergun Akleman, Vinod Srinivasan et Jianer Chen, université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
+        <source>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;TopMod original par Ergun Akleman, Vinod Srinivasan et Jianer Chen, université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5244"/>
-        <source>About TopMod</source>
-        <translation>Au Sujet de TopMod</translation>
+        <source>About TopMod27</source>
+        <translation>Au Sujet de TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5010"/>
@@ -1296,8 +1296,8 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="226"/>
-        <source>newfile[*] - TopMod</source>
-        <translation>Fichier Nouveau[*] - TopMod</translation>
+        <source>newfile[*] - TopMod27</source>
+        <translation>Fichier Nouveau[*] - TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="4986"/>
@@ -1306,8 +1306,8 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="272"/>
-        <source>Verse-TopMod</source>
-        <translation>Vers-TopMod</translation>
+        <source>Verse-TopMod27</source>
+        <translation>Vers-TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="282"/>
@@ -1805,18 +1805,18 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5234"/>
-        <source>Read about TopMod and its keys on GitHub</source>
-        <translation>Lire la présentation de TopMod et ses raccourcis sur GitHub</translation>
+        <source>Read about TopMod27 and its keys on GitHub</source>
+        <translation>Lire la présentation de TopMod27 et ses raccourcis sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5235"/>
-        <source>&amp;TopMod on the Web</source>
-        <translation>&amp;TopMod sur le Web</translation>
+        <source>&amp;TopMod27 on the Web</source>
+        <translation>&amp;TopMod27 sur le Web</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5236"/>
-        <source>Go to the page of TopMod on GitHub</source>
-        <translation>Aller à la page de TopMod sur GitHub</translation>
+        <source>Go to the page of TopMod27 on GitHub</source>
+        <translation>Aller à la page de TopMod27 sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5237"/>
@@ -1850,13 +1850,13 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5242"/>
-        <source>See the versions of TopMod on GitHub</source>
-        <translation>Voir les versions de TopMod sur GitHub</translation>
+        <source>See the versions of TopMod27 on GitHub</source>
+        <translation>Voir les versions de TopMod27 sur GitHub</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5243"/>
-        <source>&amp;About TopMod</source>
-        <translation>&amp;Au sujet de TopMod</translation>
+        <source>&amp;About TopMod27</source>
+        <translation>&amp;Au sujet de TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5245"/>
@@ -1955,13 +1955,13 @@ Facteur de Seuil:</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1783"/>
-        <source>Welcome to TopMod</source>
-        <translation>Bienvenue sur TopMod</translation>
+        <source>Welcome to TopMod27</source>
+        <translation>Bienvenue sur TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="4573"/>
-        <source>TopMod</source>
-        <translation>TopMod</translation>
+        <source>TopMod27</source>
+        <translation>TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1803"/>
@@ -1982,10 +1982,10 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1666"/>
-        <source>The About page for TopMod is still in the works 
+        <source>The About page for TopMod27 is still in the works 
  stay tuned... 
 </source>
-        <translation type="obsolete">La page de TopMod est toujours en construction  
+        <translation type="obsolete">La page de TopMod27 est toujours en construction  
   restez branché... 
 </translation>
     </message>
@@ -2486,8 +2486,8 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
     <message>
         <location filename="../MainWindowCallbacks.cc" line="1561"/>
-        <source>TopMod Animated Help</source>
-        <translation>Aide Animée de TopMod</translation>
+        <source>TopMod27 Animated Help</source>
+        <translation>Aide Animée de TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5018"/>
@@ -2496,8 +2496,8 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5019"/>
-        <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod</source>
-        <translation>Export au format  LiveGraphics3D (*.m) pour le Wiki TopMod, Attention: vous ne pourrez pas réimporter ce fichier dans TopMod</translation>
+        <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
+        <translation>Export au format  LiveGraphics3D (*.m) pour le Wiki TopMod, Attention: vous ne pourrez pas réimporter ce fichier dans TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5020"/>
@@ -2506,8 +2506,8 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5021"/>
-        <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod</source>
-        <translation>Export a LiveGraphics3D (*.m) des faces courrantes sélectionnées pour le Wiki TopMod, Attention: vous ne pourrez pas réimporter ce fichier dans TopMod</translation>
+        <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
+        <translation>Export a LiveGraphics3D (*.m) des faces courrantes sélectionnées pour le Wiki TopMod, Attention: vous ne pourrez pas réimporter ce fichier dans TopMod27</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5022"/>
@@ -2866,7 +2866,7 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
     <message>
         <location filename="../MainWindowCallbacks.cc" line="116"/>
-        <source>TopMod Error</source>
+        <source>TopMod27 Error</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -3671,8 +3671,8 @@ de Texture</translation>
     <name>TopModPreferences</name>
     <message>
         <location filename="../TopModPreferences.cc" line="11"/>
-        <source>TopMod Preferences</source>
-        <translation>TopMod Preferences</translation>
+        <source>TopMod27 Preferences</source>
+        <translation>TopMod27 Preferences</translation>
     </message>
     <message>
         <location filename="../TopModPreferences.cc" line="27"/>

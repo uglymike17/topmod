@@ -607,7 +607,7 @@ private:
 	void createActions();													//!< create all MainWindow actions for menu's and icons, also create operating mode actions in subclasses
 	void createMenus();														//!< create top-level QMenuBar and add actions to each QMenu
 	void createToolBars();												//!< create toolbars with large icons for one-click operations
-	void createStatusBar();												//!< status bar will display extra info about what different operations or buttons do in TopMod interface
+	void createStatusBar();												//!< status bar will display extra info about what different operations or buttons do in TopMod27 interface
 	bool loadPrimitive(const QString& name);					//!< a primitive from the resources, in place of the model
 	bool maybeSave();															//!< save before exit?
 	void initializeHelp();												//!< initialize the help files / create index / load html files
@@ -629,10 +629,10 @@ private:
 	QMenu *mNewMenu;															//!< stores same actions as the primitives menu plus a "new file" command that loads a blank object
 	QMenu *mObjectMenu;														//!< \todo  needs to be removed. not necessary
 	QMenu *mSelectionMenu;												//!< all different selection options
-	QMenu *mSelectionMaskMenu;										//!< \todo  figure out how to integrate a selection mask functionality into the current implementation of mode switching in TopMod
+	QMenu *mSelectionMaskMenu;										//!< \todo  figure out how to integrate a selection mask functionality into the current implementation of mode switching in TopMod27
 	QMenu *mLanguageMenu;													//!< \todo  add multi-lingual support using Qt's Linguist application and make dynamic language changing possible... could be very difficult to do...
 	QMenu *mWindowMenu;														//!< menu choices for hiding and showing all floating windows and toolbars / also fullscreen mode
-	QMenu *mHelpMenu;															//!< about TopMod, about Qt, Local documentation, Online documentation
+	QMenu *mHelpMenu;															//!< about TopMod27, about Qt, Local documentation, Online documentation
 
 	QMenu *mRightClickMenu;
 
@@ -911,8 +911,8 @@ public slots:
 	
 	void about(); 												//!< \todo  topmod developer credits 
 	void help(); 													//!< open the README on GitHub in the default browser
-	void checkForUpdates(); 							//!< open the page with TopMod's versions in the default browser
-	void topModWeb(); 										//!< open the TopMod web page in the default browser
+	void checkForUpdates(); 							//!< open the page with TopMod27's versions in the default browser
+	void topModWeb(); 										//!< open the TopMod27 web page in the default browser
 	void meshModelingWeb(); 							//!< open Texas A&M's page on topological mesh modeling in the default browser
 	void topMod3DWeb(); 									//!< open the page of TopMod 3D, a separate project, in the default browser
 	void documentWasModified();

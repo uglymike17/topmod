@@ -42,7 +42,7 @@ TopModPreferences::TopModPreferences(QSettings *settings, StyleSheetEditor *sse,
 	setSizeGripEnabled(false);
 	resize(700,600);
 	setFixedSize(700,600);
-	setWindowTitle(tr("TopMod Preferences"));
+	setWindowTitle(tr("TopMod27 Preferences"));
 	// setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
 		
 	// mMainTab = new QWidget;

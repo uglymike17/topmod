@@ -3,8 +3,8 @@
 # app:
 #   build-python.sh <version> <prefix>
 # Its version must have a line in downloads.sha256. It is a shared library
-# that TopMod links to, with its standard library, but without OpenSSL
-# (TopMod's scripts don't go on the internet; hashlib then takes Python's
+# that TopMod27 links to, with its standard library, but without OpenSSL
+# (TopMod27's scripts don't go on the internet; hashlib then takes Python's
 # own SHA-2, SHA-3, BLAKE2 and MD5) and without the modules that a program's
 # scripts don't need: Tk, readline, curses, dbm and Python's own tests.
 #

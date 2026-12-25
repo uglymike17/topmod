@@ -2,7 +2,7 @@
 # Makes the AppImage from a Release build. Run by the "packages" target:
 #   cmake --build build/linux --target packages
 # with the build folder, the folder to make it in, its name (without
-# .AppImage), Qt's qmake and the folder of the Python library that TopMod
+# .AppImage), Qt's qmake and the folder of the Python library that TopMod27
 # is built with ("" without Python).
 #
 # The program is installed into <out>/AppDir/usr, with its Python if it is
@@ -52,15 +52,15 @@ if [ -n "$python_library_dir" ]; then
   done
 fi
 linuxdeploy-x86_64.AppImage --appdir "$appdir" --plugin qt \
-  --executable "$appdir/usr/bin/TopMod" \
-  --desktop-file "$appdir/usr/share/applications/topmod.desktop" \
-  --icon-file "$appdir/usr/share/icons/hicolor/256x256/apps/topmod.png" \
+  --executable "$appdir/usr/bin/topmod27" \
+  --desktop-file "$appdir/usr/share/applications/topmod27.desktop" \
+  --icon-file "$appdir/usr/share/icons/hicolor/256x256/apps/topmod27.png" \
   "$@"
 
 # The licences of the libraries that linuxdeploy took from this system: the
 # copyright file of each one's package. (linuxdeploy looks for them too, but
 # misses those in /lib, which on Ubuntu is /usr/lib.) Qt's and Python's,
-# which aren't the system's, are in share/doc/TopMod/licenses.
+# which aren't the system's, are in share/doc/TopMod27/licenses.
 for library in "$appdir"/usr/lib/*.so*; do
   file=$(basename "$library")
   case "$file" in libQt6*|libicu*|libpython*) continue ;; esac
@@ -84,7 +84,7 @@ done
 # The copyright notices of the third-party code in the Qt libraries and
 # plugins that linuxdeploy took, from the SBOM that Qt installs; and the
 # licence of ICU, whose libraries come with Qt's
-licences="$appdir/usr/share/doc/TopMod/licenses"
+licences="$appdir/usr/share/doc/TopMod27/licenses"
 python3 -I "$here/../qt-notices.py" "$("$qmake" -query QT_INSTALL_PREFIX)" "$appdir/usr" \
   "$here/../licenses/Qt" "$licences/Qt/third-party.txt"
 if ls "$appdir"/usr/lib/libicu* > /dev/null 2>&1; then

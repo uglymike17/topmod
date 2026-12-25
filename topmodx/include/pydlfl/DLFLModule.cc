@@ -1486,7 +1486,7 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 static struct PyModuleDef dlflModule = {
 	PyModuleDef_HEAD_INIT,
 	"dlfl",                                  // m_name
-	"Commands that change the TopMod model", // m_doc
+	"Commands that change the TopMod27 model", // m_doc
 	-1,                                      // m_size
 	DLFLMethods,                             // m_methods
 	NULL,                                    // m_slots
@@ -1527,7 +1527,7 @@ namespace PyDLFL {
 		PyStatus status = PyStatus_Ok();
 		if( home.empty() ) {
 			PyConfig_InitPythonConfig(&config);
-			// Ctrl+C belongs to TopMod, not to Python
+			// Ctrl+C belongs to TopMod27, not to Python
 			config.install_signal_handlers = 0;
 			config.parse_argv = 0;
 		} else {

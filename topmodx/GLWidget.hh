@@ -786,7 +786,7 @@ void drawSelected(void);
 
 		// Subroutine to translate FLTK events to Viewport events
 // static VPMouseEvent translateEvent(QMouseEvent *event) {
-// 			// QMessageBox::about(NULL, tr("About TopMod"),tr("%1").arg(event->type()));
+// 			// QMessageBox::about(NULL, tr("About TopMod27"),tr("%1").arg(event->type()));
 // 	return ( (event->type() == 2/*QEvent::mouseButtonPress*/) ? VPPush :
 // 	( (event->type() == 3/*QEvent::mouseButtonRelease*/) ? VPRelease :
 // 	( (event->type() == 5/*QEvent::mouseMove*/) ? VPDrag : VPUnknown ) ) );

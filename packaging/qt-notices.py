@@ -176,7 +176,7 @@ with open(output + ".part", "w", encoding="utf-8", newline="\n") as out:
     out.write(
         "Qt builds code from other projects into its libraries and plugins. These\n"
         "are the copyright notices and licences of that code, for the Qt files\n"
-        "that come with TopMod, as Qt lists them in the SBOM that it installs\n"
+        "that come with TopMod27, as Qt lists them in the SBOM that it installs\n"
         "with itself, which it makes from the qt_attribution.json files of its\n"
         "source. The licence texts are in the files named, in this folder.\n")
     for sort, title, licence, files, copyright, where in sorted(merged.values()):

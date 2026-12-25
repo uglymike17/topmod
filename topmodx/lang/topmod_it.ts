@@ -1373,7 +1373,7 @@ Connect (-1=all)</source>
     <name>MainWindow</name>
     <message>
         <location filename="../MainWindow.cc" line="279"/>
-        <source>newfile[*] - TopMod</source>
+        <source>newfile[*] - TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1384,7 +1384,7 @@ Connect (-1=all)</source>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="325"/>
-        <source>Verse-TopMod</source>
+        <source>Verse-TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1469,7 +1469,7 @@ Connect (-1=all)</source>
     <message>
         <location filename="../MainWindow.cc" line="447"/>
         <location filename="../MainWindow.cc" line="5272"/>
-        <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod</source>
+        <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1481,7 +1481,7 @@ Connect (-1=all)</source>
     <message>
         <location filename="../MainWindow.cc" line="453"/>
         <location filename="../MainWindow.cc" line="5274"/>
-        <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod</source>
+        <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2607,7 +2607,7 @@ Connect (-1=all)</source>
     <message>
         <location filename="../MainWindow.cc" line="1310"/>
         <location filename="../MainWindow.cc" line="5501"/>
-        <source>&amp;TopMod Video Tutorials on blip.tv</source>
+        <source>&amp;TopMod27 Video Tutorials on blip.tv</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2619,25 +2619,25 @@ Connect (-1=all)</source>
     <message>
         <location filename="../MainWindow.cc" line="1316"/>
         <location filename="../MainWindow.cc" line="5499"/>
-        <source>&amp;TopMod on the Web</source>
+        <source>&amp;TopMod27 on the Web</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1317"/>
         <location filename="../MainWindow.cc" line="5500"/>
-        <source>Go to the TopMod web page</source>
+        <source>Go to the TopMod27 web page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1322"/>
         <location filename="../MainWindow.cc" line="5503"/>
-        <source>&amp;TopMod Research Papers</source>
+        <source>&amp;TopMod27 Research Papers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1323"/>
         <location filename="../MainWindow.cc" line="5504"/>
-        <source>Go to the TopMod Research web page</source>
+        <source>Go to the TopMod27 Research web page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2649,20 +2649,20 @@ Connect (-1=all)</source>
     <message>
         <location filename="../MainWindow.cc" line="1329"/>
         <location filename="../MainWindow.cc" line="5506"/>
-        <source>Check for updates to TopMod Online</source>
+        <source>Check for updates to TopMod27 Online</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1334"/>
         <location filename="../MainWindow.cc" line="5507"/>
-        <source>&amp;About TopMod</source>
+        <source>&amp;About TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1335"/>
         <location filename="../MainWindow.cc" line="2013"/>
         <location filename="../MainWindow.cc" line="5508"/>
-        <source>About TopMod</source>
+        <source>About TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2914,13 +2914,13 @@ Connect (-1=all)</source>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1930"/>
-        <source>Welcome to TopMod</source>
+        <source>Welcome to TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="1958"/>
         <location filename="../MainWindow.cc" line="4715"/>
-        <source>TopMod</source>
+        <source>TopMod27</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3500,7 +3500,7 @@ Do you want to save your changes?</source>
     </message>
     <message>
         <location filename="../MainWindowCallbacks.cc" line="154"/>
-        <source>TopMod Error</source>
+        <source>TopMod27 Error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3510,7 +3510,7 @@ Do you want to save your changes?</source>
     </message>
     <message>
         <location filename="../MainWindowCallbacks.cc" line="1704"/>
-        <source>TopMod Animated Help</source>
+        <source>TopMod27 Animated Help</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4835,7 +4835,7 @@ Coordinates</source>
     <name>TopModPreferences</name>
     <message>
         <location filename="../TopModPreferences.cc" line="44"/>
-        <source>TopMod Preferences</source>
+        <source>TopMod27 Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

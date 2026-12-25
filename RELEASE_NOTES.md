@@ -1,30 +1,41 @@
-# TopMod 1.0.0-alpha
+# TopMod27 1.0.0-beta
 
-This is a first test version of a modernized TopMod. Try it out, but keep
+This is a test version of TopMod27, a modernized TopMod. Try it out, but keep
 copies of models that matter to you.
 
-## What TopMod is
+## What TopMod27 is
 
-TopMod is a free 3D modeling program. It makes shapes with many holes and
+TopMod27 is a free 3D modeling program. It makes shapes with many holes and
 handles, wireframes, shells and lattices, starting from a simple solid such as
-a cube. It was created by the TopMod team at Texas A&M University, and nobody
-had worked on it for many years. It is free software under the GNU General
-Public License, version 2.
+a cube. It continues TopMod, which was created by the TopMod team at Texas A&M
+University and which nobody had worked on for many years. It is free software
+under the GNU General Public License, version 2.
 
-## What is new since the original
+## What is new since 1.0.0-alpha
+
+- The program is called TopMod27 now, to tell it from the original TopMod. On
+  Windows it is `topmod27.exe`, in the folder `TopMod27`.
+- It installs next to TopMod 1.0.0-alpha and doesn't replace it. Uninstall the
+  alpha if you don't need it anymore.
+- It has settings of its own: preferences and shortcuts that you changed in the
+  alpha have to be set again.
+
+## What is new since the original TopMod
 
 **It runs on today's computers**
 
 - There are packages for Windows, Linux and Macs with Apple Silicon. They
-  contain all that TopMod needs, also Python.
-- TopMod uses Qt 6 and Python 3 now, instead of Qt 4 and Python 2.
+  contain all that TopMod27 needs, also Python.
+- TopMod27 uses Qt 6 and Python 3 now, instead of Qt 4 and Python 2.
 - It works on screens with scaling, and with file names that have accents.
 
 **Your work is safer**
 
-- TopMod asks about unsaved changes before you open a file or make a new solid.
+- TopMod27 asks about unsaved changes before you open a file or make a new
+  solid.
 - Undo and redo also work across opening a file.
-- When saving fails, TopMod says so. Exporting STL no longer changes your model.
+- When saving fails, TopMod27 says so. Exporting STL no longer changes your
+  model.
 - Many crashes are fixed, for instance when deleting, collapsing, undoing or
   opening damaged files.
 
@@ -44,7 +55,7 @@ Public License, version 2.
   number, and counts a run as one undo step.
 - Many commands were repaired, and the command reference describes them as they
   are.
-- `TopMod --script file.py model.obj` opens a model and runs a script.
+- `topmod27 --script file.py model.obj` opens a model and runs a script.
 
 **No longer there**
 
@@ -60,10 +71,10 @@ download.
 
 ### Windows 10 (1809 or later) or 11, 64-bit
 
-- **Installer:** run `TopMod-1.0.0-alpha-win64-setup.exe`, then start TopMod
+- **Installer:** run `TopMod27-1.0.0-beta-win64-setup.exe`, then start TopMod27
   from the Start menu.
-- **Without installing:** unpack all of `TopMod-1.0.0-alpha-win64.zip` into a
-  folder and start `TopMod.exe` there.
+- **Without installing:** unpack all of `TopMod27-1.0.0-beta-win64.zip` into a
+  folder and start `topmod27.exe` there.
 
 If Windows says "Windows protected your PC", click **More info**, then **Run
 anyway**. The installer also asks for permission to change your computer, from
@@ -73,28 +84,28 @@ an unknown publisher: click **Yes**.
 
 Make the file executable and run it:
 
-    chmod +x TopMod-1.0.0-alpha-x86_64.AppImage
-    ./TopMod-1.0.0-alpha-x86_64.AppImage
+    chmod +x TopMod27-1.0.0-beta-x86_64.AppImage
+    ./TopMod27-1.0.0-beta-x86_64.AppImage
 
 If it says that FUSE is missing, install the package `fuse3`, or add
 `--appimage-extract-and-run` to the second line.
 
 ### macOS 14.4 or newer, Apple Silicon
 
-Open `TopMod-1.0.0-alpha-macos-arm64.dmg`, copy TopMod to Applications and open
-it there. macOS refuses at first, because Apple hasn't checked this app. To
-open it all the same, once:
+Open `TopMod27-1.0.0-beta-macos-arm64.dmg`, copy TopMod27 to Applications and
+open it there. macOS refuses at first, because Apple hasn't checked this app.
+To open it all the same, once:
 
 - **macOS 15 or newer:** click **Done**. Then open System Settings, Privacy &
-  Security, scroll down to "TopMod was blocked" and click **Open Anyway**. Click
-  **Open Anyway** again and give your password.
-- **macOS 14:** Control-click TopMod in the Finder, choose **Open**, then
+  Security, scroll down to "TopMod27 was blocked" and click **Open Anyway**.
+  Click **Open Anyway** again and give your password.
+- **macOS 14:** Control-click TopMod27 in the Finder, choose **Open**, then
   **Open**.
 
-If macOS says that TopMod "is damaged and can't be opened", the download isn't
-broken. Type this in Terminal, and TopMod opens:
+If macOS says that TopMod27 "is damaged and can't be opened", the download isn't
+broken. Type this in Terminal, and TopMod27 opens:
 
-    xattr -dr com.apple.quarantine /Applications/TopMod.app
+    xattr -dr com.apple.quarantine /Applications/TopMod27.app
 
 There is no package for Macs with an Intel processor.
 

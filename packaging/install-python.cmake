@@ -1,4 +1,4 @@
-# Installs python.org's embeddable Python next to TopMod.exe, so that the
+# Installs python.org's embeddable Python next to topmod27.exe, so that the
 # program runs it and no other Python (see PyDLFL::start). Run at install
 # time, with PYTHON_VERSION, PYTHON_SHA256 and PYTHON_CACHE set: the folder
 # that keeps the download between installs.
@@ -27,9 +27,9 @@ set(unpacked "${PYTHON_CACHE}/${PYTHON_VERSION}")
 file(REMOVE_RECURSE "${unpacked}")
 file(ARCHIVE_EXTRACT INPUT "${zip}" DESTINATION "${unpacked}")
 
-# Not the programs, which TopMod doesn't need, nor the Visual C++ runtime,
+# Not the programs, which TopMod27 doesn't need, nor the Visual C++ runtime,
 # which is installed with the program's own. Nor OpenSSL, which only the ssl
-# module needs (TopMod's scripts don't go on the internet): hashlib then
+# module needs (TopMod27's scripts don't go on the internet): hashlib then
 # takes Python's own SHA-2, SHA-3, BLAKE2 and MD5, which random uses too.
 file(GLOB files "${unpacked}/*")
 list(FILTER files EXCLUDE REGEX "/(python\\.exe|pythonw\\.exe|python\\.cat|LICENSE\\.txt|vcruntime[^/]*\\.dll)$")

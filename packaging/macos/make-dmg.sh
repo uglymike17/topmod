@@ -4,9 +4,9 @@
 # with the build folder, the folder to make it in, its name (without .dmg)
 # and the name of its volume.
 #
-# The program is installed into <out>/dmg/TopMod.app, with Qt (macdeployqt)
+# The program is installed into <out>/dmg/TopMod27.app, with Qt (macdeployqt)
 # and, if it is configured with -DTOPMOD_BUNDLE_PYTHON=ON, its Python. Every
-# program and library in it is made arm64 only, as TopMod is, and must need
+# program and library in it is made arm64 only, as TopMod27 is, and must need
 # no library but those in the app and the system's. Then everything is
 # signed ad hoc, from the inside out: the libraries and plugins, the
 # frameworks, the app; and checked with codesign --verify --deep --strict.
@@ -19,7 +19,7 @@ name=$3
 volume=$4
 
 stage="$out/dmg"
-app="$stage/TopMod.app"
+app="$stage/TopMod27.app"
 dmg="$out/$name.dmg"
 rm -rf "$stage"
 rm -f "$dmg"
@@ -79,7 +79,7 @@ fi
 
 # Signed ad hoc, inside out: first the libraries, plugins and Python's
 # extension modules that aren't in a framework, then each framework (which
-# signs its binary), last the app (which signs Contents/MacOS/TopMod)
+# signs its binary), last the app (which signs Contents/MacOS/TopMod27)
 sign() {
   codesign --force --sign - --timestamp=none "$@"
 }

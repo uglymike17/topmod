@@ -55,7 +55,7 @@
 * \brief Quicksilver-like popup commandline interface
 * 
 * CommandCompleter provides a popup Quicksilver-like command line interface for accessing
-* all the functionality of TopMod with keyboard input instead of mouse clicks.
+* all the functionality of TopMod27 with keyboard input instead of mouse clicks.
 * 
 */
 

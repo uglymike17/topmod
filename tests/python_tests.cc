@@ -612,7 +612,7 @@ private slots:
     QCOMPARE(run("1 + 1"), QString("\n1 + 1\n# 2\n"));
   }
 
-  // exit() ends the script, never TopMod, and input() doesn't wait
+  // exit() ends the script, never TopMod27, and input() doesn't wait
   void exitEndsOnlyTheScript_data() {
     QTest::addColumn<QString>("script");
     QTest::newRow("exit") << "exit()";
@@ -624,14 +624,14 @@ private slots:
   void exitEndsOnlyTheScript() {
     QFETCH(QString, script);
     const QString out = run(script + "\nprint('after')\n");
-    QVERIFY2(out.endsWith("\n# exit() ends the script; TopMod stays open\n"), qPrintable(out));
+    QVERIFY2(out.endsWith("\n# exit() ends the script; TopMod27 stays open\n"), qPrintable(out));
     QVERIFY2(!out.contains("# after"), qPrintable(out));
     QCOMPARE(run("1 + 1"), QString("\n1 + 1\n# 2\n"));
   }
 
   void exitShowsItsMessage() {
     const QString out = run("import sys\nsys.exit('bye')");
-    QVERIFY2(out.endsWith("\n# bye\n# exit() ends the script; TopMod stays open\n"), qPrintable(out));
+    QVERIFY2(out.endsWith("\n# bye\n# exit() ends the script; TopMod27 stays open\n"), qPrintable(out));
     const QString input = run("input()");
     QVERIFY2(input.contains("# EOFError"), qPrintable(input));
   }
@@ -692,7 +692,7 @@ private slots:
     QVERIFY(file.open(QIODevice::WriteOnly));
     file.write("v 0 0 0\n");
     file.close();
-    QVERIFY2(errorOf("load(r'" + text + "')").startsWith("dlfl.error: TopMod opens only .obj and .dlfl files"),
+    QVERIFY2(errorOf("load(r'" + text + "')").startsWith("dlfl.error: TopMod27 opens only .obj and .dlfl files"),
              qPrintable(errorOf("load(r'" + text + "')")));
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());

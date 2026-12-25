@@ -1,14 +1,14 @@
 # Tests a Windows package as a user gets it, on a computer without Qt or a
 # Python of its own:
-#   test-package.ps1 -Package TopMod-<version>-win64-setup.exe -PythonVersion 3.14.11
-#     [-Associate] [-Folder <folder>] [-Older TopMod-<older>-win64-setup.exe [-TakenSince]]
-#   test-package.ps1 -Package TopMod-<version>-win64.zip -Folder <where to unzip> -PythonVersion 3.14.11
-#   test-package.ps1 -Package TopMod-<version>-x86_64.AppImage -Folder <where to unpack> -PythonVersion 3.14.11
-#   test-package.ps1 -Package TopMod-<version>-macos-arm64.dmg -Folder <where to copy the app> -PythonVersion 3.14.11
+#   test-package.ps1 -Package TopMod27-<version>-win64-setup.exe -PythonVersion 3.14.11
+#     [-Associate] [-Folder <folder>] [-Older TopMod27-<older>-win64-setup.exe [-TakenSince]]
+#   test-package.ps1 -Package TopMod27-<version>-win64.zip -Folder <where to unzip> -PythonVersion 3.14.11
+#   test-package.ps1 -Package TopMod27-<version>-x86_64.AppImage -Folder <where to unpack> -PythonVersion 3.14.11
+#   test-package.ps1 -Package TopMod27-<version>-macos-arm64.dmg -Folder <where to copy the app> -PythonVersion 3.14.11
 # The installer is installed silently, the zip unpacked. The AppImage runs
 # as it is, on Linux with PowerShell 7, and is unpacked only to see what it
 # has; on a computer without a screen, run the test in xvfb-run. The .dmg
-# is mounted and TopMod.app copied out of it, as into Applications. Then TopMod opens
+# is mounted and TopMod27.app copied out of it, as into Applications. Then TopMod27 opens
 # cube.obj and runs check.py, which imports dlfl, math, hashlib, random and
 # checkhelper from its own folder, with PYTHONHOME and PYTHONPATH pointing
 # elsewhere and a current folder that has a module of its own. Last, the
@@ -22,7 +22,7 @@
 # Reading its window's title needs System Events and the accessibility
 # permission, which GitHub's runners give.
 #
-# While TopMod runs, the installer and the uninstaller must stop with exit
+# While TopMod27 runs, the installer and the uninstaller must stop with exit
 # code 3 and change nothing.
 #
 # -Associate: .obj files belong to another program first; the installer,
@@ -34,8 +34,8 @@
 # after the older version was installed; the update must leave them to it.
 #
 # -SoftwareOpenGL: for a computer without a graphics card, such as GitHub's.
-# TopMod calls opengl32.dll itself, so Qt's copy of Mesa is put in as
-# opengl32.dll while TopMod runs, and taken out again.
+# TopMod27 calls opengl32.dll itself, so Qt's copy of Mesa is put in as
+# opengl32.dll while TopMod27 runs, and taken out again.
 
 param(
   [Parameter(Mandatory = $true)][string]$Package,
@@ -58,12 +58,12 @@ $Package = (Resolve-Path $Package).Path
 $isInstaller = $Package.EndsWith('.exe')
 $isAppImage = $Package.EndsWith('.AppImage')
 $isDmg = $Package.EndsWith('.dmg')
-$program = 'TopMod.exe'
-if ($isAppImage) { $program = 'bin/TopMod' }
-if ($isDmg) { $program = 'MacOS/TopMod' }
-$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod'
-$settingsKey = 'HKLM:\Software\TopMod'
-$shortcut = if ($env:ProgramData) { Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\TopMod.lnk' }
+$program = 'topmod27.exe'
+if ($isAppImage) { $program = 'bin/topmod27' }
+if ($isDmg) { $program = 'MacOS/TopMod27' }
+$uninstallKey = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod27'
+$settingsKey = 'HKLM:\Software\TopMod27'
+$shortcut = if ($env:ProgramData) { Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\TopMod27.lnk' }
 $objKey = 'HKLM:\Software\Classes\.obj'
 $otherProgram = 'TopModTest.OtherProgram'
 $otherKey = "HKLM:\Software\Classes\$otherProgram"
@@ -99,7 +99,7 @@ $objBefore = Get-Default $objKey
 
 try {
   if ($isInstaller) {
-    $version = [regex]::Match([IO.Path]::GetFileName($Package), '^TopMod-(.+)-win64-setup\.exe$').Groups[1].Value
+    $version = [regex]::Match([IO.Path]::GetFileName($Package), '^TopMod27-(.+)-win64-setup\.exe$').Groups[1].Value
     $options = @()
     if ($Associate) {
       New-Item -Force "$otherKey\shell\open\command" | Out-Null
@@ -117,7 +117,7 @@ try {
       Check ($olderVersion -ne $version) "the older version is listed as installed ($olderVersion)"
       foreach ($file in $olderFiles) { Check (Test-Path (Join-Path $Folder $file)) "the older version has $file" }
       if ($TakenSince) {
-        Check ((Get-Default $objKey) -eq 'TopMod.obj') "the older version opens .obj files ($(Get-Default $objKey))"
+        Check ((Get-Default $objKey) -eq 'TopMod27.obj') "the older version opens .obj files ($(Get-Default $objKey))"
         New-Item -Force "$laterKey\shell\open\command" | Out-Null
         Set-ItemProperty "$laterKey\shell\open\command" '(default)' 'notepad.exe "%1"'
         Set-ItemProperty $objKey '(default)' $laterProgram
@@ -135,36 +135,36 @@ try {
     if ($Folder) {
       Check ($where -eq $Folder) "it installs into $Folder ($where)"
     } else {
-      Check ($where -eq (Join-Path $env:ProgramFiles 'TopMod')) "it installs into Program Files ($where)"
+      Check ($where -eq (Join-Path $env:ProgramFiles 'TopMod27')) "it installs into Program Files ($where)"
     }
     $Folder = $where
     Write-Host "Installed in $Folder"
-    Check ($installed.DisplayVersion -eq $version) "Windows lists TopMod $version ($($installed.DisplayVersion))"
+    Check ($installed.DisplayVersion -eq $version) "Windows lists TopMod27 $version ($($installed.DisplayVersion))"
     Check (Test-Path (Join-Path $Folder 'Uninstall.exe')) 'there is an uninstaller'
-    Check (Test-Path $shortcut) 'the Start menu has TopMod'
+    Check (Test-Path $shortcut) 'the Start menu has TopMod27'
     if ($Older) {
       foreach ($file in $olderFiles) { Check (-not (Test-Path (Join-Path $Folder $file))) "$file, which only the older version had, is gone" }
       Check (-not (Test-Path (Join-Path $Folder 'retired'))) 'and so is its folder'
     }
     if ($TakenSince) {
       Check ((Get-Default $objKey) -eq $laterProgram) ".obj files still open with $laterProgram ($(Get-Default $objKey))"
-      Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod.obj')) 'TopMod.obj is not there'
-      Check ((Get-Setting 'AssociatedObj') -ne 1) "TopMod doesn't count .obj files as its own ($(Get-Setting 'AssociatedObj'))"
+      Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod27.obj')) 'TopMod27.obj is not there'
+      Check ((Get-Setting 'AssociatedObj') -ne 1) "TopMod27 doesn't count .obj files as its own ($(Get-Setting 'AssociatedObj'))"
       $openWith = (Get-Item "$objKey\OpenWithProgids" -ErrorAction SilentlyContinue)
-      Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod.obj') '"Open with" does not offer TopMod'
+      Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod27.obj') '"Open with" does not offer TopMod27'
     } elseif ($Associate) {
-      Check ((Get-Default $objKey) -eq 'TopMod.obj') ".obj files open with TopMod ($(Get-Default $objKey))"
-      $command = Get-Default 'HKLM:\Software\Classes\TopMod.obj\shell\open\command'
-      Check ($command -eq "`"$Folder\TopMod.exe`" `"%1`"") "with the TopMod installed ($command)"
-      Check ((Get-Setting 'PreviousObjHandler') -eq $otherProgram) "TopMod remembers that $otherProgram had them ($(Get-Setting 'PreviousObjHandler'))"
+      Check ((Get-Default $objKey) -eq 'TopMod27.obj') ".obj files open with TopMod27 ($(Get-Default $objKey))"
+      $command = Get-Default 'HKLM:\Software\Classes\TopMod27.obj\shell\open\command'
+      Check ($command -eq "`"$Folder\topmod27.exe`" `"%1`"") "with the TopMod27 installed ($command)"
+      Check ((Get-Setting 'PreviousObjHandler') -eq $otherProgram) "TopMod27 remembers that $otherProgram had them ($(Get-Setting 'PreviousObjHandler'))"
     } else {
-      Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod.obj')) '.obj files are not associated by default'
+      Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod27.obj')) '.obj files are not associated by default'
     }
     $runtime = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue
     Check ($runtime -and $runtime.Installed -eq 1) "the Visual C++ runtime is installed ($($runtime.Version))"
   } elseif ($isAppImage) {
     $name = [IO.Path]::GetFileName($Package)
-    Check ($name -match '^TopMod-.+-x86_64\.AppImage$') "the AppImage is called TopMod-<version>-x86_64.AppImage ($name)"
+    Check ($name -match '^TopMod27-.+-x86_64\.AppImage$') "the AppImage is called TopMod27-<version>-x86_64.AppImage ($name)"
     $qt = @(& ldconfig -p | Select-String 'libQt6')
     Check ($qt.Count -eq 0) "this computer has no Qt ($($qt.Count) libraries)"
     New-Item -ItemType Directory -Force $Folder | Out-Null
@@ -175,27 +175,27 @@ try {
     $Folder = Join-Path $Folder 'squashfs-root/usr'
     Write-Host "Unpacked in $Folder"
     $python = 'python' + ($PythonVersion.Split('.')[0..1] -join '') + '.zip'
-    foreach ($file in @('share/topmod/objs/cube.obj', 'share/topmod/scripts/extrude.py',
-        'share/doc/TopMod/CommandReference.html', 'share/doc/TopMod/COPYING', 'share/doc/TopMod/licenses/Qt/README.txt',
-        'share/doc/TopMod/licenses/Python/LICENSE.txt', "lib/$python", 'plugins/platforms/libqxcb.so')) {
+    foreach ($file in @('share/topmod27/objs/cube.obj', 'share/topmod27/scripts/extrude.py',
+        'share/doc/TopMod27/CommandReference.html', 'share/doc/TopMod27/COPYING', 'share/doc/TopMod27/licenses/Qt/README.txt',
+        'share/doc/TopMod27/licenses/Python/LICENSE.txt', "lib/$python", 'plugins/platforms/libqxcb.so')) {
       Check (Test-Path (Join-Path $Folder $file)) "the AppImage has $file"
     }
     $bundled = @(Get-ChildItem (Join-Path $Folder 'lib') -Filter '*.so*' | ForEach-Object { $_.Name })
     Write-Host "Libraries in the AppImage: $($bundled -join ' ')"
     # Every one from the system with the copyright file of its package, as
-    # libxcb-cursor (Qt's and Python's are in share/doc/TopMod/licenses)
+    # libxcb-cursor (Qt's and Python's are in share/doc/TopMod27/licenses)
     $fromSystem = @($bundled | Where-Object { $_ -notmatch '^(libQt6|libicu|libpython)' })
     $copyrights = @(Get-ChildItem (Join-Path $Folder 'share/doc') -Recurse -Filter 'copyright')
     Check ($copyrights.Count -gt 0 -and (Test-Path (Join-Path $Folder 'share/doc/libxcb-cursor0/copyright'))) "the licences of the $($fromSystem.Count) libraries from the system ($($copyrights.Count) copyright files)"
-    # What TopMod and Qt's plugin for X11 need: from the AppImage, or from
+    # What TopMod27 and Qt's plugin for X11 need: from the AppImage, or from
     # every Linux
     $env:LD_LIBRARY_PATH = Join-Path $Folder 'lib'
-    $missing = @(& ldd (Join-Path $Folder 'bin/TopMod') (Join-Path $Folder 'plugins/platforms/libqxcb.so') | Select-String 'not found' | ForEach-Object { $_.Line.Trim() })
+    $missing = @(& ldd (Join-Path $Folder 'bin/topmod27') (Join-Path $Folder 'plugins/platforms/libqxcb.so') | Select-String 'not found' | ForEach-Object { $_.Line.Trim() })
     Remove-Item Env:LD_LIBRARY_PATH
     Check ($missing.Count -eq 0) "this computer has the libraries that the AppImage leaves out ($($missing -join '; '))"
   } elseif ($isDmg) {
     $name = [IO.Path]::GetFileName($Package)
-    Check ($name -match '^TopMod-(.+)-macos-arm64\.dmg$') "the .dmg is called TopMod-<version>-macos-arm64.dmg ($name)"
+    Check ($name -match '^TopMod27-(.+)-macos-arm64\.dmg$') "the .dmg is called TopMod27-<version>-macos-arm64.dmg ($name)"
     $version = $Matches[1]
     $qt = @('/opt/homebrew/opt/qt', '/opt/homebrew/opt/qtbase', '/usr/local/opt/qt', (Join-Path $env:HOME 'Qt')) | Where-Object { Test-Path $_ }
     Check ($qt.Count -eq 0) "this computer has no Qt ($($qt -join ', '))"
@@ -209,10 +209,10 @@ try {
     $link = Get-Item (Join-Path $mount 'Applications') -ErrorAction SilentlyContinue
     Check ($link -and $link.LinkTarget -eq '/Applications') 'it has a link to Applications'
     New-Item -ItemType Directory -Force $Folder | Out-Null
-    & ditto (Join-Path $mount 'TopMod.app') (Join-Path $Folder 'TopMod.app')
+    & ditto (Join-Path $mount 'TopMod27.app') (Join-Path $Folder 'TopMod27.app')
     & hdiutil detach $mount | Out-Null
     Remove-Item $mount -ErrorAction SilentlyContinue
-    $app = Join-Path $Folder 'TopMod.app'
+    $app = Join-Path $Folder 'TopMod27.app'
     $Folder = Join-Path $app 'Contents'
     Write-Host "Copied to $app"
     $verify = & codesign --verify --deep --strict --verbose=2 $app 2>&1
@@ -249,7 +249,7 @@ try {
   Check (Test-Path (Join-Path $Folder $program)) "$program is there"
   # The copyright notices of the third-party code in the Qt libraries, as
   # PCRE2 in Qt Core
-  $licences = if ($isAppImage) { Join-Path $Folder 'share/doc/TopMod/licenses' } elseif ($isDmg) { Join-Path $Folder 'Resources/licenses' } else { Join-Path $Folder 'licenses' }
+  $licences = if ($isAppImage) { Join-Path $Folder 'share/doc/TopMod27/licenses' } elseif ($isDmg) { Join-Path $Folder 'Resources/licenses' } else { Join-Path $Folder 'licenses' }
   $notices = Join-Path $licences 'Qt/third-party.txt'
   $core = if ($isAppImage) { 'lib/libQt6Core.so.6' } elseif ($isDmg) { 'Frameworks/QtCore.framework/Versions/A/QtCore' } else { 'Qt6Core.dll' }
   $text = if (Test-Path $notices) { Get-Content -Raw -Encoding UTF8 $notices } else { '' }
@@ -258,7 +258,7 @@ try {
   $openssl = @(Get-ChildItem $Folder -Recurse -Include 'libcrypto*', 'libssl*', '_ssl.*', '_hashlib.*' | ForEach-Object { $_.Name })
   Check ($openssl.Count -eq 0) "OpenSSL is left out ($($openssl -join ', '))"
 
-  # TopMod opens cube.obj and runs check.py, in a current folder with a
+  # TopMod27 opens cube.obj and runs check.py, in a current folder with a
   # module that it must not find
   $result = Join-Path ([IO.Path]::GetTempPath()) "topmod-check-$PID.json"
   Remove-Item $result -ErrorAction SilentlyContinue
@@ -274,7 +274,7 @@ try {
   $model = Join-Path $Folder 'objs\cube.obj'
   $start = Join-Path $Folder $program
   if ($isAppImage) {
-    $model = Join-Path $Folder 'share/topmod/objs/cube.obj'
+    $model = Join-Path $Folder 'share/topmod27/objs/cube.obj'
     $start = $Package
   }
   # On macOS, dyld names every library it loads
@@ -291,13 +291,13 @@ try {
   $waited = 0
   while (-not (Test-Path $result) -and -not $topmod.HasExited -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
   $exited = $topmod.HasExited
-  Check (-not $exited) 'TopMod is still running after the script'
+  Check (-not $exited) 'TopMod27 is still running after the script'
   Check (Test-Path $result) "check.py wrote its result (after $waited s)"
 
   # Nothing changes while it runs
   if ($isInstaller -and -not $exited) {
     $code = Install $Package @()
-    Check ($code -eq 3) "while TopMod runs, the installer stops with 3 (it gave $code)"
+    Check ($code -eq 3) "while TopMod27 runs, the installer stops with 3 (it gave $code)"
     $uninstaller = Join-Path $Folder 'Uninstall.exe'
     $code = (Start-Process -FilePath $uninstaller -ArgumentList '/S', "_?=$Folder" -Wait -PassThru).ExitCode
     Check ($code -eq 3) "and so does the uninstaller (it gave $code)"
@@ -305,7 +305,7 @@ try {
     Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait | Out-Null
     Start-Sleep 5
     Check ((Test-Path $uninstaller) -and (Test-Path $model) -and (Test-Path $uninstallKey) -and (Test-Path $shortcut)) 'they changed nothing'
-    Check ((Get-ItemProperty $uninstallKey).DisplayVersion -eq $version) 'TopMod is still listed as installed'
+    Check ((Get-ItemProperty $uninstallKey).DisplayVersion -eq $version) 'TopMod27 is still listed as installed'
   }
 
   if (-not $topmod.HasExited) { Stop-Process -Id $topmod.Id -Force }
@@ -326,7 +326,7 @@ try {
     $fromApp = @($libraries | Where-Object { ($_ -replace '^/private', '').StartsWith("$appPath/") })
     Write-Host "dyld loaded $($libraries.Count) libraries, $($fromApp.Count) of them from the app"
     if ($libraries.Count -eq 0 -or $fromApp.Count -eq 0) {
-      Write-Host "TopMod's stderr, $($stderr.Count) lines, the first 20:"
+      Write-Host "TopMod27's stderr, $($stderr.Count) lines, the first 20:"
       $stderr | Select-Object -First 20 | ForEach-Object { Write-Host "  $_" }
     }
     Check ($libraries.Count -gt 0 -and $fromApp.Count -gt 0) 'dyld named the libraries it loaded'
@@ -334,7 +334,7 @@ try {
     $pythonModules = @($fromApp | Where-Object { $_ -match '/lib-dynload/' })
     Check ($pythonModules.Count -gt 0) "Python's extension modules came from the app ($($pythonModules.Count))"
 
-    # As from the Finder: TopMod starts by opening a model, then opens
+    # As from the Finder: TopMod27 starts by opening a model, then opens
     # another one while it runs, in the same window
     $lsregister = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
     & $lsregister -f $app
@@ -351,8 +351,8 @@ try {
       }
       return $title
     }
-    # The processes of this TopMod.app
-    function Get-TopMods { return @(& pgrep -f "$appPath/Contents/MacOS/TopMod" | ForEach-Object { [int]$_ }) }
+    # The processes of this TopMod27.app
+    function Get-TopMods { return @(& pgrep -f "$appPath/Contents/MacOS/TopMod27" | ForEach-Object { [int]$_ }) }
     $first = Join-Path $Folder 'Resources/objs/cube.obj'
     $second = Join-Path $Folder 'Resources/objs/dodecahedron.obj'
     Start-Sleep 2
@@ -360,7 +360,7 @@ try {
     $waited = 0
     while ((Get-TopMods).Count -eq 0 -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
     $running = Get-TopMods
-    Check ($running.Count -eq 1) "open -a starts TopMod ($($running.Count) running)"
+    Check ($running.Count -eq 1) "open -a starts TopMod27 ($($running.Count) running)"
     if ($running.Count -ge 1) {
       $id = $running[0]
       $title = Wait-Title $id 'cube.obj'
@@ -369,11 +369,11 @@ try {
       $title = Wait-Title $id 'dodecahedron.obj'
       Check ($title -match 'dodecahedron\.obj') "while it runs, it opens another one (its window: $title)"
       $running = Get-TopMods
-      Check ($running.Count -eq 1 -and $running[0] -eq $id) "in the TopMod that runs ($($running.Count) running)"
+      Check ($running.Count -eq 1 -and $running[0] -eq $id) "in the TopMod27 that runs ($($running.Count) running)"
       Get-TopMods | ForEach-Object { Stop-Process -Id $_ -Force }
     }
 
-    # "Open With" offers TopMod, which is not the default for .obj files
+    # "Open With" offers TopMod27, which is not the default for .obj files
     # when another program can open them
     $dlfl = Join-Path ([IO.Path]::GetTempPath()) "topmod-$PID.dlfl"
     Set-Content $dlfl '# a DLFL file'
@@ -395,11 +395,11 @@ function run(argv) {
       $ours = @($handlers.apps | Where-Object { ($_ -replace '^/private', '') -eq $appPath })
       $extension = [IO.Path]::GetExtension($file)
       Write-Host "$extension files: $($handlers.apps -join ', '); by default $($handlers.standard)"
-      Check ($ours.Count -eq 1) "Open With offers TopMod for $extension files"
+      Check ($ours.Count -eq 1) "Open With offers TopMod27 for $extension files"
       if ($extension -eq '.obj') {
         $others = @($handlers.apps | Where-Object { ($_ -replace '^/private', '') -ne $appPath })
         $isDefault = ($handlers.standard -replace '^/private', '') -eq $appPath
-        Check ($others.Count -eq 0 -or -not $isDefault) "TopMod is not their default when another program opens them ($($others.Count) others)"
+        Check ($others.Count -eq 0 -or -not $isDefault) "TopMod27 is not their default when another program opens them ($($others.Count) others)"
       }
     }
     Remove-Item $dlfl, $jxa
@@ -410,7 +410,7 @@ function run(argv) {
     Remove-Item $result
     if ($isAppImage) {
       # Where the AppImage was while it ran
-      Check ([bool]$found.appdir) "TopMod ran from the AppImage, in $($found.appdir)"
+      Check ([bool]$found.appdir) "TopMod27 ran from the AppImage, in $($found.appdir)"
       $Folder = "$($found.appdir)/usr"
     }
     Write-Host "Python $($found.python), sys.prefix $($found.prefix)"
@@ -440,14 +440,14 @@ function run(argv) {
     $left = @()
     if (Test-Path $Folder) { $left = @(Get-ChildItem $Folder -Recurse -Force | ForEach-Object { $_.FullName }) }
     Check (-not (Test-Path $Folder)) "the program folder is gone ($($left.Count) left: $($left -join '; '))"
-    Check (-not (Test-Path $uninstallKey)) 'Windows no longer lists TopMod as installed'
-    Check (-not (Test-Path $settingsKey)) "TopMod's settings in the registry are gone"
+    Check (-not (Test-Path $uninstallKey)) 'Windows no longer lists TopMod27 as installed'
+    Check (-not (Test-Path $settingsKey)) "TopMod27's settings in the registry are gone"
     Check (-not (Test-Path $shortcut)) 'the Start menu entry is gone'
-    Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod.obj')) 'TopMod.obj is gone'
+    Check (-not (Test-Path 'HKLM:\Software\Classes\TopMod27.obj')) 'TopMod27.obj is gone'
     if ($Associate) {
       Check ((Get-Default $objKey) -eq $objOwner) ".obj files open with $objOwner ($(Get-Default $objKey))"
       $openWith = (Get-Item "$objKey\OpenWithProgids" -ErrorAction SilentlyContinue)
-      Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod.obj') '"Open with" no longer offers TopMod'
+      Check (-not $openWith -or $openWith.GetValueNames() -notcontains 'TopMod27.obj') '"Open with" no longer offers TopMod27'
     }
   }
 } finally {

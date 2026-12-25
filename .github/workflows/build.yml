@@ -73,7 +73,7 @@ jobs:
           compression-level: 0
 
   # The packages on a Windows without Qt and without a Python set up for it
-  # (the runner's own Python stays, and must not be the one TopMod runs)
+  # (the runner's own Python stays, and must not be the one TopMod27 runs)
   package-test:
     name: Windows packages, installed and run
     needs: windows
@@ -91,7 +91,7 @@ jobs:
           name: windows-older-installer
           path: older
       - run: Get-ChildItem packages, older | Format-Table Name, Length
-      # No graphics card here: TopMod draws with Qt's Mesa while it runs
+      # No graphics card here: TopMod27 draws with Qt's Mesa while it runs
       - name: Installer, silently installed, run, uninstalled
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
@@ -104,16 +104,16 @@ jobs:
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate
-          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod custom"
+          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod27 custom"
       - name: Installer over an older version, after another program took .obj files
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*-setup.exe).FullName -Associate -TakenSince
-          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod taken"
+          -Older (Get-ChildItem older/*-setup.exe).FullName -Folder "$env:RUNNER_TEMP\TopMod27 taken"
       - name: Zip, unpacked and run
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
-          -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod zip"
+          -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod27 zip"
 
   linux:
     name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }})
@@ -129,7 +129,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # Ubuntu's own Qt, older than the one of the Windows jobs: a check that
-      # TopMod still builds and works with it
+      # TopMod27 still builds and works with it
       - run: >
           sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
           qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
@@ -181,7 +181,7 @@ jobs:
           compression-level: 0
 
   # The AppImage on a newer Ubuntu without Qt or a Python set up for it (the
-  # runner's own Python stays, and must not be the one TopMod runs), with
+  # runner's own Python stays, and must not be the one TopMod27 runs), with
   # the libraries that a Linux desktop has and an AppImage leaves out
   appimage-test:
     name: Linux AppImage, run
@@ -206,7 +206,7 @@ jobs:
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
 
   # Apple Silicon only, with Qt 6.12.1 from Qt, for macOS 14.4 or newer.
-  # TopMod draws with the fixed functions of OpenGL 2.1, which macOS still
+  # TopMod27 draws with the fixed functions of OpenGL 2.1, which macOS still
   # has, as the legacy profile of its OpenGL (on Apple Silicon, on top of
   # Metal). The runner is a virtual machine; the tests that draw and pick
   # run in its window session. Then the .dmg, with Qt and a Python built
@@ -244,7 +244,7 @@ jobs:
           compression-level: 0
 
   # The .dmg on a newer macOS without Qt or a Python set up for it (the
-  # runner's own Python stays, and must not be the one TopMod runs): the app
+  # runner's own Python stays, and must not be the one TopMod27 runs): the app
   # copied out of it, its signature, the libraries it loads, and opening
   # models as from the Finder
   macos-package-test:

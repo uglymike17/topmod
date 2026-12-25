@@ -1,19 +1,19 @@
-; The TopMod installer for 64-bit Windows. package.cmake builds it with
+; The TopMod27 installer for 64-bit Windows. package.cmake builds it with
 ;   makensis /DVERSION=<version> /DSOURCE_DIR=<source folder>
 ;     /DFILES=<files.nsh> /DUNFILES=<unfiles.nsh>
 ;     /DVCREDIST=<vc_redist.x64.exe> /DOUTFILE=<installer> topmod.nsi
 ; FILES and UNFILES list the installed program: what to install and what to
 ; delete again, so that the uninstaller takes away only its own files.
 ;
-; Silent: TopMod-<version>-setup.exe /S [/ASSOCIATE] [/D=<folder>]
-; /ASSOCIATE also opens .obj files with TopMod; that is off by default.
+; Silent: TopMod27-<version>-setup.exe /S [/ASSOCIATE] [/D=<folder>]
+; /ASSOCIATE also opens .obj files with TopMod27; that is off by default.
 ; Uninstalling silently: "<folder>\Uninstall.exe" /S
 ;
 ; A version installed already is removed first, with its own uninstaller.
 ; The new one goes into its folder, unless /D= or the user chose another,
 ; and opens .obj files if it did and they still open with it.
 ;
-; Neither changes anything while TopMod runs from its folder: the user is
+; Neither changes anything while TopMod27 runs from its folder: the user is
 ; asked to close it; silently they end with exit code 3 (ERROR_RUNNING).
 ; The uninstaller gives its exit code only when it runs with _?=<folder>:
 ; else it starts a copy of itself from the temporary folder and ends at
@@ -29,18 +29,18 @@ SetCompressor /SOLID lzma
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 
-!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod"
-!define SETTINGS_KEY "Software\TopMod"
-!define PROGID "TopMod.obj"
+!define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TopMod27"
+!define SETTINGS_KEY "Software\TopMod27"
+!define PROGID "TopMod27.obj"
 !define ERROR_RUNNING 3
 !define ERROR_OLD_VERSION 4
 
-Name "TopMod ${VERSION}"
+Name "TopMod27 ${VERSION}"
 OutFile "${OUTFILE}"
 ; Or the folder of the version installed, which .onInit reads: NSIS's own
 ; InstallDirRegKey reads the 32-bit registry, and the settings are in the
 ; 64-bit one
-InstallDir "$PROGRAMFILES64\TopMod"
+InstallDir "$PROGRAMFILES64\TopMod27"
 RequestExecutionLevel admin
 ShowInstDetails show
 ShowUninstDetails show
@@ -68,7 +68,7 @@ Var OldVersion
 Var OldAssociated
 Var OldPrevious
 
-; Whether TopMod.exe in the folder on top of the stack is running: Windows
+; Whether topmod27.exe in the folder on top of the stack is running: Windows
 ; doesn't let a running program be opened for writing. If it is, asks the
 ; user to close it. Leaves "" on the stack, or "running" when it still runs;
 ; silently there is no one to ask.
@@ -80,16 +80,16 @@ Function ${un}CloseTopMod
   StrCmp $0 "" done
 retry:
   StrCpy $1 ""
-  IfFileExists "$0\TopMod.exe" 0 done
+  IfFileExists "$0\topmod27.exe" 0 done
   ClearErrors
-  FileOpen $1 "$0\TopMod.exe" a
+  FileOpen $1 "$0\topmod27.exe" a
   IfErrors running
   FileClose $1
   StrCpy $1 ""
   Goto done
 running:
   StrCpy $1 "running"
-  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "TopMod is running ($0\TopMod.exe). Close it, then click Retry." /SD IDCANCEL IDRETRY retry
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "TopMod27 is running ($0\topmod27.exe). Close it, then click Retry." /SD IDCANCEL IDRETRY retry
 done:
   StrCpy $0 $1
   Pop $1
@@ -99,7 +99,7 @@ FunctionEnd
 !insertmacro CloseTopModFunction ""
 !insertmacro CloseTopModFunction "un."
 
-; Stops, before anything changes, while TopMod runs from the folder
+; Stops, before anything changes, while TopMod27 runs from the folder
 !macro StopIfRunning un folder
   Push "${folder}"
   Call ${un}CloseTopMod
@@ -112,7 +112,7 @@ FunctionEnd
   Pop $0
 !macroend
 
-Section "TopMod" SecProgram
+Section "TopMod27" SecProgram
   SectionIn RO
   SetShellVarContext all
 
@@ -125,12 +125,12 @@ Section "TopMod" SecProgram
   ; version had. With _?= the uninstaller runs where it is, so ExecWait
   ; waits for it; it can't delete itself then.
   ${If} $OldDir != ""
-    DetailPrint "Removing TopMod $OldVersion from $OldDir"
+    DetailPrint "Removing TopMod27 $OldVersion from $OldDir"
     ClearErrors
     ExecWait '"$OldDir\Uninstall.exe" /S _?=$OldDir' $0
     ${If} ${Errors}
     ${OrIf} $0 <> 0
-      MessageBox MB_OK|MB_ICONSTOP "TopMod $OldVersion could not be removed from $OldDir (error $0)." /SD IDOK
+      MessageBox MB_OK|MB_ICONSTOP "TopMod27 $OldVersion could not be removed from $OldDir (error $0)." /SD IDOK
       SetErrorLevel ${ERROR_OLD_VERSION}
       Abort
     ${EndIf}
@@ -153,16 +153,16 @@ Section "TopMod" SecProgram
     SetRebootFlag true
   ${ElseIf} $0 <> 0
   ${AndIf} $0 <> 1638
-    MessageBox MB_OK|MB_ICONEXCLAMATION "The Visual C++ runtime could not be installed (error $0). TopMod needs it to start." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "The Visual C++ runtime could not be installed (error $0). TopMod27 needs it to start." /SD IDOK
     SetErrorLevel 2
   ${EndIf}
 
-  CreateShortcut "$SMPROGRAMS\TopMod.lnk" "$INSTDIR\TopMod.exe"
+  CreateShortcut "$SMPROGRAMS\TopMod27.lnk" "$INSTDIR\topmod27.exe"
 
   WriteRegStr HKLM "${SETTINGS_KEY}" "InstallDir" "$INSTDIR"
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "TopMod"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "TopMod27"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\TopMod.exe"
+  WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\topmod27.exe"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "${UNINSTALL_KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
   WriteRegStr HKLM "${UNINSTALL_KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
@@ -172,10 +172,10 @@ Section "TopMod" SecProgram
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "EstimatedSize" $0
 SectionEnd
 
-Section /o "Open .obj files with TopMod" SecAssociate
+Section /o "Open .obj files with TopMod27" SecAssociate
   WriteRegStr HKLM "Software\Classes\${PROGID}" "" "Wavefront OBJ model"
-  WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" '"$INSTDIR\TopMod.exe",0'
-  WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\TopMod.exe" "%1"'
+  WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" '"$INSTDIR\topmod27.exe",0'
+  WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\topmod27.exe" "%1"'
   WriteRegStr HKLM "Software\Classes\.obj\OpenWithProgids" "${PROGID}" ""
   ; Remember the program that opened .obj files before, for the uninstaller.
   ; Over a version that opened them, the program it remembered.
@@ -194,7 +194,7 @@ SectionEnd
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_OK|MB_ICONSTOP "TopMod needs 64-bit Windows." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "TopMod27 needs 64-bit Windows." /SD IDOK
     Abort
   ${EndIf}
   SetRegView 64
@@ -217,7 +217,7 @@ Function .onInit
   ${AndIfNot} ${FileExists} "$OldDir\Uninstall.exe"
     StrCpy $OldDir ""
   ${EndIf}
-  ; An update keeps the choice of opening .obj files with TopMod, as long
+  ; An update keeps the choice of opening .obj files with TopMod27, as long
   ; as they still open with it: if another program has taken them since,
   ; they stay with that one
   StrCpy $OldAssociated 0
@@ -257,7 +257,7 @@ Section "Uninstall"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 
-  Delete "$SMPROGRAMS\TopMod.lnk"
+  Delete "$SMPROGRAMS\TopMod27.lnk"
 
   ReadRegDWORD $0 HKLM "${SETTINGS_KEY}" "AssociatedObj"
   ${If} $0 = 1

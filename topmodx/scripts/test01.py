@@ -1,4 +1,4 @@
-# Two examples of modeling with the dlfl module. Run it in TopMod's script
+# Two examples of modeling with the dlfl module. Run it in TopMod27's script
 # editor with Script > Execute File; it loads the cube from topmodx/objs and
 # saves the first model as cuberandom.obj in the current folder.
 

@@ -153,7 +153,7 @@ DLFLScriptEditor::~DLFLScriptEditor( ) {
 
 // Runs a script as the Python prompt runs a line, so that a single
 // expression shows its value. What the script prints and any error, with
-// its line, come back as text. exit() ends the script but never TopMod, and
+// its line, come back as text. exit() ends the script but never TopMod27, and
 // input() finds no input instead of waiting. A file finds its own name in
 // __file__ while it runs, as with "python file.py", and imports modules
 // from its own folder, which comes first in sys.path. Only while it runs:
@@ -204,7 +204,7 @@ static const char *runnerSource =
 "    except SystemExit as e:\n"
 "        if e.code is not None and e.code != 0:\n"
 "            print(e.code)\n"
-"        print('exit() ends the script; TopMod stays open')\n"
+"        print('exit() ends the script; TopMod27 stays open')\n"
 "    except BaseException as e:\n"
 "        traceback.print_exception(type(e), e, e.__traceback__.tb_next)\n"
 "    finally:\n"
@@ -331,8 +331,8 @@ void DLFLScriptEditor::echoCommand( QString cmd ) {
 }
 
 void DLFLScriptEditor::PyInit( ) {
-  // The packages have a Python of its own: on Windows next to TopMod.exe,
-  // in the AppImage in usr/lib, next to usr/bin/TopMod, and in TopMod.app
+  // The packages have a Python of its own: on Windows next to topmod27.exe,
+  // in the AppImage in usr/lib, next to usr/bin/topmod27, and in TopMod27.app
   // in Contents/Resources and Contents/Frameworks. Then only that one,
   // whatever else is installed.
   std::wstring home;

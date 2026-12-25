@@ -45,7 +45,7 @@ TopMod::~TopMod(){
 TopMod::TopMod(int & argc, char ** argv )
 	: QApplication(argc,argv){
 		
-	setApplicationName("TopMod");
+	setApplicationName("TopMod27");
 
 	mainWindow = new MainWindow();
 
@@ -63,7 +63,7 @@ TopMod::TopMod(int & argc, char ** argv )
 	mainWindow->resize( 1000, 800 );
 	mainWindow->show();
 
-	// TopMod [--script file.py] [model]: opens the model, as a double click
+	// TopMod27 [--script file.py] [model]: opens the model, as a double click
 	// on it does, and then runs the script. Arguments it doesn't know are
 	// left alone.
 	QCommandLineParser parser;
@@ -93,7 +93,7 @@ void TopMod::openFile(const QString &fileName){
 	mainWindow->activateWindow();
 }
 
-// On macOS, a file opened from the Finder (or with "open"), when TopMod
+// On macOS, a file opened from the Finder (or with "open"), when TopMod27
 // starts and while it runs
 bool TopMod::event(QEvent *event){
 

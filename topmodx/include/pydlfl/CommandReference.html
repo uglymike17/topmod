@@ -1,5 +1,5 @@
 <html>
-<head><title>TopMod :: Python Command Reference</title>
+<head><title>TopMod27 :: Python Command Reference</title>
 <meta charset="utf-8">
 <link href="commands.css" rel="stylesheet" type="text/css"
 			title="Modern" media="all" />
@@ -25,7 +25,7 @@
 </script>
 </head>
 <body onLoad="load();">
-<a name="commands"><h1><span id="topmod">TopMod</span><br/>Python Command Reference</h1></a>
+<a name="commands"><h1><span id="topmod">TopMod27</span><br/>Python Command Reference</h1></a>
 
 <form name="cmd_dd">
 <label>Sections:</label>
@@ -92,15 +92,15 @@
 </form>
 
 <a name="use"><h2>Using the Commands</h2></a>
-<p>Open the script editor with Window &gt; Show Script Editor. Ctrl+Return runs the whole text as one script, or only the part that is selected. A single expression shows its value, as at the Python prompt. What a script prints and its errors, with their line, show in the history as comments. <tt>exit()</tt> ends the script, never TopMod, and <tt>input()</tt> finds no input. Script &gt; Execute File runs a file in the same way; while it runs, <tt>__file__</tt> names it, and it can import modules from its own folder. The examples in topmodx/scripts show how.</p>
+<p>Open the script editor with Window &gt; Show Script Editor. Ctrl+Return runs the whole text as one script, or only the part that is selected. A single expression shows its value, as at the Python prompt. What a script prints and its errors, with their line, show in the history as comments. <tt>exit()</tt> ends the script, never TopMod27, and <tt>input()</tt> finds no input. Script &gt; Execute File runs a file in the same way; while it runs, <tt>__file__</tt> names it, and it can import modules from its own folder. The examples in topmodx/scripts show how.</p>
 <p>The commands are in the module <tt>dlfl</tt>; the editor runs <tt>from dlfl import *</tt> when it starts. They change the model of the window. One run is one step for Edit &gt; Undo, and the selection is cleared just before a script first changes the model. Many tools of the window write the command that does the same in the history.</p>
 <p>A wrong ID, an unknown name or a missing model raises <tt>dlfl.error</tt> with a message, which a script can catch with <tt>except error</tt>.</p>
 
 <a name="obj"><h2>Object Management</h2></a>
-<div class="command"><a name="load"><span class="fn">load</span>(<span class="args">filename</span>)</a><p class="description">Reads a Wavefront OBJ (.obj) or DLFL (.dlfl) file; the extension says which. The file name is a string, for example <tt>"myfile.obj"</tt>, in UTF-8. In TopMod the file replaces the model of the window, as File &gt; Open does; the window's model is model 0. Without the window it becomes a new model, which the commands then change. A file that can't be read raises <tt>dlfl.error</tt>.</p><div class="result">Result:</div><div class="resultdesc">objectid</div></div>
+<div class="command"><a name="load"><span class="fn">load</span>(<span class="args">filename</span>)</a><p class="description">Reads a Wavefront OBJ (.obj) or DLFL (.dlfl) file; the extension says which. The file name is a string, for example <tt>"myfile.obj"</tt>, in UTF-8. In TopMod27 the file replaces the model of the window, as File &gt; Open does; the window's model is model 0. Without the window it becomes a new model, which the commands then change. A file that can't be read raises <tt>dlfl.error</tt>.</p><div class="result">Result:</div><div class="resultdesc">objectid</div></div>
 <div class="command"><a name="save"><span class="fn">save</span>(<span class="args">[filename]</span>)</a><p class="description">Writes the current model to a Wavefront OBJ (.obj) or DLFL (.dlfl) file; the extension says which. Without a file name it writes to the file the model came from.</p><div class="result">Result:</div><div class="resultdesc">True</div></div>
 <div class="command"><a name="kill"><span class="fn">kill</span>(<span class="args">objectid</span>)</a><p class="description">Deletes a model that <tt>load()</tt> read without the window. The IDs of the other models stay. The model of the window can't be killed.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
-<div class="command"><a name="switch"><span class="fn">switch</span>(<span class="args">objectid</span>)</a><p class="description">Makes another model the current one. In TopMod, <tt>switch(0)</tt> comes back to the model of the window.</p><div class="result">Result:</div><div class="resultdesc">objectid</div></div>
+<div class="command"><a name="switch"><span class="fn">switch</span>(<span class="args">objectid</span>)</a><p class="description">Makes another model the current one. In TopMod27, <tt>switch(0)</tt> comes back to the model of the window.</p><div class="result">Result:</div><div class="resultdesc">objectid</div></div>
 <a name="core"><h2>Core Operations</h2></a>
 <div class="command"><a name="createVertex"><span class="fn">createVertex</span>(<span class="args">(x,y,z)</span>)</a><p class="description">Creates a vertex on its own, with its point-sphere, at a point. No edge is made. Without the window and without a model, it makes a new model. This is one of the minimal operators.</p><div class="result">Result:</div><div class="resultdesc">(faceid,vertexid)</div></div>
 <div class="command"><a name="removeVertex"><span class="fn">removeVertex</span>(<span class="args">vertexid</span>)</a><p class="description">Removes a vertex on its own and its point-sphere, as <tt>createVertex()</tt> makes it. A vertex with edges raises <tt>dlfl.error</tt>. This is one of the minimal operators.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
@@ -135,7 +135,7 @@
 <div class="command"><a name="wireframe"><span class="fn">wireframe</span>(<span class="args">[thickness,split]</span>)</a><p class="description">Makes a solid wireframe of the model. <tt>thickness</tt> is 0.1 and <tt>split</tt> True by default; a thickness of 0 does nothing.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="column"><span class="fn">column</span>(<span class="args">thickness,segments</span>)</a><p class="description">Makes a solid wireframe of the model with columns of at least 4 sides.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <a name="ids"><h2>Finding IDs</h2></a>
-<div class="command"><a name="faces"><span class="fn">faces</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the faces. With <tt>selected</tt> True only the selected ones, which is the default in TopMod's window; otherwise all. Without the window the default is all.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
+<div class="command"><a name="faces"><span class="fn">faces</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the faces. With <tt>selected</tt> True only the selected ones, which is the default in TopMod27's window; otherwise all. Without the window the default is all.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="edges"><span class="fn">edges</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the edges, selected or all, as for <tt>faces()</tt>.</p><div class="result">Result:</div><div class="resultdesc">[edgeid,...]</div></div>
 <div class="command"><a name="verts"><span class="fn">verts</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the vertices, selected or all, as for <tt>faces()</tt>.</p><div class="result">Result:</div><div class="resultdesc">[vertexid,...]</div></div>
 <div class="command"><a name="corners"><span class="fn">corners</span>(<span class="args">[selected]</span>)</a><p class="description">The corners, each as (faceid,vertexid), selected or all, as for <tt>faces()</tt>.</p><div class="result">Result:</div><div class="resultdesc">[(faceid,vertexid),...]</div></div>

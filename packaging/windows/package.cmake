@@ -1,7 +1,7 @@
 # Makes the Windows packages from a build: the installer and a zip that
 # runs without installing. Run by the "packages" target:
 #   cmake --build build/msvc --config Release --target packages
-# With BUILD_DIR, CONFIG, SOURCE_DIR, OUT_DIR, NAME (TopMod-<version>-win64),
+# With BUILD_DIR, CONFIG, SOURCE_DIR, OUT_DIR, NAME (TopMod27-<version>-win64),
 # VERSION and VCREDIST set, and MAKENSIS if makensis.exe is somewhere else
 # than in NSIS's own folder or on PATH.
 
@@ -94,7 +94,7 @@ execute_process(
     "${SOURCE_DIR}/packaging/windows/topmod.nsi"
   COMMAND_ERROR_IS_FATAL ANY)
 
-# The zip has the runtime next to TopMod.exe, so that it runs anywhere
+# The zip has the runtime next to topmod27.exe, so that it runs anywhere
 execute_process(
   COMMAND "${CMAKE_COMMAND}" --install "${BUILD_DIR}" --config "${CONFIG}" --prefix "${stage}" --component vcruntime
   COMMAND_ERROR_IS_FATAL ANY)

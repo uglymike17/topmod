@@ -268,7 +268,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	setStatusBar(mStatusBar);
 	setAttribute(Qt::WA_AcceptDrops, true);
 	setWindowFlags(Qt::Window);
-	setWindowTitle(tr("newfile[*] - TopMod"));
+	setWindowTitle(tr("newfile[*] - TopMod27"));
 	setCurrentFile("untitled");
 	// cWidget = new QWidget( );	
 	// QWidget *shwidget = new QWidget;
@@ -362,7 +362,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	//style sheet editor
 	mStyleSheetEditor = new StyleSheetEditor;
 	//preference dialog
-	mSettings = new QSettings(QSettings::defaultFormat(), QSettings::UserScope, "TopMod");
+	mSettings = new QSettings(QSettings::defaultFormat(), QSettings::UserScope, "TopMod27");
 	mPreferencesDialog = new TopModPreferences(mSettings, mStyleSheetEditor, sm, this);	
 	
 	// //testing shortcut context
@@ -420,13 +420,13 @@ void MainWindow::createActions() {
 
 	mSaveLG3dAct = new QAction(QIcon(":images/saveas.png"),tr("Export LiveGrahpics3D..."), this);
 	sm->registerAction(mSaveLG3dAct, "File Menu", "CTRL+ALT+S");
-	mSaveLG3dAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod"));
+	mSaveLG3dAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	connect(mSaveLG3dAct, SIGNAL(triggered()), this, SLOT(saveFileLG3d()));
 	mActionListWidget->addAction(mSaveLG3dAct);
 
 	mSaveLG3dSelectedAct = new QAction(QIcon(":images/saveas.png"),tr("Export LG3d (Sel. Faces)..."), this);
 	sm->registerAction(mSaveLG3dSelectedAct, "File Menu", "");
-	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod"));
+	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	connect(mSaveLG3dSelectedAct, SIGNAL(triggered()), this, SLOT(saveFileLG3dSelected()));
 	mActionListWidget->addAction(mSaveLG3dSelectedAct);
 
@@ -1222,13 +1222,13 @@ void MainWindow::createActions() {
 
 	//help menu actions
 	mHelpAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Online Help"), this);
-	mHelpAct->setStatusTip( tr("Read about TopMod and its keys on GitHub") );
+	mHelpAct->setStatusTip( tr("Read about TopMod27 and its keys on GitHub") );
 	connect(mHelpAct, SIGNAL(triggered()), this, SLOT(help()));
 	sm->registerAction(mHelpAct, "Help Menu", "F1");
 	mActionListWidget->addAction(mHelpAct);
 
-	mTopModWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod on the Web"), this);
-	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod on GitHub") );
+	mTopModWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod27 on the Web"), this);
+	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod27 on GitHub") );
 	connect(mTopModWebAct, SIGNAL(triggered()), this, SLOT(topModWeb()));
 	sm->registerAction(mTopModWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mTopModWebAct);
@@ -1246,13 +1246,13 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(mTopMod3DWebAct);
 
 	mCheckForUpdatesAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Check for Updates"), this);
-	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
+	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod27 on GitHub") );
 	connect(mCheckForUpdatesAct, SIGNAL(triggered()), this, SLOT(checkForUpdates()));
 	sm->registerAction(mCheckForUpdatesAct, "Help Menu", "");
 	mActionListWidget->addAction(mCheckForUpdatesAct);
 
-	mAboutAct = new QAction(tr("&About TopMod"), this);
-	mAboutAct->setStatusTip( tr("About TopMod") );
+	mAboutAct = new QAction(tr("&About TopMod27"), this);
+	mAboutAct->setStatusTip( tr("About TopMod27") );
 	connect(mAboutAct, SIGNAL(triggered()), this, SLOT(about()));
 	sm->registerAction(mAboutAct, "Help Menu", "");
 	mActionListWidget->addAction(mAboutAct);
@@ -1693,7 +1693,7 @@ void MainWindow::setToolOptions(QWidget *optionsWidget) {
 }
 
 void MainWindow::createStatusBar() {
-	statusBar()->showMessage(tr("Welcome to TopMod"));
+	statusBar()->showMessage(tr("Welcome to TopMod27"));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
@@ -1730,7 +1730,7 @@ void MainWindow::newFile(){
  
 bool MainWindow::maybeSave() {
 	if (this->isModified()) {
-		int ret = QMessageBox::warning(this, tr("TopMod"),
+		int ret = QMessageBox::warning(this, tr("TopMod27"),
 																	 tr("The document has been modified.\n"
 																			"Do you want to save your changes?"),
 																	 QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
@@ -1754,7 +1754,7 @@ void MainWindow::runScript(const QString& fileName) {
 	mScriptEditorDockWidget->show();
 	mScriptEditor->runFile(fileName);
 #else
-	QMessageBox::warning(this, tr("TopMod"), tr("This TopMod was built without Python: %1 can't run.")
+	QMessageBox::warning(this, tr("TopMod27"), tr("This TopMod27 was built without Python: %1 can't run.")
 		.arg(QDir::toNativeSeparators(fileName)));
 #endif
 }
@@ -1771,7 +1771,7 @@ bool MainWindow::saveFile(QString fileName) {
 }
 
 // True for an OBJ file with curved surfaces but no polygons, such as the
-// patches that TopMod exports
+// patches that TopMod27 exports
 static bool onlyCurvedSurfaces(const QString& fileName) {
 	if ( !fileName.endsWith(".obj", Qt::CaseInsensitive) ) return false;
 	QFile file(fileName);
@@ -1792,10 +1792,10 @@ QString MainWindow::cannotOpen(const QString& fileName) {
 		return tr("Can't open %1").arg(name);
 	const QString suffix = info.suffix().toLower();
 	if ( suffix != "obj" && suffix != "dlfl" )
-		return tr("TopMod opens only .obj and .dlfl files, not %1").arg(name);
+		return tr("TopMod27 opens only .obj and .dlfl files, not %1").arg(name);
 	if ( onlyCurvedSurfaces(fileName) )
-		return tr("%1 holds only curved surfaces, such as the patches TopMod exports. "
-			"TopMod can open only models made of polygons.").arg(name);
+		return tr("%1 holds only curved surfaces, such as the patches TopMod27 exports. "
+			"TopMod27 can open only models made of polygons.").arg(name);
 	return QString();
 }
 
@@ -1814,7 +1814,7 @@ void MainWindow::readFile(const QString& fileName) {
 bool MainWindow::openFile(QString fileName){
 	const QString why = cannotOpen(fileName);
 	if ( !why.isEmpty() ) {
-		QMessageBox::warning(this, tr("TopMod"), why);
+		QMessageBox::warning(this, tr("TopMod27"), why);
 		return false;
 	}
 	// Cancel keeps the model, its name and its undo steps
@@ -1835,7 +1835,7 @@ bool MainWindow::openFile(QString fileName){
 	return true;
 }
 
-// The pages of TopMod on the web, for the Help menu and About TopMod. The
+// The pages of TopMod27 on the web, for the Help menu and About TopMod27. The
 // README is that of this version, at its tag, not the newest one.
 static const char *const homePage = "https://github.com/uglymike17/topmod";
 static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/v" VER "/README.md";
@@ -1845,7 +1845,7 @@ static const char *const meshModelingPage = "https://people.tamu.edu/~ergun/rese
 static const char *const topMod3DPage = "https://github.com/AMAXIMAL/topmod3d";
 
 void MainWindow::about() {
-	const QString s = tr("<h3>TopMod %1</h3>"
+	const QString s = tr("<h3>TopMod27 %1</h3>"
 		"<p>Topological mesh modeler</p>"
 		"<p>Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University.</p>"
 		"<p>Free software under the GNU General Public License, version 2.</p>").arg(VER)
@@ -1854,7 +1854,7 @@ void MainWindow::about() {
 		+ QString("<p>%1<br><a href=\"%2\">%3</a><br><a href=\"%4\">%5</a></p>").arg(tr("See also"),
 			meshModelingPage, tr("Topological Mesh Modeling (Texas A&&M)").replace("&&", "&amp;"),
 			topMod3DPage, tr("TopMod 3D by AMAXIMAL (separate project)"));
-	QMessageBox::about(this, tr("About TopMod"), s);
+	QMessageBox::about(this, tr("About TopMod27"), s);
 }
 
 void MainWindow::initializeHelp(){
@@ -1872,14 +1872,14 @@ void MainWindow::help() {
 }
 
 /**
-* \brief opens the page with TopMod's versions in the default web browser
+* \brief opens the page with TopMod27's versions in the default web browser
 */
 void MainWindow::checkForUpdates(){
 	QDesktopServices::openUrl(QUrl(releasesPage));
 }
 
 /**
-* \brief opens TopMod's home page in the default web browser
+* \brief opens TopMod27's home page in the default web browser
 */
 void MainWindow::topModWeb(){
 	QDesktopServices::openUrl(QUrl(homePage));
@@ -4350,7 +4350,7 @@ bool MainWindow::writeFile(const QString& fileName, bool with_normals, bool with
 	QByteArray name = QFile::encodeName(fileName), mtlName = QFile::encodeName(materialFile(fileName));
 	if ( !writeObject(name.constData(), mtlName.constData(), with_normals, with_tex_coords) ) {
 		statusBar()->clearMessage();
-		QMessageBox::warning(this, tr("TopMod"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
+		QMessageBox::warning(this, tr("TopMod27"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
 		setModified(true);
 		return false;
 	}
@@ -4401,7 +4401,7 @@ bool MainWindow::saveFileAs(bool with_normals, bool with_tex_coords) {
 		fileName.append(".obj");
 		// The dialog asked about the name without the extension
 		if (QFile::exists(fileName) &&
-				QMessageBox::question(this, tr("TopMod"), tr("%1 already exists. Do you want to replace it?").arg(QFileInfo(fileName).fileName())) != QMessageBox::Yes)
+				QMessageBox::question(this, tr("TopMod27"), tr("%1 already exists. Do you want to replace it?").arg(QFileInfo(fileName).fileName())) != QMessageBox::Yes)
 			return false;
 	}
 
@@ -4445,7 +4445,7 @@ void MainWindow::setCurrentFile(QString fileName) {
 	else
 		shownName = curFile;
 
-	setWindowTitle( tr("%1[*] - %2").arg(shownName).arg(tr("TopMod")));
+	setWindowTitle( tr("%1[*] - %2").arg(shownName).arg(tr("TopMod27")));
 	setModified(false);
 }
 
@@ -4518,7 +4518,7 @@ bool MainWindow::saveFileSTL(QString fileName) {
 	if ( file ) copy.writeSTL(file);
 	file.close();
 	if ( file.fail() ) {
-		QMessageBox::warning(this, tr("TopMod"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
+		QMessageBox::warning(this, tr("TopMod27"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
 		return false;
 	}
 	return true;
@@ -4944,9 +4944,9 @@ void MainWindow::retranslateUi() {
 	mSavePatchesAct->setText(tr("Save &Patch OBJ..."));
 	mSavePatchesAct->setStatusTip(tr("Save a bezier patch .obj file"));
 	mSaveLG3dAct->setText(tr("Export LiveGrahpics3D..."));
-	mSaveLG3dAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod"));
+	mSaveLG3dAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	mSaveLG3dSelectedAct->setText(tr("Export LG3d (Sel. Faces)..."));
-	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod"));
+	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	mExportSTLAct->setText(tr("Export STL..."));
 	mExportSTLAct->setStatusTip(tr("Export a stereolithography (*.stl) file for use with various rapid prototyping software and hardware"));
 	mScreenshotAppAct->setText(tr("Save App Screenshot..."));
@@ -5147,17 +5147,17 @@ void MainWindow::retranslateUi() {
 
 	//help menu actions
 	mHelpAct->setText(tr("&Online Help"));
-	mHelpAct->setStatusTip( tr("Read about TopMod and its keys on GitHub") );
-	mTopModWebAct->setText(tr("&TopMod on the Web"));
-	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod on GitHub") );
+	mHelpAct->setStatusTip( tr("Read about TopMod27 and its keys on GitHub") );
+	mTopModWebAct->setText(tr("&TopMod27 on the Web"));
+	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod27 on GitHub") );
 	mMeshModelingWebAct->setText(tr("Topological Mesh Modeling (Texas A&&M)"));
 	mMeshModelingWebAct->setStatusTip( tr("Go to the page of the research behind TopMod") );
 	mTopMod3DWebAct->setText(tr("TopMod 3D by AMAXIMAL (separate project)"));
 	mTopMod3DWebAct->setStatusTip( tr("Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod") );
 	mCheckForUpdatesAct->setText(tr("&Check for Updates"));
-	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod on GitHub") );
-	mAboutAct->setText(tr("&About TopMod"));
-	mAboutAct->setStatusTip( tr("About TopMod") );
+	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod27 on GitHub") );
+	mAboutAct->setText(tr("&About TopMod27"));
+	mAboutAct->setStatusTip( tr("About TopMod27") );
 	mAboutQtAct->setText(tr("About &Qt"));
 	mAboutQtAct->setStatusTip( tr("About Qt") );
 	mHideToolBarsAct->setText(tr("Hide All ToolBars"));

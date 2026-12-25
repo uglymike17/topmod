@@ -258,10 +258,10 @@ const struct { const char *path, *reason; } skipped[] = {
   { "Tools/Quick Command", "opens the command line as a dialog" },
   { "Help/Online Help", "opens the web browser" },
   { "Help/Check for Updates", "opens the web browser" },
-  { "Help/TopMod on the Web", "opens the web browser" },
+  { "Help/TopMod27 on the Web", "opens the web browser" },
   { "Help/Topological Mesh Modeling (Texas A&M)", "opens the web browser" },
   { "Help/TopMod 3D by AMAXIMAL (separate project)", "opens the web browser" },
-  { "Help/About TopMod", "opens a dialog" },
+  { "Help/About TopMod27", "opens a dialog" },
   { "Help/About Qt", "opens a dialog" },
 };
 

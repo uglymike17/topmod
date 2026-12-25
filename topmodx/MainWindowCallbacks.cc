@@ -154,7 +154,7 @@ void MainWindow::checkSaveDirectory(){
 	}
 	else {
 		QString s = QString("Directory\n\n%1\n\ndoes not exist, please type a different directory name.\n\nCheck to make sure there are no unnecessary spaces at the end.").arg(mSaveDirectory);
-		QMessageBox::about(this, tr("TopMod Error"), s);
+		QMessageBox::about(this, tr("TopMod27 Error"), s);
 	}
 }
 
@@ -1705,7 +1705,7 @@ void MainWindow::initializeAnimatedHelp(){
 	// w->show();
 	
 	// create the dockwidget, set it to the right side
-	mAnimatedHelpDockWidget = new QDockWidget(tr("TopMod Animated Help"), this);
+	mAnimatedHelpDockWidget = new QDockWidget(tr("TopMod27 Animated Help"), this);
 	mAnimatedHelpDockWidget->setAllowedAreas(Qt::NoDockWidgetArea);
 	mAnimatedHelpDockWidget->setWidget(mAnimatedHelpWidget);
 	// addDockWidget(Qt::RightDockWidgetArea, mAnimatedHelpDockWidget);

@@ -53,7 +53,7 @@ target_link_libraries(topmodgui PUBLIC dlflaux OpenGL::GL OpenGL::GLU
   Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml)
 
 # QCOMPLETER: the command line that pops up in the main window
-target_compile_definitions(topmodgui PUBLIC QCOMPLETER VER="${PROJECT_VERSION}-alpha")
+target_compile_definitions(topmodgui PUBLIC QCOMPLETER VER="${PROJECT_VERSION}-beta")
 if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
@@ -69,41 +69,46 @@ if(TOPMOD_PYTHON)
   target_compile_definitions(topmodgui PUBLIC WITH_PYTHON)
 endif()
 
-qt_add_executable(TopMod WIN32 MACOSX_BUNDLE main.cc)
-target_link_libraries(TopMod PRIVATE topmodgui)
+qt_add_executable(TopMod27 WIN32 MACOSX_BUNDLE main.cc)
+target_link_libraries(TopMod27 PRIVATE topmodgui)
+# The program is topmod27.exe on Windows and bin/topmod27 on Linux; on macOS
+# TopMod27.app, whose program has the same name
+if(NOT APPLE)
+  set_target_properties(TopMod27 PROPERTIES OUTPUT_NAME topmod27)
+endif()
 if(WIN32)
-  target_sources(TopMod PRIVATE topmod.rc)
+  target_sources(TopMod27 PRIVATE topmod.rc)
 endif()
 
-# TopMod.app: its Info.plist, with the project's version and the oldest
+# TopMod27.app: its Info.plist, with the project's version and the oldest
 # macOS it is built for, and its icon
 if(APPLE)
   if(CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS QT_SUPPORTED_MIN_MACOS_VERSION)
     message(FATAL_ERROR "CMAKE_OSX_DEPLOYMENT_TARGET is ${CMAKE_OSX_DEPLOYMENT_TARGET}, "
       "but Qt ${Qt6_VERSION} needs macOS ${QT_SUPPORTED_MIN_MACOS_VERSION} or newer")
   endif()
-  set(TOPMOD_BUNDLE_ID "io.github.uglymike17.topmod")
+  set(TOPMOD_BUNDLE_ID "io.github.uglymike17.topmod27")
   configure_file(Info.plist.in Info.plist @ONLY)
-  target_sources(TopMod PRIVATE topmod.icns)
+  target_sources(TopMod27 PRIVATE topmod.icns)
   set_source_files_properties(topmod.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-  set_target_properties(TopMod PROPERTIES
+  set_target_properties(TopMod27 PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist")
 endif()
 
 # Only French has been translated. The other .ts files hold no translations yet.
-qt_add_translations(TopMod TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
+qt_add_translations(TopMod27 TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
 
-# Put the Qt DLLs next to TopMod.exe, so that it starts from the build folder
+# Put the Qt DLLs next to topmod27.exe, so that it starts from the build folder
 if(WIN32 AND TARGET Qt6::windeployqt)
-  add_custom_command(TARGET TopMod POST_BUILD
-    COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:TopMod>"
+  add_custom_command(TARGET TopMod27 POST_BUILD
+    COMMAND Qt6::windeployqt --no-translations "$<TARGET_FILE:TopMod27>"
     COMMENT "Copying the Qt libraries"
     VERBATIM)
 endif()
 # And the Python DLL. Python then finds its own library through the registry.
 if(WIN32 AND TOPMOD_PYTHON AND Python3_RUNTIME_LIBRARY)
-  add_custom_command(TARGET TopMod POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${Python3_RUNTIME_LIBRARY}" "$<TARGET_FILE_DIR:TopMod>"
+  add_custom_command(TARGET TopMod27 POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${Python3_RUNTIME_LIBRARY}" "$<TARGET_FILE_DIR:TopMod27>"
     COMMENT "Copying the Python library"
     VERBATIM)
 endif()
@@ -131,7 +136,7 @@ function(topmod_install_qt_notices root licences)
     ")
 endfunction()
 
-# The interpreter of the Python that TopMod is built with, which copies
+# The interpreter of the Python that TopMod27 is built with, which copies
 # that Python into a package (packaging/unix/bundle-python.py): <its
 # prefix>/bin/python3.X, as build-python.sh installs it. Sets
 # python_program and python_library_dir.
@@ -146,11 +151,11 @@ function(topmod_bundled_python)
   set(python_library_dir "${library_dir}" PARENT_SCOPE)
 endfunction()
 
-# Installing. On Windows everything goes in one folder, TopMod.exe at its top:
+# Installing. On Windows everything goes in one folder, topmod27.exe at its top:
 # "cmake --install build/msvc --config Release --prefix <folder>". On Linux
 # into a prefix, as /usr: "cmake --install build/linux --prefix <prefix>".
 if(WIN32)
-  install(TARGETS TopMod RUNTIME DESTINATION .)
+  install(TARGETS TopMod27 RUNTIME DESTINATION .)
 
   # The Qt libraries and plugins that the program needs, found by windeployqt
   # in the installed program. The Visual C++ runtime is not Qt's to install,
@@ -160,7 +165,7 @@ if(WIN32)
       execute_process(
         COMMAND \"$<TARGET_FILE:Qt6::windeployqt>\" --no-translations --no-compiler-runtime
           --no-system-d3d-compiler --no-system-dxc-compiler
-          \"\${CMAKE_INSTALL_PREFIX}/$<TARGET_FILE_NAME:TopMod>\"
+          \"\${CMAKE_INSTALL_PREFIX}/$<TARGET_FILE_NAME:TopMod27>\"
         OUTPUT_QUIET
         COMMAND_ERROR_IS_FATAL ANY)
       ")
@@ -169,7 +174,7 @@ if(WIN32)
   endif()
 
   # Python's embeddable package from python.org, the same version as the
-  # build. With it next to TopMod.exe, the program runs no other Python.
+  # build. With it next to topmod27.exe, the program runs no other Python.
   option(TOPMOD_BUNDLE_PYTHON "Install python.org's embeddable Python with the program" ON)
   if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
     if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -202,7 +207,7 @@ if(WIN32)
   install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION licenses/Qt)
   topmod_install_qt_notices("\${CMAKE_INSTALL_PREFIX}" licenses/Qt)
 
-  # The Visual C++ runtime next to TopMod.exe, as a component of its own: the
+  # The Visual C++ runtime next to topmod27.exe, as a component of its own: the
   # zip has it, the installer runs vc_redist.x64.exe instead
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION .)
   set(CMAKE_INSTALL_SYSTEM_RUNTIME_COMPONENT vcruntime)
@@ -213,7 +218,7 @@ if(WIN32)
   # cmake --build build/msvc --config Release --target packages
   # makensis is looked for when the packages are made; this only overrides that
   set(TOPMOD_MAKENSIS "" CACHE FILEPATH "NSIS's makensis.exe, which makes the installer")
-  set(package_name "TopMod-${PROJECT_VERSION}-alpha-win64")
+  set(package_name "TopMod27-${PROJECT_VERSION}-beta-win64")
   add_custom_target(packages
     COMMAND ${CMAKE_COMMAND}
       -DBUILD_DIR=${CMAKE_BINARY_DIR}
@@ -221,21 +226,21 @@ if(WIN32)
       -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
       -DOUT_DIR=${CMAKE_BINARY_DIR}/packages
       -DNAME=${package_name}
-      -DVERSION=${PROJECT_VERSION}-alpha
+      -DVERSION=${PROJECT_VERSION}-beta
       "-DMAKENSIS=${TOPMOD_MAKENSIS}"
       "-DVCREDIST=${MSVC_REDIST_DIR}/vc_redist.x64.exe"
       -P ${PROJECT_SOURCE_DIR}/packaging/windows/package.cmake
     COMMENT "Making the installer and the zip"
     USES_TERMINAL
     VERBATIM)
-  add_dependencies(packages TopMod)
+  add_dependencies(packages TopMod27)
 elseif(APPLE)
-  # TopMod.app, with everything in it: "cmake --install build/macos --prefix
-  # <folder>" makes <folder>/TopMod.app. Its models, scripts, reference page
+  # TopMod27.app, with everything in it: "cmake --install build/macos --prefix
+  # <folder>" makes <folder>/TopMod27.app. Its models, scripts, reference page
   # and licences are in Contents/Resources.
-  install(TARGETS TopMod BUNDLE DESTINATION .)
-  set(app "\${CMAKE_INSTALL_PREFIX}/TopMod.app")
-  set(resources TopMod.app/Contents/Resources)
+  install(TARGETS TopMod27 BUNDLE DESTINATION .)
+  set(app "\${CMAKE_INSTALL_PREFIX}/TopMod27.app")
+  set(resources TopMod27.app/Contents/Resources)
 
   # Qt's frameworks and plugins, which macdeployqt finds in the app, and
   # the other libraries it needs that macOS doesn't have, as Python's.
@@ -250,12 +255,12 @@ elseif(APPLE)
     message(WARNING "macdeployqt was not found: installing leaves out the Qt libraries")
   endif()
 
-  # As in the AppImage: the Python that TopMod was built with, which it then
+  # As in the AppImage: the Python that TopMod27 was built with, which it then
   # runs and no other (see PyDLFL::start). Its library in Resources, its
   # extension modules in Frameworks/python, where macOS wants code (in a
   # folder without a dot in its name, which codesign would take for a
   # bundle).
-  option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into TopMod.app" OFF)
+  option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into TopMod27.app" OFF)
   if(TOPMOD_PYTHON AND TOPMOD_BUNDLE_PYTHON)
     topmod_bundled_python()
     install(CODE "
@@ -279,24 +284,24 @@ elseif(APPLE)
   # cmake --build build/macos --target packages
   add_custom_target(packages
     COMMAND ${PROJECT_SOURCE_DIR}/packaging/macos/make-dmg.sh
-      ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod-${PROJECT_VERSION}-alpha-macos-arm64
-      "TopMod ${PROJECT_VERSION}-alpha"
+      ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-beta-macos-arm64
+      "TopMod27 ${PROJECT_VERSION}-beta"
     COMMENT "Making the .dmg"
     USES_TERMINAL
     VERBATIM)
-  add_dependencies(packages TopMod)
+  add_dependencies(packages TopMod27)
 elseif(UNIX AND NOT APPLE)
   include(GNUInstallDirs)
-  install(TARGETS TopMod RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-  install(DIRECTORY objs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod/objs FILES_MATCHING PATTERN "*.obj")
-  install(DIRECTORY scripts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod/scripts FILES_MATCHING PATTERN "*.py")
+  install(TARGETS TopMod27 RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+  install(DIRECTORY objs/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod27/objs FILES_MATCHING PATTERN "*.obj")
+  install(DIRECTORY scripts/ DESTINATION ${CMAKE_INSTALL_DATADIR}/topmod27/scripts FILES_MATCHING PATTERN "*.py")
   install(FILES include/pydlfl/CommandReference.html ${PROJECT_SOURCE_DIR}/COPYING DESTINATION ${CMAKE_INSTALL_DOCDIR})
   install(DIRECTORY ${PROJECT_SOURCE_DIR}/packaging/licenses/Qt/ DESTINATION ${CMAKE_INSTALL_DOCDIR}/licenses/Qt)
-  install(FILES ${PROJECT_SOURCE_DIR}/packaging/linux/topmod.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-  install(FILES images/topmod.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps)
+  install(FILES ${PROJECT_SOURCE_DIR}/packaging/linux/topmod27.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+  install(FILES images/topmod.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps RENAME topmod27.png)
 
-  # For the AppImage: the Python that TopMod was built with goes into the
-  # prefix too, and TopMod then runs it and no other (see PyDLFL::start).
+  # For the AppImage: the Python that TopMod27 was built with goes into the
+  # prefix too, and TopMod27 then runs it and no other (see PyDLFL::start).
   # Its interpreter does the copying: <its prefix>/bin/python3.X.
   option(TOPMOD_BUNDLE_PYTHON "Install the Python that the program is built with into its prefix (for the AppImage)" OFF)
   set(python_library_dir "")
@@ -318,11 +323,11 @@ elseif(UNIX AND NOT APPLE)
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND TARGET Qt6::qmake)
     add_custom_target(packages
       COMMAND ${PROJECT_SOURCE_DIR}/packaging/linux/make-appimage.sh
-        ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod-${PROJECT_VERSION}-alpha-x86_64
+        ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-beta-x86_64
         $<TARGET_FILE:Qt6::qmake> "${python_library_dir}"
       COMMENT "Making the AppImage"
       USES_TERMINAL
       VERBATIM)
-    add_dependencies(packages TopMod)
+    add_dependencies(packages TopMod27)
   endif()
 endif()

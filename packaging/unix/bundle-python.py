@@ -1,4 +1,4 @@
-# Installs the Python that runs this script where TopMod finds a Python of
+# Installs the Python that runs this script where TopMod27 finds a Python of
 # its own (see PyDLFL::start):
 #   python3.X -I bundle-python.py <library folder> <extension folder> <licence folder>
 #
@@ -10,7 +10,7 @@
 # - <licence folder>/LICENSE.txt: Python's licence.
 #
 # In the AppImage these are <prefix>/lib and <prefix>/lib/python3.X/
-# lib-dynload; in TopMod.app, Contents/Resources and Contents/Frameworks/
+# lib-dynload; in TopMod27.app, Contents/Resources and Contents/Frameworks/
 # python/lib-dynload, where macOS wants code. There, an extension module
 # that links to Python's library finds it in Contents/Frameworks, and each
 # one changed is signed again (ad hoc).

@@ -892,7 +892,7 @@ private slots:
 
   // A file from File > Save Patches holds only points and curved surfaces, no
   // faces. Opening one crashed the release build, then gave an empty window.
-  // Now TopMod says why it can't open it and keeps the model it has.
+  // Now TopMod27 says why it can't open it and keeps the model it has.
   void refusesSavedPatches() {
     const QString name = dir.filePath("patches.obj");
     window->writePatchOBJ(QFile::encodeName(name).constData());
@@ -1231,7 +1231,7 @@ private slots:
   void helpOpensGitHub() {
     QDesktopServices::setUrlHandler("https", this, "openedUrl");
     QStringList urls;
-    const QStringList items = { "Online Help", "Check for Updates", "TopMod on the Web",
+    const QStringList items = { "Online Help", "Check for Updates", "TopMod27 on the Web",
       "Topological Mesh Modeling (Texas A&M)", "TopMod 3D by AMAXIMAL (separate project)" };
     for ( const QString& text : items ) {
       QAction *a = action(text);
@@ -1269,7 +1269,7 @@ private slots:
         }
     });
     timer.start(50);
-    action("About TopMod")->trigger();
+    action("About TopMod27")->trigger();
     QTRY_VERIFY(!text.isEmpty());
     for ( const char *part : { VER, "Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University", "version 2",
             "\"https://github.com/uglymike17/topmod\"", "See also",
@@ -1286,7 +1286,7 @@ private slots:
     QVERIFY(action(QString::fromUtf8("Mod\xc3\xa9lisation topologique de maillages (Texas A&M)")));
     QVERIFY(action("TopMod 3D par AMAXIMAL (projet distinct)"));
     // The texts of the About window
-    const QString about = QCoreApplication::translate("MainWindow", "<h3>TopMod %1</h3>"
+    const QString about = QCoreApplication::translate("MainWindow", "<h3>TopMod27 %1</h3>"
       "<p>Topological mesh modeler</p>"
       "<p>Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University.</p>"
       "<p>Free software under the GNU General Public License, version 2.</p>");

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  The Info.plist of TopMod.app. CMake fills in the version of the project
+  The Info.plist of TopMod27.app. CMake fills in the version of the project
   and the oldest macOS it is built for (CMAKE_OSX_DEPLOYMENT_TARGET).
 
-  TopMod offers to open .obj and .dlfl files (LSHandlerRank Alternate): it
+  TopMod27 offers to open .obj and .dlfl files (LSHandlerRank Alternate): it
   is in their "Open With" menu, but doesn't make itself the program that
   opens them. .obj is the system's type public.geometry-definition-format,
   declared here too in case a macOS doesn't know it; .dlfl is TopMod's own.
@@ -14,7 +14,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>TopMod</string>
+	<string>TopMod27</string>
 	<key>CFBundleIconFile</key>
 	<string>topmod.icns</string>
 	<key>CFBundleIdentifier</key>
@@ -22,9 +22,9 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>TopMod</string>
+	<string>TopMod27</string>
 	<key>CFBundleDisplayName</key>
-	<string>TopMod</string>
+	<string>TopMod27</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

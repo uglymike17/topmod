@@ -1,9 +1,10 @@
-# TopMod
+# TopMod27
 
-TopMod is a free 3D modeling program for Windows, Linux and macOS. It makes
-shapes with many holes and handles, wireframes, shells and lattices, starting
-from a simple solid such as a cube. Its tools are made to keep the surface
-closed, which suits sculpture and 3D printing.
+TopMod27 is a free 3D modeling program for Windows, Linux and macOS, a
+modernized version of TopMod from Texas A&M University. It makes shapes with
+many holes and handles, wireframes, shells and lattices, starting from a simple
+solid such as a cube. Its tools are made to keep the surface closed, which
+suits sculpture and 3D printing.
 
 - Extrude faces in many ways, and join faces with handles and holes.
 - Turn a model into a wireframe, a shell or a sponge.
@@ -12,9 +13,9 @@ closed, which suits sculpture and 3D printing.
 - Script it all in Python, in the built-in script editor.
 - Open and save .obj files, and export .stl for 3D printing.
 
-![TopMod with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
+![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.0.0-alpha, a first test version. What is new and what
+This is version 1.0.0-beta, a test version. What is new and what
 doesn't work yet is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
@@ -34,8 +35,8 @@ about them the first time.
 
 ### Windows
 
-Run the installer and start TopMod from the Start menu. Or unpack the whole zip
-into a folder and start `TopMod.exe` there.
+Run the installer and start TopMod27 from the Start menu. Or unpack the whole
+zip into a folder and start `topmod27.exe` there.
 
 If Windows says "Windows protected your PC", click More info, then Run anyway.
 The installer also asks for permission to change your computer, from an unknown
@@ -45,31 +46,31 @@ publisher.
 
 Make the file executable and run it:
 
-    chmod +x TopMod-*.AppImage
-    ./TopMod-*.AppImage
+    chmod +x TopMod27-*.AppImage
+    ./TopMod27-*.AppImage
 
 If it says that FUSE is missing, install the package `fuse3`, or run it with
 `--appimage-extract-and-run`.
 
 ### macOS
 
-Open the .dmg, copy TopMod.app to Applications and open it there. macOS doesn't
+Open the .dmg, copy TopMod27.app to Applications and open it there. macOS doesn't
 open it at first: it says that Apple could not check it for malicious
 software. To open it all the same, once:
 
 - macOS 15 or newer: click Done. Then in System Settings, Privacy & Security,
-  scroll down to "TopMod was blocked" and click Open Anyway, then Open Anyway
+  scroll down to "TopMod27 was blocked" and click Open Anyway, then Open Anyway
   again and your password.
-- macOS 14: Control-click TopMod in the Finder, choose Open, then Open.
+- macOS 14: Control-click TopMod27 in the Finder, choose Open, then Open.
 
 Or, in Terminal, take away the mark that the browser put on the download:
 
-    xattr -dr com.apple.quarantine /Applications/TopMod.app
+    xattr -dr com.apple.quarantine /Applications/TopMod27.app
 
-If macOS says instead that "TopMod is damaged and can't be opened", the same
+If macOS says instead that "TopMod27 is damaged and can't be opened", the same
 command opens it: that mark is on the download, the app isn't damaged.
 
-After that it opens as other programs do. TopMod offers to open .obj and .dlfl
+After that it opens as other programs do. TopMod27 offers to open .obj and .dlfl
 files (Open With in the Finder), without making itself their default program.
 
 ## First steps
@@ -107,7 +108,7 @@ files (Open With in the Finder), without making itself their default program.
 On a Mac, press Command for Ctrl, Option for Alt, and Fn+Delete for Del. The
 menus show the other keys, and the Preferences change them.
 
-Some Linux desktops use Alt + drag to move the window, and TopMod doesn't get
+Some Linux desktops use Alt + drag to move the window, and TopMod27 doesn't get
 it then. Use the middle button there, or change that key in the settings of the
 desktop.
 
@@ -117,7 +118,7 @@ Example scripts are in [topmodx/scripts](topmodx/scripts).
 
 ## Building
 
-TopMod builds with CMake. You need CMake 3.21 or newer, Qt 6.4 or newer, and Python 3.10 or newer with
+TopMod27 builds with CMake. You need CMake 3.21 or newer, Qt 6.4 or newer, and Python 3.10 or newer with
 its headers and library.
 
 ### Windows
@@ -131,7 +132,7 @@ Install Visual Studio 2022 or newer, Python 3 from
     cmake --build --preset msvc-release
     ctest --preset msvc-release
 
-The program is `build\msvc\topmodx\Release\TopMod.exe`.
+The program is `build\msvc\topmodx\Release\topmod27.exe`.
 
 CMake takes the newest Python it finds. To choose one, add
 `-DPython3_ROOT_DIR=C:/Python312` or wherever it is. Python from python.org has
@@ -150,14 +151,14 @@ Then:
     cmake --build --preset linux
     ctest --preset linux
 
-The program is `build/linux/topmodx/TopMod`. The tests open its window. Without
+The program is `build/linux/topmodx/topmod27`. The tests open its window. Without
 a screen, run them with `xvfb-run -s "-screen 0 1920x1400x24" ctest --preset linux`.
 
 The `linux-check` preset does the same with memory checking switched on.
 
 ### macOS
 
-TopMod builds for Macs with Apple Silicon and macOS 14.4 or newer, the oldest
+TopMod27 builds for Macs with Apple Silicon and macOS 14.4 or newer, the oldest
 that Qt 6.12 supports. Install Xcode 16 or newer, CMake, Python 3 (from
 [python.org](https://www.python.org/downloads/macos/) or Homebrew), and Qt with
 the [Qt online installer](https://www.qt.io/download-qt-installer-oss): the
@@ -167,8 +168,8 @@ the [Qt online installer](https://www.qt.io/download-qt-installer-oss): the
     cmake --build --preset macos
     ctest --preset macos
 
-The program is `build/macos/topmodx/TopMod.app`. The tests open its window, so
-run them while you are logged in. TopMod draws with OpenGL 2.1, which macOS
+The program is `build/macos/topmodx/TopMod27.app`. The tests open its window, so
+run them while you are logged in. TopMod27 draws with OpenGL 2.1, which macOS
 still has, although Apple calls it deprecated.
 
 To choose a Python, add `-DPython3_ROOT_DIR=<its prefix>`; with
@@ -195,13 +196,13 @@ installing:
 They go to `build/msvc/packages`. It needs [NSIS 3](https://nsis.sourceforge.io)
 (or `-DTOPMOD_MAKENSIS=<makensis.exe>`) and a Python whose version has a line
 in `packaging/python-embed.sha256`: both packages come with python.org's
-embeddable Python of that version, and TopMod then runs only that one. The
+embeddable Python of that version, and TopMod27 then runs only that one. The
 installer also installs the Visual C++ runtime; the zip has it next to
-TopMod.exe. `tests/package/test-package.ps1` tries a package out, as
+topmod27.exe. `tests/package/test-package.ps1` tries a package out, as
 GitHub Actions does.
 
 The installer removes a version that is installed already with its own
-uninstaller, and then installs into its folder. While TopMod is running from
+uninstaller, and then installs into its folder. While TopMod27 is running from
 there, neither the installer nor the uninstaller changes anything: silently
 they end with exit code 3. The other exit codes are at the top of
 `packaging/windows/topmod.nsi`.
@@ -221,7 +222,7 @@ own, built from python.org's source:
     cmake --build --preset linux --target packages
 
 It goes to `build/linux/packages`. That Python has no OpenSSL, and the
-AppImage takes it along: TopMod then runs only that one. The tools that make
+AppImage takes it along: TopMod27 then runs only that one. The tools that make
 the AppImage (linuxdeploy, its Qt plugin and appimagetool) are downloaded at
 the versions in `packaging/unix/downloads.sha256`, and their checksums are
 checked. GitHub Actions makes it on Ubuntu 22.04, so it runs on Linux with
@@ -229,7 +230,7 @@ glibc 2.35 or newer, and tries it out on a newer Ubuntu without Qt, as
 `tests/package/test-package.ps1` does on Linux with PowerShell 7.
 
 `cmake --install build/linux --prefix <prefix>` installs the program into a
-prefix, as /usr: `bin/TopMod`, and the models and scripts in `share/topmod`.
+prefix, as /usr: `bin/topmod27`, and the models and scripts in `share/topmod27`.
 
 ## macOS .dmg
 
@@ -242,9 +243,9 @@ built from python.org's source as for the AppImage:
     cmake --build --preset macos
     cmake --build --preset macos --target packages
 
-It goes to `build/macos/packages`. TopMod.app has Qt (from macdeployqt) and that
+It goes to `build/macos/packages`. TopMod27.app has Qt (from macdeployqt) and that
 Python inside it, which has no OpenSSL and takes only the libraries of macOS:
-it has no `lzma` or `compression.zstd`. TopMod then runs only that Python. The
+it has no `lzma` or `compression.zstd`. TopMod27 then runs only that Python. The
 models, scripts, `CommandReference.html` and the licences are in the app, in
 `Contents/Resources` (in the Finder: Show Package Contents).
 
@@ -253,7 +254,7 @@ isn't notarized by Apple. GitHub Actions makes it on macOS 15 and tries it out
 on macOS 26 without Qt, as `tests/package/test-package.ps1` does on macOS with
 PowerShell 7.
 
-`cmake --install build/macos --prefix <folder>` makes `<folder>/TopMod.app`,
+`cmake --install build/macos --prefix <folder>` makes `<folder>/TopMod27.app`,
 which runs on that Mac; the `packages` target also thins it to arm64, signs it
 as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
 
@@ -271,9 +272,9 @@ as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
 The original TopMod is by Ergun Akleman, Vinod Srinivasan and Jianer Chen of
 Texas A&M University. Its code was on Google Code, which keeps
 [an archive](https://code.google.com/archive/p/topmod); this repository comes
-from [a copy of it on GitHub](https://github.com/erjiang/topmod). TopMod is
-being modernized on the `1.0.alpha` branch, and the tag `original` marks the
-code as it was before.
+from [a copy of it on GitHub](https://github.com/erjiang/topmod). TopMod27
+is TopMod, modernized: its first test version, 1.0.0-alpha, was still called
+TopMod. The tag `original` marks the code as it was before.
 
-TopMod is free software under the GNU General Public License, version 2: see
+TopMod27 is free software under the GNU General Public License, version 2: see
 [COPYING](COPYING).
