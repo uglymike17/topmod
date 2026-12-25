@@ -10,7 +10,7 @@
 # has; on a computer without a screen, run the test in xvfb-run. The .dmg
 # is mounted and TopMod27.app copied out of it, as into Applications. Then TopMod27 opens
 # cube.obj and runs check.py, which imports dlfl, math, hashlib, random and
-# checkhelper from its own folder and runs the generator gyroid.py of the
+# checkhelper from its own folder and runs all generators of the
 # package, with PYTHONHOME and PYTHONPATH pointing
 # elsewhere and a current folder that has a module of its own. Last, the
 # installer's uninstaller must leave nothing in the program folder.
@@ -430,9 +430,11 @@ function run(argv) {
     Check ($found.sha256 -eq '1ca4cb3030e149372e1d470e68960b1d9c9013b9ab610d9db34e53167c154dbe') "hashlib.sha256 works ($($found.sha256))"
     Check ([math]::Abs([double]$found.random - 0.3014315110219562) -lt 1e-15) "random works: seeded with a text, it gives 0.3014315110219562 ($($found.random))"
     Check (-not $found.ssl) 'there is no ssl module'
-    Check (($found.generators -join ' ') -eq 'gyroid.py voronoi.py') "the package has the generators ($($found.generators -join ' '))"
-    $gyroid = $found.gyroid
-    Check ($gyroid -and $gyroid.faces -gt 1000 -and $gyroid.faces -eq $gyroid.made -and $gyroid.open_edges -eq 0) "gyroid.py makes a closed model ($($gyroid.faces) faces, $($gyroid.open_edges) open edges, $($gyroid.seconds) s)"
+    Check (($found.generators -join ' ') -eq 'branching.py fractals.py lattice.py tpms.py voronoi.py') "the package has the generators ($($found.generators -join ' '))"
+    foreach ($name in $found.generators) {
+      $made = $found.made.$name
+      Check ($made -and -not $made.error -and $made.faces -gt 50 -and $made.faces -eq $made.made -and $made.open_edges -eq 0) "$name makes a closed model ($($made.faces) faces, $($made.open_edges) open edges, $($made.seconds) s) $($made.error)"
+    }
   }
 
   if ($isInstaller) {

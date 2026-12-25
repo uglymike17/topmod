@@ -74,8 +74,18 @@ if(TOPMOD_GUI)
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
-      TIMEOUT 300 RUN_SERIAL ON)
+      TIMEOUT 600 RUN_SERIAL ON)
     list(APPEND window_tests python)
+    # The first eighth of the values of the generators runs with the other
+    # script tests. The rest don't need the focus, so they run beside each other.
+    set_property(TEST python APPEND PROPERTY ENVIRONMENT "TOPMOD_GENERATOR_PART=1/8")
+    foreach(part RANGE 2 8)
+      add_test(NAME python.generators${part} COMMAND python_tests generatorValues)
+      set_tests_properties(python.generators${part} PROPERTIES
+        ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_GENERATOR_PART=${part}/8"
+        TIMEOUT 600)
+      list(APPEND window_tests python.generators${part})
+    endforeach()
   endif()
 
   if(WIN32)

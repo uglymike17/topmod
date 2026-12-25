@@ -57,30 +57,45 @@ try:
 except ImportError:
     result["cwdonly"] = None
 
-# A generator of the package, in the folder of the Generators menu. Reading
-# it from here leaves no __pycache__ in the package.
+# The generators of the package, in the folder of the Generators menu, each
+# with small values. Reading them from here leaves no __pycache__ in the
+# package.
+SMALL = {
+    "branching.py": {"points": 20},
+    "fractals.py": {"level": 1},
+    "lattice.py": {"x": 1, "y": 1, "z": 1, "resolution": 12},
+    "tpms.py": {"periods": 1, "resolution": 26},
+    "voronoi.py": {"cells": 6, "resolution": 40},
+}
 folders = [os.path.join(sys.prefix, *path) for path in (
     ("scripts", "generators"), ("share", "topmod27", "scripts", "generators"), ("Resources", "scripts", "generators"))]
 # Not next(): in the script editor that is a command of dlfl
 folder = ([f for f in folders if os.path.isdir(f)] + [None])[0]
 result["generators"] = sorted(os.listdir(folder)) if folder else []
-if "gyroid.py" in result["generators"]:
+result["made"] = {}
+create_mesh, values = dlfl.createMesh, dlfl.values
+for name in result["generators"]:
+    made = []
+
+    def counted(points, faces):
+        made.append((len(faces), create_mesh(points, faces)))
+        return made[-1][1]
     started = time.perf_counter()
-    with open(os.path.join(folder, "gyroid.py"), encoding="utf-8") as f:
-        generator = {"__name__": "__main__"}
-        made = []
-        create_mesh = dlfl.createMesh
-        dlfl.createMesh = lambda points, faces: made.append((len(faces), create_mesh(points, faces))) or made[-1][1]
-        try:
-            exec(compile(f.read(), "gyroid.py", "exec"), generator)
-        finally:
-            dlfl.createMesh = create_mesh
-    result["gyroid"] = {
-        "seconds": round(time.perf_counter() - started, 1),
-        "open_edges": made[0][1],
-        "faces": len(dlfl.faces(False)),
-        "made": made[0][0],
-    }
+    dlfl.createMesh = counted
+    dlfl.values = lambda generator: dict(values(generator), **SMALL.get(name, {}))
+    try:
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            exec(compile(f.read(), name, "exec"), {"__name__": "__main__"})
+        result["made"][name] = {
+            "seconds": round(time.perf_counter() - started, 1),
+            "open_edges": made[0][1],
+            "faces": len(dlfl.faces(False)),
+            "made": made[0][0],
+        }
+    except Exception as e:
+        result["made"][name] = {"error": "%s: %s" % (type(e).__name__, e)}
+    finally:
+        dlfl.createMesh, dlfl.values = create_mesh, values
 
 out = os.environ["TOPMOD_CHECK_RESULT"]
 with open(out + ".part", "w") as f:

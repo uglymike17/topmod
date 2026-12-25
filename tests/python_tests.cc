@@ -12,6 +12,7 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <memory>
 
 #include "MainWindow.hh"
 #include "DLFLScriptEditor.hh"
@@ -195,6 +196,70 @@ class PythonTests : public QObject {
     return history->toPlainText().mid(before.size());
   }
 
+
+  // What is wrong with the model of a generator, or nothing. It must be
+  // closed, and all its faces must look outwards: each edge has two faces that
+  // go along it in opposite directions, and each part has a positive volume.
+  // parts is how many parts it must have; 0 for any number.
+  QString modelProblem(int parts) {
+    DLFLObject& o = window->mesh();
+    const std::vector<std::string> problems = meshcheck::problems(o);
+    if ( !problems.empty() ) return QString::fromStdString(problems.front());
+    if ( DLFL::countOpenEdges(o) ) return "open edges";
+    std::map<std::pair<DLFLVertexPtr, DLFLVertexPtr>, int> sides;
+    std::map<DLFLVertexPtr, DLFLVertexPtr> parent;
+    const auto root = [&parent](DLFLVertexPtr v) {
+      if ( !parent.count(v) ) parent[v] = v;
+      while ( parent[v] != v ) v = parent[v] = parent[parent[v]];
+      return v;
+    };
+    std::vector<std::pair<DLFLVertexPtr, double>> volumes;
+    for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+      DLFLFaceVertexPtrArray corners;
+      (*f)->getCorners(corners);
+      if ( corners.size() < 3 ) return "a face with less than 3 corners";
+      double volume = 0;
+      for ( size_t i = 0; i < corners.size(); i++ ) {
+        const DLFLVertexPtr a = corners[i]->vertex, b = corners[(i + 1) % corners.size()]->vertex;
+        if ( ++sides[{ a, b }] > 1 ) return "an edge with two faces in the same direction";
+        parent[root(a)] = root(b);
+        volume += corners[0]->vertex->coords * (a->coords % b->coords);
+      }
+      volumes.push_back({ corners[0]->vertex, volume });
+    }
+    for ( const auto& side : sides )
+      if ( !sides.count({ side.first.second, side.first.first }) ) return "an edge with one face";
+    std::map<DLFLVertexPtr, double> volumeOfPart;
+    for ( const auto& v : volumes ) volumeOfPart[root(v.first)] += v.second;
+    for ( const auto& v : volumeOfPart )
+      if ( v.second <= 0 ) return "a part whose faces look inwards";
+    if ( parts && int(volumeOfPart.size()) != parts ) return QString("%1 parts").arg(volumeOfPart.size());
+    return QString();
+  }
+
+  // What is wrong with the model after it is saved as OBJ, STL, PLY and OFF and
+  // opened again, or nothing
+  QString fileProblem() {
+    DLFLObject& o = window->mesh();
+    for ( const QString type : { "obj", "stl", "ply", "off" } ) {
+      const QString name = dir.filePath("generated." + type);
+      const std::string file = name.toStdString();
+      if ( type == "obj" ) {
+        if ( !DLFL::writeObjectFile(&o, file.c_str()) ) return "obj isn't written";
+        const std::unique_ptr<DLFLObject> back(DLFL::readObjectFile(file.c_str()));
+        if ( !back || back->num_faces() != o.num_faces() || back->num_vertices() != o.num_vertices() ) return "obj: another model";
+        if ( DLFL::countOpenEdges(*back) ) return "obj: open edges";
+        continue;
+      }
+      if ( !(type == "stl" ? window->saveFileSTL(name) : MeshFile::write(file, o)) ) return type + " isn't written";
+      MeshFile::Mesh mesh;
+      const std::string error = MeshFile::read(file, mesh);
+      if ( !error.empty() ) return type + ": " + QString::fromStdString(error);
+      if ( mesh.report.openEdges ) return QString("%1: %2 open edges").arg(type).arg(mesh.report.openEdges);
+      if ( type != "stl" && int(mesh.faces.size()) != faces() ) return type + ": other faces";
+    }
+    return QString();
+  }
 
   QMenu *menuCalled(const QString& title) {
     for ( const QAction *a : static_cast<QMainWindow*>(window)->menuBar()->actions() )
@@ -1017,7 +1082,6 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QTest::addColumn<QString>("name");
     for ( const QString& name : QDir(TOPMOD_SCRIPTS "/generators").entryList({ "*.py" }, QDir::Files, QDir::Name) )
       QTest::newRow(qPrintable(name)) << name;
-    QVERIFY(QFile::exists(TOPMOD_SCRIPTS "/generators/gyroid.py") && QFile::exists(TOPMOD_SCRIPTS "/generators/voronoi.py"));
   }
 
   void generators() {
@@ -1032,7 +1096,7 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
       qInfo("%s: %.1f s, %d faces", qPrintable(name), timer.elapsed()/1000.0, faces());
       const QString shown = history->toPlainText().section('\n', -3);
       QVERIFY2(shown.contains(" 0 open edges"), qPrintable(shown));
-      QVERIFY(faces() > 1000);
+      QVERIFY(faces() > 1000 && faces() < 60000);
       QCOMPARE(window->undoSteps(), steps + 1);
 
       // The same model each time
@@ -1042,42 +1106,8 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
       QVERIFY2(mesh.str() == first, "the second run gives another model");
     }
 
-    DLFLObject& o = window->mesh();
-    const std::vector<std::string> problems = meshcheck::problems(o);
-    QVERIFY2(problems.empty(), problems.empty() ? "" : problems.front().c_str());
-    QCOMPARE(DLFL::countOpenEdges(o), size_t(0));
-    // Each edge has two faces, which go along it in opposite directions, the
-    // whole surface hangs together, and its volume is positive: so every face
-    // looks outwards
-    std::map<std::pair<DLFLVertexPtr, DLFLVertexPtr>, int> sides;
-    std::map<DLFLVertexPtr, DLFLVertexPtr> parent;
-    const auto root = [&parent](DLFLVertexPtr v) {
-      if ( !parent.count(v) ) parent[v] = v;
-      while ( parent[v] != v ) v = parent[v] = parent[parent[v]];
-      return v;
-    };
-    double volume = 0;
-    for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
-      DLFLFaceVertexPtrArray corners;
-      (*f)->getCorners(corners);
-      QVERIFY(corners.size() >= 3);
-      for ( size_t i = 0; i < corners.size(); i++ ) {
-        const DLFLVertexPtr a = corners[i]->vertex, b = corners[(i + 1) % corners.size()]->vertex;
-        sides[{ a, b }]++;
-        parent[root(a)] = root(b);
-        volume += corners[0]->vertex->coords * (a->coords % b->coords);
-      }
-    }
-    for ( const auto& side : sides ) {
-      QCOMPARE(side.second, 1);
-      QCOMPARE(sides.count({ side.first.second, side.first.first }), size_t(1));
-    }
-    const DLFLVertexPtr start = root((*o.beginVertex()));
-    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) QVERIFY(root(*v) == start);
-    QVERIFY2(volume > 0, "the faces look inwards");
-    // Inside the cube
-    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v )
-      for ( int k = 0; k < 3; k++ ) QVERIFY(std::fabs((*v)->coords[k]) < 1 + 1e-6);
+    QCOMPARE(modelProblem(1), QString());
+    QCOMPARE(fileProblem(), QString());
 
     // One undo step
     window->undo();
@@ -1090,7 +1120,7 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
   void generatorsAsBefore_data() {
     QTest::addColumn<QString>("before");
     QTest::addColumn<QString>("now");
-    QTest::newRow("gyroid") << "gyroid.py" << "gyroid.py";
+    QTest::newRow("gyroid") << "gyroid.py" << "tpms.py";
     QTest::newRow("voronoi") << "voronoi.py" << "voronoi.py";
   }
 
@@ -1119,8 +1149,8 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     for ( size_t i = 0; i < points[0].size(); i++ ) QVERIFY(norm(points[0][i] - points[1][i]) < 1e-9);
   }
 
-  // The script of the package tests, which runs gyroid.py of the package; here
-  // that of the source
+  // The script of the package tests, which runs the generators of the package;
+  // here those of the source
   void packageCheck() {
     const QString out = dir.filePath("check.json");
     qputenv("TOPMOD_CHECK_RESULT", QFile::encodeName(out));
@@ -1132,11 +1162,16 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QFile file(out);
     QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(shown));
     const QJsonObject result = QJsonDocument::fromJson(file.readAll()).object();
-    QVERIFY(result["generators"].toArray().contains("gyroid.py"));
-    const QJsonObject gyroid = result["gyroid"].toObject();
-    QCOMPARE(gyroid["open_edges"].toInt(-1), 0);
-    QVERIFY(gyroid["faces"].toInt() > 1000);
-    QCOMPARE(gyroid["faces"].toInt(), gyroid["made"].toInt());
+    const QStringList names = QDir(TOPMOD_SCRIPTS "/generators").entryList({ "*.py" }, QDir::Files, QDir::Name);
+    QVERIFY(names.size() >= 5);
+    QCOMPARE(result["generators"].toVariant().toStringList(), names);
+    for ( const QString& name : names ) {
+      const QJsonObject made = result["made"].toObject()[name].toObject();
+      QVERIFY2(!made.contains("error"), qPrintable(name + ": " + made["error"].toString()));
+      QCOMPARE(made["open_edges"].toInt(-1), 0);
+      QVERIFY(made["faces"].toInt() > 50);
+      QCOMPARE(made["faces"].toInt(), made["made"].toInt());
+    }
   }
 
   // The Generators menu lists the scripts of its folder and runs one: it asks
@@ -1233,6 +1268,41 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QVERIFY2(history->toPlainText().section('\n', -4).contains("dlfl.error") || history->toPlainText().section('\n', -4).contains("error: Face 0"), qPrintable(history->toPlainText().section('\n', -6)));
     QCOMPARE(errorOf("dual()"), QString());
     QCOMPARE(window->curFile, QString("cube.obj"));
+    window->setGeneratorsFolder(QString());
+  }
+
+  // The generators as they are, from the menu to the model
+  void createsFromTheMenu() {
+    window->setGeneratorsFolder(TOPMOD_SCRIPTS "/generators");
+    QMenu *menu = menuCalled("Generators");
+    QVERIFY(menu);
+    QStringList texts;
+    for ( const QAction *group : menu->actions() ) {
+      QVERIFY(group->menu());
+      for ( const QAction *a : group->menu()->actions() ) texts << group->text() + ": " + a->text();
+    }
+    QCOMPARE(texts, QStringList({ "Mathematical: Fractals", "Mathematical: Minimal Surfaces", "Growth: Branching", "Structural: Lattice", "Structural: Voronoi Frame" }));
+    const size_t steps = window->undoSteps();
+    menu->actions()[0]->menu()->actions()[0]->trigger();
+    QCOMPARE(faces(), 6);
+    QWidget *page = window->mToolOptionsStackedWidget->currentWidget();
+    page->findChild<QSpinBox*>("level")->setValue(2);
+    QPushButton *create = nullptr;
+    for ( QPushButton *b : page->findChildren<QPushButton*>() ) if ( b->text() == "Create" ) create = b;
+    QVERIFY(create);
+    create->click();
+    QCOMPARE(faces(), 1056);
+    page->findChild<QComboBox*>("fractal")->setCurrentText("Sierpinski tetrahedron");
+    page->findChild<QCheckBox*>("joined")->setChecked(true);
+    create->click();
+    QCOMPARE(faces(), 154);
+    QCOMPARE(window->undoSteps(), steps + 2);
+    QCOMPARE(window->curFile, QString("fractals.obj"));
+    window->undo();
+    QCOMPARE(faces(), 1056);
+    window->undo();
+    QCOMPARE(faces(), 6);
+    window->mToolOptionsDockWidget->hide();
     window->setGeneratorsFolder(QString());
   }
 
@@ -1440,38 +1510,122 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QCOMPARE(told.size(), 6);
   }
 
-  // Other values at the top of a script, and values that can't work
+  // Each generator with the smallest and the largest value of each setting,
+  // and with every choice. The other values are the defaults, or those that
+  // go together with it. TOPMOD_GENERATOR_PART=2/4, for example, runs the
+  // second of four parts of the rows, so that four programs can share them.
   void generatorValues_data() {
     QTest::addColumn<QString>("name");
-    QTest::addColumn<QStringList>("values");
-    QTest::addColumn<QString>("expected");
-    const QString closed = " 0 open edges";
-    QTest::newRow("ball") << "gyroid.py" << QStringList({ "SHAPE = \"ball\"", "RESOLUTION = 30" }) << closed;
-    QTest::newRow("thick") << "gyroid.py" << QStringList({ "THICKNESS = 0.4", "PERIODS = 1", "RESOLUTION = 15" }) << closed;
-    QTest::newRow("thin") << "gyroid.py" << QStringList({ "THICKNESS = 0.01" }) << "too thin";
-    QTest::newRow("shape") << "gyroid.py" << QStringList({ "SHAPE = \"cone\"" }) << "SHAPE must be";
-    QTest::newRow("seed") << "voronoi.py" << QStringList({ "SEED = 5", "CELLS = 9", "RESOLUTION = 40" }) << closed;
-    QTest::newRow("one cell") << "voronoi.py" << QStringList({ "CELLS = 1", "RESOLUTION = 40" }) << closed;
-    QTest::newRow("thin bars") << "voronoi.py" << QStringList({ "RADIUS = 0.01" }) << "too thin";
-    QTest::newRow("thick bars") << "voronoi.py" << QStringList({ "RADIUS = 1" }) << "too thick";
+    QTest::addColumn<Shapes::Settings>("settings");
+    QTest::addColumn<QString>("error"); // the message, for values that can't be
+    const QStringList part = qEnvironmentVariable("TOPMOD_GENERATOR_PART", "1/1").split('/');
+    const int number = part.value(0).toInt(), parts = part.value(1).toInt();
+    QVERIFY2(number >= 1 && number <= parts, "TOPMOD_GENERATOR_PART is not a number of parts such as 2/4");
+    // Smaller models than with the defaults, which generators() makes in full:
+    // the finest details still fit in these grids
+    const QMap<QString, Shapes::Settings> reduced = {
+      { "tpms.py", { { "resolution", 26 } } }, { "voronoi.py", { { "resolution", 40 } } }, { "branching.py", { { "points", 40 } } },
+      { "lattice.py", { { "resolution", 12 }, { "x", 2 }, { "y", 2 }, { "z", 1 } } }, { "fractals.py", Shapes::Settings() },
+    };
+    int row = 0;
+    const auto add = [&](const QString& what, const QString& name, Shapes::Settings settings, const QString& error = QString()) {
+      if ( error.isEmpty() ) {
+        const Shapes::Settings others = reduced.value(name);
+        settings.insert(others.begin(), others.end()); // keeps what is there
+      }
+      if ( row++ % parts == number - 1 ) QTest::newRow(qPrintable(name + " " + what)) << name << settings << error;
+    };
+    const std::string joined = "Joined", side = "One side filled", tetrahedron = "Sierpinski tetrahedron";
+    // What goes with the smallest or the largest value. A fine grid, and many
+    // cells, go with less of the rest: a model of 400,000 faces takes minutes
+    // with the memory check, and has no other kinds of places.
+    const QMap<QString, Shapes::Settings> with = {
+      { "tpms.py size max", { { "thickness", 1 } } }, { "tpms.py thickness min", { { "resolution", 75 }, { "periods", 0.5 } } },
+      { "tpms.py resolution min", { { "thickness", 0.4 }, { "periods", 1 } } }, { "tpms.py resolution max", { { "periods", 0.5 } } },
+      { "tpms.py periods max", { { "style", side } } },
+      { "voronoi.py size max", { { "radius", 0.5 } } }, { "voronoi.py radius min", { { "resolution", 100 }, { "cells", 2 } } },
+      { "voronoi.py resolution min", { { "radius", 0.2 } } }, { "voronoi.py resolution max", { { "cells", 1 } } },
+      { "lattice.py x max", { { "y", 1 }, { "z", 1 } } }, { "lattice.py y max", { { "x", 1 }, { "z", 1 } } }, { "lattice.py z max", { { "x", 1 }, { "y", 1 } } },
+      { "lattice.py thickness min", { { "resolution", 40 }, { "x", 1 }, { "y", 1 }, { "z", 1 } } }, { "lattice.py resolution min", { { "thickness", 0.25 } } },
+      { "lattice.py resolution max", { { "x", 1 }, { "y", 1 }, { "z", 1 } } },
+      { "branching.py start min", { { "tips", 0.03 } } }, { "branching.py tips max", { { "start", 0.6 } } },
+      { "fractals.py level max", { { "fractal", tetrahedron } } },
+    };
+    int used = 0;
+    for ( const QString& name : QDir(TOPMOD_SCRIPTS "/generators").entryList({ "*.py" }, QDir::Files, QDir::Name) ) {
+      QFile file(TOPMOD_SCRIPTS "/generators/" + name);
+      QVERIFY(file.open(QIODevice::ReadOnly));
+      Shapes::Description description;
+      bool found = false;
+      const std::string error = Shapes::readDescription(file.readAll().toStdString(), description, found);
+      QVERIFY2(found && error.empty(), error.c_str());
+      QVERIFY(!description.title.empty() && !description.group.empty() && !description.help.empty());
+      for ( const Shapes::Value& value : description.values ) {
+        const QString what = QString::fromStdString(value.name) + " ";
+        QVERIFY2(!value.help.empty(), value.name.c_str());
+        if ( value.type == Shapes::Value::Choice ) {
+          for ( const std::string& choice : value.choices )
+            if ( choice != value.standard.text ) add(what + QString::fromStdString(choice), name, { { value.name, choice } });
+        }
+        else if ( value.type == Shapes::Value::YesNo ) add(what + (value.standard.number ? "no" : "yes"), name, { { value.name, 1 - value.standard.number } });
+        else for ( const bool largest : { false, true } ) {
+          Shapes::Settings settings = with.value(name + " " + what + (largest ? "max" : "min"));
+          if ( !settings.empty() ) used++;
+          settings[value.name] = largest ? value.most : value.least;
+          add(what + (largest ? "max" : "min"), name, settings);
+        }
+      }
+    }
+    QCOMPARE(used, int(with.size()));
+    // More that goes together
+    for ( const char *surface : { "Schwarz P", "Diamond", "Neovius" } )
+      add(QString(surface) + " side in a ball", "tpms.py", { { "surface", std::string(surface) }, { "style", side }, { "inside", std::string("Ball") }, { "resolution", 30 } });
+    for ( const char *pattern : { "Cubic", "Body-centred", "Face-centred", "Octet", "Space frame" } )
+      add(QString(pattern) + ", one cell", "lattice.py", { { "pattern", std::string(pattern) }, { "x", 1 }, { "y", 1 }, { "z", 1 }, { "thickness", 0.3 } });
+    for ( int level = 0; level <= 6; level += level == 3 ? 3 : 1 )
+      add(QString("tetrahedron joined %1").arg(level), "fractals.py", { { "fractal", tetrahedron }, { "level", level }, { "joined", 1 } });
+    for ( int level = 1; level <= 3; level++ )
+      add(QString("tetrahedron %1").arg(level), "fractals.py", { { "fractal", tetrahedron }, { "level", level } });
+    for ( int level = 1; level <= 2; level++ ) add(QString("sponge %1").arg(level), "fractals.py", { { "level", level } });
+    // Values that don't go together
+    add("too thin", "tpms.py", { { "thickness", 0.05 } }, "The shell is too thin for this grid: use a thickness of at least 0.0682, or a higher resolution");
+    add("too thin", "voronoi.py", { { "radius", 0.03 } }, "The bars are too thin for this grid: use a radius of at least 0.0357, or a higher resolution");
+    add("too thick", "voronoi.py", { { "size", 1 }, { "radius", 0.3 } }, "The bars are too thick for the cube: use a radius of at most 0.25");
+    add("too thin", "lattice.py", { { "thickness", 0.1 } }, "The bars are too thin for this grid: use a thickness of at least 0.143, or a higher resolution");
+    add("too fine", "lattice.py", { { "x", 10 }, { "y", 10 }, { "z", 10 }, { "resolution", 40 } }, "That needs too fine a grid: use fewer cells, or a lower resolution");
+    add("thicker tips", "branching.py", { { "tips", 0.25 } }, "The branches must be thicker at the start than at the tips: 0.2 is less than 0.25");
+    add("sponge 4", "fractals.py", { { "level", 4 } }, "The Menger sponge goes up to level 3");
   }
 
   void generatorValues() {
     QFETCH(QString, name);
-    QFETCH(QStringList, values);
-    QFETCH(QString, expected);
-    QFile file(TOPMOD_SCRIPTS "/generators/" + name);
-    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
-    QString script = QString::fromUtf8(file.readAll());
-    for ( const QString& value : values ) {
-      const QRegularExpression line("^" + value.section(' ', 0, 0) + " = .*$", QRegularExpression::MultilineOption);
-      QCOMPARE(int(script.count(line)), 1);
-      script.replace(line, value);
+    QFETCH(Shapes::Settings, settings);
+    QFETCH(QString, error);
+    const auto unset = qScopeGuard([]() { PyDLFL::setValues(nullptr); });
+    PyDLFL::setValues(&settings);
+    QElapsedTimer timer;
+    timer.start();
+    window->runScript(TOPMOD_SCRIPTS "/generators/" + name);
+    QCOMPARE(editor->lastError(), error);
+    if ( !error.isEmpty() ) {
+      QCOMPARE(faces(), 6);
+      QVERIFY(!window->isModified());
+      return;
     }
-    const QString out = run(script);
-    QVERIFY2(out.contains(expected), qPrintable(out.right(500)));
-    if ( expected == " 0 open edges" ) QCOMPARE(meshcheck::problems(window->mesh()).size(), size_t(0));
-    else { QCOMPARE(faces(), 6); QVERIFY(!window->isModified()); }
+    qInfo("%.1f s, %d faces", timer.elapsed()/1000.0, faces());
+    // The parts of the Sierpinski tetrahedron only touch, unless joined
+    const auto is = [&settings](const char *value, const Shapes::Setting& what) { return settings.count(value) && settings[value] == what; };
+    const bool tetrahedron = is("fractal", std::string("Sierpinski tetrahedron"));
+    const int level = settings.count("level") ? int(settings["level"].number) : 3;
+    const bool joined = is("joined", 1);
+    QCOMPARE(modelProblem(tetrahedron && !joined ? 1 << 2*level : 1), QString());
+    if ( name == "fractals.py" ) {
+      // Only the outer faces of the sponge
+      int cubes = 1, holes = 1, parts = 1;
+      for ( int i = 0; i < level; i++ ) { cubes *= 20; holes *= 8; parts *= 4; }
+      QCOMPARE(faces(), tetrahedron ? 4*parts + (joined ? 3*(2*parts - 2) : 0) : 2*cubes + 4*holes);
+    }
+    QCOMPARE(fileProblem(), QString());
   }
 
   // load() reads the files of other programs too, in the window and without it

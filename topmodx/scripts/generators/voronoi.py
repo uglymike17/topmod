@@ -2,25 +2,37 @@
 # cube among them, each one the part that is nearest to it, and round bars run
 # along the edges of these parts.
 #
-# Run it from the Generators menu, or with Script > Execute File. It replaces
-# the model; Edit > Undo brings the old one back.
+# Run it from the Generators menu, which shows its values, or with Script >
+# Execute File. It replaces the model; Edit > Undo brings the old one back.
 #
 # This file is part of TopMod27, free software under the GNU General Public
 # License, version 2: see COPYING.
 
-SIZE = 2.0           # the width of the cube
-CELLS = 16           # how many points share the cube
-RADIUS = 0.055       # of the bars, in the units of SIZE
-SEED = 1             # another number gives another frame
-RESOLUTION = 56      # grid cells across the width: more is finer, and slower
+GENERATOR = {
+    "title": "Voronoi Frame",
+    "group": "Structural",
+    "help": "Round bars along the edges of the parts into which random points divide a cube.",
+    "values": [
+        {"name": "size", "label": "Size", "type": "number", "default": 2, "min": 0.5, "max": 10,
+         "help": "The width of the cube"},
+        {"name": "cells", "label": "Cells", "type": "whole number", "default": 16, "min": 1, "max": 60,
+         "help": "How many points share the cube"},
+        {"name": "radius", "label": "Bar radius", "type": "number", "default": 0.055, "min": 0.02, "max": 0.5,
+         "help": "Of the bars, in the units of the size"},
+        {"name": "seed", "label": "Seed", "type": "whole number", "default": 1, "min": 0, "max": 9999,
+         "help": "Another number gives another frame"},
+        {"name": "resolution", "label": "Resolution", "type": "whole number", "default": 56, "min": 10, "max": 120,
+         "help": "Grid cells across the width: more is finer, and slower"},
+    ],
+}
 
 from math import atan2, sqrt
 from random import Random
 
-from dlfl import createMesh, tubes
+import dlfl
 
 
-def clipped(faces, normal, distance):
+def clipped(faces, normal, distance, size):
     """What is left of a convex body where normal*p <= distance.
 
     The body is a list of polygons, each a list of points.
@@ -52,7 +64,7 @@ def clipped(faces, normal, distance):
             return atan2(sum(a*b for a, b in zip(d, v)), sum(a*b for a, b in zip(d, u))*length(normal))
         cap = []
         for p in sorted(cut, key=angle):
-            if not cap or max(abs(a - b) for a, b in zip(p, cap[-1])) > 1e-9*SIZE:
+            if not cap or max(abs(a - b) for a, b in zip(p, cap[-1])) > 1e-9*size:
                 cap.append(p)
         if len(cap) >= 3:
             kept.append(cap)
@@ -67,10 +79,10 @@ def length(a):
     return sqrt(sum(x*x for x in a))
 
 
-def frame_edges(half):
+def frame_edges(half, size, cells, seed):
     """The edges of the Voronoi cells in a cube from -half to half."""
-    random = Random(SEED)
-    seeds = [tuple((2*random.random() - 1)*half for _ in range(3)) for _ in range(CELLS)]
+    random = Random(seed)
+    seeds = [tuple((2*random.random() - 1)*half for _ in range(3)) for _ in range(cells)]
     cube = []
     for axis in range(3):
         for side in (-half, half):
@@ -85,34 +97,31 @@ def frame_edges(half):
         body = cube
         for b in seeds:
             if b != a:
-                body = clipped(body, [q - p for p, q in zip(a, b)], sum(q*q - p*p for p, q in zip(a, b))/2)
+                body = clipped(body, [q - p for p, q in zip(a, b)], sum(q*q - p*p for p, q in zip(a, b))/2, size)
         for face in body:
             for i, q in enumerate(face):
                 # The same edge comes from each cell around it
-                name = tuple(sorted(tuple(round(c/SIZE*1e6) for c in p) for p in (face[i - 1], q)))
+                name = tuple(sorted(tuple(round(c/size*1e6) for c in p) for p in (face[i - 1], q)))
                 if name[0] != name[1]:
                     edges.setdefault(name, (face[i - 1], q))
     return list(edges.values())
 
 
-def voronoi():
-    if not (SIZE > 0 and CELLS >= 1 and RADIUS > 0 and RESOLUTION >= 4):
-        raise ValueError("SIZE and RADIUS must be more than 0, CELLS at least 1 and RESOLUTION at least 4")
-    cell = SIZE/RESOLUTION
-    if RADIUS < cell:
-        raise ValueError("The bars are too thin for this grid: use a RADIUS of at least %.3g, or a higher RESOLUTION" % cell)
-    if RADIUS > SIZE/4:
-        raise ValueError("The bars are too thick for the cube: use a RADIUS of at most %.3g" % (SIZE/4))
-
+def voronoi(size, cells, radius, seed, resolution):
+    cell = size/resolution
+    if radius < cell:
+        raise ValueError("The bars are too thin for this grid: use a radius of at least %.3g, or a higher resolution" % cell)
+    if radius > size/4:
+        raise ValueError("The bars are too thick for the cube: use a radius of at most %.3g" % (size/4))
     # The bars just touch the sides of the cube
-    return tubes([(a, b, RADIUS) for a, b in frame_edges(SIZE/2 - RADIUS)], cell, blend=0)
+    return dlfl.tubes([(a, b, radius) for a, b in frame_edges(size/2 - radius, size, cells, seed)], cell, blend=0)
 
 
 def make():
     # In a function: a variable called faces would take the place of the
     # command faces() in the script editor
-    points, faces = voronoi()
-    open_edges = createMesh(points, faces)
+    points, faces = voronoi(**dlfl.values(GENERATOR))
+    open_edges = dlfl.createMesh(points, faces)
     print("Voronoi frame: %d points, %d faces, %d open edges" % (len(points), len(faces), open_edges))
 
 
