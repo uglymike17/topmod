@@ -741,52 +741,36 @@ namespace DLFL {
 		}
 	}
 	
-	void DLFLObject::writeSTL(ostream& o) const{		
-		// if(binary)
-		// {
-		// 	// Write Header
-		// 	char *header="VCG                                                                                                  ";
-		// 	if(objectname)	strncpy(header,objectname,80);
-		// 	fwrite(header,80,1,fp);
-		// 	// write number of facets
-		// 	fwrite(&m.fn,1,sizeof(int),fp); 
-		// 	Point3f p;
-		// 	unsigned short attributes=0;
-		//     
-		//     FaceIterator fi;		
-		// 	for(fi=m.face.begin(); fi!=m.face.end(); ++fi) if( !(*fi).IsD() )
-		// 	{
-		// 		// For each triangle write the normal, the three coords and a short set to zero
-		// 		p.Import(vcg::NormalizedNormal(*fi));
-		// 		fwrite(p.V(),3,sizeof(float),fp);
-		//  
-		// 		for(int k=0;k<3;++k){
-		// 			p.Import((*fi).V(k)->P());
-		// 			fwrite(p.V(),3,sizeof(float),fp);
-		// 		}
-		// 		fwrite(&attributes,1,sizeof(short),fp);
-		// 	}
-		// }
-		// else
-		// {
-			DLFLFacePtrList::const_iterator ff = face_list.begin(); 
-			DLFLFacePtrList::const_iterator fl = face_list.end();
-			Vector3dArray coords; size_t i=0;
-			
-			o << "solid ascii\n";
-			while ( ff != fl ) {
-				o << "  facet normal "	<< (*ff)->getNormal(true)[0] << " "  << (*ff)->getNormal()[1] << " " << (*ff)->getNormal()[2] << "\n";
-				o << "    outer loop\n";	
-				(*ff)->getVertexCoords(coords);
-				for (i=0; i < coords.size(); i++){
-					o << "      vertex  " << coords[i][0] << " " << coords[i][1] << " " << coords[i][2] << "\n"; 
-				}
-				o << "    endloop\n";
-				o << "  endfacet\n";
-				++ff;
-			}			
-			o << "endsolid ascii";
-		// }
+	// Writes the triangle a, b, c for an STL file
+	static void writeFacet(ostream& o, const Vector3d& a, const Vector3d& b, const Vector3d& c) {
+		Vector3d normal = (b - a) % (c - a);
+		const double length = norm(normal); // normalize() skips small triangles
+		if ( length > 0 ) normal *= 1/length;
+		o << "  facet normal " << normal[0] << " " << normal[1] << " " << normal[2] << "\n";
+		o << "    outer loop\n";
+		for ( const Vector3d* p : { &a, &b, &c } )
+			o << "      vertex  " << (*p)[0] << " " << (*p)[1] << " " << (*p)[2] << "\n";
+		o << "    endloop\n";
+		o << "  endfacet\n";
+	}
+
+	// STL holds only triangles. A face with more sides is written as triangles
+	// around the point in its middle, as triangulateAllFaces() makes them, but
+	// without changing the model or needing a copy of it.
+	void DLFLObject::writeSTL(ostream& o) const {
+		Vector3dArray coords;
+		o << "solid ascii\n";
+		for ( const DLFLFacePtr face : face_list ) {
+			face->getVertexCoords(coords);
+			const size_t n = coords.size();
+			if ( n == 3 ) writeFacet(o, coords[0], coords[1], coords[2]);
+			if ( n < 4 ) continue;
+			Vector3d middle;
+			for ( const Vector3d& p : coords ) middle += p;
+			middle /= double(n);
+			for ( size_t i = 0; i < n; i++ ) writeFacet(o, middle, coords[i], coords[(i + 1) % n]);
+		}
+		o << "endsolid ascii";
 	}
 	
 } // end namespace

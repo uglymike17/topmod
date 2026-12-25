@@ -4822,17 +4822,11 @@ bool MainWindow::saveFileSTL( ) {
 	return saveFileSTL(fileName);
 }
 
-// STL holds only triangles, so a triangulated copy is written. The model, the
-// undo list and the "modified" mark stay as they are.
+// STL holds only triangles: faces with more sides are written as several. The
+// model, the undo list and the "modified" mark stay as they are.
 bool MainWindow::saveFileSTL(QString fileName) {
-	StringStream mesh, materials;
-	object.writeDLFL(mesh, materials);
-	DLFLObject copy;
-	copy.readDLFL(mesh, materials);
-	DLFL::triangulateAllFaces(&copy);
-
 	ofstream file(QFile::encodeName(fileName).constData());
-	if ( file ) copy.writeSTL(file);
+	if ( file ) object.writeSTL(file);
 	file.close();
 	if ( file.fail() ) {
 		QMessageBox::warning(this, tr("TopMod27"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));

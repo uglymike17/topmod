@@ -483,7 +483,7 @@ namespace DLFL {
     // Only coordinates are written.
     double x,y,z;
     dv.coords.get(x,y,z);
-    o << "v " << x << ' ' << y << ' ' << z << endl;
+    o << "v " << x << ' ' << y << ' ' << z << '\n';
     return o;
   }
 

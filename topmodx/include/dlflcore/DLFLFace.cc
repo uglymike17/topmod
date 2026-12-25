@@ -1081,7 +1081,7 @@ namespace DLFL {
 				o << ' ' << index;
 				current = current->next();
       }
-      o << endl;
+      o << '\n';
     }
   }
 
@@ -1100,7 +1100,7 @@ namespace DLFL {
 				++normal_id_start;
 				current = current->next();
       }
-      o << endl;
+      o << '\n';
     }
   }
 
@@ -1119,7 +1119,7 @@ namespace DLFL {
 				++tex_id_start;
 				current = current->next();
       }
-      o << endl;
+      o << '\n';
     }
   }
 
@@ -1138,7 +1138,7 @@ namespace DLFL {
 				++tex_id_start; ++normal_id_start;
 				current = current->next();
       }
-      o << endl;
+      o << '\n';
     }
   }
 
@@ -1148,11 +1148,11 @@ namespace DLFL {
       Vector3d n;
       DLFLFaceVertexPtr current = head; 
       n = current->getNormal();
-      o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << endl;
+      o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << '\n';
       current = current->next();
       while ( current != head ) {
 				n = current->getNormal();
-				o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << endl;
+				o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << '\n';
 				current = current->next();
       }
     }
@@ -1164,11 +1164,11 @@ namespace DLFL {
       Vector2d t;
       DLFLFaceVertexPtr current = head; 
       t = current->getTexCoords();
-      o << "vt " << t[0] << ' ' << t[1] << endl;
+      o << "vt " << t[0] << ' ' << t[1] << '\n';
       current = current->next();
       while ( current != head ) {
 				t = current->getTexCoords();
-				o << "vt " << t[0] << ' ' << t[1] << endl;
+				o << "vt " << t[0] << ' ' << t[1] << '\n';
 				current = current->next();
       }
     }

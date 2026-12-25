@@ -57,6 +57,20 @@
 
 typedef std::stringstream StringStream;
 
+  // Removes the item from the list. What gets removed has often just been added,
+  // or a tool goes through the list and removes one item after the other: so
+  // this searches from both ends at once.
+  template <class T>
+  inline void removeFromList( std::list<T>& items, T item ) {
+    typename std::list<T>::iterator front = items.begin(), back = items.end();
+    while ( front != back ) {
+      if ( *(--back) == item ) { items.erase(back); return; }
+      if ( front == back ) return;
+      if ( *front == item ) { items.erase(front); return; }
+      ++front;
+    }
+  }
+
 // Forward declare all the classes and define typedefs for simplicity
 
 namespace DLFL {

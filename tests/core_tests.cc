@@ -543,6 +543,14 @@ void addTests(Tests& tests) {
     open(o, MeshFile::STL, saved.str(), "exported");
     checkCounts(o, 14, 36, 24, "exported");
     checkMesh(o, "exported");
+    // It writes the same triangles when the faces are cut up only in the file
+    std::stringstream cut;
+    load("cube.obj")->writeSTL(cut);
+    DLFLObject same;
+    open(same, MeshFile::STL, cut.str(), "exported from quads");
+    checkCounts(same, 14, 36, 24, "exported from quads");
+    checkMesh(same, "exported from quads");
+    check(signedVolume(same) > 0, "exported from quads: looks inwards");
 
     checkRefused(MeshFile::STL, "", "empty");
     checkRefused(MeshFile::STL, "solid nothing\nendsolid nothing\n", "no triangles");
@@ -1180,7 +1188,8 @@ c\\\n"""},
   };
 
   // A model with many faces: a ring of 200 x 200. This took minutes when the
-  // reader looked through all edges for each new one.
+  // reader looked through all edges for each new one, and when a deleted face
+  // was searched from one end of the list only.
   TEST(open_large_obj) {
     const int n = 200;
     std::ostringstream file;
@@ -1199,6 +1208,9 @@ c\\\n"""},
     checkCounts(o, n*n, 2*n*n, n*n, "the ring");
     checkMesh(o, "the ring");
     check(countOpenEdges(o) == 0, "the ring is open");
+    triangulateAllFaces(&o); // as for an STL file
+    checkCounts(o, 2*n*n, 6*n*n, 4*n*n, "the ring in triangles"); // around the middle of each face
+    checkMesh(o, "the ring in triangles");
   };
 
   TEST(obj_variants) {

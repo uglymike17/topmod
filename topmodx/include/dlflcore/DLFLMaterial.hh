@@ -114,11 +114,7 @@ public :
   }
 
   void deleteFace(DLFLFacePtr faceptr) {
-    // What gets deleted has often just been added, so search from the end
-    DLFLFacePtrList::iterator i = faces.end();
-    while ( i != faces.begin() ) {
-      if ( *(--i) == faceptr ) { faces.erase(i); return; }
-    }
+    removeFromList(faces,faceptr);
   }
 
   // Forget all faces at once, before deleting all of them

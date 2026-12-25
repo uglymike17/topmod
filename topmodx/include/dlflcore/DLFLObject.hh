@@ -124,15 +124,6 @@ public :
   Vector3d           scale_factor;                  // Scale of object
   Quaternion         rotation;                      // Rotation of object
 
-  // What gets removed has often just been added, so search from the end of the list
-  template <class T>
-  static void removeFromList( std::list<T>& items, T item ) {
-    typename std::list<T>::iterator i = items.end();
-    while ( i != items.begin() ) {
-      if ( *(--i) == item ) { items.erase(i); return; }
-    }
-  }
-
   inline void removeVertex( DLFLVertexPtr vp ) { removeFromList(vertex_list,vp); };
   inline void removeEdge( DLFLEdgePtr ep ) { removeFromList(edge_list,ep); };
   inline void removeFace( DLFLFacePtr fp ) { removeFromList(face_list,fp); };
