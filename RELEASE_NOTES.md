@@ -1,3 +1,35 @@
+# TopMod27 1.1.0-dev
+
+This version is being worked on and isn't released yet.
+
+## What is new since 1.0.0-beta
+
+- **STL, PLY and OFF files open** in File > Open, on the command line and with
+  `load()` in a script: STL and PLY as text and binary. A damaged file gives a
+  message and leaves your model as it is. These file types aren't linked to
+  TopMod27 in Windows or macOS.
+- **Export PLY and OFF**, next to STL. They keep faces with more than 3 sides.
+- After opening an STL, PLY or OFF file, Save asks for a new name and offers one
+  with .obj, so that the original file isn't overwritten.
+- TopMod27 says when a model that you open has **open edges**, and how many.
+- The menu **Generators** makes a gyroid or a Voronoi frame. They are Python
+  scripts, whose values you can change.
+- The script command `createMesh(points, faces)` makes a model from lists.
+- Exporting some models with open edges as STL no longer crashes.
+
+## Known problems in 1.1.0-dev
+
+- On a model with open edges, some tools give wrong results. Catmull-Clark, for
+  example, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
+- On such a model, these can crash or not come to an end: the dual, crusts and
+  wireframes, dividing all faces, and the schemes Simplest, Vertex Cutting,
+  Root 3, Root 4, Loop Style, Stellate, Double Stellate, Dome, Fractal and
+  Doo Sabin BC New. Save your work first.
+- Saving as .obj and Undo keep 6 digits after the decimal point. Scale up a
+  model that is much smaller than 1 before you work on it.
+
+The notes of 1.0.0-beta follow.
+
 # TopMod27 1.0.0-beta
 
 This is a test version of TopMod27, a modernized TopMod. Try it out, but keep

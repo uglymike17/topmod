@@ -11,11 +11,14 @@ suits sculpture and 3D printing.
 - Remesh a whole model with more than thirty schemes, such as Catmull-Clark,
   Doo-Sabin and Loop.
 - Script it all in Python, in the built-in script editor.
-- Open and save .obj files, and export .stl for 3D printing.
+- Open .obj, .stl, .ply and .off files, save .obj, and export .stl, .ply and
+  .off, for instance for 3D printing.
+- Make a gyroid or a Voronoi frame with the Generators menu.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.0.0-beta, a test version. What is new and what
+This is version 1.1.0-dev, which is being worked on. The packages on the
+releases page are of 1.0.0-beta, a test version. What is new and what
 doesn't work yet is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
@@ -111,6 +114,35 @@ menus show the other keys, and the Preferences change them.
 Some Linux desktops use Alt + drag to move the window, and TopMod27 doesn't get
 it then. Use the middle button there, or change that key in the settings of the
 desktop.
+
+### Files of other programs
+
+TopMod27 opens STL (text and binary), PLY (text and binary) and OFF files with
+File > Open. It reads only their points and faces, no colours or textures. The
+original file is never overwritten: Save asks for a new name and offers one
+with .obj. File > Export writes STL, PLY and OFF; PLY and OFF keep faces with
+more than 3 sides.
+
+Some of these models have open edges, which have a face on one side only.
+TopMod27 says how many there are. Most of its tools are made for closed models:
+on others, some give wrong results, and some can make the program crash.
+
+### Generators
+
+The Generators menu replaces the model with one that a Python script makes:
+
+- **Gyroid:** a gyroid shell inside a cube or a ball.
+- **Voronoi:** a Voronoi frame inside a cube.
+
+Both are closed, as 3D printing needs. To change the size, the thickness and so
+on, open the script from [topmodx/scripts/generators](topmodx/scripts/generators)
+in the script editor, change the values at its top, and run it. The command
+`createMesh(points, faces)`, which they use, makes a model from any lists of
+points and faces. The menu lists all scripts in the folder `scripts/generators`
+of TopMod27. The AppImage and TopMod27.app can't be changed: run scripts of your
+own with Script > Execute File there.
+
+### Scripts
 
 The commands for scripts are described in `CommandReference.html`, which is in
 the packages, and [in the source](topmodx/include/pydlfl/CommandReference.html).
