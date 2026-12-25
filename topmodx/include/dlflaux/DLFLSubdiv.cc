@@ -37,6 +37,7 @@
 #include <DLFLCoreExt.hh>
 #include "DLFLExtrude.hh"
 #include "DLFLConnect.hh"
+#include <set>
 
 using namespace std;
 
@@ -1012,7 +1013,7 @@ namespace DLFL {
 				n1 = normalized(v1-v0);
 				n2 = normalized(v2-v0);
 				n1n2 = float(n1*n2); // float on purpose: the rounding lets nearly opposite edges count as -1 below
-				if (n1n2 == -1){
+				if (n1n2*n1n2 >= 1){ // opposite edges, or a spike, whose edges go the same way
 					n3 = normalized(fp->geomCentroid()-v0);
 					// x = t;
 					v0hat = t*(n3) + v0;
@@ -2212,12 +2213,19 @@ namespace DLFL {
       DLFLEdgePtrArray edges;
   
       faceptr->getEdges(edges);
-      endpoints.resize(edges.size(),NULL);
+      // An edge that has this face on both sides is there twice
+      std::set<DLFLEdgePtr> subdivided;
+      std::set<DLFLVertexPtr> midpoints;
       for (size_t i=0; i < edges.size(); ++i) {
+				if ( !subdivided.insert(edges[i]).second ) continue;
 				vp = subdivideEdge(obj,edges[i]);
 				if( vp != NULL)
-					endpoints[i] = vp->getFaceVertexInFace(faceptr);
+					midpoints.insert(vp);
       }
+      DLFLFaceVertexPtrArray corners;
+      faceptr->getCorners(corners);
+      for (size_t i=0; i < corners.size(); ++i)
+				if ( midpoints.count(corners[i]->getVertexPtr()) ) endpoints.push_back(corners[i]);
     } else {
       // Use existing corners in face as end points of the new edges
       faceptr->getCorners(endpoints);
@@ -2433,12 +2441,6 @@ namespace DLFL {
     // NOTE: fplist parameter is to passed by value to ensure copy will be made
     // This is to allow subdivision of all faces in the mesh, in which case
     // the entire face list will be passed to this subroutine.
-
-    // If there is only 1 face do regular face subdivision and return
-    if ( fplist.size() == 1 ) {
-      subdivideFace(obj, fplist.front());
-      return;
-    }
 
 		// Go through list and subdivide each face
 		DLFLFacePtrList::iterator fpfirst, fplast;

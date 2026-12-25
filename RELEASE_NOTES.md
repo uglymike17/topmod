@@ -19,6 +19,12 @@ under the GNU General Public License, version 2.
   alpha if you don't need it anymore.
 - It has settings of its own: preferences and shortcuts that you changed in the
   alpha have to be set again.
+- Models with open edges, such as a sheet or a box without a lid, no longer
+  crash it or make it hang in our tests. Tools that can't work on them say so
+  and leave the model as it is; see "Known problems".
+- Exporting a model of a single face as STL no longer crashes.
+- Undo no longer loses a model that Modified Corner Cutting was used on when
+  the model has spikes.
 
 ## What is new since the original TopMod
 
@@ -111,6 +117,21 @@ There is no package for Macs with an Intel processor.
 
 ## Known problems
 
+- Some tools need a closed model. On a model with open edges they show a
+  message with the number of open edges, and in a script they raise
+  `dlfl.error`:
+  - deleting and collapsing edges, splicing corners, cutting, the cleanup
+    tools, and the octahedral extrusion
+  - the crusts, wireframes, columns, Menger sponge, connecting midpoints, and
+    handles between many faces
+  - these remeshing schemes and those built on them: dual, Doo-Sabin, dome,
+    fractal, loop style, root 3, root 4, simplest, vertex cutting, the
+    stellations of the whole model, and subdividing all faces
+- Other tools can give a wrong result on a model with open edges. Catmull-Clark,
+  for instance, makes 24 faces of a sheet of 4, not 16.
+- A few tools can crash or take very long on a closed model that several other
+  tools have changed before, for instance the dome, the wireframes and Cleanup
+  2-gons. Save your work before you use them on such a model.
 - Collapsing a large part of a model's edges can damage the mesh. Save first,
   and undo when the model looks wrong afterwards.
 - Some tools write no command in the script editor's history, for instance the

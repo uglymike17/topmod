@@ -3034,7 +3034,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							if ( sfvptr1 && sfvptr2 )
 								{
 									DLFLMaterialPtr mptr = sfvptr1->getFacePtr()->material();
-									undoPush();
+									if ( !startOperation(DLFL::Operation::InsertEdge) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "insertEdge((" );
@@ -3064,7 +3064,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLEdgePtr septr = active->getSelectedEdge(0);
 							if ( septr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::DeleteEdge) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "deleteEdge(" );
@@ -3086,7 +3086,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLEdgePtr septr = active->getSelectedEdge(0);
 							if ( septr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::SubdivideEdge) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "subdivideEdge(" );
@@ -3108,7 +3108,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLEdgePtr septr = active->getSelectedEdge(0);
 							if ( septr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::CollapseEdge) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 #if WITH_PYTHON
 									cmd = QString( "collapseEdge(" );
@@ -3131,7 +3131,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfvptr2 = active->getSelectedFaceVertex(1);
 							if ( sfvptr1 && sfvptr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::SpliceCorners) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									//object.spliceCorners(sfvptr1,sfvptr2);
 									DLFL::spliceCorners(&object,sfvptr1,sfvptr2);
@@ -3156,7 +3156,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfptr2 = active->getSelectedFace(1);
 							if ( sfptr1 && sfptr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ConnectFaces) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::connectFaces(&object,sfptr1,sfptr2,num_segments);
 									active->recomputePatches();
@@ -3179,7 +3179,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfvptr2 = active->getSelectedFaceVertex(1);
 							if ( sfvptr1 && sfvptr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ConnectCorners) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::connectFaces(&object,sfvptr1,sfvptr2,num_segments, max_segments);
 									active->clearSelectedFaces();
@@ -3206,7 +3206,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfptr2 = active->getSelectedFace(1);
 							if ( septr1 && septr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ConnectEdges) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::connectEdges(&object,septr1,sfptr1,septr2,sfptr2);
 									active->clearSelectedEdges();
@@ -3227,7 +3227,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ExtrudeCubical) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::extrudeFace(&object,sfptr,extrude_dist,num_extrusions,extrude_rot,extrude_scale);
 									active->recomputePatches();
@@ -3266,7 +3266,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ExtrudeDooSabin) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::extrudeFaceDS(&object,sfptr,extrude_dist,num_extrusions, ds_ex_twist,extrude_scale);
 									active->recomputePatches();
@@ -3284,7 +3284,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ExtrudeOcta) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::extrudeDualFace(&object,sfptr,extrude_dist,num_extrusions, extrude_rot,extrude_scale, dual_mesh_edges_check);
 									active->recomputePatches();
@@ -3302,7 +3302,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ExtrudeDodeca) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::extrudeFaceDodeca(&object,sfptr,extrude_angle,num_extrusions, extrude_length1,extrude_length2,extrude_length3, hexagonalize_dodeca_extrude);							
 									// DLFL::extrudeFaceDodeca(&object,sfptr,extrude_dist,num_extrusions, ds_ex_twist,extrude_scale, hexagonalize_dodeca_extrude);
@@ -3321,7 +3321,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::ExtrudeIcosa) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::extrudeFaceIcosa(&object, sfptr, extrude_angle_icosa, num_extrusions, extrude_length1_icosa,extrude_length2_icosa,extrude_length3_icosa);
 									// DLFL::extrudeFaceIcosa(&object,sfptr,extrude_dist,num_extrusions, ds_ex_twist,extrude_scale);
@@ -3340,7 +3340,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::StellateFace) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::stellateFace(&object,sfptr,extrude_dist);
 									active->recomputePatches();
@@ -3358,7 +3358,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLFacePtr sfptr = active->getSelectedFace(0);
 							if ( sfptr )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::DoubleStellateFace) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::doubleStellateFace(&object,sfptr,extrude_dist);
 									active->recomputePatches();
@@ -3376,7 +3376,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 								DLFLFacePtr sfptr = active->getSelectedFace(0);
 								if ( sfptr )
 									{
-										undoPush();
+										if ( !startOperation(DLFL::Operation::ExtrudeDome) ) { clearSelected(); redraw(); break; }
 										setModified(true);
 										DLFL::extrudeFaceDome(&object,sfptr,extrude_dist,extrude_rot,extrude_scale);
 										active->recomputePatches();
@@ -3395,7 +3395,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 								{
 									// After an undo the faces have new ids, so more holes
 									// can only be punched into a crust made again
-									undoPush();
+									if ( !startOperation(DLFL::Operation::PunchHole) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									if ( QApplication::keyboardModifiers() == Qt::ShiftModifier )
 										{
@@ -3424,7 +3424,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfvptr2 = active->getSelectedFaceVertex(1);
 							if ( sfvptr1 && sfvptr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::BezierConnect) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::bezierConnectFaces(&object,sfvptr1,sfvptr2,
 																					 num_segments,nwt1,nwt2);
@@ -3449,7 +3449,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							sfvptr2 = active->getSelectedFaceVertex(1);
 							if ( sfvptr1 && sfvptr2 )
 								{
-									undoPush();
+									if ( !startOperation(DLFL::Operation::HermiteConnect) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									if ( symmetric_weights )
 										DLFL::hermiteConnectFaces(&object,sfvptr1,sfvptr2,
@@ -3632,9 +3632,33 @@ void MainWindow::testConvexHull(void) {
 	// file.close();
 }
 
-void MainWindow::performRemeshing(void) {
-	setModified(true);
+// Every tool that changes the shape of the model starts here, before anything
+// else happens: from a menu, a toolbar, an option window, a shortcut, the
+// command line or with the mouse. False if the model has open edges that the
+// tool can't work with. The scripts do the same in changing() of DLFLModule.cc.
+bool MainWindow::startOperation(DLFL::Operation operation) {
+	if ( const size_t open = DLFL::openEdgesInTheWay(object, operation) ) {
+		QMessageBox::warning(this, tr("TopMod27"), tr(DLFL::needsClosedModelText).arg(open));
+		return false;
+	}
+	undoPush();
+	return true;
+}
 
+static DLFL::Operation extrusionOperation(MainWindow::ExtrusionMode mode) {
+	switch ( mode ) {
+	case MainWindow::DooSabinExtrude: return DLFL::Operation::ExtrudeDooSabin;
+	case MainWindow::IcosahedralExtrude: return DLFL::Operation::ExtrudeIcosa;
+	case MainWindow::DodecahedralExtrude: return DLFL::Operation::ExtrudeDodeca;
+	case MainWindow::OctahedralExtrude: return DLFL::Operation::ExtrudeOcta;
+	case MainWindow::StellateExtrude: return DLFL::Operation::StellateFace;
+	case MainWindow::DoubleStellateExtrude: return DLFL::Operation::DoubleStellateFace;
+	case MainWindow::DomeExtrude: return DLFL::Operation::ExtrudeDome;
+	default: return DLFL::Operation::ExtrudeCubical;
+	}
+}
+
+void MainWindow::performRemeshing(void) {
 	switch ( remeshingscheme )
 		{
 		case Dual :
@@ -3753,7 +3777,7 @@ void MainWindow::performExtrusion(){
 			DLFLFacePtrArray sfptrarr = active->getSelectedFaces();
 			if ( sfptrarr[0] )
 				{
-					undoPush();
+					if ( !startOperation(extrusionOperation(extrusionmode)) ) return;
 					setModified(true);
 					vector<DLFLFacePtr>::iterator it;
 					for(it = sfptrarr.begin(); it != sfptrarr.end(); it++) {

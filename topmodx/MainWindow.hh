@@ -39,6 +39,7 @@
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
+#include <DLFLOpenEdges.hh>
 
 #include <iostream>
 #include <QMainWindow>
@@ -1110,6 +1111,7 @@ public slots:
 	void clearUndoList();      // Erase all elements on Undo list
 	void clearRedoList();      // Erase all elements on Redo list
 	void undoPush();         // Put current object onto undo list
+	bool startOperation(DLFL::Operation operation); // undoPush(), unless the operation needs a closed model and this one isn't
 	void undo();                           // Undo last operation
 	void redo();              // Redo previously undone operation
 

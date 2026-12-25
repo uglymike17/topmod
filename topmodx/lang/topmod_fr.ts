@@ -980,6 +980,11 @@ Facteur de Seuil:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../include/dlflcore/DLFLOpenEdges.cc" line="42"/>
+        <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
+        <translation>Cet outil demande un modèle fermé, et celui-ci a des arêtes ouvertes : %1. Une arête ouverte n&apos;a une face que d&apos;un côté.</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="1870"/>
         <source>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;TopMod original par Ergun Akleman, Vinod Srinivasan et Jianer Chen, université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>

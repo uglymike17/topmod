@@ -268,6 +268,8 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bo
 		const QString why = mLoader ? mLoader( QString::fromUtf8( fileName.c_str() ), read ) : tr( "This window can't load a file" );
 		return why.toUtf8().toStdString();
 	} );
+	// What the window says when a tool needs a closed model
+	PyDLFL::setTranslator( []( const char *text ) { return QCoreApplication::translate( "MainWindow", text ).toStdString(); } );
 	// The window keeps the model for undo and clears its selection, once,
 	// just before the script first changes the model
 	PyDLFL::setChangeHook( [this] { emit makingChange(); } );
@@ -286,6 +288,7 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bo
 
 	PyDLFL::setChangeHook( nullptr );
 	PyDLFL::setLoader( nullptr );
+	PyDLFL::setTranslator( nullptr );
 	// Show the model, also when the script failed halfway
 	emit cmdExecuted( );
 	return output;

@@ -36,6 +36,7 @@
 #include "DLFLModule.hh"
 
 #include <DLFLCore.hh>
+#include <DLFLOpenEdges.hh>
 #include <DLFLExtrude.hh>
 #include <DLFLSubdiv.hh>
 #include <DLFLDual.hh>
@@ -213,6 +214,8 @@ static PyDLFL::Loader loader;
 // In the window: called once, just before a command first changes the
 // window's model, and then forgotten
 static std::function<void()> changeHook;
+// In the window: gives a text in its language
+static PyDLFL::Translator translator;
 
 // Every command calls this just before it changes the model
 static void changing(DLFL::DLFLObjectPtr obj) {
@@ -221,6 +224,22 @@ static void changing(DLFL::DLFLObjectPtr obj) {
 	std::function<void()> hook = std::move(changeHook);
 	changeHook = nullptr;
 	hook();
+}
+
+// The same for a command that changes the shape of the model. It raises
+// dlfl.error and gives false if the model has open edges that the command
+// can't work with. The tools of the window do it in startOperation().
+static bool changing(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
+	if( const size_t open = DLFL::openEdgesInTheWay(*obj, operation) ) {
+		std::string text = translator ? translator(DLFL::needsClosedModelText) : DLFL::needsClosedModelText;
+		const size_t number = text.find("%1");
+		if( number != std::string::npos )
+			text.replace(number, 2, std::to_string(open));
+		PyErr_SetString(DLFLError, text.c_str());
+		return false;
+	}
+	changing(obj);
+	return true;
 }
 
 // The ID of a model, as load() gives it
@@ -448,7 +467,8 @@ dlfl_insert_edge(PyObject *self, PyObject *args)
 
   uint f1 = faceId1, v1 = vertId1, f2 = faceId2, v2 = vertId2;
   uint f1b = 0, v1b = 0, f2b = 0, v2b = 0;
-  changing( obj );
+  if( !changing( obj, DLFL::Operation::InsertEdge ) )
+    return NULL;
   int edgeId = DLFL::insertEdge( obj, f1, v1, f2, v2, f1b, v1b, f2b, v2b, check, false );
   obj->clearSelected( );
 
@@ -466,7 +486,8 @@ dlfl_delete_edge(PyObject *self, PyObject *args)
   if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
-  changing( obj );
+  if( !changing( obj, DLFL::Operation::DeleteEdge ) )
+    return NULL;
   std::vector<int> faceIds = DLFL::deleteEdgeID( obj, edgeId, cleanup );
   obj->clearSelected( );
 	return intList(faceIds);
@@ -482,7 +503,8 @@ dlfl_collapse_edge(PyObject *self, PyObject *args)
   if( !obj || !findEdge(obj, edgeId) )
     return NULL;
 
-  changing( obj );
+  if( !changing( obj, DLFL::Operation::CollapseEdge ) )
+    return NULL;
   int vertId = DLFL::collapseEdgeID( obj, edgeId );
   obj->clearSelected( );
   return Py_BuildValue("i", vertId );
@@ -504,7 +526,8 @@ dlfl_subdivide_edge(PyObject *self, PyObject *args)
     return NULL;
   }
 
-  changing( obj );
+  if( !changing( obj, DLFL::Operation::SubdivideEdge ) )
+    return NULL;
   std::vector<int> verts;
   if( divisions )
     verts = DLFL::subdivideEdgeID( obj, numDivs, edgeId );
@@ -1071,7 +1094,10 @@ dlfl_extrude(PyObject *self, PyObject *args) {
   if( !fp )
     return NULL;
 
-  changing( obj );
+  const DLFL::Operation operations[] = { DLFL::Operation::ExtrudeCubical, DLFL::Operation::ExtrudeDooSabin, DLFL::Operation::ExtrudeOcta, DLFL::Operation::ExtrudeDodeca,
+    DLFL::Operation::ExtrudeIcosa, DLFL::Operation::StellateFace, DLFL::Operation::DoubleStellateFace }; // as kind
+  if( !changing( obj, operations[kind] ) )
+    return NULL;
   DLFL::DLFLFacePtr ofp = NULL;
   switch( kind ) {
   case Cubical: ofp = DLFL::extrudeFace( obj, fp, dist, num, rot, sf ); break;
@@ -1094,37 +1120,38 @@ dlfl_extrude(PyObject *self, PyObject *args) {
 // defaults, which are those of the window
 struct Scheme {
   const char *name;
+  DLFL::Operation operation;
   int numbers;
   double a, b;
   void (*run)(DLFL::DLFLObjectPtr obj, double a, double b);
 };
 
 static const Scheme schemes[] = {
-  { "loop", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::loopSubdivide(o); } },
-  { "checker", 1, 0.33, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::checkerBoardRemeshing(o, a); } },
-  { "simplest", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::simplestSubdivide(o); } },
-  { "vertex-cut", 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::vertexCuttingSubdivide(o, a); } },
-  { "pentagon", 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide(o, a); } },
-  { "pentagon-preserve", 1, 0.75, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide2(o, a); } },
-  { "honeycomb", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::honeycombSubdivide(o); } },
-  { "doo-sabin", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivide(o, a != 0); } },
-  { "doo-sabin-bc", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivideBC(o, a != 0); } },
-  { "doo-sabin-bc-new", 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::dooSabinSubdivideBCNew(o, a, b); } },
-  { "corner-cut", 1, 9.0/16.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::cornerCuttingSubdivide(o, float(a)); } },
-  { "modified-corner-cut", 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::modifiedCornerCuttingSubdivide(o, a); } },
-  { "root4", 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::root4Subdivide(o, a, b); } },
-  { "catmull-clark", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::catmullClarkSubdivide(o); } },
-  { "star", 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::starSubdivide(o, a); } },
-  { "sqrt3", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::sqrt3Subdivide(o); } },
-  { "fractal", 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::fractalSubdivide(o, a); } },
-  { "stellate", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::stellateSubdivide(o); } },
-  { "double-stellate", 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::twostellateSubdivide(o, a, b); } },
-  { "dome", 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::domeSubdivide(o, a, b); } },
-  { "dual-12.6.4", 1, 0.7, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dual1264Subdivide(o, a); } },
-  { "loop-style", 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::loopStyleSubdivide(o, a); } },
-  { "linear-vertex", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
-  { "allfaces", 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
-  { "root3", 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) {
+  { "loop", DLFL::Operation::Loop, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::loopSubdivide(o); } },
+  { "checker", DLFL::Operation::Checkerboard, 1, 0.33, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::checkerBoardRemeshing(o, a); } },
+  { "simplest", DLFL::Operation::Simplest, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::simplestSubdivide(o); } },
+  { "vertex-cut", DLFL::Operation::VertexCutting, 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::vertexCuttingSubdivide(o, a); } },
+  { "pentagon", DLFL::Operation::Pentagonal, 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide(o, a); } },
+  { "pentagon-preserve", DLFL::Operation::PentagonPreserving, 1, 0.75, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::pentagonalSubdivide2(o, a); } },
+  { "honeycomb", DLFL::Operation::Honeycomb, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::honeycombSubdivide(o); } },
+  { "doo-sabin", DLFL::Operation::DooSabin, 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivide(o, a != 0); } },
+  { "doo-sabin-bc", DLFL::Operation::DooSabinBC, 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dooSabinSubdivideBC(o, a != 0); } },
+  { "doo-sabin-bc-new", DLFL::Operation::DooSabinBCNew, 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::dooSabinSubdivideBCNew(o, a, b); } },
+  { "corner-cut", DLFL::Operation::CornerCutting, 1, 9.0/16.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::cornerCuttingSubdivide(o, float(a)); } },
+  { "modified-corner-cut", DLFL::Operation::ModifiedCornerCutting, 1, 0.25, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::modifiedCornerCuttingSubdivide(o, a); } },
+  { "root4", DLFL::Operation::Root4, 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::root4Subdivide(o, a, b); } },
+  { "catmull-clark", DLFL::Operation::CatmullClark, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::catmullClarkSubdivide(o); } },
+  { "star", DLFL::Operation::Star, 1, 0.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::starSubdivide(o, a); } },
+  { "sqrt3", DLFL::Operation::Sqrt3, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::sqrt3Subdivide(o); } },
+  { "fractal", DLFL::Operation::Fractal, 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::fractalSubdivide(o, a); } },
+  { "stellate", DLFL::Operation::Stellate, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) { DLFL::stellateSubdivide(o); } },
+  { "double-stellate", DLFL::Operation::DoubleStellate, 2, 0.0, 0.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::twostellateSubdivide(o, a, b); } },
+  { "dome", DLFL::Operation::Dome, 2, 1.0, 1.0, [](DLFL::DLFLObjectPtr o, double a, double b) { DLFL::domeSubdivide(o, a, b); } },
+  { "dual-12.6.4", DLFL::Operation::Dual1264, 1, 0.7, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::dual1264Subdivide(o, a); } },
+  { "loop-style", DLFL::Operation::LoopStyle, 1, 1.0, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::loopStyleSubdivide(o, a); } },
+  { "linear-vertex", DLFL::Operation::SubdivideAllFaces, 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
+  { "allfaces", DLFL::Operation::SubdivideAllFaces, 1, 1, 0, [](DLFL::DLFLObjectPtr o, double a, double) { DLFL::subdivideAllFaces(o, a != 0); } },
+  { "root3", DLFL::Operation::Dual, 0, 0, 0, [](DLFL::DLFLObjectPtr o, double, double) {
       DLFL::createDual(o, true); // Use accurate method
       DLFL::honeycombSubdivide(o);
       DLFL::createDual(o, true); } },
@@ -1159,7 +1186,8 @@ dlfl_subdivide(PyObject *self, PyObject *args) {
   if( !obj )
     return NULL;
 
-  changing( obj );
+  if( !changing( obj, scheme->operation ) )
+    return NULL;
   scheme->run( obj, given >= 1 ? a : scheme->a, given >= 2 ? b : scheme->b );
   obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1178,7 +1206,8 @@ static PyObject *dlfl_subdivide_face(PyObject *self, PyObject *args) {
 	DLFL::DLFLFacePtr fp = findFace(obj, fid);
 	if( !fp )
 		return NULL;
-	changing( obj );
+	if( !changing( obj, DLFL::Operation::SubdivideFace ) )
+    return NULL;
 	DLFL::subdivideFace( obj, fp, usequads );
 	obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1197,7 +1226,8 @@ static PyObject *dlfl_subdivide_faces(PyObject *self, PyObject *args) {
 		return NULL;
 
 	if( !faces.empty() ) {
-		changing( obj );
+		if( !changing( obj, DLFL::Operation::SubdivideFace ) )
+    return NULL;
 		DLFL::subdivideFaces( obj, faces, usequads );
 		obj->clearSelected( );
 	}
@@ -1214,7 +1244,8 @@ PyObject *dlfl_dual(PyObject *self, PyObject *args)
   DLFL::DLFLObjectPtr obj = model();
   if( !obj )
     return NULL;
-  changing( obj );
+  if( !changing( obj, DLFL::Operation::Dual ) )
+    return NULL;
   DLFL::createDual( obj, accurate );
   obj->clearSelected( );
   Py_RETURN_NONE;
@@ -1247,7 +1278,8 @@ static PyObject *dlfl_connectEdges(PyObject *self, PyObject *args) {
 	if( !edgeOnFace(obj, edgeId1, faceId1, e1, f1) || !edgeOnFace(obj, edgeId2, faceId2, e2, f2) )
 		return NULL;
 
-	changing( obj );
+	if( !changing( obj, DLFL::Operation::ConnectEdges ) )
+    return NULL;
 	if( loopCheck )
 		DLFL::connectEdges( obj, e1, f1, e2, f2 );
 	else
@@ -1281,7 +1313,8 @@ static PyObject *dlfl_connectCorners(PyObject *self, PyObject *args) {
 	if( !fvp2 )
 		return NULL;
 
-	changing( obj );
+	if( !changing( obj, dual ? DLFL::Operation::DualConnectCorners : DLFL::Operation::ConnectCorners ) )
+    return NULL;
 	if( dual )
 		DLFL::dualConnectFaces( obj, fvp1, fvp2 );
 	else
@@ -1308,7 +1341,8 @@ static PyObject *dlfl_connectFaces(PyObject *self, PyObject *args) {
 	DLFL::DLFLFacePtr fp2 = fp1 ? findFace(obj, f2) : NULL;
 	if( !fp2 )
 		return NULL;
-	changing( obj );
+	if( !changing( obj, DLFL::Operation::ConnectFaces ) )
+    return NULL;
 	DLFL::connectFaces( obj, fp1, fp2, numsegs );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -1340,7 +1374,8 @@ static PyObject *dlfl_addHandle(PyObject *self, PyObject *args) {
 	if( !fvp2 )
 		return NULL;
 
-	changing( obj );
+	if( !changing( obj, hermite ? DLFL::Operation::HermiteConnect : DLFL::Operation::BezierConnect ) )
+    return NULL;
 	if( hermite )
 		DLFL::hermiteConnectFaces( obj, fvp1, fvp2, numsegs, wt1, wt2, maxconn, numtwists );
 	else
@@ -1365,7 +1400,8 @@ static PyObject *dlfl_rindmodel(PyObject *self, PyObject *args) {
 		return NULL;
 
 	// The crust, also without holes, as the window makes it
-	changing( obj );
+	if( !changing( obj, DLFL::Operation::Crust ) )
+    return NULL;
 	if( useScaling ) {
 		DLFL::createCrustWithScaling( obj, thickScale );
 	} else {
@@ -1390,7 +1426,8 @@ static PyObject *dlfl_wireframe(PyObject *self, PyObject *args) {
 	if( !obj )
 		return NULL;
 	if( thickness != 0 ) {
-		changing( obj );
+		if( !changing( obj, DLFL::Operation::Wireframe ) )
+    return NULL;
 		DLFL::makeWireframe( obj, thickness, split);
 		obj->clearSelected( );
 	}
@@ -1410,7 +1447,8 @@ static PyObject *dlfl_column(PyObject *self, PyObject *args) {
 		PyErr_Format(DLFLError, "A column needs at least 4 sides, not %d", segments);
 		return NULL;
 	}
-	changing( obj );
+	if( !changing( obj, DLFL::Operation::Columns ) )
+    return NULL;
 	DLFL::makeWireframeWithColumns( obj, thickness, segments );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -1576,6 +1614,8 @@ namespace PyDLFL {
 	}
 
 	void setLoader(Loader read) { loader = read; }
+
+	void setTranslator(Translator translate) { translator = translate; }
 
 	void setChangeHook(std::function<void()> hook) { changeHook = hook; }
 

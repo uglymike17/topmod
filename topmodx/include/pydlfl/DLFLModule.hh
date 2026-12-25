@@ -48,6 +48,11 @@ namespace PyDLFL {
   using Loader = std::function<std::string(const std::string &fileName, bool read)>;
   void setLoader(Loader loader);
 
+  // In the window: gives one of the texts of DLFLOpenEdges.hh, as UTF-8, in
+  // the language of the window
+  using Translator = std::function<std::string(const char *text)>;
+  void setTranslator(Translator translate);
+
   // In the window: called once, just before a command first changes the
   // window's model, and then forgotten. The window keeps an undo step there
   // and clears its selection; each run of a script sets the hook again.

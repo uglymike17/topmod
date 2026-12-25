@@ -18,6 +18,7 @@ add_library(dlflcore STATIC
   dlflcore/DLFLCommon.cc
   dlflcore/DLFLCore.cc
   dlflcore/DLFLCoreExt.cc
+  dlflcore/DLFLOpenEdges.cc
   dlflcore/DLFLEdge.cc
   dlflcore/DLFLFace.cc
   dlflcore/DLFLFaceVertex.cc
