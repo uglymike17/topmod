@@ -990,6 +990,39 @@ raise Exception('the same, %d faces' % seen[0])
     QCOMPARE(errorOf("print(len(faces(False)), len(edges(False)), len(verts(False)))"), QString("6 12 8"));
   }
 
+  // The generators make the shape that they made before surface() was in C++
+  void generatorsAsBefore_data() {
+    QTest::addColumn<QString>("before");
+    QTest::addColumn<QString>("now");
+    QTest::newRow("gyroid") << "gyroid.py" << "gyroid.py";
+    QTest::newRow("voronoi") << "voronoi.py" << "voronoi.py";
+  }
+
+  void generatorsAsBefore() {
+    QFETCH(QString, before);
+    QFETCH(QString, now);
+    std::vector<Vector3d> points[2];
+    std::vector<std::vector<size_t>> corners[2];
+    const QString files[2] = { TOPMOD_TEST_DATA "/python/" + before, TOPMOD_SCRIPTS "/generators/" + now };
+    for ( int i = 0; i < 2; i++ ) {
+      window->loadCube();
+      window->runScript(files[i]);
+      QVERIFY(faces() > 1000);
+      std::map<DLFLVertexPtr, size_t> number;
+      DLFLObject& o = window->mesh();
+      for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) { number[*v] = points[i].size(); points[i].push_back((*v)->coords); }
+      for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+        DLFLFaceVertexPtrArray around;
+        (*f)->getCorners(around);
+        corners[i].push_back({});
+        for ( const DLFLFaceVertexPtr c : around ) corners[i].back().push_back(number[c->vertex]);
+      }
+    }
+    QVERIFY(corners[0] == corners[1]);
+    QCOMPARE(points[0].size(), points[1].size());
+    for ( size_t i = 0; i < points[0].size(); i++ ) QVERIFY(norm(points[0][i] - points[1][i]) < 1e-9);
+  }
+
   // The script of the package tests, which runs gyroid.py of the package; here
   // that of the source
   void packageCheck() {

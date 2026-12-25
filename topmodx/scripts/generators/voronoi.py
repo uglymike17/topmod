@@ -17,7 +17,7 @@ RESOLUTION = 56      # grid cells across the width: more is finer, and slower
 from math import atan2, ceil, floor, sqrt
 from random import Random
 
-from dlfl import createMesh
+from dlfl import createMesh, surface
 
 
 def clipped(faces, normal, distance):
@@ -146,124 +146,7 @@ def voronoi():
                         nearest[row + x] = distance
     radius = RADIUS/cell
     values = [sqrt(distance) - radius for distance in nearest]
-    step = (1, n, n*n)
-
-    def crossing(i, axis):
-        a, b = values[i], values[i + step[axis]]
-        return a/(a - b)
-
-    points, faces = largest_part(*surface(values, n, crossing))
-    return [[(p - middle)*cell for p in point] for point in points], faces
-
-
-# From here on, the same in gyroid.py and voronoi.py: each script stands on its
-# own, so that a copy of it works anywhere.
-
-def loops_of_a_cell(inside):
-    """The polygons that part the inside corners of a grid cell from the others.
-
-    A corner is a number of 3 bits: x, y, z. Bit c of 'inside' stands for corner
-    c. Each polygon is a list of cell edges, each edge a pair (corner, axis).
-    """
-    follows = {}
-    for axis in range(3):
-        u, v = 1 << (axis + 1) % 3, 1 << (axis + 2) % 3
-        for side in (0, 1 << axis):
-            # The corners of this side of the cell, counterclockwise from outside
-            ring = [side, side | u, side | u | v, side | v]
-            if not side:
-                ring.reverse()
-            # Every run of inside corners is cut off from the rest. The cell on
-            # the other side of these 4 corners does the same, so that the two
-            # fit together: no holes, and no edge with more than 2 faces.
-            for i in range(4):
-                a, b = ring[i - 1], ring[i]
-                if inside >> a & 1 or not inside >> b & 1:
-                    continue
-                k = i
-                while inside >> ring[(k + 1) % 4] & 1:
-                    k += 1
-                c, d = ring[k % 4], ring[(k + 1) % 4]
-                follows[edge_between(a, b)] = edge_between(c, d)
-    loops = []
-    while follows:
-        start, at = follows.popitem()
-        loop = [start]
-        while at != start:
-            loop.append(at)
-            at = follows.pop(at)
-        loops.append(loop)
-    return loops
-
-
-def edge_between(a, b):
-    return min(a, b), {1: 0, 2: 1, 4: 2}[a ^ b]
-
-
-def surface(values, n, crossing):
-    """The closed surface around the grid points with a negative value.
-
-    'values' holds n*n*n numbers, x first; those on the outside of the grid must
-    be positive. crossing(i, axis) gives how far, from 0 to 1, the surface is on
-    the way from grid point i to the next one along the axis. Returns the points,
-    in units of the grid, and the faces, which look outwards.
-    """
-    corner = [(c & 1) + (c >> 1 & 1)*n + (c >> 2)*n*n for c in range(8)]
-    # The polygons of each kind of cell, with the edges as 3*(grid point) + axis
-    table = [[[3*corner[c] + axis for c, axis in loop] for loop in loops_of_a_cell(kind)]
-             for kind in range(256)]
-    inside = bytearray(value < 0 for value in values)
-    numbers, points, faces = {}, [], []
-    for z in range(n - 1):
-        for y in range(n - 1):
-            row = (z*n + y)*n
-            for i in range(row, row + n - 1):
-                kind = (inside[i] | inside[i + 1] << 1 | inside[i + n] << 2 | inside[i + n + 1] << 3
-                        | inside[i + n*n] << 4 | inside[i + n*n + 1] << 5
-                        | inside[i + n*n + n] << 6 | inside[i + n*n + n + 1] << 7)
-                for loop in table[kind]:
-                    face = []
-                    for edge in loop:
-                        edge += 3*i
-                        number = numbers.get(edge)
-                        if number is None:
-                            number = numbers[edge] = len(points)
-                            at, axis = divmod(edge, 3)
-                            point = [at % n, at // n % n, at // (n*n)]
-                            # Not quite up to the grid point, where faces
-                            # would shrink to nothing
-                            point[axis] += min(max(crossing(at, axis), 0.05), 0.95)
-                            points.append(point)
-                        face.append(number)
-                    faces.append(face)
-    return points, faces
-
-
-def largest_part(points, faces):
-    """Leaves out all parts but the one with the most faces."""
-    part = list(range(len(points)))
-
-    def find(p):
-        while part[p] != p:
-            part[p] = part[part[p]]
-            p = part[p]
-        return p
-
-    for face in faces:
-        first = find(face[0])
-        for p in face[1:]:
-            part[find(p)] = first
-    sizes = {}
-    for face in faces:
-        name = find(face[0])
-        sizes[name] = sizes.get(name, 0) + 1
-    largest = max(sizes, key=sizes.get)
-    numbers, kept = {}, []
-    for p, point in enumerate(points):
-        if find(p) == largest:
-            numbers[p] = len(kept)
-            kept.append(point)
-    return kept, [[numbers[p] for p in face] for face in faces if find(face[0]) == largest]
+    return surface(values, (n, n, n), cell, (-middle*cell, -middle*cell, -middle*cell), largest=True)
 
 
 def make():
