@@ -227,6 +227,7 @@ static PyDLFL::Loader loader;
 // In the window: called once, just before a command first changes the
 // window's model, and then forgotten
 static std::function<void()> changeHook;
+static std::function<bool(size_t)> meshHook;
 // In the window: gives a text in its language
 static PyDLFL::Translator translator;
 
@@ -691,6 +692,10 @@ static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args) {
 		const std::string error = DLFL::checkMesh(points, faces).error;
 		if( !error.empty() ) {
 			PyErr_SetString(DLFLError, error.c_str());
+			return NULL;
+		}
+		if( meshHook && !meshHook(faces.size()) ) {
+			PyErr_SetString(DLFLError, "Stopped before the model was made");
 			return NULL;
 		}
 		if( !usingGUI && currObj == NULL ) {
@@ -2053,6 +2058,7 @@ namespace PyDLFL {
 	void setTranslator(Translator translate) { translator = translate; }
 
 	void setChangeHook(std::function<void()> hook) { changeHook = hook; }
+	void setMeshHook(std::function<bool(size_t faces)> hook) { meshHook = hook; }
 
 	DLFL::DLFLObject *object() { return currObj; }
 

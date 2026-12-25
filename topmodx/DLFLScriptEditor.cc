@@ -161,7 +161,7 @@ DLFLScriptEditor::~DLFLScriptEditor( ) {
 // nothing finds them afterwards. (A folder that was in sys.path already
 // stays, and so do its modules.)
 static const char *runnerSource =
-"import sys, os, io, linecache, traceback\n"
+"import sys, os, io, linecache, traceback, dlfl\n"
 "def same(a, b):\n"
 "    return isinstance(a, str) and os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))\n"
 "def imported_from(folder, before):\n"
@@ -180,6 +180,7 @@ static const char *runnerSource =
 "def run(source, name, namespace, path):\n"
 "    out = io.StringIO()\n"
 "    folder = None\n"
+"    error = ''\n"
 "    if path:\n"
 "        before = namespace.get('__file__')\n"
 "        namespace['__file__'] = path\n"
@@ -207,6 +208,9 @@ static const char *runnerSource =
 "        print('exit() ends the script; TopMod27 stays open')\n"
 "    except BaseException as e:\n"
 "        traceback.print_exception(type(e), e, e.__traceback__.tb_next)\n"
+"        error = str(e)\n"
+"        if not error or not isinstance(e, (ValueError, dlfl.error)):\n"
+"            error = type(e).__name__ + (error and ': ' + error)\n"
 "    finally:\n"
 "        sys.stdin, sys.stdout, sys.stderr = saved\n"
 "        linecache.cache.pop(name, None)\n"
@@ -219,7 +223,7 @@ static const char *runnerSource =
 "            for module in imported_from(folder, modules):\n"
 "                sys.modules.pop(module, None)\n"
 "            sys.path_importer_cache.pop(folder, None)\n"
-"    return out.getvalue().encode('utf-8', 'backslashreplace')\n";
+"    return tuple(t.encode('utf-8', 'backslashreplace') for t in (out.getvalue(), error))\n";
 
 // run() above. Python stays until the program ends, and so does this.
 static PyObject *runner = NULL;
@@ -261,7 +265,7 @@ static QString pythonError( ) {
 
 QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bool file ) {
 	if( !runner || !mHaveModule )
-		return tr( "Python is not running" );
+		return mLastError = tr( "Python is not running" );
 
 	PyDLFL::setObject( mObject );
 	PyDLFL::setLoader( [this]( const std::string &fileName, bool read ) {
@@ -280,10 +284,13 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bo
 	const QByteArray utf8Name = name.toUtf8();
 	PyObject *result = globals ? PyObject_CallFunction( runner, "s#sOs", source.constData(), Py_ssize_t( source.size() ),
 		utf8Name.constData(), globals, file ? utf8Name.constData() : "" ) : NULL;
-	if( result && PyBytes_Check( result ) )
-		output = QString::fromUtf8( PyBytes_AsString( result ), int( PyBytes_Size( result ) ) );
+	const auto text = []( PyObject *bytes ) { return QString::fromUtf8( PyBytes_AsString( bytes ), PyBytes_Size( bytes ) ); };
+	if( result && PyTuple_Check( result ) && PyTuple_GET_SIZE( result ) == 2 ) {
+		output = text( PyTuple_GET_ITEM( result, 0 ) );
+		mLastError = text( PyTuple_GET_ITEM( result, 1 ) );
+	}
 	else
-		output = tr( "The script could not run: %1" ).arg( pythonError() );
+		mLastError = output = tr( "The script could not run: %1" ).arg( pythonError() );
 	Py_XDECREF( result );
 
 	PyDLFL::setChangeHook( nullptr );
@@ -423,7 +430,8 @@ void DLFLScriptEditor::runFile( const QString &fileName ) {
 	emit addToHistory( title );
 	QFile file( fileName );
 	if( !file.open( QIODevice::ReadOnly ) ) {
-		showRun( title, tr( "Can't read %1" ).arg( QDir::toNativeSeparators( fileName ) ) );
+		mLastError = tr( "Can't read %1" ).arg( QDir::toNativeSeparators( fileName ) );
+		showRun( title, mLastError );
 		return;
 	}
 	const QByteArray source = file.readAll( );

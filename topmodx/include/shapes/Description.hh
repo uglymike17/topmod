@@ -1,5 +1,5 @@
 /*
- * What a generator says about itself: its group in the menu, an explanation,
+ * What a generator says about itself: its place in the menu, an explanation,
  * and the values that can be set. A window can show them, and check what is
  * typed, without running the generator. It doesn't matter where a description
  * comes from: a script has it as a list at its top, which readDescription()
@@ -47,14 +47,25 @@ namespace Shapes {
     std::vector<std::string> choices; // of a choice
     std::string help;  // a short explanation
 
+    bool operator==( const Value& other ) const {
+      return name == other.name && label == other.label && type == other.type && standard == other.standard && least == other.least
+	&& most == other.most && choices == other.choices && help == other.help;
+    }
+
     // What is wrong with this setting, or nothing
     std::string check( const Setting& setting ) const;
   };
 
   struct Description {
+    std::string title; // in the menu and the window; empty for the file name
     std::string group; // in the menu; empty for none
     std::string help;  // about the generator
     std::vector<Value> values;
+
+    bool operator==( const Description& other ) const {
+      return title == other.title && group == other.group && help == other.help && values == other.values;
+    }
+    bool operator!=( const Description& other ) const { return !(*this == other); }
 
     Settings standard() const;
     // What is wrong with the description itself, or nothing

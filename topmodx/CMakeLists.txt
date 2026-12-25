@@ -28,6 +28,7 @@ qt_add_library(topmodgui OBJECT
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
   GLWidget.cc GLWidget.hh
+  GeneratorOptions.cc GeneratorOptions.hh
   GeometryRenderer.cc GeometryRenderer.hh
   HighgenusMode.cc HighgenusMode.hh
   MainWindow.cc MainWindow.hh

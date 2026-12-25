@@ -60,6 +60,10 @@ namespace PyDLFL {
   // and clears its selection; each run of a script sets the hook again.
   void setChangeHook(std::function<void()> hook);
 
+  // In the window: createMesh() asks it before it makes a model with this many
+  // faces. False stops the script there, and nothing changes.
+  void setMeshHook(std::function<bool(size_t faces)> hook);
+
   // What values() gives a script in place of the defaults, until it is set
   // again. A null pointer means the defaults.
   void setValues(const Shapes::Settings *settings);

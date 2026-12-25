@@ -41,6 +41,7 @@
 #include "DLFLScriptEditor.hh"
 #include <DLFLOpenEdges.hh>
 #include <MeshFile.hh>
+#include <Description.hh>
 
 #include <iostream>
 #include <QMainWindow>
@@ -108,6 +109,7 @@ class ExperimentalMode;
 class QAction;
 class QMenu;
 class GLWidget;
+class GeneratorOptions;
 class QBoxLayout;
 class QComboBox;
 class QMenuBar;
@@ -558,7 +560,9 @@ public :
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
 #ifdef WITH_PYTHON
 	void setGeneratorsFolder(const QString& folder);		//!< the scripts for the Generators menu
-	void runGenerator(const QString& fileName);					//!< as runScript(), after asking about the changes to the model
+	// What a generator in the menu does: shows its values in the Tool Options
+	// window, or runs the script if it doesn't describe any
+	void runGenerator(const QString& fileName);
 #endif
 	// Why a file can't be opened, or nothing. An STL, PLY or OFF file is read
 	// and checked for that, into the mesh.
@@ -648,6 +652,14 @@ private:
 	QString mGeneratorsFolder;										//!< where they are; empty if there are none
 	QString mGenerator;														//!< the name for the model of the generator that runs
 	bool mGenerated = false;											//!< whether it made a model
+	QMap<QString, GeneratorOptions*> mGeneratorOptions;	//!< the pages with the values, by the name of the script
+	QString mGeneratedBy;													//!< the script whose values made the model in mGeneratedState
+	ModelState mGeneratedState = 0;
+	Shapes::Description describeGenerator(const QString& fileName, bool& found, QString& error) const;
+	void showGenerator(const QString& fileName, const Shapes::Description& description);
+	void createFromValues(const QString& fileName);
+	bool runGeneratorScript(const std::function<void()>& run);
+	QMenu *generatorsMenu(const QString& group);
 	QMenu *mPrimitivesMenu;												//!< stores actions for one-click loading of primitive objects
 	QMenu *mNewMenu;															//!< stores same actions as the primitives menu plus a "new file" command that loads a blank object
 	QMenu *mObjectMenu;														//!< \todo  needs to be removed. not necessary

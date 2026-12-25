@@ -345,14 +345,15 @@ namespace Shapes {
       Description d;
       bool values = false;
       for ( const auto& entry : dictionary.entries ) {
-	if ( entry.first == "group" ) d.group = textOf(entry.second, "The group");
+	if ( entry.first == "title" ) d.title = textOf(entry.second, "The title");
+	else if ( entry.first == "group" ) d.group = textOf(entry.second, "The group");
 	else if ( entry.first == "help" ) d.help = textOf(entry.second, "The help");
 	else if ( entry.first == "values" ) {
 	  if ( entry.second.kind != Literal::List ) return "\"values\" is not a list";
 	  for ( size_t i = 0; i < entry.second.items.size(); ++i ) d.values.push_back(valueOf(entry.second.items[i], i));
 	  values = true;
 	}
-	else return "GENERATOR has \"" + entry.first + "\", which isn't known. It can have \"group\", \"help\" and \"values\"";
+	else return "GENERATOR has \"" + entry.first + "\", which isn't known. It can have \"title\", \"group\", \"help\" and \"values\"";
       }
       if ( !values ) return "GENERATOR has no \"values\"";
       const std::string wrong = d.check();

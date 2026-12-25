@@ -196,6 +196,12 @@ class PythonTests : public QObject {
   }
 
 
+  QMenu *menuCalled(const QString& title) {
+    for ( const QAction *a : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      if ( a->text().remove('&') == title ) return a->menu();
+    return nullptr;
+  }
+
   // Whether the history shows an error
   static bool hasError(const QString& shown) {
     static const QRegularExpression error("^# (Traceback|\\S*(Error|error|Exception)\\b)", QRegularExpression::MultilineOption);
@@ -1228,6 +1234,210 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QCOMPARE(errorOf("dual()"), QString());
     QCOMPARE(window->curFile, QString("cube.obj"));
     window->setGeneratorsFolder(QString());
+  }
+
+  // The menu in groups, by what the scripts say: the known groups first, then
+  // others, and scripts without one under a line
+  void generatorGroups() {
+    QTemporaryDir folder;
+    const auto write = [&](const QString& name, const QString& entries) {
+      QFile file(folder.filePath(name));
+      return file.open(QIODevice::WriteOnly) && file.write(("# " + name + "\nGENERATOR = {" + entries + "}\n").toUtf8()) > 0;
+    };
+    QMenu *menu = menuCalled("Generators");
+    QVERIFY(menu);
+    const auto texts = [](const QMenu *of) {
+      QStringList list;
+      for ( const QAction *a : of->actions() ) list << (a->isSeparator() ? "-" : a->text());
+      return list;
+    };
+    QVERIFY(write("plain.py", "'values': []"));
+    window->setGeneratorsFolder(folder.path());
+    QCOMPARE(texts(menu), QStringList("Plain")); // no line above it
+    QVERIFY(write("z.py", "'values': [], 'group': 'Structural'") && write("y.py", "'values': [], 'group': 'Mathematical', 'title': 'A & B'"));
+    QVERIFY(write("x.py", "'values': [], 'group': 'Mathematical'") && write("a.py", "'values': [], 'group': 'Animals'"));
+    QVERIFY(write("wrong.py", "'group': 'Growth'"));
+    emit menu->aboutToShow();
+    QCOMPARE(texts(menu), QStringList({ "Mathematical", "Structural", "Animals", "-", "Plain", "Wrong" }));
+    QCOMPARE(texts(menu->actions()[0]->menu()), QStringList({ "A && B", "X" }));
+    QCOMPARE(texts(menu->actions()[2]->menu()), QStringList("A"));
+    emit menu->aboutToShow();
+    QCOMPARE(texts(menu).size(), 6);
+
+    // A wrong list: a message, and nothing else
+    QString told;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&told]() {
+      if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) { told = box->text(); box->close(); }
+    });
+    timer.start(20);
+    const QString before = history->toPlainText();
+    menu->actions().last()->trigger();
+    QVERIFY2(told.contains("wrong.py") && told.contains("GENERATOR has no \"values\""), qPrintable(told));
+    QCOMPARE(history->toPlainText(), before);
+    QCOMPARE(faces(), 6);
+    window->setGeneratorsFolder(QString());
+  }
+
+  // The values of a generator in the Tool Options window, and the buttons
+  // Create and Defaults
+  void generatorWindow() {
+    QTemporaryDir folder;
+    const QString fileName = folder.filePath("prism.py");
+    const auto write = [&](const QByteArray& more = QByteArray()) {
+      QFile file(fileName);
+      return file.open(QIODevice::WriteOnly) && file.write("from dlfl import createMesh, subdivideFace, faces, values\nGENERATOR = {'title': 'Prism', 'help': 'Bars.', 'values': [\n" + more +
+        "{'name': 'sides', 'label': 'Sides', 'type': 'whole number', 'default': 5, 'min': 0, 'max': 300000, 'help': 'How <many>'},\n"
+        "{'name': 'height', 'label': 'Height', 'type': 'number', 'default': 0.0625, 'min': 0.01, 'max': 3, 'help': ''},\n"
+        "{'name': 'way', 'label': 'Way', 'type': 'choice', 'choices': ['x', 'y'], 'default': 'y', 'help': ''},\n"
+        "{'name': 'late', 'label': 'Late', 'type': 'yes/no', 'default': False, 'help': ''}]}\n"
+        "def make():\n  v = values(GENERATOR)\n  n, h = v['sides'], v['height']\n"
+        "  if n < 3: raise ValueError('Not with %d sides' % n)\n"
+        "  createMesh([(i, i*i/n, z) for z in (0, h) for i in range(n)], [range(n-1, -1, -1), range(n, 2*n)] + [(i, (i+1)%n, n+(i+1)%n, n+i) for i in range(n)])\n"
+        "  if v['late']: subdivideFace(99999999)\n"
+        "make()\n") > 0;
+    };
+    QVERIFY(write());
+    window->setGeneratorsFolder(folder.path());
+    QMenu *menu = menuCalled("Generators");
+    QVERIFY(menu);
+    const size_t steps = window->undoSteps();
+    QStringList told;
+    QMessageBox::StandardButton answer = QMessageBox::Cancel;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&]() {
+      if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) {
+        told << box->text();
+        if ( box->button(answer) ) box->button(answer)->click(); else box->close();
+      }
+    });
+    timer.start(20);
+
+    // Choosing it only shows the values
+    window->mToolOptionsDockWidget->hide();
+    window->mScriptEditorDockWidget->hide();
+    QCOMPARE(menu->actions()[0]->text(), QString("Prism"));
+    menu->actions()[0]->trigger();
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified() && told.isEmpty());
+    QVERIFY(window->mToolOptionsDockWidget->isVisible());
+    QCoreApplication::processEvents();
+    QVERIFY(window->screen()->availableGeometry().contains(window->mToolOptionsDockWidget->frameGeometry()));
+    QCOMPARE(window->mToolOptionsDockWidget->windowTitle(), QString("Tool Options - Prism"));
+    QWidget *page = window->mToolOptionsStackedWidget->currentWidget();
+    QSpinBox *sides = page->findChild<QSpinBox*>("sides");
+    QDoubleSpinBox *height = page->findChild<QDoubleSpinBox*>("height");
+    QComboBox *way = page->findChild<QComboBox*>("way");
+    QCheckBox *late = page->findChild<QCheckBox*>("late");
+    QVERIFY(sides && height && way && late);
+    QCOMPARE(sides->value(), 5);
+    QCOMPARE(height->value(), 0.0625);
+    QCOMPARE(way->currentText(), QString("y"));
+    QVERIFY(sides->toolTip().contains("How &lt;many&gt;"));
+    const auto button = [&page](const QString& text) -> QPushButton* {
+      for ( QPushButton *b : page->findChildren<QPushButton*>() ) if ( b->text() == text ) return b;
+      return nullptr;
+    };
+    const auto create = [&]() { QTest::mouseClick(button("Create"), Qt::LeftButton); };
+    QVERIFY(button("Create") && button("Defaults"));
+
+    // The first Create asks about unsaved changes
+    run("dual()");
+    QCOMPARE(faces(), 8);
+    create();
+    QCOMPARE(told.size(), 1);
+    QVERIFY(told[0].contains("has been modified"));
+    QCOMPARE(faces(), 8);
+    answer = QMessageBox::No;
+    create();
+    QCOMPARE(told.size(), 2);
+    QCOMPARE(faces(), 7);
+    QCOMPARE(window->undoSteps(), steps + 2);
+    QCOMPARE(window->curFile, QString("prism.obj"));
+    QVERIFY(window->isModified());
+    QVERIFY(!window->mScriptEditorDockWidget->isVisible());
+    // Not again, as long as the model is what it made; each is one step
+    sides->setValue(8);
+    height->setValue(2);
+    create();
+    QCOMPARE(told.size(), 2);
+    QCOMPARE(faces(), 10);
+    QCOMPARE(window->undoSteps(), steps + 3);
+    window->undo();
+    QCOMPARE(faces(), 7);
+    window->redo();
+    QCOMPARE(faces(), 10);
+    create();
+    QCOMPARE(told.size(), 2);
+    // Changed by a tool: it asks. After an undo of that change it doesn't.
+    run("dual()");
+    answer = QMessageBox::Cancel;
+    create();
+    QCOMPARE(told.size(), 3);
+    window->undo();
+    create();
+    QCOMPARE(told.size(), 3);
+    QCOMPARE(faces(), 10);
+
+    // Values that don't go together: the script's own message, no change
+    size_t now = window->undoSteps();
+    sides->setValue(2);
+    create();
+    QCOMPARE(told.size(), 4);
+    QCOMPARE(told.last(), QString("Not with 2 sides"));
+    QCOMPARE(faces(), 10);
+    QCOMPARE(window->undoSteps(), now);
+    // Also when it fails after it made the model
+    sides->setValue(9);
+    late->setChecked(true);
+    create();
+    QCOMPARE(told.size(), 5);
+    QVERIFY2(told.last().contains("99999999"), qPrintable(told.last()));
+    QCOMPARE(faces(), 10);
+    QCOMPARE(window->undoSteps(), now);
+    late->setChecked(false);
+    // The model is still what it made
+    create();
+    QCOMPARE(told.size(), 5);
+    QCOMPARE(faces(), 11);
+
+    // More than 200,000 faces: it asks first
+    now = window->undoSteps();
+    sides->setValue(199999);
+    create();
+    QCOMPARE(told.size(), 6);
+    QVERIFY2(told.last().contains("200") && told.last().contains("001 faces"), qPrintable(told.last()));
+    QCOMPARE(faces(), 11);
+    QCOMPARE(window->undoSteps(), now);
+    QVERIFY(!QApplication::overrideCursor());
+
+    // The values stay when another tool is chosen, and when the script gets
+    // another value; Defaults sets them back and leaves the model alone
+    sides->setValue(12);
+    way->setCurrentText("x");
+    window->setToolOptions(window->mToolOptionsStackedWidget->widget(0));
+    menu->actions()[0]->trigger();
+    QCOMPARE(window->mToolOptionsStackedWidget->currentWidget(), page);
+    QCOMPARE(sides->value(), 12);
+    QVERIFY(write("{'name': 'more', 'label': 'More', 'type': 'number', 'default': 1, 'min': 0, 'max': 3, 'help': ''},\n"));
+    menu->actions()[0]->trigger();
+    page = window->mToolOptionsStackedWidget->currentWidget();
+    QVERIFY(page->findChild<QDoubleSpinBox*>("more"));
+    QCOMPARE(page->findChild<QSpinBox*>("sides")->value(), 12);
+    QCOMPARE(page->findChild<QComboBox*>("way")->currentText(), QString("x"));
+    create();
+    QCOMPARE(faces(), 14);
+    QTest::mouseClick(button("Defaults"), Qt::LeftButton);
+    QCOMPARE(page->findChild<QSpinBox*>("sides")->value(), 5);
+    QCOMPARE(page->findChild<QComboBox*>("way")->currentText(), QString("y"));
+    QCOMPARE(faces(), 14);
+
+    // As a script it takes the defaults
+    window->runScript(fileName);
+    QCOMPARE(faces(), 7);
+    window->mToolOptionsDockWidget->hide();
+    window->setGeneratorsFolder(QString());
+    QCOMPARE(told.size(), 6);
   }
 
   // Other values at the top of a script, and values that can't work

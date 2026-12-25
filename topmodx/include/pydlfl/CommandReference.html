@@ -160,6 +160,7 @@ createMesh(*surface(values, (n,n,n), 0.15, (places[0],)*3))</pre>
 <pre>from dlfl import createMesh, values
 
 GENERATOR = {
+    "title": "Box or Pyramid",
     "group": "Structural",
     "help": "A box, or a pyramid of the same size.",
     "values": [
@@ -198,6 +199,7 @@ def make():
 
 make()</pre>
 <p class="description">TopMod27 reads the list without running the script. So it must start with <tt>GENERATOR = {</tt> on a line of its own and hold only plain values: texts in quotes, numbers, <tt>True</tt>, <tt>False</tt>, lists and dictionaries, but no names and no calculations. It has these parts:<ul>
+<li>"title": the name in the menu. Without it, it is the name of the file: <tt>my_shape.py</tt> is shown as My shape. Optional.</li>
 <li>"group": the part of the Generators menu where the script goes. "Mathematical", "Growth" and "Structural" come first, then other groups. Without it, the script comes last. Optional.</li>
 <li>"help": an explanation that is shown above the values. Optional.</li>
 <li>"values": the values, in the order in which they are shown.</li></ul>

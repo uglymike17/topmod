@@ -38,6 +38,10 @@
  
 #include <QtWidgets>
 #include "MainWindow.hh"
+#include "GeneratorOptions.hh"
+#ifdef WITH_PYTHON
+#include <DLFLModule.hh>
+#endif
 
 /*!
 	\ingroup gui
@@ -1845,41 +1849,169 @@ void MainWindow::runScript(const QString& fileName) {
 
 
 #ifdef WITH_PYTHON
+// my_shape.py is shown as My shape, if it has no title of its own
+static QString generatorTitle(const QString& fileName, const Shapes::Description& description) {
+	QString text = QString::fromStdString(description.title);
+	if ( text.isEmpty() ) {
+		text = QFileInfo(fileName).completeBaseName().replace('_', ' ');
+		text[0] = text[0].toUpper();
+	}
+	return text;
+}
+
+Shapes::Description MainWindow::describeGenerator(const QString& fileName, bool& found, QString& error) const {
+	Shapes::Description description;
+	QFile file(fileName);
+	found = false;
+	error.clear();
+	if ( file.open(QIODevice::ReadOnly) )
+		error = QString::fromStdString(Shapes::readDescription(file.readAll().toStdString(), description, found));
+	return description;
+}
+
+// The part of the menu for a group; those without one are in the menu itself
+QMenu *MainWindow::generatorsMenu(const QString& group) {
+	if ( group.isEmpty() ) return mGeneratorsMenu;
+	for ( QMenu *menu : mGeneratorsMenu->findChildren<QMenu*>(Qt::FindDirectChildrenOnly) )
+		if ( menu->objectName() == group ) return menu;
+	QMenu *menu = mGeneratorsMenu->addMenu(QString(group).replace("&", "&&"));
+	menu->setObjectName(group);
+	return menu;
+}
+
 void MainWindow::setGeneratorsFolder(const QString& folder) {
 	mGeneratorsFolder = folder;
 	mGeneratorsMenu->clear();
+	qDeleteAll(mGeneratorsMenu->findChildren<QMenu*>(Qt::FindDirectChildrenOnly));
+	struct Generator { QString title, fileName; };
+	QMap<QString, QList<Generator>> groups;
 	const QStringList names = folder.isEmpty() ? QStringList()
 		: QDir(folder).entryList(QStringList("*.py"), QDir::Files | QDir::Readable, QDir::Name | QDir::IgnoreCase);
 	for ( const QString& name : names ) {
-		// my_shape.py is shown as My shape
-		QString text = QFileInfo(name).completeBaseName().replace('_', ' ').replace("&", "&&");
-		text[0] = text[0].toUpper();
 		const QString fileName = QDir(folder).filePath(name);
-		QAction *action = mGeneratorsMenu->addAction(text);
-		action->setStatusTip(tr("Replace the model with one that %1 makes").arg(QDir::toNativeSeparators(fileName)));
-		connect(action, &QAction::triggered, this, [this, fileName]() { runGenerator(fileName); });
+		bool found;
+		QString error; // choosing it tells
+		const Shapes::Description description = describeGenerator(fileName, found, error);
+		groups[QString::fromStdString(description.group)] << Generator{ generatorTitle(fileName, description), fileName };
+	}
+	// The known groups first, in this order, then others, and at the end, under
+	// a line, those without one
+	QStringList order = { "Mathematical", "Growth", "Structural" };
+	for ( const QString& group : groups.keys() )
+		if ( !order.contains(group) && !group.isEmpty() ) order << group;
+	order << QString();
+	for ( const QString& group : order ) {
+		if ( !groups.contains(group) ) continue;
+		if ( group.isEmpty() && groups.size() > 1 ) mGeneratorsMenu->addSeparator();
+		QMenu *menu = generatorsMenu(group);
+		if ( group == "Mathematical" ) menu->setTitle(tr("Mathematical"));
+		if ( group == "Growth" ) menu->setTitle(tr("Growth"));
+		if ( group == "Structural" ) menu->setTitle(tr("Structural"));
+		QList<Generator>& list = groups[group];
+		std::stable_sort(list.begin(), list.end(), [](const Generator& a, const Generator& b) { return a.title.compare(b.title, Qt::CaseInsensitive) < 0; });
+		for ( const Generator& generator : list ) {
+			QAction *action = menu->addAction(QString(generator.title).replace("&", "&&"));
+			action->setStatusTip(tr("Replace the model with one that %1 makes").arg(QDir::toNativeSeparators(generator.fileName)));
+			connect(action, &QAction::triggered, this, [this, fileName = generator.fileName]() { runGenerator(fileName); });
+		}
 	}
 	if ( names.isEmpty() )
 		mGeneratorsMenu->addAction(tr("No generators found"))->setEnabled(false);
 }
 
-// A generator replaces the model as a primitive does: it asks about the
-// changes first, and the model it replaces is one undo step
 void MainWindow::runGenerator(const QString& fileName) {
-	if ( !maybeSave() ) return;
+	bool found;
+	QString error;
+	const Shapes::Description description = describeGenerator(fileName, found, error);
+	if ( !error.isEmpty() )
+		QMessageBox::warning(this, tr("TopMod27"), tr("The list of values in %1 is wrong.").arg(QDir::toNativeSeparators(fileName)) + "\n\n" + error);
+	else if ( found )
+		showGenerator(fileName, description);
+	else if ( maybeSave() ) {
+		// A generator replaces the model as a primitive does: it asks about the
+		// changes first, and the model it replaces is one undo step
+		mGenerator = QFileInfo(fileName).completeBaseName() + ".obj";
+		runGeneratorScript([this, fileName]() { runScript(fileName); });
+	}
+}
+
+// The values in the Tool Options window. Its page stays until TopMod27 is
+// closed; when the script changes, a new page takes over the values.
+void MainWindow::showGenerator(const QString& fileName, const Shapes::Description& description) {
+	GeneratorOptions *&page = mGeneratorOptions[fileName];
+	GeneratorOptions *old = page;
+	if ( !old || old->description() != description ) {
+		page = new GeneratorOptions(generatorTitle(fileName, description), description);
+		connect(page, &GeneratorOptions::create, this, [this, fileName]() { createFromValues(fileName); });
+		if ( old ) page->setSettings(old->settings());
+		mToolOptionsStackedWidget->addWidget(page);
+	}
+	setToolOptions(page);
+	if ( old && old != page ) old->deleteLater();
+	mToolOptionsDockWidget->show();
+	mToolOptionsDockWidget->raise();
+	// The page can be larger than the tools' pages
+	const QRect available = mToolOptionsDockWidget->screen()->availableGeometry();
+	const QRect frame = mToolOptionsDockWidget->frameGeometry();
+	const QSize size = mToolOptionsDockWidget->size().expandedTo(mToolOptionsDockWidget->minimumSizeHint())
+		.boundedTo(available.size() - (frame.size() - mToolOptionsDockWidget->size()));
+	QRect place(frame.topLeft(), size + (frame.size() - mToolOptionsDockWidget->size()));
+	place.moveRight(qMin(place.right(), available.right()));
+	place.moveBottom(qMin(place.bottom(), available.bottom()));
+	place.moveLeft(qMax(place.left(), available.left()));
+	place.moveTop(qMax(place.top(), available.top()));
+	mToolOptionsDockWidget->resize(size);
+	mToolOptionsDockWidget->move(place.topLeft());
+}
+
+// Create: makes the model with the values of the page
+void MainWindow::createFromValues(const QString& fileName) {
+	const Shapes::Settings settings = mGeneratorOptions[fileName]->settings();
+	// It doesn't ask about a model that only it made
+	if ( (mGeneratedBy != fileName || mGeneratedState != mModelState) && !maybeSave() ) return;
 	mGenerator = QFileInfo(fileName).completeBaseName() + ".obj";
+	bool stopped = false;
+	PyDLFL::setValues(&settings);
+	PyDLFL::setMeshHook([this, &stopped](size_t faces) {
+		if ( faces <= 200000 ) return true;
+		QApplication::setOverrideCursor(Qt::ArrowCursor);
+		stopped = QMessageBox::question(this, tr("TopMod27"),
+			tr("The model will have %1 faces. That many can make TopMod27 slow.\nDo you want to make it?").arg(QLocale().toString(qulonglong(faces))),
+			QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes;
+		QApplication::restoreOverrideCursor();
+		return !stopped;
+	});
+	const bool made = runGeneratorScript([this, fileName]() { mScriptEditor->runFile(fileName); });
+	PyDLFL::setMeshHook(nullptr);
+	PyDLFL::setValues(nullptr);
+	const QString error = mScriptEditor->lastError();
+	if ( !error.isEmpty() ) {
+		// It failed after it had changed the model already
+		if ( made && useUndo ) { undo(); clearRedoList(); }
+		statusBar()->clearMessage();
+		if ( !stopped ) QMessageBox::warning(this, tr("TopMod27"), error);
+	}
+	else if ( made ) {
+		mGeneratedBy = fileName;
+		mGeneratedState = mModelState;
+	}
+}
+
+// Runs the script of mGenerator, and tells about the model if there is one
+bool MainWindow::runGeneratorScript(const std::function<void()>& run) {
 	QApplication::setOverrideCursor(Qt::WaitCursor);
 	mGenerated = false;
-	runScript(fileName);
+	run();
 	QApplication::restoreOverrideCursor();
 	mGenerator.clear();
-	if ( !mGenerated ) return; // it failed; the script editor says why
+	if ( !mGenerated ) return false; // it failed; the script editor says why
 	// Such a model has so many faces that their edges can hide its shape
 	const QString key = showWireframeAct->shortcut().toString(QKeySequence::NativeText);
 	QString text = tr("The model has %1 faces").arg(object.num_faces());
 	if ( !key.isEmpty() )
 		text += (showWireframeAct->isChecked() ? tr(". %1 hides the edges") : tr(". %1 shows the edges")).arg(key);
 	statusBar()->showMessage(text);
+	return true;
 }
 #endif
 

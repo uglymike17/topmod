@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS><TS version="1.1" language="fr">
 <context>
+    <name>GeneratorOptions</name>
+    <message>
+        <source>Create</source>
+        <translation>Créer</translation>
+    </message>
+    <message>
+        <source>Replace the model with one that has these values</source>
+        <translation>Remplacer le modèle par un modèle avec ces valeurs</translation>
+    </message>
+    <message>
+        <source>Defaults</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>Set all values back; the model stays as it is</source>
+        <translation>Rétablir toutes les valeurs ; le modèle ne change pas</translation>
+    </message>
+</context>
+<context>
     <name>BasicsMode</name>
     <message>
         <location filename="../BasicsMode.cc" line="459"/>
@@ -979,6 +998,28 @@ Facteur de Seuil:</translation>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Mathematical</source>
+        <translation>Mathématiques</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>Croissance</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>Structures</translation>
+    </message>
+    <message>
+        <source>The list of values in %1 is wrong.</source>
+        <translation>La liste des valeurs dans %1 est incorrecte.</translation>
+    </message>
+    <message>
+        <source>The model will have %1 faces. That many can make TopMod27 slow.
+Do you want to make it?</source>
+        <translation>Le modèle aura %1 faces. Un si grand nombre peut ralentir TopMod27.
+Voulez-vous le créer ?</translation>
+    </message>
     <message>
         <location filename="../include/dlflcore/DLFLOpenEdges.cc" line="42"/>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>

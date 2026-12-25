@@ -69,6 +69,10 @@ public:
 	// Runs a Python file, as Execute File does
 	void runFile( const QString &fileName );
 
+	// What stopped the last run, without the traceback, or an empty text. For
+	// ValueError and dlfl.error, which scripts raise on purpose, only their text.
+	QString lastError( ) const { return mLastError; }
+
 signals :
   // Just before a script first changes the model: for undo, and to clear the
   // selection. Once in each run.
@@ -122,6 +126,7 @@ private :
   QString run( const QByteArray &source, const QString &name, bool file = false );
   void showRun( const QString &script, const QString &output );
   Loader mLoader;
+  QString mLastError;
   // Whether "import dlfl" worked
   bool mHaveModule;
   // The model of this window
