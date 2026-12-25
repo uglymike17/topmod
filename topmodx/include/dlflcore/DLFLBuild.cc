@@ -226,28 +226,4 @@ namespace DLFL {
     return report;
   }
 
-  bool isOpenEdge( const DLFLEdge& edge ) {
-    DLFLFaceVertexPtr a, b;
-    edge.getCorners(a, b);
-    // A proper edge can also have two corners in a row, at the end of a line
-    // into a face; its second side then runs back to where the first starts
-    return a && b && a->next() == b && b->next()->vertex != a->vertex;
-  }
-
-  size_t countOpenEdges( const DLFLObject& object ) {
-    size_t open = 0;
-    for ( DLFLEdgePtr edge : object.getEdgeList() )
-      if ( isOpenEdge(*edge) ) ++open;
-    return open;
-  }
-
-  void updateOpenEdges( DLFLObject& object ) {
-    for ( DLFLEdgePtr edge : object.getEdgeList() ) {
-      DLFLFaceVertexPtr a, b;
-      edge->getCorners(a, b);
-      if ( a ) a->setEdgePtr(edge);
-      if ( b && !isOpenEdge(*edge) ) b->setEdgePtr(edge);
-    }
-  }
-
 } // end namespace

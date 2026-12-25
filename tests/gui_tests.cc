@@ -6,6 +6,8 @@
 #include <QSurfaceFormat>
 
 #include <cmath>
+#include <functional>
+#include <set>
 
 #include "Camera3.hh"
 #include "MainWindow.hh"
@@ -17,6 +19,8 @@
 
 // Reaches the mesh, which MainWindow keeps to itself
 class Window : public MainWindow {
+  // The tests change the values of the tools
+  friend class GuiTests;
 public:
   DLFLObject& mesh() { return object; }
   size_t undoSteps() { return undoList.size(); }
@@ -1308,6 +1312,197 @@ private slots:
     QVERIFY(QFile::exists(QDir(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation)).filePath(name)));
   }
 
+  // --- Models with open edges, which have a face on one side only. gui_tools
+  // tries every tool on them; open_edges_tests every operation.
+
+  // Opens 2x2 squares, with 8 open edges
+  void openSheet() {
+    QFile file(dir.filePath("sheet.obj"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("v -1 -1 0\nv 0 -1 0\nv 1 -1 0\nv -1 0 0\nv 0 0 0\nv 1 0 0\nv -1 1 0\nv 0 1 0\nv 1 1 0\n"
+               "f 1 2 5 4\nf 2 3 6 5\nf 4 5 8 7\nf 5 6 9 8\n");
+    file.close();
+    window->setModified(false);
+    QVERIFY(window->openFile(file.fileName()));
+    window->clearUndoList();
+    window->clearSelected();
+    QCOMPARE(DLFL::countOpenEdges(window->mesh()), size_t(8));
+  }
+
+  // Selects all faces, edges and vertices, for the tools that work on them
+  void selectEverything() {
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) view->setSelectedFace(*f);
+    for ( auto e = window->mesh().beginEdge(); e != window->mesh().endEdge(); ++e ) view->setSelectedEdge(*e);
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) view->setSelectedVertex(*v);
+  }
+
+  // Does something that a tool must refuse: one message, and nothing changes
+  void checkRefused(const std::function<void()>& use) {
+    const std::string before = model();
+    const size_t undo = window->undoSteps(), redo = window->redoSteps();
+    for ( bool modified : { false, true } ) {
+      window->showModified(modified);
+      Answer answer(QMessageBox::Ok);
+      use();
+      QCOMPARE(answer.told, QStringList("This tool needs a closed model, and this one has open edges: 8. "
+                                        "An open edge has a face on one side only."));
+      QVERIFY(model() == before);
+      QCOMPARE(window->undoSteps(), undo);
+      QCOMPARE(window->redoSteps(), redo);
+      QCOMPARE(window->isModified(), modified);
+    }
+    window->showModified(false);
+    QVERIFY(!view->grabFramebuffer().isNull());
+  }
+
+  // Every operation that needs a closed model, by the slot that the menus,
+  // toolbars and option windows call
+  void refusesOpenModels_data() {
+    typedef void (*Use)(Window *);
+    QTest::addColumn<int>("operation");
+    QTest::addColumn<void*>("use");
+#define USE(name, call) { DLFL::Operation::name, [](Window *w) { call; } }
+    static const struct { DLFL::Operation operation; Use use; } uses[] = {
+      USE(DeleteEdge, w->setSelectionMask(MainWindow::MaskEdges); w->deleteSelected()),
+      USE(DeleteEdge, w->setSelectionMask(MainWindow::MaskVertices); w->deleteSelected()),
+      USE(CollapseEdge, w->collapseSelectedEdges()),
+      USE(ConnectManyFaces, w->createMultiFaceHandle()),
+      USE(ExtrudeOcta, w->extrusionmode = MainWindow::OctahedralExtrude; w->performExtrusion()),
+      USE(Dual, w->createDual()), USE(Dual, w->subdivideRoot3()), USE(Dual, w->subdivideCubicPentagonal()),
+      USE(Simplest, w->subdivideSimplest()), USE(VertexCutting, w->subdivideVertexCutting()),
+      USE(DooSabin, w->subdivideDooSabin()), USE(DooSabinBC, w->subdivideDooSabinBC()),
+      USE(DooSabinBCNew, w->subdivideDooSabinBCNew()), USE(Root4, w->subdivideRoot4()), USE(Sqrt3, w->subdivideSqrt3()),
+      USE(Fractal, w->subdivideFractal()), USE(Stellate, w->subStellate1()), USE(DoubleStellate, w->subStellate2()),
+      USE(Dome, w->subdivideDome()), USE(LoopStyle, w->subdivideLoopStyle()),
+      USE(SubdivideAllFaces, w->subdivideAllFaces()), USE(SubdivideAllFaces, w->globalStellate()),
+      USE(SubdivideAllFaces, w->subdivideLinearVertexInsertion()),
+      USE(Crust, w->crustModeling1()), USE(Crust, w->crustModeling2()), USE(Crust, w->crustModeling3()), USE(Crust, w->crustModeling4()),
+      USE(Wireframe, w->makeWireframe()), USE(Wireframe2, w->makeWireframe2()), USE(Columns, w->makeWireframeWithColumns()),
+      USE(Sponge, w->createSponge()),
+      USE(ConnectMidpoints, w->multiConnectMidpoints()),
+      USE(CutFaces, w->setSelectionMask(MainWindow::MaskFaces); w->performCutting()),
+      USE(CutEdges, w->setSelectionMask(MainWindow::MaskEdges); w->performCutting()),
+      USE(CutVertices, w->setSelectionMask(MainWindow::MaskVertices); w->performCutting()),
+      USE(Cleanup2gons, w->cleanup2gons()), USE(CleanupWinged, w->cleanupWingedVertices()), USE(CleanupEdges, w->edgeCleanup()),
+      // With two clicks of the mouse
+      USE(SpliceCorners, w->setMode(MainWindow::SpliceCorners); DLFLFaceVertexPtr c = (*w->mesh().beginFace())->front();
+        w->getActive()->setSelectedFaceVertex(c); w->getActive()->setSelectedFaceVertex(c->next());
+        QMouseEvent release(QEvent::MouseButtonRelease, QPointF(), QPointF(), Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        w->mouseReleaseEvent(&release); w->setMode(MainWindow::NormalMode)),
+    };
+#undef USE
+    std::set<DLFL::Operation> tried;
+    int row = 0;
+    for ( const auto& u : uses ) {
+      tried.insert(u.operation);
+      QTest::newRow(qPrintable(QString("%1").arg(row++))) << int(u.operation) << reinterpret_cast<void*>(u.use);
+    }
+    for ( int i = 0; i <= int(DLFL::Operation::CleanupEdges); i++ )
+      QVERIFY2(tried.count(DLFL::Operation(i)) == size_t(DLFL::needsClosedModel(DLFL::Operation(i))),
+               qPrintable(QString("operation %1 is refused and not tried, or the other way round").arg(i)));
+  }
+
+  void refusesOpenModels() {
+    QFETCH(void*, use);
+    openSheet();
+    if ( QTest::currentTestFailed() ) return;
+    checkRefused([&]() { selectEverything(); reinterpret_cast<void (*)(Window *)>(use)(window); });
+    window->clearSelected();
+    window->setMode(MainWindow::NormalMode);
+  }
+
+  // The other ways to start a tool: a shortcut, a button of the option window
+  // and the quick command line
+  void refusesHoweverItStarts() {
+    openSheet();
+    window->setRemeshingScheme(MainWindow::Dual);
+    QAction *remesh = action("Perform Remeshing");
+    QVERIFY(remesh && !remesh->shortcut().isEmpty());
+    checkRefused([&]() { remesh->trigger(); });
+    window->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(window));
+    view->setFocus();
+    const QKeyCombination key = remesh->shortcut()[0];
+    checkRefused([&]() { QTest::keyClick(view, key.key(), key.keyboardModifiers()); QCoreApplication::processEvents(); });
+
+    int row = 0;
+    const QList<QAction*> listed = window->mActionListWidget->actions();
+    while ( row < listed.size() && listed[row] != remesh ) row++;
+    QVERIFY(row < listed.size());
+    checkRefused([&]() {
+      QTimer typing;
+      connect(&typing, &QTimer::timeout, [&]() {
+        // While it opens, a key would close it before it waits for one
+        if ( QThread::currentThread()->loopLevel() == 0 ) return;
+        CommandCompleter *dialog = window->findChild<CommandCompleter*>();
+        QLineEdit *line = dialog->findChild<QLineEdit*>();
+        // It hides when another program takes the focus while it opens
+        if ( !line->isVisible() ) { dialog->show(); return; }
+        typing.stop();
+        line->setText(remesh->toolTip());
+        QTest::keyClick(line, Qt::Key_Return);
+      });
+      typing.start(50);
+      window->getCommand();
+    });
+  }
+
+  // Each button of the option windows, also those of hidden pages. What isn't
+  // refused may give a wrong model, but does no harm.
+  void buttonsOnAnOpenModel() {
+    int refused = 0, tried = 0;
+    for ( QPushButton *button : window->mToolOptionsStackedWidget->findChildren<QPushButton*>() ) {
+      openSheet();
+      if ( QTest::currentTestFailed() ) return;
+      selectEverything();
+      const std::string before = model();
+      Answer answer(QMessageBox::Ok);
+      // A button may also ask for a file or a color: close that
+      QTimer others;
+      QObject::connect(&others, &QTimer::timeout, []() {
+        QWidget *dialog = QApplication::activeModalWidget();
+        if ( dialog && !qobject_cast<QMessageBox*>(dialog) ) dialog->close();
+      });
+      others.start(50);
+      button->click();
+      tried++;
+      QVERIFY(!view->grabFramebuffer().isNull());
+      if ( answer.told.join(' ').contains("needs a closed model") ) {
+        refused++;
+        QVERIFY2(model() == before && window->undoSteps() == 0 && !window->isModified(), qPrintable(button->text()));
+      }
+      window->undo();
+      window->setMode(MainWindow::NormalMode);
+    }
+    QVERIFY2(tried > 20 && refused > 0, qPrintable(QString("%1 buttons, %2 refused").arg(tried).arg(refused)));
+  }
+
+  // Drawing, saving and exporting a model with open edges, before and after an
+  // undo, and exporting a single face, whose triangles were quads
+  void exportsOpenModels() {
+    openSheet();
+    window->subdivideCatmullClark(); // 24 faces instead of 16: known
+    window->undo();
+    QCOMPARE(DLFL::countOpenEdges(window->mesh()), size_t(8));
+    QVERIFY(drawsEachWay());
+    QVERIFY(window->saveFileSTL(dir.filePath("sheet.stl")));
+    QCOMPARE(int(contents(dir.filePath("sheet.stl")).count("facet normal")), 16);
+    window->writePatchOBJ(QFile::encodeName(dir.filePath("patches.obj")).constData());
+    window->writeLG3d(QFile::encodeName(dir.filePath("sheet.m")).constData());
+    QCOMPARE(counts().faces, 4);
+
+    QFile file(dir.filePath("square.obj"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("v 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nf 1 2 3 4\n");
+    file.close();
+    window->setModified(false);
+    QVERIFY(window->openFile(file.fileName()));
+    QVERIFY(window->saveFileSTL(dir.filePath("square.stl")));
+    const QByteArray stl = contents(dir.filePath("square.stl"));
+    QCOMPARE(int(stl.count("facet normal")), 4);
+    QCOMPARE(int(stl.count("vertex ")), 12);
+  }
+
   // STL holds only triangles. The export writes a triangulated copy and leaves
   // the model, its undo list and its "modified" mark as they were.
   void exportsSTLWithoutChangingTheModel() {
@@ -1348,7 +1543,7 @@ private slots:
     window->loadFile(file); // returns at once
     QPointer<QMessageBox> box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
     QVERIFY(box);
-    QVERIFY2(box->text().contains("open edges: 8.") && box->text().contains("wrong results"), qPrintable(box->text()));
+    QVERIFY2(box->text().contains("open edges: 8.") && box->text().contains("can't be used on such a model") && box->text().contains("wrong results") && !box->text().contains("crash"), qPrintable(box->text()));
     QVERIFY(statusBar()->currentMessage().contains("open edges (8)"));
     QCOMPARE(window->curFile, name);
     QVERIFY(!window->isModified());
@@ -1524,6 +1719,7 @@ private slots:
       "<p>Free software under the GNU General Public License, version 2.</p>");
     QVERIFY2(about.contains("TopMod original par Ergun Akleman"), qPrintable(about));
     QCOMPARE(QCoreApplication::translate("MainWindow", "See also"), QString("Voir aussi"));
+    QVERIFY(QCoreApplication::translate("MainWindow", DLFL::needsClosedModelText).startsWith("Cet outil"));
     window->setLanguageEnglish();
     window->retranslateUi();
     QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("File"));

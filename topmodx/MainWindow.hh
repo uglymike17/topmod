@@ -39,6 +39,7 @@
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
+#include <DLFLOpenEdges.hh>
 #include <MeshFile.hh>
 
 #include <iostream>
@@ -636,6 +637,7 @@ private:
 	QMenu *mGeneratorsMenu = nullptr;							//!< the scripts in scripts/generators
 	QString mGeneratorsFolder;										//!< where they are; empty if there are none
 	QString mGenerator;														//!< the name for the model of the generator that runs
+	bool mGenerated = false;											//!< whether it made a model
 	QMenu *mPrimitivesMenu;												//!< stores actions for one-click loading of primitive objects
 	QMenu *mNewMenu;															//!< stores same actions as the primitives menu plus a "new file" command that loads a blank object
 	QMenu *mObjectMenu;														//!< \todo  needs to be removed. not necessary
@@ -1123,6 +1125,7 @@ public slots:
 	void clearUndoList();      // Erase all elements on Undo list
 	void clearRedoList();      // Erase all elements on Redo list
 	void undoPush();         // Put current object onto undo list
+	bool startOperation(DLFL::Operation operation); // undoPush(), unless the operation needs a closed model and this one isn't
 	void undo();                           // Undo last operation
 	void redo();              // Redo previously undone operation
 
@@ -1162,7 +1165,7 @@ public slots:
 		// As a primitive: Save asks for a name
 		if ( !mGenerator.isEmpty() ) {
 			setCurrentFile(mGenerator);
-			mWasPrimitive = true;
+			mWasPrimitive = mGenerated = true;
 		}
 		setModified(true);
 	}

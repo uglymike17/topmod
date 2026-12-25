@@ -14,17 +14,16 @@ This version is being worked on and isn't released yet.
 - TopMod27 says when a model that you open has **open edges**, and how many.
 - The menu **Generators** makes a gyroid or a Voronoi frame. They are Python
   scripts, whose values you can change.
+- After a generator has run, the status bar shows how many faces the model has
+  and which key hides the edges.
 - The script command `createMesh(points, faces)` makes a model from lists.
-- Exporting some models with open edges as STL no longer crashes.
 
 ## Known problems in 1.1.0-dev
 
 - On a model with open edges, some tools give wrong results. Catmull-Clark, for
   example, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
-- On such a model, these can crash or not come to an end: the dual, crusts and
-  wireframes, dividing all faces, and the schemes Simplest, Vertex Cutting,
-  Root 3, Root 4, Loop Style, Stellate, Double Stellate, Dome, Fractal and
-  Doo Sabin BC New. Save your work first.
+- Some tools can't be used on such a model and say so. The known problems of
+  1.0.0-beta below list them.
 - Saving as .obj and Undo keep 6 digits after the decimal point. Scale up a
   model that is much smaller than 1 before you work on it.
 
@@ -51,6 +50,12 @@ under the GNU General Public License, version 2.
   alpha if you don't need it anymore.
 - It has settings of its own: preferences and shortcuts that you changed in the
   alpha have to be set again.
+- Models with open edges, such as a sheet or a box without a lid, no longer
+  crash it or make it hang in our tests. Tools that can't work on them say so
+  and leave the model as it is; see "Known problems".
+- Exporting a model of a single face as STL no longer crashes.
+- Undo no longer loses a model that Modified Corner Cutting was used on when
+  the model has spikes.
 
 ## What is new since the original TopMod
 
@@ -143,6 +148,21 @@ There is no package for Macs with an Intel processor.
 
 ## Known problems
 
+- Some tools need a closed model. On a model with open edges they show a
+  message with the number of open edges, and in a script they raise
+  `dlfl.error`:
+  - deleting and collapsing edges, splicing corners, cutting, the cleanup
+    tools, and the octahedral extrusion
+  - the crusts, wireframes, columns, Menger sponge, connecting midpoints, and
+    handles between many faces
+  - these remeshing schemes and those built on them: dual, Doo-Sabin, dome,
+    fractal, loop style, root 3, root 4, simplest, vertex cutting, the
+    stellations of the whole model, and subdividing all faces
+- Other tools can give a wrong result on a model with open edges. Catmull-Clark,
+  for instance, makes 24 faces of a sheet of 4, not 16.
+- A few tools can crash or take very long on a closed model that several other
+  tools have changed before, for instance the dome, the wireframes and Cleanup
+  2-gons. Save your work before you use them on such a model.
 - Collapsing a large part of a model's edges can damage the mesh. Save first,
   and undo when the model looks wrong afterwards.
 - Some tools write no command in the script editor's history, for instance the

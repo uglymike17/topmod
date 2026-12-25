@@ -1,5 +1,6 @@
 // Tries every tool in the real window: each mode, each remeshing scheme and each
-// menu action, on a cube, on a model with holes and with nothing loaded. It also
+// menu action, on a cube, on a model with holes, on two models with open edges and
+// with nothing loaded. It also
 // does what a user does by mistake: clicking empty space, clicking the same thing
 // twice, using a tool with nothing selected.
 //
@@ -278,7 +279,37 @@ const char *const selectionActions[] = {
   "Tools/Subdivide Selected Edges", "Tools/Paint Selected Faces", "Tools/Object/Create Crust",
   "Tools/Object/Perform Cutting" };
 
-const char *const models[] = { "cube", "genus3hexa1", "empty" };
+const char *const models[] = { "cube", "genus3hexa1", "open sheet", "open box", "empty" };
+
+// Models with open edges, which have a face on one side only. What a tool makes
+// of them may be wrong, but nothing may crash or hang.
+const struct { const char *name, *file; } openModels[] = {
+  { "open sheet", "v -1 -1 0\nv 0 -1 0\nv 1 -1 0\nv -1 0 0\nv 0 0 0\nv 1 0 0\nv -1 1 0\nv 0 1 0\nv 1 1 0\n"
+                  "f 1 2 5 4\nf 2 3 6 5\nf 4 5 8 7\nf 5 6 9 8\n" },
+  { "open box", "v -1 -1 -1\nv 1 -1 -1\nv 1 1 -1\nv -1 1 -1\nv -1 -1 1\nv 1 -1 1\nv 1 1 1\nv -1 1 1\n"
+                "f 4 3 2 1\nf 1 2 6 5\nf 2 3 7 6\nf 3 4 8 7\nf 4 1 5 8\n" },
+};
+bool isOpen(const QString& model) { return model.startsWith("open "); }
+
+// What a tool says that needs a closed model
+const char *const refusal = "This tool needs a closed model";
+
+// The tools that refuse a model with open edges, in one of their tries at least
+const char *const refusing[] = {
+  "action Edit/Delete Selected", "action Remeshing/Perform Remeshing",
+  "action Tools/Object/Cleanup 2-gons", "action Tools/Object/Create Columns",
+  "action Tools/Object/Create Crust (Scaling)", "action Tools/Object/Create Crust (Thickness)",
+  "action Tools/Object/Create Sierpinski", "action Tools/Object/Create Wireframe",
+  "action Tools/Object/Perform Cutting", "action Tools/Object/Remove valence-2 vertices",
+  "mode CollapseEdge", "mode DeleteEdge", "mode SpliceCorners", "remeshing CubicPentagonal",
+  "remeshing Dome", "remeshing DooSabin", "remeshing DooSabinBC", "remeshing DooSabinBCNew",
+  "remeshing Dual", "remeshing DualCheckerBoard", "remeshing DualHexagonPreserving",
+  "remeshing DualLoop", "remeshing DualPentagonPreserving", "remeshing DualPentagonal",
+  "remeshing DualVertexTrunc", "remeshing Fractal", "remeshing Generic1264",
+  "remeshing GlobalStellate", "remeshing HexagonPreserving", "remeshing LinearVertexInsertion",
+  "remeshing LoopStyle", "remeshing ModifiedDoubleStellate", "remeshing ModifiedStellate",
+  "remeshing Root3", "remeshing Root4", "remeshing Simplest", "remeshing VertexTrunc"
+};
 
 // Generous: the slowest row takes a few seconds with the memory checks
 const int rowLimit = 60;
@@ -296,7 +327,9 @@ class ToolTests : public QObject {
   QStringList dialogs;      // seen during the current try
   QStringList seenDialogs;  // all of them, for the summary
   QTimer closer;
+  bool refused = false;     // in this row
   FILE *report = nullptr;
+  QTemporaryDir openFiles;  // the models with open edges
 
   typedef meshcheck::Counts Counts;
   Counts counts() { return meshcheck::countsOf(window->mesh()); }
@@ -504,7 +537,7 @@ class ToolTests : public QObject {
     window->setMode(MainWindow::NormalMode);
     window->clearSelected();
     if ( name == "empty" ) window->newFile();
-    else window->openFile(QDir(TOPMOD_MODELS).filePath(name + ".obj"));
+    else window->openFile(QDir(isOpen(name) ? openFiles.path() : QString(TOPMOD_MODELS)).filePath(name + ".obj"));
     window->clearUndoList();
     window->forgetRedo();
     window->setModified(false);
@@ -560,10 +593,11 @@ class ToolTests : public QObject {
   // Checks the mesh and the drawing, that each step that changed the model marked
   // it modified, so that closing the window asks to save it, and that the step
   // can be undone with one undo
-  void check(const QString& what, const QVector<Step>& steps, bool undoExpected, QStringList& problems) {
+  void check(const QString& what, const QVector<Step>& steps, bool undoExpected, bool openModel, QStringList& problems) {
     int shown = 0;
-    for ( const std::string& p : meshcheck::problems(window->mesh()) )
-      if ( shown++ < 3 ) problems << what + "broken mesh, " + QString::fromStdString(p);
+    if ( !openModel )
+      for ( const std::string& p : meshcheck::problems(window->mesh()) )
+        if ( shown++ < 3 ) problems << what + "broken mesh, " + QString::fromStdString(p);
     if ( view->grabFramebuffer().isNull() ) problems << what + "doesn't draw";
     // A model just loaded, such as a primitive, has nothing to save
     if ( !undoExpected ) {
@@ -594,7 +628,8 @@ class ToolTests : public QObject {
       }
     }
     shown = 0;
-    for ( const std::string& p : meshcheck::problems(window->mesh()) )
+    if ( !openModel )
+      for ( const std::string& p : meshcheck::problems(window->mesh()) )
       if ( shown++ < 3 ) problems << what + "broken mesh after undo, " + QString::fromStdString(p);
   }
 
@@ -608,13 +643,14 @@ class ToolTests : public QObject {
     const QHash<QAction*, bool> state = switches();
     const QSet<QWidget*> open = openWindows();
     dialogs.clear();
+    const Step start = now();
 
     for ( int round = 0; round < (again ? 2 : 1); round++ ) {
       QVector<Step> steps;
       steps << now();
       run([&]() { steps << now(); });
       closeNewWindows(open);
-      check(scenario + (round ? " again after undo: " : ": "), steps, !tool.replacesModel, problems);
+      check(scenario + (round ? " again after undo: " : ": "), steps, !tool.replacesModel, isOpen(modelName), problems);
       if ( report )
         fprintf(report, "%s / %s | %s%s | %s -> %s\n", qPrintable(tool.name), qPrintable(modelName),
                 qPrintable(scenario), round ? " again" : "", qPrintable(text(steps.first().counts)), qPrintable(text(steps.last().counts)));
@@ -622,6 +658,17 @@ class ToolTests : public QObject {
       if ( tool.replacesModel || !changed ) break;
     }
     restore(state);
+    if ( dialogs.join(' ').contains(refusal) ) {
+      // Nothing but the message
+      refused = true;
+      const Step end = now();
+      if ( !isOpen(modelName) ) problems << scenario + ": it refuses a closed model";
+      if ( end.snapshot != start.snapshot ) problems << scenario + ": it refused and changed the model";
+      if ( end.undo != start.undo ) problems << scenario + ": it refused and left something to undo";
+      if ( end.modified != start.modified ) problems << scenario + ": it refused and marked the model modified";
+      if ( !dialogs.join(' ').contains(QString("open edges: %1.").arg(modelName == "open box" ? 4 : 8)) )
+        problems << scenario + ": it doesn't say how many open edges there are";
+    }
     if ( !dialogs.isEmpty() ) {
       const QString line = QString("%1 / %2, %3: %4").arg(tool.name, modelName, scenario, dialogs.join(", "));
       qInfo("%s", qPrintable(line));
@@ -726,6 +773,10 @@ private slots:
     window->show();
     QVERIFY(QTest::qWaitForWindowExposed(window));
     QVERIFY(view->isValid());
+    for ( const auto& m : openModels ) {
+      QFile file(QDir(openFiles.path()).filePath(QString(m.name) + ".obj"));
+      QVERIFY(file.open(QIODevice::WriteOnly) && file.write(m.file) > 0);
+    }
     reportCrashesByRow();
     connect(&closer, &QTimer::timeout, this, &ToolTests::closeModalDialogs);
     closer.start(50);
@@ -772,6 +823,7 @@ private slots:
     QFETCH(QString, model);
     const Tool& tool = toolList[index];
     QStringList problems;
+    refused = false;
     switch ( tool.type ) {
     case Tool::ModeTool:
       tryMode(tool, model, problems);
@@ -786,6 +838,9 @@ private slots:
       tryAction(tool, model, problems);
       break;
     }
+    const bool refuses = std::any_of(std::begin(refusing), std::end(refusing), [&](const char *name) { return tool.name == name; });
+    if ( isOpen(model) && refused != refuses )
+      problems << (refused ? "it refuses this model, and isn't on the list" : "it is on the list, but doesn't refuse this model");
     QVERIFY2(problems.isEmpty(), qPrintable(problems.join("\n   ")));
   }
 };

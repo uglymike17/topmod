@@ -32,7 +32,7 @@
 */
 
 #include "DLFLObject.hh"
-#include "DLFLBuild.hh"
+#include "DLFLOpenEdges.hh"
 #include <cstdio>
 #include <cstring>
 
@@ -343,6 +343,8 @@ namespace DLFL {
 		// Clear the object first if flag is set
 		// Otherwise new vertices,faces and edges will be appended to the existing lists
 		if ( clearold ) reset();
+		// These are shared between calls, so drop what a read that failed left behind
+		vertex_array.clear(); face_vertex_array.clear();
 
 		DLFLVertexPtr newvptr;
 		DLFLFaceVertexPtr newfvptr, fvptr;

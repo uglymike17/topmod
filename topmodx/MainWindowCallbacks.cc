@@ -612,7 +612,7 @@ void MainWindow::performCutting() {
 	// DLFLVertexPtrArray vparray;
 	// DLFLEdgePtrArray fparray;
 
-	undoPush();
+	if ( !startOperation(selectionmask == MaskEdges ? DLFL::Operation::CutEdges : selectionmask == MaskVertices ? DLFL::Operation::CutVertices : DLFL::Operation::CutFaces) ) return;
 	setModified(true);
 	// void performCutting( DLFLObjectPtr obj, int type,float offsetE,float offsetV,bool global,bool selected) {
 	// DLFL::performCutting(&object, MainWindow::mode,MainWindow::cutOffsetE_factor,MainWindow::cutOffsetV_factor,MainWindow::global_cut,MainWindow::selected_cut);
@@ -642,7 +642,7 @@ void MainWindow::performCutting() {
 }
 
 void MainWindow::createConvexHull() {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ConvexHull) ) return;
 	setModified(true);
 	DLFL::createConvexHull(&object);
 	active->recomputePatches();
@@ -652,7 +652,7 @@ void MainWindow::createConvexHull() {
 }
 
 void MainWindow::createDualConvexHull() {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::DualConvexHull) ) return;
 	setModified(true);
 	DLFL::createDualConvexHull(&object);
 	active->recomputePatches();
@@ -790,7 +790,7 @@ void MainWindow::freezeTransforms() {
 // 
 void MainWindow::subdivideAllEdges(void)              // Sub-divide all edges
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideAllEdges) ) return;
 	DLFL::subdivideAllEdges(&object,MainWindow::num_e_subdivs);
 	MainWindow::clearSelected();
 	active->recomputePatches();
@@ -800,7 +800,7 @@ void MainWindow::subdivideAllEdges(void)              // Sub-divide all edges
 
 void MainWindow::subdivideSelectedEdges(void) // Subdivide all selected edges
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideEdge) ) return;
 	// DLFLEdgePtrArray eparray;
 	// eparray.resize(active->numSelectedEdges());
 	for (size_t i=0; i < active->numSelectedEdges(); ++i)	{
@@ -815,7 +815,7 @@ void MainWindow::subdivideSelectedEdges(void) // Subdivide all selected edges
 
 void MainWindow::subdivideSelectedFaces(void) // Subdivide all selected faces
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideFace) ) return;
 	DLFLFacePtrArray fparray;
 	fparray.resize(active->numSelectedFaces());
 	for (size_t i=0; i < active->numSelectedFaces(); ++i)	{
@@ -830,7 +830,7 @@ void MainWindow::subdivideSelectedFaces(void) // Subdivide all selected faces
 
 void MainWindow::subdivideAllFaces(void) // Subdivide all the faces
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideAllFaces) ) return;
 	DLFL::subdivideAllFaces(&object,use_quads);
 	MainWindow::clearSelected();
 	active->recomputePatches();
@@ -842,7 +842,7 @@ void MainWindow::createMultiFaceHandle(void) // Create multi-face handle between
 {
 	size_t numsel = active->numSelectedFaces();
 	if ( numsel < 3 ) return;
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ConnectManyFaces) ) return;
 	DLFLFacePtrArray sel_faces;
 	DLFLFacePtr sfptr;
 	for (size_t i=0; i < numsel; ++i)	{
@@ -868,7 +868,7 @@ void MainWindow::createMultiFaceHandle(void) // Create multi-face handle between
 void MainWindow::multiConnectMidpoints(void)
 {
 	// Multi-connect midpoints after simplest-subdivision without edge deletion
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ConnectMidpoints) ) return;
 	DLFL::multiConnectMidpoints(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -879,7 +879,7 @@ void MainWindow::multiConnectMidpoints(void)
 void MainWindow::multiConnectCrust(void)
 {
 	// Multi-connect after creating crust
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ConnectCrust) ) return;
 	DLFL::multiConnectCrust(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -890,7 +890,7 @@ void MainWindow::multiConnectCrust(void)
 void MainWindow::modifiedMultiConnectCrust(void)
 {
 	// Modified multi-connect after creating crust
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ModifiedConnectCrust) ) return;
 	DLFL::modifiedMultiConnectCrust(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -900,7 +900,7 @@ void MainWindow::modifiedMultiConnectCrust(void)
 
 void MainWindow::createSponge(void)
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Sponge) ) return;
 	DLFL::createSponge(&object,MainWindow::sponge_thickness,
 		MainWindow::sponge_collapse_threshold);
 	active->recomputePatches();
@@ -911,7 +911,7 @@ void MainWindow::createSponge(void)
 
 void MainWindow::planarizeFaces(void)                  // Planarize all faces
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Planarize) ) return;
 	DLFL::planarize(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -920,7 +920,7 @@ void MainWindow::planarizeFaces(void)                  // Planarize all faces
 
 void MainWindow::spheralizeObject(void)         // Spheralize object vertices
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Spheralize) ) return;
 	DLFL::spheralize(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -929,7 +929,7 @@ void MainWindow::spheralizeObject(void)         // Spheralize object vertices
 
 void MainWindow::smoothMesh(void)                          // Smooth the mesh
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Smooth) ) return;
 	DLFL::meshsmooth(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -938,7 +938,7 @@ void MainWindow::smoothMesh(void)                          // Smooth the mesh
 
 void MainWindow::subdivideCatmullClark(void)     // Catmull-Clark subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::CatmullClark) ) return;
 	DLFL::catmullClarkSubdivide(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -950,7 +950,7 @@ void MainWindow::subdivideCatmullClark(void)     // Catmull-Clark subdivision
 
 void MainWindow::subdivideDooSabin(void)             // Doo-Sabin subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::DooSabin) ) return;
 	
 	// QProgressDialog *progress = new QProgressDialog("Performing Doo Sabin Remeshing...", "Cancel", 0, 1);
 	// progress->setMinimumDuration(2000);
@@ -986,7 +986,7 @@ void MainWindow::subdivideDooSabin(void)             // Doo-Sabin subdivision
 
 void MainWindow::subdivideHoneycomb(void)            // Honeycomb subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Honeycomb) ) return;
 	DLFL::honeycombSubdivide(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -998,7 +998,7 @@ void MainWindow::subdivideHoneycomb(void)            // Honeycomb subdivision
 
 void MainWindow::subdivideRoot4(void)                   // Root-4 subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Root4) ) return;
 	DLFL::root4Subdivide( &object, MainWindow::weight_factor,MainWindow::twist_factor);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1011,7 +1011,7 @@ void MainWindow::subdivideRoot4(void)                   // Root-4 subdivision
 
 void MainWindow::subdivideCornerCutting(void)   // Corner-cutting subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::CornerCutting) ) return;
 	DLFL::cornerCuttingSubdivide(&object, MainWindow::corner_cutting_alpha);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1023,7 +1023,7 @@ void MainWindow::subdivideCornerCutting(void)   // Corner-cutting subdivision
 
 void MainWindow::subdivideModifiedCornerCutting(void)   // Modified Corner-cutting subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::ModifiedCornerCutting) ) return;
 	DLFL::modifiedCornerCuttingSubdivide(&object,MainWindow::modified_corner_cutting_thickness);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1035,7 +1035,7 @@ void MainWindow::subdivideModifiedCornerCutting(void)   // Modified Corner-cutti
 
 void MainWindow::subdivideLinearVertexInsertion(void) // Bi-linear Vertex-insertion remeshing
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideAllFaces) ) return;
 	DLFL::subdivideAllFaces(&object,true);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1046,7 +1046,7 @@ void MainWindow::subdivideLinearVertexInsertion(void) // Bi-linear Vertex-insert
 
 void MainWindow::subdivideSimplest(void)        // Corner-cutting subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Simplest) ) return;
 	DLFL::simplestSubdivide(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1057,7 +1057,7 @@ void MainWindow::subdivideSimplest(void)        // Corner-cutting subdivision
 
 void MainWindow::subdivideVertexCutting(void)   // Vertex-cutting subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::VertexCutting) ) return;
 	DLFL::vertexCuttingSubdivide(&object,MainWindow::vertex_cutting_offset);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1071,7 +1071,7 @@ void MainWindow::subdivideVertexCutting(void)   // Vertex-cutting subdivision
 
 void MainWindow::subdividePentagonal(void)          // Pentagonal subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Pentagonal) ) return;
 	DLFL::pentagonalSubdivide(&object,MainWindow::pentagonal_offset);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1084,7 +1084,7 @@ void MainWindow::subdividePentagonal(void)          // Pentagonal subdivision
 void MainWindow::subdivideCubicPentagonal(void) // Cubic Pentagonal remeshing scheme
 {
 // Implemented as Pentagonal + Dual + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::pentagonalSubdivide(&object,MainWindow::pentagonal_offset);
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1100,7 +1100,7 @@ void MainWindow::subdivideCubicPentagonal(void) // Cubic Pentagonal remeshing sc
 void MainWindow::subdivideDualPentagonal(void) // Dual-Pentagonal subdivision
 {
 // Implemented as Dual + Pentagonal + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::pentagonalSubdivide(&object,MainWindow::pentagonal_offset);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1115,7 +1115,7 @@ void MainWindow::subdivideDualPentagonal(void) // Dual-Pentagonal subdivision
 
 void MainWindow::subdividePentagonPreserving(void) // Pentagon preserving remeshing
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::PentagonPreserving) ) return;
 	DLFL::pentagonalSubdivide2(&object,MainWindow::pentagonal_scale);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1128,7 +1128,7 @@ void MainWindow::subdividePentagonPreserving(void) // Pentagon preserving remesh
 void MainWindow::subdivideDualPentagonPreserving(void) // Dual Pentagon preserving remeshing
 {
 // Implemented as Dual + Pentagonal + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::pentagonalSubdivide2(&object,MainWindow::pentagonal_scale);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1144,7 +1144,7 @@ void MainWindow::subdivideDualPentagonPreserving(void) // Dual Pentagon preservi
 void MainWindow::subdivideDualHexagonPreserving(void) // Dual Hexagon Preserving remeshing
 {
 // Implemented as Dual + Root4 + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::root4Subdivide(&object,MainWindow::weight_factor,MainWindow::twist_factor);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1161,7 +1161,7 @@ void MainWindow::subdivideDualHexagonPreserving(void) // Dual Hexagon Preserving
 void MainWindow::subdivideRoot3(void)                     // Root-3 remeshing
 {
 // Implemented as Dual + Honeycomb + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::honeycombSubdivide(&object);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1177,7 +1177,7 @@ void MainWindow::subdivideRoot3(void)                     // Root-3 remeshing
 
 void MainWindow::subdivideLoop(void)                      // Loop subdivision
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Loop) ) return;
 	DLFL::loopSubdivide(&object);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1190,7 +1190,7 @@ void MainWindow::subdivideLoop(void)                      // Loop subdivision
 void MainWindow::subdivideDualLoop(void)          // Dual of Loop subdivision
 {
 // Implemented as Dual + Loop + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::loopSubdivide(&object);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1207,7 +1207,7 @@ void MainWindow::subdivideDualLoop(void)          // Dual of Loop subdivision
 void MainWindow::subdivide1264(void)                      // 12-6-4 remeshing
 {
 // Implemented as Dual + Dual 12-6-4 + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::dual1264Subdivide(&object,MainWindow::dual1264_scale_factor);
 	DLFL::createDual(&object,true); // Use accurate method
@@ -1225,7 +1225,7 @@ void MainWindow::subdivide1264(void)                      // 12-6-4 remeshing
 
 void MainWindow::subdivideDual1264(void) // Dual of 12-6-4 remeshing - Bei & Cansin
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual1264) ) return;
 	DLFL::dual1264Subdivide(&object,MainWindow::dual1264_scale_factor);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1239,7 +1239,7 @@ void MainWindow::subdivideDual1264(void) // Dual of 12-6-4 remeshing - Bei & Can
 
 void MainWindow::subdivideCheckerBoard(void)       // Checker board remeshing
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Checkerboard) ) return;
 	DLFL::checkerBoardRemeshing(&object,MainWindow::checkerboard_thickness);
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1253,7 +1253,7 @@ void MainWindow::subdivideCheckerBoard(void)       // Checker board remeshing
 void MainWindow::subdivideDualCheckerBoard(void) // Dual Checker board remeshing
 {
 // Implemented as Dual + Checker board + Dual
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	setModified(true);
 	DLFL::createDual(&object,true); // Use accurate method
 	DLFL::checkerBoardRemeshing(&object,MainWindow::checkerboard_thickness);
@@ -1269,7 +1269,7 @@ void MainWindow::subdivideDualCheckerBoard(void) // Dual Checker board remeshing
 
 void MainWindow::subdivideStar(void)               // Star subdivision - Doug
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Star) ) return;
 	setModified(true);
 	DLFL::starSubdivide(&object,MainWindow::star_offset);
 	active->recomputePatches();
@@ -1283,7 +1283,7 @@ void MainWindow::subdivideStar(void)               // Star subdivision - Doug
 
 void MainWindow::subdivideSqrt3(void)           // sqrt(3) subdivision - Doug
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Sqrt3) ) return;
 	setModified(true);
 	DLFL::sqrt3Subdivide(&object);
 	active->recomputePatches();
@@ -1296,7 +1296,7 @@ void MainWindow::subdivideSqrt3(void)           // sqrt(3) subdivision - Doug
 
 void MainWindow::subdivideFractal(void)                     // fractal - Doug
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Fractal) ) return;
 	setModified(true);
 	DLFL::fractalSubdivide(&object,MainWindow::fractal_offset);
 	active->recomputePatches();
@@ -1311,7 +1311,7 @@ void MainWindow::subdivideFractal(void)                     // fractal - Doug
 
 void MainWindow::subStellate1(void)            // stellate subdivision - Eric
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Stellate) ) return;
 	setModified(true);
 	DLFL::stellateSubdivide(&object);
 	active->recomputePatches();
@@ -1324,7 +1324,7 @@ void MainWindow::subStellate1(void)            // stellate subdivision - Eric
 
 void MainWindow::subStellate2(void)            // stellate subdivision - Eric
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::DoubleStellate) ) return;
 	setModified(true);
 	DLFL::twostellateSubdivide(&object,MainWindow::substellate_height, MainWindow::substellate_curve);
 	active->recomputePatches();
@@ -1339,7 +1339,7 @@ void MainWindow::subStellate2(void)            // stellate subdivision - Eric
 
 void MainWindow::subdivideDome(void)                          // Bei & Cansin
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dome) ) return;
 	setModified(true);
 	DLFL::domeSubdivide(&object,MainWindow::domeLength_factor, MainWindow::domeScale_factor);
 	active->recomputePatches();
@@ -1354,7 +1354,7 @@ void MainWindow::subdivideDome(void)                          // Bei & Cansin
 
 void MainWindow::subdivideDooSabinBC(void) // Doo-Sabin(BC) subdivision - Bei & Cansin
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::DooSabinBC) ) return;
 	setModified(true);
 	DLFL::dooSabinSubdivideBC(&object,MainWindow::doo_sabin_check);
 	active->recomputePatches();
@@ -1370,7 +1370,7 @@ void MainWindow::subdivideDooSabinBC(void) // Doo-Sabin(BC) subdivision - Bei & 
 
 void MainWindow::subdivideDooSabinBCNew(void) // Doo-Sabin(BCNew) Bei & Cansin
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::DooSabinBCNew) ) return;
 	setModified(true);
 	DLFL::dooSabinSubdivideBCNew(&object,MainWindow::dooSabinBCnewScale_factor,
 		MainWindow::dooSabinBCnewLength_factor);
@@ -1385,7 +1385,7 @@ void MainWindow::subdivideDooSabinBCNew(void) // Doo-Sabin(BCNew) Bei & Cansin
 
 void MainWindow::subdivideLoopStyle(void)     // Loop-style subdivision - Bei
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::LoopStyle) ) return;
 	setModified(true);
 	DLFL::loopStyleSubdivide(&object,MainWindow::loopLength_factor);
 	active->recomputePatches();
@@ -1399,7 +1399,7 @@ void MainWindow::subdivideLoopStyle(void)     // Loop-style subdivision - Bei
 void MainWindow::globalStellate(void)
 {
 	// Does not use length parameter for now. Uses subdivideFace method with triangles
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SubdivideAllFaces) ) return;
 	setModified(true);
 	DLFL::subdivideAllFaces(&object,false);
 	active->recomputePatches();
@@ -1412,7 +1412,7 @@ void MainWindow::globalStellate(void)
 
 void MainWindow::triangulate(void)
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Triangulate) ) return;
 	setModified(true);
 	DLFL::triangulateAllFaces(&object);
 	active->recomputePatches();
@@ -1425,7 +1425,7 @@ void MainWindow::triangulate(void)
 
 void MainWindow::splitValence2Vertices(void)      // Split Valence 2 vertices
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::SplitValence2) ) return;
 	setModified(true);
 	DLFL::splitValence2Vertices(&object,MainWindow::vertex_split_offset);
 	active->recomputePatches();
@@ -1436,7 +1436,7 @@ void MainWindow::splitValence2Vertices(void)      // Split Valence 2 vertices
 
 void MainWindow::cleanup2gons(void)      // cleanup 2-gons
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Cleanup2gons) ) return;
 	setModified(true);
 	DLFL::cleanup2gons(&object);
 	active->recomputePatches();
@@ -1447,7 +1447,7 @@ void MainWindow::cleanup2gons(void)      // cleanup 2-gons
 
 void MainWindow::cleanupWingedVertices(void)     // Remove valence 2 vertices
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::CleanupWinged) ) return;
 	setModified(true);
 	DLFL::cleanupWingedVertices(&object);
 	active->recomputePatches();
@@ -1458,7 +1458,7 @@ void MainWindow::cleanupWingedVertices(void)     // Remove valence 2 vertices
 
 void MainWindow::createDual(void)                       // Create dual object
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Dual) ) return;
 	setModified(true);
 	DLFL::createDual(&object,MainWindow::accurate_dual);
 	active->recomputePatches();
@@ -1471,7 +1471,7 @@ void MainWindow::createDual(void)                       // Create dual object
 
 void MainWindow::createCrust(bool use_scaling)        // Create a crust
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Crust) ) return;
 	setModified(true);
 	if ( use_scaling ) 
 		DLFL::createCrustWithScaling(&object,MainWindow::crust_scale_factor);
@@ -1496,7 +1496,7 @@ void MainWindow::createCrust2(bool use_scaling) {
 	for ( DLFLFacePtr fp : holes )
 		facelist << QString().setNum(fp->getID());
 
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Crust) ) return;
 	setModified(true);
 	if ( use_scaling ) 
 		DLFL::createCrustWithScaling(&object,MainWindow::crust_scale_factor);
@@ -1523,7 +1523,7 @@ void MainWindow::createCrust2(bool use_scaling) {
 
 void MainWindow::makeWireframe(void)                    // Create a wireframe
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Wireframe) ) return;
 	setModified(true);
 	DLFL::makeWireframe(&object,MainWindow::wireframe_thickness,MainWindow::wireframe_split);
 	active->recomputePatches();
@@ -1534,7 +1534,7 @@ void MainWindow::makeWireframe(void)                    // Create a wireframe
 
 void MainWindow::makeWireframe2() {// Create a wireframe // dave {
 	// vector<DLFLFacePtr>::iterator it;
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Wireframe2) ) return;
 	setModified(true);
 	DLFL::makeWireframe2(&object,MainWindow::wireframe2_thickness, MainWindow::wireframe2_width,MainWindow::wireframe_split);
 	// active->recomputePatches();
@@ -1557,7 +1557,7 @@ void MainWindow::makeWireframe2() {// Create a wireframe // dave {
 
 void MainWindow::makeWireframeWithColumns(void) // Create a wireframe using columns
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::Columns) ) return;
 	setModified(true);
 	DLFL::makeWireframeWithColumns(&object,MainWindow::column_thickness, MainWindow::column_segments);
 	active->recomputePatches();
@@ -1633,7 +1633,7 @@ void MainWindow::assignTileTexCoords(void) // Assign texture coordinates for til
 
 void MainWindow::edgeCleanup(void) // Cleanup redundant edges
 {
-	undoPush();
+	if ( !startOperation(DLFL::Operation::CleanupEdges) ) return;
 	setModified(true);
 	DLFL::edgeCleanup(&object);
 	active->recomputePatches();
@@ -1741,7 +1741,7 @@ void MainWindow::deleteSelected(){
 		case MaskEdges:
 			septrarr = active->getSelectedEdges();
 			if ( !septrarr.empty() ) {
-				undoPush();
+				if ( !startOperation(DLFL::Operation::DeleteEdge) ) return;
 				setModified(true);
 				vector<DLFLEdgePtr>::iterator eit;
 				for(eit = septrarr.begin(); eit != septrarr.end(); eit++){
@@ -1759,7 +1759,7 @@ void MainWindow::deleteSelected(){
 		case MaskVertices:
 			svptrarr = active->getSelectedVertices();
 			if ( !svptrarr.empty() ) {
-				undoPush();
+				if ( !startOperation(DLFL::Operation::DeleteEdge) ) return;
 				setModified(true);
 				// The edges of all of them first, each once. A vertex goes when its
 				// last edge goes, which may come before its own turn, and two of them
@@ -1825,7 +1825,7 @@ void MainWindow::collapseSelectedEdges(){
 	vector<DLFLEdgePtr>::iterator eit;
 	septrarr = active->getSelectedEdges();
 	if ( !septrarr.empty() ) {
-		undoPush();
+		if ( !startOperation(DLFL::Operation::CollapseEdge) ) return;
 		setModified(true);
 		// By their IDs: a collapse that leaves a face of two sides also deletes
 		// one of them, which may be a selected edge still to come. A collapse

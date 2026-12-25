@@ -8,6 +8,7 @@
 // with an operation on one face, which an empty mesh doesn't have.
 
 #include <DLFLBuild.hh>
+#include <DLFLOpenEdges.hh>
 #include <DLFLCore.hh>
 #include <DLFLCast.hh>
 #include <DLFLConnect.hh>
@@ -318,15 +319,8 @@ void damage(MeshFile::Type type, const std::string& contents, const std::string&
 
 typedef std::function<void(DLFLObject&)> Operation;
 
-// Known faults: on a model with open edges these operations use freed memory,
-// lose some (doo_sabin_bc), or don't end (dome, fractal, loop_style). File > Open warns of it. They aren't
-// tried on such models; one that is repaired can leave the list.
-const std::set<std::string> failsOnOpenEdges = {
-  "crust", "dome", "doo_sabin_bc", "doo_sabin_bc_new", "dual", "dual_fast", "fractal", "loop_style", "root4", "simplest", "sqrt3",
-  "stellate", "subdivide_faces", "two_stellate", "vertex_cutting", "wireframe", "wireframe2", "wireframe_columns"
-};
-
-void runOnModels(const std::string& operation, bool keepsTopology, bool onEmpty, const Operation& op) {
+// On closed models; open_edges_tests has those with open edges
+void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
   if ( onEmpty ) {
     printf("  empty mesh\n"); fflush(stdout);
     DLFLObject empty;
@@ -343,36 +337,6 @@ void runOnModels(const std::string& operation, bool keepsTopology, bool onEmpty,
       check(euler(countsOf(*m)) == euler(before),
             std::string(name) + ": topology changed from " + text(before) + " to " + text(countsOf(*m)));
   }
-  if ( failsOnOpenEdges.count(operation) ) return;
-  // On a model with open edges, the result may be wrong, but the program and
-  // its memory have to survive it: also the result being drawn, saved and
-  // read back, and a second step on it
-  Lists box = cubeLists();
-  box.faces.pop_back();
-  const std::pair<const char*, Lists> open[] = { { "sheet", sheetLists(2) }, { "large sheet", sheetLists(5) },
-    { "triangle", { { Vector3d(0,0,0), Vector3d(1,0,0), Vector3d(0,1,0) }, { {0,1,2} } } },
-    { "open box", box } };
-  for (const auto& lists : open)
-    for (bool afterUndo : { false, true }) {
-      printf("  %s%s\n", lists.first, afterUndo ? " after an undo" : ""); fflush(stdout);
-      DLFLObject o;
-      check(buildMesh(o, lists.second.points, lists.second.faces).ok(), lists.first);
-      const auto undo = [&o]() {
-        std::stringstream mesh, materials;
-        o.writeDLFL(mesh, materials);
-        o.readDLFL(mesh, materials);
-      };
-      if ( afterUndo ) undo();
-      check(countOpenEdges(o) == DLFL::checkMesh(lists.second.points, lists.second.faces).openEdges, "an undo changes the open edges");
-      for (int step = 0; step < 2 && o.beginFace() != o.endFace(); step++) {
-        op(o);
-        o.computeNormals();
-        std::ostringstream file, materials;
-        o.writeObject(file, materials, true, true);
-        MeshFile::write(MeshFile::OFF, file, o);
-        undo();
-      }
-    }
 }
 
 DLFLFacePtr firstFace(DLFLObject& o) { return *o.beginFace(); }
@@ -381,9 +345,9 @@ typedef std::map<std::string, std::function<void()> > Tests;
 
 #define TEST(name) tests[#name] = []()
 #define OP(name, keepsTopology, call) \
-  tests[#name] = []() { runOnModels(#name, keepsTopology, true, [](DLFLObject& o) { call; }); }
+  tests[#name] = []() { runOnModels(keepsTopology, true, [](DLFLObject& o) { call; }); }
 #define FACE_OP(name, keepsTopology, call) \
-  tests[#name] = []() { runOnModels(#name, keepsTopology, false, [](DLFLObject& o) { call; }); }
+  tests[#name] = []() { runOnModels(keepsTopology, false, [](DLFLObject& o) { call; }); }
 
 const bool SAME = true, CHANGES = false;
 

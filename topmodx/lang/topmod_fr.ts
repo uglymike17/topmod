@@ -980,6 +980,11 @@ Facteur de Seuil:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../include/dlflcore/DLFLOpenEdges.cc" line="42"/>
+        <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
+        <translation>Cet outil demande un modèle fermé, et celui-ci a des arêtes ouvertes : %1. Une arête ouverte n&apos;a une face que d&apos;un côté.</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="1870"/>
         <source>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Modeleur topologique de maillages&lt;/p&gt;&lt;p&gt;TopMod original par Ergun Akleman, Vinod Srinivasan et Jianer Chen, université Texas A&amp;amp;M.&lt;/p&gt;&lt;p&gt;Logiciel libre sous licence publique générale GNU, version 2.&lt;/p&gt;</translation>
@@ -1328,16 +1333,28 @@ Facteur de Seuil:</translation>
         <translation>Fichiers supportés (*.obj *.dlfl *.stl *.ply *.off);;Fichiers Wavefront OBJ (*.obj);;Fichiers DLFL (*.dlfl);;Fichiers STL (*.stl);;Fichiers PLY (*.ply);;Fichiers OFF (*.off);;Tous les fichiers (*)</translation>
     </message>
     <message>
-        <source>This model has open edges (%1): some tools give wrong results on it</source>
-        <translation>Ce modèle a des arêtes ouvertes (%1) : certains outils y donnent des résultats faux</translation>
+        <source>This model has open edges (%1): some tools can&apos;t be used on it, and some give wrong results</source>
+        <translation>Ce modèle a des arêtes ouvertes (%1) : certains outils ne peuvent pas y servir, et d&apos;autres donnent des résultats faux</translation>
     </message>
     <message>
         <source>This model has open edges: %1. An open edge has a face on one side only.
 
-Some tools give wrong results on such a model: Catmull-Clark subdivision, for example, makes too many faces. Some others, such as the dual, can make TopMod27 crash or stop responding. Save your work before you use them.</source>
+Some tools can&apos;t be used on such a model, for example the dual. Some others give wrong results: Catmull-Clark subdivision, for example, makes too many faces.</source>
         <translation>Ce modèle a des arêtes ouvertes : %1. Une arête ouverte n&apos;a de face que d&apos;un seul côté.
 
-Certains outils donnent des résultats faux sur un tel modèle : la subdivision Catmull-Clark, par exemple, fait trop de faces. D&apos;autres, comme le dual, peuvent faire planter ou bloquer TopMod27. Enregistrez votre travail avant de les utiliser.</translation>
+Certains outils ne peuvent pas servir sur un tel modèle, par exemple le dual. D&apos;autres donnent des résultats faux : la subdivision Catmull-Clark, par exemple, fait trop de faces.</translation>
+    </message>
+    <message>
+        <source>The model has %1 faces</source>
+        <translation>Le modèle a %1 faces</translation>
+    </message>
+    <message>
+        <source>. %1 hides the edges</source>
+        <translation>. %1 cache les arêtes</translation>
+    </message>
+    <message>
+        <source>. %1 shows the edges</source>
+        <translation>. %1 affiche les arêtes</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="5002"/>

@@ -18,8 +18,8 @@ suits sculpture and 3D printing.
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
 This is version 1.1.0-dev, which is being worked on. The packages on the
-releases page are of 1.0.0-beta, a test version. What is new and what
-doesn't work yet is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+releases page are of an earlier version. What is new and what doesn't work yet
+is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
 
@@ -125,7 +125,7 @@ more than 3 sides.
 
 Some of these models have open edges, which have a face on one side only.
 TopMod27 says how many there are. Most of its tools are made for closed models:
-on others, some give wrong results, and some can make the program crash.
+on others, some can't be used, and say so, and some give wrong results.
 
 ### Generators
 

@@ -50,15 +50,6 @@ namespace DLFL {
   // the report has an error, the object is as it was.
   MeshReport buildMesh( DLFLObject& object, const Vector3dArray& points, const MeshFaceArray& faces );
 
-  // Whether an edge has a face on one side only
-  bool isOpenEdge( const DLFLEdge& edge );
-  size_t countOpenEdges( const DLFLObject& object );
-
-  // Gives each corner the edge that starts at it. For a model that was read
-  // edge by edge: an open edge has the next corner as its other end, and may
-  // have taken that corner from the edge it belongs to.
-  void updateOpenEdges( DLFLObject& object );
-
 } // end namespace
 
 #endif /* _DLFL_BUILD_HH_ */

@@ -452,6 +452,75 @@ private slots:
     QVERIFY(faces() != 6 || points().size() != 8);
   }
 
+  // On a model with open edges, which have a face on one side only, a command
+  // either works or says that it needs a closed model: then nothing changes
+  void openModels_data() {
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<bool>("refused");
+    const QSet<QString> works = { "loop", "checker", "pentagon", "pentagon-preserve", "honeycomb", "corner-cut", "modified-corner-cut",
+                                  "catmull-clark", "star", "dual-12.6.4" };
+    for ( const char *scheme : { "loop", "checker", "simplest", "vertex-cut", "pentagon",
+                                 "pentagon-preserve", "honeycomb", "doo-sabin", "doo-sabin-bc",
+                                 "doo-sabin-bc-new", "corner-cut", "modified-corner-cut", "root4",
+                                 "catmull-clark", "star", "sqrt3", "fractal", "stellate",
+                                 "double-stellate", "dome", "dual-12.6.4", "loop-style",
+                                 "linear-vertex", "allfaces", "root3" } )
+      QTest::newRow(scheme) << QString("subdivide('%1')").arg(scheme) << !works.contains(scheme);
+    for ( const char *command : { "dual()", "dual(False)", "deleteEdge(E)", "collapseEdge(E)", "extrude('octa', F)",
+                                  "rind([], True, 0.9)", "rind([F], False, 0.1)", "wireframe()", "column(0.1, 4)" } )
+      QTest::newRow(command) << QString(command) << true;
+    for ( const char *command : { "subdivideEdge(E)", "subdivideEdge(3, E)", "subdivideFace(F)", "subdivideFaces([F, G])",
+                                  "insertEdge(C[0], C[2])", "connectEdges((E, F), (e, G))", "connectCorners(C[0], D[0])",
+                                  "connectCorners(C[0], D[0], 1, -1, 'dual')", "connectFaces(F, G)",
+                                  "addHandle('hermite', C[0], D[0], 3)", "addHandle('bezier', C[0], D[0], 3)",
+                                  "extrude('cubical', F)", "extrude('doo-sabin', F)", "extrude('dodeca', F)", "extrude('icosa', F)",
+                                  "extrude('stellate', F)", "extrude('double-stellate', F)", "createVertex((0, 0, 5))",
+                                  "createFace([(0, 0, 5), (1, 0, 5), (0, 1, 5)])", "move(verts(False), (1, 0, 0))",
+                                  "scale((2, 2, 2))", "translate((1, 0, 0))" } )
+      QTest::newRow(command) << QString(command) << false;
+  }
+
+  void openModels() {
+    QFETCH(QString, command);
+    QFETCH(bool, refused);
+    const QString text = "This tool needs a closed model, and this one has open edges: 8. An open edge has a face on one side only.";
+    const QString name = dir.filePath("sheet.obj");
+    QFile file(name);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("v 0 0 0\nv 1 0 0\nv 2 0 0\nv 0 1 0\nv 1 1 0\nv 2 1 0\nv 0 2 0\nv 1 2 0\nv 2 2 0\n"
+               "f 1 2 5 4\nf 2 3 6 5\nf 4 5 8 7\nf 5 6 9 8\n");
+    file.close();
+    const auto snapshot = [this]() {
+      StringStream mesh, materials;
+      window->mesh().writeDLFL(mesh, materials);
+      return mesh.str() + materials.str();
+    };
+    // Two faces, an edge and the corners of each
+    const QString names = "F, G = %1faces(%2)[0], %1faces(%2)[3]\nC, D = %1cornerWalk(F), %1cornerWalk(G)\n"
+                          "E, e = %1walk(F)[1][0], %1walk(G)[1][1]\n";
+    window->setModified(false);
+    QVERIFY(window->openFile(name));
+    window->clearUndoList();
+    window->showModified(false);
+    run(names.arg("", "False"));
+    QCOMPARE(window->undoSteps(), size_t(0));
+    const std::string before = snapshot();
+    const QString error = errorOf(command);
+    if ( refused ) {
+      QCOMPARE(error, "dlfl.error: " + text);
+      QVERIFY(snapshot() == before);
+      QCOMPARE(window->undoSteps(), size_t(0));
+      QVERIFY(!window->isModified());
+    } else
+      QVERIFY2(!error.contains("rror"), qPrintable(error));
+    QVERIFY(!window->getActive()->grabFramebuffer().isNull());
+    window->undo();
+
+    // Without the window
+    QString code = "from dlfl import *\nload(r'" + name + "')\n" + names.arg("", "") + command + "\n";
+    QCOMPARE(errorOutsideTheWindow(code.toUtf8().constData()), refused ? "error: " + text : QString());
+  }
+
   // Each extrusion takes the same values as in the window and gives the same
   // mesh as the window's own call
   void extrudeAsTheWindowDoes_data() {
@@ -901,6 +970,9 @@ private slots:
     QCOMPARE(faces(), 6); // 3 triangles in place of one of 4
     QCOMPARE(int(window->mesh().num_vertices()), 5);
     QVERIFY(!QApplication::overrideCursor());
+    // The faces, and the shortcut for the edges that is set in the Preferences
+    const auto told = [this]() { return static_cast<QMainWindow*>(window)->statusBar()->currentMessage(); };
+    QCOMPARE(told(), QString("The model has 6 faces. W hides the edges"));
     // A name of its own, which Save asks about, and one undo step
     QCOMPARE(window->curFile, QString("a_tetra.obj"));
     QVERIFY(window->isModified());
@@ -909,11 +981,31 @@ private slots:
     window->undo();
     QCOMPARE(faces(), before);
     QCOMPARE(window->curFile, QString("cube.obj"));
+    QAction *edges = nullptr;
+    for ( QAction *a : window->findChildren<QAction*>() ) if ( a->text().remove('&') == "Show Wireframe" ) edges = a;
+    QVERIFY(edges && edges->isChecked());
+    const QKeySequence w = edges->shortcut();
+    edges->setShortcut(QKeySequence("Ctrl+Alt+7"));
+    menu->actions()[0]->trigger();
+    QCOMPARE(told(), "The model has 6 faces. " + QKeySequence("Ctrl+Alt+7").toString(QKeySequence::NativeText) + " hides the edges");
+    edges->setShortcut(w);
+    edges->trigger(); // hides them
+    menu->actions()[0]->trigger();
+    QCOMPARE(told(), QString("The model has 6 faces. W shows the edges"));
+    edges->trigger();
+    edges->setShortcut(QKeySequence());
+    menu->actions()[0]->trigger();
+    QCOMPARE(told(), QString("The model has 6 faces"));
+    edges->setShortcut(w);
+    for ( int i = 0; i < 3; i++ ) window->undo();
+    QCOMPARE(faces(), before);
+    static_cast<QMainWindow*>(window)->statusBar()->clearMessage();
 
     // A generator that fails changes nothing, and the next script isn't one
     window->setModified(false);
+    asked = 0;
     menu->actions()[1]->trigger();
-    QCOMPARE(asked, 2);
+    QVERIFY2(!told().contains("faces"), qPrintable(told()));
     QCOMPARE(faces(), before);
     QVERIFY(!window->isModified());
     QVERIFY2(history->toPlainText().section('\n', -4).contains("dlfl.error") || history->toPlainText().section('\n', -4).contains("error: Face 0"), qPrintable(history->toPlainText().section('\n', -6)));
