@@ -9,7 +9,9 @@
 #include <QtWidgets>
 #include <QSurfaceFormat>
 
+#include <cmath>
 #include <functional>
+#include <map>
 
 #include "MainWindow.hh"
 #include "DLFLScriptEditor.hh"
@@ -750,6 +752,112 @@ private slots:
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());
     QCOMPARE(window->undoSteps(), steps);
+  }
+
+  // The scripts in scripts/generators, as they are
+  void generators_data() {
+    QTest::addColumn<QString>("name");
+    for ( const QString& name : QDir(TOPMOD_SCRIPTS "/generators").entryList({ "*.py" }, QDir::Files, QDir::Name) )
+      QTest::newRow(qPrintable(name)) << name;
+    QVERIFY(QFile::exists(TOPMOD_SCRIPTS "/generators/gyroid.py") && QFile::exists(TOPMOD_SCRIPTS "/generators/voronoi.py"));
+  }
+
+  void generators() {
+    QFETCH(QString, name);
+    std::string first;
+    for ( int run = 0; run < 2; run++ ) {
+      window->loadCube();
+      const size_t steps = window->undoSteps();
+      QElapsedTimer timer;
+      timer.start();
+      window->runScript(TOPMOD_SCRIPTS "/generators/" + name);
+      qInfo("%s: %.1f s, %d faces", qPrintable(name), timer.elapsed()/1000.0, faces());
+      const QString shown = history->toPlainText().section('\n', -3);
+      QVERIFY2(shown.contains(" 0 open edges"), qPrintable(shown));
+      QVERIFY(faces() > 1000);
+      QCOMPARE(window->undoSteps(), steps + 1);
+
+      // The same model each time
+      StringStream mesh, materials;
+      window->mesh().writeDLFL(mesh, materials);
+      if ( run == 0 ) { first = mesh.str(); continue; }
+      QVERIFY2(mesh.str() == first, "the second run gives another model");
+    }
+
+    DLFLObject& o = window->mesh();
+    const std::vector<std::string> problems = meshcheck::problems(o);
+    QVERIFY2(problems.empty(), problems.empty() ? "" : problems.front().c_str());
+    QCOMPARE(DLFL::countOpenEdges(o), size_t(0));
+    // Each edge has two faces, which go along it in opposite directions, the
+    // whole surface hangs together, and its volume is positive: so every face
+    // looks outwards
+    std::map<std::pair<DLFLVertexPtr, DLFLVertexPtr>, int> sides;
+    std::map<DLFLVertexPtr, DLFLVertexPtr> parent;
+    const auto root = [&parent](DLFLVertexPtr v) {
+      if ( !parent.count(v) ) parent[v] = v;
+      while ( parent[v] != v ) v = parent[v] = parent[parent[v]];
+      return v;
+    };
+    double volume = 0;
+    for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+      DLFLFaceVertexPtrArray corners;
+      (*f)->getCorners(corners);
+      QVERIFY(corners.size() >= 3);
+      for ( size_t i = 0; i < corners.size(); i++ ) {
+        const DLFLVertexPtr a = corners[i]->vertex, b = corners[(i + 1) % corners.size()]->vertex;
+        sides[{ a, b }]++;
+        parent[root(a)] = root(b);
+        volume += corners[0]->vertex->coords * (a->coords % b->coords);
+      }
+    }
+    for ( const auto& side : sides ) {
+      QCOMPARE(side.second, 1);
+      QCOMPARE(sides.count({ side.first.second, side.first.first }), size_t(1));
+    }
+    const DLFLVertexPtr start = root((*o.beginVertex()));
+    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) QVERIFY(root(*v) == start);
+    QVERIFY2(volume > 0, "the faces look inwards");
+    // Inside the cube
+    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v )
+      for ( int k = 0; k < 3; k++ ) QVERIFY(std::fabs((*v)->coords[k]) < 1 + 1e-6);
+
+    // One undo step
+    window->undo();
+    QCOMPARE(faces(), 6);
+  }
+
+  // Other values at the top of a script, and values that can't work
+  void generatorValues_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QStringList>("values");
+    QTest::addColumn<QString>("expected");
+    const QString closed = " 0 open edges";
+    QTest::newRow("ball") << "gyroid.py" << QStringList({ "SHAPE = \"ball\"", "RESOLUTION = 30" }) << closed;
+    QTest::newRow("thick") << "gyroid.py" << QStringList({ "THICKNESS = 0.4", "PERIODS = 1", "RESOLUTION = 15" }) << closed;
+    QTest::newRow("thin") << "gyroid.py" << QStringList({ "THICKNESS = 0.01" }) << "too thin";
+    QTest::newRow("shape") << "gyroid.py" << QStringList({ "SHAPE = \"cone\"" }) << "SHAPE must be";
+    QTest::newRow("seed") << "voronoi.py" << QStringList({ "SEED = 5", "CELLS = 9", "RESOLUTION = 40" }) << closed;
+    QTest::newRow("one cell") << "voronoi.py" << QStringList({ "CELLS = 1", "RESOLUTION = 40" }) << closed;
+    QTest::newRow("thin bars") << "voronoi.py" << QStringList({ "RADIUS = 0.01" }) << "too thin";
+    QTest::newRow("thick bars") << "voronoi.py" << QStringList({ "RADIUS = 1" }) << "too thick";
+  }
+
+  void generatorValues() {
+    QFETCH(QString, name);
+    QFETCH(QStringList, values);
+    QFETCH(QString, expected);
+    QFile file(TOPMOD_SCRIPTS "/generators/" + name);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    QString script = QString::fromUtf8(file.readAll());
+    for ( const QString& value : values ) {
+      const QRegularExpression line("^" + value.section(' ', 0, 0) + " = .*$", QRegularExpression::MultilineOption);
+      QCOMPARE(int(script.count(line)), 1);
+      script.replace(line, value);
+    }
+    const QString out = run(script);
+    QVERIFY2(out.contains(expected), qPrintable(out.right(500)));
+    if ( expected == " 0 open edges" ) QCOMPARE(meshcheck::problems(window->mesh()).size(), size_t(0));
+    else { QCOMPARE(faces(), 6); QVERIFY(!window->isModified()); }
   }
 
   // load() reads the files of other programs too, in the window and without it
