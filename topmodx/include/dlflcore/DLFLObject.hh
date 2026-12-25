@@ -231,7 +231,7 @@ public :
   // then you could get rid of all these accessors below.
   const DLFLVertexPtrList& getVertexList( ) const { return vertex_list; };
   const DLFLEdgePtrList& getEdgeList( ) const { return edge_list; };
-  //const DLFLFacePtrList& getFaceList( ) const { return face_list; };
+  const DLFLFacePtrList& getFaceList( ) const { return face_list; };
   DLFLFacePtrList& getFaceList( ) { return face_list; }; // needed not const for subdivideAllFaces
 
   //-- List based access to the 3 lists --//

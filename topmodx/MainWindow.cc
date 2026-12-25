@@ -440,6 +440,18 @@ void MainWindow::createActions() {
 	connect(mExportSTLAct, SIGNAL(triggered()), this, SLOT(saveFileSTL()));
 	mActionListWidget->addAction(mExportSTLAct);
 
+	mExportPLYAct = new QAction(QIcon(":images/saveas.png"),tr("Export PLY..."), this);
+	sm->registerAction(mExportPLYAct, "File Menu", "");
+	mExportPLYAct->setStatusTip(tr("Export a polygon (*.ply) file, which keeps faces with more than 3 sides"));
+	connect(mExportPLYAct, SIGNAL(triggered()), this, SLOT(exportPLY()));
+	mActionListWidget->addAction(mExportPLYAct);
+
+	mExportOFFAct = new QAction(QIcon(":images/saveas.png"),tr("Export OFF..."), this);
+	sm->registerAction(mExportOFFAct, "File Menu", "");
+	mExportOFFAct->setStatusTip(tr("Export an object file format (*.off) file, which keeps faces with more than 3 sides"));
+	connect(mExportOFFAct, SIGNAL(triggered()), this, SLOT(exportOFF()));
+	mActionListWidget->addAction(mExportOFFAct);
+
 	mScreenshotViewportAct = new QAction(QIcon(":images/camera-photo.png"),tr("Save Viewport Screenshot..."), this);
 	sm->registerAction(mScreenshotViewportAct, "File Menu", "0");
 	mScreenshotViewportAct->setStatusTip(tr("Save a screenshot of the contents of the OpenGL viewport (*.png)"));
@@ -1319,6 +1331,8 @@ void MainWindow::createMenus(){
 	mExportMenu->addAction(mSaveLG3dAct);
 	mExportMenu->addAction(mSaveLG3dSelectedAct);
 	mExportMenu->addAction(mExportSTLAct);
+	mExportMenu->addAction(mExportPLYAct);
+	mExportMenu->addAction(mExportOFFAct);
 	mFileMenu->addAction(mScreenshotViewportAct);
 	mFileMenu->addAction(mScreenshotAppAct);
 	mFileMenu->addSeparator();
@@ -4352,9 +4366,10 @@ void MainWindow::openFile(void) {
 }
 
 // False for a new object, and for a primitive that hasn't been saved: its name,
-// such as cube.obj, could belong to another file of the user
+// such as cube.obj, could belong to another file of the user. False too for an
+// STL, PLY or OFF file: Save writes none of these, and the file stays as it is.
 bool MainWindow::hasOwnFile() {
-	return !curFile.isEmpty() && curFile != "untitled" && !mWasPrimitive;
+	return !curFile.isEmpty() && curFile != "untitled" && !mWasPrimitive && importType(curFile) == MeshFile::None;
 }
 
 // The material file that goes with an OBJ or DLFL file
@@ -4408,6 +4423,8 @@ bool MainWindow::saveFile(bool with_normals, bool with_tex_coords) {
 }
 
 bool MainWindow::saveFileAs(bool with_normals, bool with_tex_coords) {
+	// The model of cube.stl is offered as cube.obj
+	const QString name = importType(curFile) == MeshFile::None ? curFile : QFileInfo(curFile).completeBaseName() + ".obj";
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save File As..."),
 		mSaveDirectory + "/" + name,
 		tr("All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)"));
@@ -4541,6 +4558,36 @@ bool MainWindow::saveFileSTL(QString fileName) {
 		return false;
 	}
 	return true;
+}
+
+bool MainWindow::exportPLY() {
+	return exportFileAs(tr("Export PLY..."), ".ply", tr("PLY Files (*.ply);;All Files (*)"));
+}
+
+bool MainWindow::exportOFF() {
+	return exportFileAs(tr("Export OFF..."), ".off", tr("OFF Files (*.off);;All Files (*)"));
+}
+
+bool MainWindow::exportFileAs(const QString& title, const QString& suffix, const QString& filter) {
+	QString fileName = QFileDialog::getSaveFileName(this, title,
+		mSaveDirectory + "/" + QFileInfo(curFile).completeBaseName() + suffix, filter);
+	if ( fileName.isEmpty() ) return false;
+	if ( !fileName.endsWith(suffix, Qt::CaseInsensitive) ) {
+		fileName.append(suffix);
+		// The dialog asked about the name without the extension
+		if ( QFile::exists(fileName) &&
+				QMessageBox::question(this, tr("TopMod27"), tr("%1 already exists. Do you want to replace it?").arg(QFileInfo(fileName).fileName())) != QMessageBox::Yes )
+			return false;
+	}
+	return exportFile(fileName);
+}
+
+// Writes a PLY or OFF file. The model, its name, the undo list and the
+// "modified" mark stay as they are.
+bool MainWindow::exportFile(const QString& fileName) {
+	if ( MeshFile::write(fileName.toStdString(), object) ) return true;
+	QMessageBox::warning(this, tr("TopMod27"), tr("Can't save %1").arg(QDir::toNativeSeparators(fileName)));
+	return false;
 }
 
 /* dave - png opengl viewport screenshot export */
@@ -4968,6 +5015,10 @@ void MainWindow::retranslateUi() {
 	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	mExportSTLAct->setText(tr("Export STL..."));
 	mExportSTLAct->setStatusTip(tr("Export a stereolithography (*.stl) file for use with various rapid prototyping software and hardware"));
+	mExportPLYAct->setText(tr("Export PLY..."));
+	mExportPLYAct->setStatusTip(tr("Export a polygon (*.ply) file, which keeps faces with more than 3 sides"));
+	mExportOFFAct->setText(tr("Export OFF..."));
+	mExportOFFAct->setStatusTip(tr("Export an object file format (*.off) file, which keeps faces with more than 3 sides"));
 	mScreenshotAppAct->setText(tr("Save App Screenshot..."));
 	mScreenshotAppAct->setStatusTip(tr("Save a screenshot of the entire main application window (*.png)"));
 	mScreenshotViewportAct->setText(tr("Save Viewport Screenshot..."));

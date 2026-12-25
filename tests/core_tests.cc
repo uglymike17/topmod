@@ -650,6 +650,76 @@ void addTests(Tests& tests) {
   };
 
   // The same numbers in a system whose decimal point is a comma
+  // What is written reads back as the same model, with the same numbers and the
+  // faces as they were, and the model itself isn't touched
+  TEST(export_ply_off) {
+    const auto roundTrip = [](DLFLObject& o, MeshFile::Type type, size_t openEdges, const std::string& what) {
+      const std::string before = snapshot(o);
+      std::stringstream file;
+      MeshFile::write(type, file, o);
+      check(!file.fail(), what + ": not written");
+      check(snapshot(o) == before, what + ": the export changed the model");
+      DLFLObject back;
+      open(back, type, file.str(), what);
+      checkCounts(back, int(o.num_vertices()), int(o.num_edges()), int(o.num_faces()), what);
+      if ( openEdges == 0 ) checkMesh(back, what);
+      check(countOpenEdges(back) == openEdges, what + ": open edges");
+      // The same corners in the same places, to the last digit
+      std::vector<std::vector<double>> corners[2];
+      const DLFLObject* both[] = { &o, &back };
+      for (int i = 0; i < 2; i++)
+        for (DLFLFacePtr f : both[i]->getFaceList()) {
+          Vector3dArray points;
+          f->getVertexCoords(points);
+          std::vector<double> face;
+          for (const Vector3d& p : points) for (int k = 0; k < 3; k++) face.push_back(p[k]);
+          corners[i].push_back(face);
+        }
+      check(corners[0] == corners[1], what + ": other faces");
+      return file.str();
+    };
+    for (const MeshFile::Type type : { MeshFile::PLY, MeshFile::OFF }) {
+      const std::string name = type == MeshFile::PLY ? "PLY " : "OFF ";
+      for (const char* model : { "cube.obj", "dodecahedron.obj", "soccerball.obj" }) roundTrip(*load(model), type, 0, name + model);
+      // Coordinates with all their digits, very small and very large ones
+      Lists lists = cubeLists();
+      for (Vector3d& p : lists.points) p = p / 3.0 + Vector3d(1e-17, 0.1, -1e20);
+      lists.points[0] = Vector3d(-1.0/7.0, 1.2345678901234567e-30, 9.87654321e40);
+      DLFLObject numbers;
+      check(buildMesh(numbers, lists.points, lists.faces).ok(), "the numbers can't be built");
+      roundTrip(numbers, type, 0, name + "numbers");
+      DLFLObject sheet;
+      buildMesh(sheet, sheetLists(3).points, sheetLists(3).faces);
+      roundTrip(sheet, type, 12, name + "sheet");
+      // More corners than a uchar holds
+      Lists disc;
+      disc.faces.resize(1);
+      for (int i = 0; i < 300; i++) {
+        disc.points.push_back(Vector3d(cos(i*3.14159265358979/150), sin(i*3.14159265358979/150), 0));
+        disc.faces[0].push_back(i);
+      }
+      DLFLObject large;
+      buildMesh(large, disc.points, disc.faces);
+      roundTrip(large, type, 300, name + "300 corners");
+      // In a language with a decimal comma and separators
+      struct Comma : std::numpunct<char> {
+        char do_decimal_point() const override { return ','; }
+        char do_thousands_sep() const override { return '.'; }
+        std::string do_grouping() const override { return "\3"; }
+      };
+      const std::string english = roundTrip(numbers, type, 0, name + "English");
+      const std::locale before = std::locale::global(std::locale(std::locale::classic(), new Comma));
+      std::ostringstream other;
+      MeshFile::write(type, other, numbers);
+      std::locale::global(before);
+      check(other.str() == english, name + "differs by language");
+    }
+    std::ostringstream none;
+    MeshFile::write(MeshFile::STL, none, *load("cube.obj"));
+    check(none.fail() && none.str().empty(), "another type is written");
+    check(!MeshFile::write("no such folder/cube.off", *load("cube.obj")), "a file that can't be written is reported as written");
+  };
+
   TEST(open_in_every_language) {
     struct Comma : std::numpunct<char> {
       char do_decimal_point() const override { return ','; }

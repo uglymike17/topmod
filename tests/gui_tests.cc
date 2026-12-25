@@ -1329,6 +1329,85 @@ private slots:
     QCOMPARE(counts().faces, 6);
   }
 
+  // PLY and OFF keep the faces. The model, its name, its undo steps and its
+  // mark stay.
+  void exportsPLYAndOFF_data() {
+    QTest::addColumn<QString>("suffix");
+    QTest::newRow("ply") << ".ply";
+    QTest::newRow("off") << ".off";
+  }
+
+  void exportsPLYAndOFF() {
+    QFETCH(QString, suffix);
+    QStringList menu;
+    for ( const QAction *top : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      if ( shown(top) == "File" )
+        for ( const QAction *a : top->menu()->actions() )
+          if ( a->menu() && shown(a) == "Export" )
+            for ( const QAction *e : a->menu()->actions() ) menu << shown(e);
+    const int stl = int(menu.indexOf("Export STL..."));
+    QCOMPARE(menu.mid(stl), QStringList({ "Export STL...", "Export PLY...", "Export OFF..." }));
+
+    window->subdivideDooSabin(); // 6 + 12 squares and 8 triangles
+    const QString name = dir.filePath(QString::fromUtf8("expo\xc3\xa9") + suffix), nameBefore = window->curFile;
+    for ( bool modified : { true, false } ) {
+      window->setModified(modified);
+      const std::string before = model();
+      const size_t steps = window->undoSteps();
+      QVERIFY(window->exportFile(name));
+      QVERIFY(model() == before);
+      QCOMPARE(window->isModified(), modified);
+      QCOMPARE(window->undoSteps(), steps);
+      QCOMPARE(window->curFile, nameBefore);
+    }
+    QVERIFY(contents(name).contains("\n4 ") && contents(name).contains("\n3 "));
+    window->loadFile(name);
+    QCOMPARE(faces(), 26);
+    QCOMPARE(int(window->mesh().num_vertices()), 24);
+
+    Answer answer(QMessageBox::Ok);
+    QVERIFY(!window->exportFile(dir.filePath("no such folder/x" + suffix)));
+    QCOMPARE(answer.told.size(), 1);
+  }
+
+  // Save asks for a name after a file of another program, and offers one with
+  // .obj. The file itself is never written over.
+  void savesOtherFilesUnderANewName() {
+    const QString file = writeCube("import.ply");
+    const QByteArray before = contents(file);
+    window->loadFile(file);
+    window->subdivideCatmullClark();
+    QVERIFY(!window->hasOwnFile()); // which stops the auto save too
+
+    QString offered;
+    QString answer; // empty: Cancel
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&]() {
+      QFileDialog *d = qobject_cast<QFileDialog*>(QApplication::activeModalWidget());
+      if ( !d ) return;
+      offered = QFileInfo(d->selectedFiles().value(0)).fileName();
+      if ( answer.isEmpty() ) { d->reject(); return; }
+      d->findChild<QLineEdit*>("fileNameEdit")->setText(answer);
+      static_cast<QDialog*>(d)->accept();
+    });
+    timer.start(50);
+    QVERIFY(!window->saveFile());
+    QCOMPARE(offered, QString("import.obj"));
+    QVERIFY(window->isModified());
+    // Even the file's own name, typed in, becomes another one
+    answer = file;
+    Answer replace(QMessageBox::Yes); // the dialog may ask about the name
+    QVERIFY(window->saveFile());
+    QCOMPARE(window->curFile, QString("import.ply.obj"));
+    QCOMPARE(countsIn(dir.filePath("import.ply.obj")).faces, 24);
+    QVERIFY(contents(file) == before);
+    QVERIFY(window->hasOwnFile());
+    // The step of the model as it was opened belongs to the new file too
+    window->undo();
+    QCOMPARE(faces(), 6);
+    QCOMPARE(window->curFile, QString("import.ply.obj"));
+  }
+
   // Each way of drawing, with everything switched on
   void renderers() {
     window->makeWireframe();

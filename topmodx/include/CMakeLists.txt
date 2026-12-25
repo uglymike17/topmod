@@ -50,6 +50,7 @@ add_library(meshio STATIC
   meshio/OFFFile.cc
   meshio/PLYFile.cc
   meshio/STLFile.cc
-  meshio/Text.cc)
+  meshio/Text.cc
+  meshio/Writers.cc)
 target_include_directories(meshio PUBLIC meshio)
 target_link_libraries(meshio PUBLIC dlflcore)

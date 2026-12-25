@@ -652,6 +652,8 @@ private:
 	QAction *mSaveLG3dAct;
 	QAction *mSaveLG3dSelectedAct;
 	QAction *mExportSTLAct;
+	QAction *mExportPLYAct;
+	QAction *mExportOFFAct;
 	QAction *mScreenshotViewportAct;
 	QAction *mScreenshotAppAct;
 	QAction *mSaveAsAct;
@@ -1274,6 +1276,10 @@ public slots:
 	bool saveFileLG3dSelected();
 	bool saveFileSTL( );
 	bool saveFileSTL(QString fileName);
+	bool exportPLY();
+	bool exportOFF();
+	bool exportFile(const QString& fileName);						//!< a .ply or .off file
+	bool exportFileAs(const QString& title, const QString& suffix, const QString& filter);
 	void writePatchOBJ(const char *filename);
 	void writeLG3d(const char *filename, bool selected = false);
 	void writeSTL(const char *filename);	

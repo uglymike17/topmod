@@ -9,7 +9,8 @@
 // long is reported by name, and the program stops.
 //
 // Set TOPMOD_TOOL_REPORT to a file name to get the counts before and after each
-// try in that file.
+// try in that file. Set TOPMOD_TOOL_PART to 2/6, for example, to run the second
+// of six parts of the rows: six programs at once then do all of them.
 
 #include <QtTest>
 #include <QtWidgets>
@@ -250,6 +251,8 @@ const struct { const char *path, *reason; } skipped[] = {
   { "File/Export/Export LiveGrahpics3D...", "opens a file dialog" },
   { "File/Export/Export LG3d (Sel. Faces)...", "opens a file dialog" },
   { "File/Export/Export STL...", "opens a file dialog" },
+  { "File/Export/Export PLY...", "opens a file dialog" },
+  { "File/Export/Export OFF...", "opens a file dialog" },
   { "File/Save Viewport Screenshot...", "opens a file dialog" },
   { "File/Save App Screenshot...", "opens a file dialog" },
   { "File/Load Texture...", "opens a file dialog" },
@@ -751,9 +754,14 @@ private slots:
   void tools_data() {
     QTest::addColumn<int>("index");
     QTest::addColumn<QString>("model");
+    const QStringList part = qEnvironmentVariable("TOPMOD_TOOL_PART", "1/1").split('/');
+    const int number = part.value(0).toInt(), parts = part.value(1).toInt();
+    QVERIFY2(number >= 1 && number <= parts, "TOPMOD_TOOL_PART is not a number of parts such as 2/6");
+    int row = 0;
     for ( int i = 0; i < toolList.size(); i++ )
       for ( const char *m : models )
-        QTest::newRow(qPrintable(toolList[i].name + " / " + m)) << i << QString(m);
+        if ( row++ % parts == number - 1 )
+          QTest::newRow(qPrintable(toolList[i].name + " / " + m)) << i << QString(m);
   }
 
   void tools() {
