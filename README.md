@@ -13,7 +13,8 @@ suits sculpture and 3D printing.
 - Script it all in Python, in the built-in script editor.
 - Open .obj, .stl, .ply and .off files, save .obj, and export .stl, .ply and
   .off, for instance for 3D printing.
-- Make a gyroid or a Voronoi frame with the Generators menu.
+- Make minimal surfaces, fractals, branching structures, lattices and Voronoi
+  frames with the Generators menu.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
@@ -131,16 +132,30 @@ on others, some can't be used, and say so, and some give wrong results.
 
 The Generators menu replaces the model with one that a Python script makes:
 
-- **Gyroid:** a gyroid shell inside a cube or a ball.
-- **Voronoi:** a Voronoi frame inside a cube.
+| Group | Generator | What it makes |
+| --- | --- | --- |
+| Mathematical | Minimal Surfaces | Gyroid, Schwarz P, Diamond or Neovius, as a shell or with one side filled, inside a cube or a ball |
+| Mathematical | Fractals | Menger sponge up to level 3, or Sierpinski tetrahedron up to level 6 |
+| Growth | Branching | Branches that grow towards random points, thicker near their start |
+| Structural | Lattice | Bars inside a box: cubic, body-centred, face-centred, octet or space frame |
+| Structural | Voronoi Frame | Bars around random cells inside a cube |
 
-Both are closed, as 3D printing needs. To change the size, the thickness and so
-on, open the script from [topmodx/scripts/generators](topmodx/scripts/generators)
-in the script editor, change the values at its top, and run it. The command
-`createMesh(points, faces)`, which they use, makes a model from any lists of
-points and faces. The menu lists all scripts in the folder `scripts/generators`
-of TopMod27. The AppImage and TopMod27.app can't be changed: run scripts of your
-own with Script > Execute File there.
+Choosing one shows its values in the Tool Options window. Change them and click
+Create; the model you have stays until then. You can change the values and
+click Create again, and each Create can be undone. Defaults brings back the
+values that the generator starts with. TopMod27 asks before it makes a model of
+more than 200,000 faces.
+
+All models are closed, as 3D printing needs. The parts of the Sierpinski
+tetrahedron touch only in points, so for printing choose Joined, which makes it
+one solid piece.
+
+The menu lists all scripts in the folder `scripts/generators` of TopMod27, also
+your own. How a script describes its values is under Generators in the script
+editor's command reference; the scripts in
+[topmodx/scripts/generators](topmodx/scripts/generators) are examples. The
+AppImage and TopMod27.app can't be changed: run scripts of your own with
+Script > Execute File there.
 
 ### Scripts
 

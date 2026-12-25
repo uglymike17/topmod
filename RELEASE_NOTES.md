@@ -12,11 +12,23 @@ This version is being worked on and isn't released yet.
 - After opening an STL, PLY or OFF file, Save asks for a new name and offers one
   with .obj, so that the original file isn't overwritten.
 - TopMod27 says when a model that you open has **open edges**, and how many.
-- The menu **Generators** makes a gyroid or a Voronoi frame. They are Python
-  scripts, whose values you can change.
+- The menu **Generators** makes minimal surfaces (Gyroid, Schwarz P, Diamond and
+  Neovius), fractals (Menger sponge and Sierpinski tetrahedron), branching
+  structures, lattices and Voronoi frames. All are closed models.
+- You set the values of a generator in the **Tool Options** window, such as the
+  size, the thickness and the pattern. The model changes only when you click
+  Create, and each Create can be undone.
+- Generators are Python scripts. Your own can have values too: a list at the top
+  of the script describes them. The command reference shows how.
 - After a generator has run, the status bar shows how many faces the model has
   and which key hides the edges.
-- The script command `createMesh(points, faces)` makes a model from lists.
+- New script commands: `createMesh(points, faces)` makes a model from lists,
+  `surface()` finds the surface around part of a grid, `tubes()` makes one closed
+  surface around lines, and `values()` gives a generator its values.
+- Opening a large .obj file and exporting a large model as STL take seconds now.
+  With 40,000 faces, each took minutes.
+- TopMod27 starts with a larger window, in the middle of the screen. On a small
+  screen it is as large as fits.
 
 ## Known problems in 1.1.0-dev
 
