@@ -310,6 +310,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 		if ( !read )
 			return cannotOpen( fileName, *mesh );
 		readFile( fileName, *mesh );
+		tellOpenEdges( false ); // a script goes on without a click
 		*mesh = MeshFile::Mesh();
 		return QString();
 	} );
@@ -1764,7 +1765,8 @@ bool MainWindow::maybeSave() {
 void MainWindow::loadFile(QString fileName) {
 	if ( !openFile(fileName) ) return;
 	this->setCurrentFile(fileName);
-	statusBar()->showMessage(tr("File loaded"), 2000);
+	if ( DLFL::countOpenEdges(object) == 0 )
+		statusBar()->showMessage(tr("File loaded"), 2000);
 }
 
 void MainWindow::runScript(const QString& fileName) {
@@ -1865,7 +1867,28 @@ bool MainWindow::openFile(QString fileName){
 #endif
 	active->recomputeNormals();
 	active->redraw();
+	tellOpenEdges(true);
 	return true;
+}
+
+// Some tools don't know open edges, which have a face on one side only; for
+// those that fail, see failsOnOpenEdges in the core tests. The
+// message box doesn't wait for an answer, so that a script given with --script
+// runs.
+size_t MainWindow::tellOpenEdges(bool dialog) {
+	const size_t open = DLFL::countOpenEdges(object);
+	if ( open == 0 ) return 0;
+	statusBar()->showMessage(tr("This model has open edges (%1): some tools give wrong results on it").arg(open));
+	if ( dialog ) {
+		QMessageBox *box = new QMessageBox(QMessageBox::Information, tr("TopMod27"),
+			tr("This model has open edges: %1. An open edge has a face on one side only.\n\n"
+				"Some tools give wrong results on such a model: Catmull-Clark subdivision, for example, makes too many faces. "
+				"Some others, such as the dual, can make TopMod27 crash or stop responding. Save your work before you use them.").arg(open),
+			QMessageBox::Ok, this);
+		box->setAttribute(Qt::WA_DeleteOnClose);
+		box->open();
+	}
+	return open;
 }
 
 // The pages of TopMod27 on the web, for the Help menu and About TopMod27. The

@@ -1252,6 +1252,7 @@ public slots:
 	// File handling
 	void openFile(); 
 	bool openFile(QString fileName);
+	size_t tellOpenEdges(bool dialog);						//!< says that the model has open edges, if it has; returns how many
 	bool saveFile(QString fileName);
 	void newFile();
 	bool saveFile(bool with_normals=true, bool with_tex_coords=true);

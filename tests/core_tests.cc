@@ -318,7 +318,15 @@ void damage(MeshFile::Type type, const std::string& contents, const std::string&
 
 typedef std::function<void(DLFLObject&)> Operation;
 
-void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
+// Known faults: on a model with open edges these operations use freed memory, or
+// don't end (dome, fractal, loop_style). File > Open warns of it. They aren't
+// tried on such models; one that is repaired can leave the list.
+const std::set<std::string> failsOnOpenEdges = {
+  "crust", "dome", "doo_sabin_bc_new", "dual", "dual_fast", "fractal", "loop_style", "root4", "simplest", "sqrt3",
+  "stellate", "subdivide_faces", "two_stellate", "vertex_cutting", "wireframe", "wireframe2", "wireframe_columns"
+};
+
+void runOnModels(const std::string& operation, bool keepsTopology, bool onEmpty, const Operation& op) {
   if ( onEmpty ) {
     printf("  empty mesh\n"); fflush(stdout);
     DLFLObject empty;
@@ -335,6 +343,36 @@ void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
       check(euler(countsOf(*m)) == euler(before),
             std::string(name) + ": topology changed from " + text(before) + " to " + text(countsOf(*m)));
   }
+  if ( failsOnOpenEdges.count(operation) ) return;
+  // On a model with open edges, the result may be wrong, but the program and
+  // its memory have to survive it: also the result being drawn, saved and
+  // read back, and a second step on it
+  Lists box = cubeLists();
+  box.faces.pop_back();
+  const std::pair<const char*, Lists> open[] = { { "sheet", sheetLists(2) }, { "large sheet", sheetLists(5) },
+    { "triangle", { { Vector3d(0,0,0), Vector3d(1,0,0), Vector3d(0,1,0) }, { {0,1,2} } } },
+    { "open box", box } };
+  for (const auto& lists : open)
+    for (bool afterUndo : { false, true }) {
+      printf("  %s%s\n", lists.first, afterUndo ? " after an undo" : ""); fflush(stdout);
+      DLFLObject o;
+      check(buildMesh(o, lists.second.points, lists.second.faces).ok(), lists.first);
+      const auto undo = [&o]() {
+        std::stringstream mesh, materials;
+        o.writeDLFL(mesh, materials);
+        o.readDLFL(mesh, materials);
+      };
+      if ( afterUndo ) undo();
+      check(countOpenEdges(o) == DLFL::checkMesh(lists.second.points, lists.second.faces).openEdges, "an undo changes the open edges");
+      for (int step = 0; step < 2 && o.beginFace() != o.endFace(); step++) {
+        op(o);
+        o.computeNormals();
+        std::ostringstream file, materials;
+        o.writeObject(file, materials, true, true);
+        MeshFile::write(MeshFile::OFF, file, o);
+        undo();
+      }
+    }
 }
 
 DLFLFacePtr firstFace(DLFLObject& o) { return *o.beginFace(); }
@@ -343,9 +381,9 @@ typedef std::map<std::string, std::function<void()> > Tests;
 
 #define TEST(name) tests[#name] = []()
 #define OP(name, keepsTopology, call) \
-  tests[#name] = []() { runOnModels(keepsTopology, true, [](DLFLObject& o) { call; }); }
+  tests[#name] = []() { runOnModels(#name, keepsTopology, true, [](DLFLObject& o) { call; }); }
 #define FACE_OP(name, keepsTopology, call) \
-  tests[#name] = []() { runOnModels(keepsTopology, false, [](DLFLObject& o) { call; }); }
+  tests[#name] = []() { runOnModels(#name, keepsTopology, false, [](DLFLObject& o) { call; }); }
 
 const bool SAME = true, CHANGES = false;
 
@@ -411,19 +449,32 @@ void addTests(Tests& tests) {
     check(r.ok(), "sheet: " + r.error);
     check(r.openEdges == 8 && countOpenEdges(o) == 8, "a sheet of 2x2 squares has 8 open edges");
     checkCounts(o, 9, 12, 4, "sheet");
-    // Every corner knows the edge that starts at it
-    for (auto f = o.beginFace(); f != o.endFace(); ++f) {
-      DLFLFaceVertexPtrArray corners;
-      (*f)->getCorners(corners);
-      for (DLFLFaceVertexPtr c : corners) {
-        DLFLVertexPtr a, b;
-        check(c->getEdgePtr() != NULL, "a corner without an edge");
-        if ( !c->getEdgePtr() ) continue;
-        c->getEdgePtr()->getVertexPointers(a, b);
-        const DLFLVertexPtr n = c->next()->vertex;
-        check((a == c->vertex && b == n) || (b == c->vertex && a == n), "a corner has the edge of another");
+    // Every corner knows the edge that starts at it: also after an undo, and in
+    // a model read from an OBJ file
+    const auto checkCorners = [](DLFLObject& o, const std::string& what) {
+      check(countOpenEdges(o) == 8, what + ": open edges");
+      for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+        DLFLFaceVertexPtrArray corners;
+        (*f)->getCorners(corners);
+        for (DLFLFaceVertexPtr c : corners) {
+          DLFLVertexPtr a, b;
+          check(c->getEdgePtr() != NULL, what + ": a corner without an edge");
+          if ( !c->getEdgePtr() ) continue;
+          c->getEdgePtr()->getVertexPointers(a, b);
+          const DLFLVertexPtr n = c->next()->vertex;
+          check((a == c->vertex && b == n) || (b == c->vertex && a == n), what + ": a corner has the edge of another");
+        }
       }
-    }
+    };
+    checkCorners(o, "sheet");
+    std::stringstream dlfl, obj, materials, none;
+    o.writeDLFL(dlfl, materials);
+    o.writeObject(obj, none, true, true);
+    DLFLObject undone, read;
+    undone.readDLFL(dlfl, materials);
+    checkCorners(undone, "undone");
+    read.readObject(obj, none);
+    checkCorners(read, "OBJ");
     // One triangle on its own
     check(buildMesh(o, sheet.points, { {0,1,3} }).openEdges == 3, "a triangle has 3 open edges");
     checkCounts(o, 3, 3, 1, "triangle");
@@ -431,6 +482,21 @@ void addTests(Tests& tests) {
     const MeshReport inside = buildMesh(o, { Vector3d(0,0,0), Vector3d(4,0,0), Vector3d(0,4,0), Vector3d(1,1,0) }, { {0,3,0,1,2}, {0,2,1} });
     check(inside.ok() && inside.openEdges == 0 && countOpenEdges(o) == 0, "an edge into a face: " + inside.error);
     checkMesh(o, "an edge into a face");
+  };
+
+  // A known fault, which File > Open warns of: at open edges, Catmull-Clark
+  // makes faces on the side where there is none. 16 would be right.
+  TEST(open_edges_catmull_clark) {
+    DLFLObject o;
+    buildMesh(o, sheetLists(2).points, sheetLists(2).faces);
+    catmullClarkSubdivide(&o);
+    check(o.num_faces() == 24, "Catmull-Clark on a sheet of 2x2 squares gives " + std::to_string(o.num_faces()) + " faces, not 24 as known");
+  };
+
+  // The models that come with TopMod27 have no open edges
+  TEST(open_edges_of_the_models) {
+    for (const char* name : models) check(countOpenEdges(*load(name)) == 0, std::string(name) + " has open edges");
+    for (const char* name : damaged) printf("  %s: %d open edges\n", name, int(countOpenEdges(*load(name))));
   };
 
   // What is wrong is said, and the object stays as it was

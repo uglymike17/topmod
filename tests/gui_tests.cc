@@ -1329,6 +1329,49 @@ private slots:
     QCOMPARE(counts().faces, 6);
   }
 
+  // After opening a model with open edges, of whatever type, a box says how
+  // many. It doesn't stop the program.
+  void saysOpenEdges_data() {
+    QTest::addColumn<QString>("name");
+    for ( const char *name : { "sheet.stl", "sheet.ply", "sheet.off", "sheet.obj" } ) QTest::newRow(name) << name;
+  }
+
+  void saysOpenEdges() {
+    QFETCH(QString, name);
+    // 2 x 2 squares
+    static const int points[9][3] = { {0,0,0}, {1,0,0}, {2,0,0}, {0,1,0}, {1,1,0}, {2,1,0}, {0,2,0}, {1,2,0}, {2,2,0} };
+    static const int sides[4][4] = { {0,1,4,3}, {1,2,5,4}, {3,4,7,6}, {4,5,8,7} };
+    const bool obj = name.endsWith("obj"), stl = name.endsWith("stl");
+    const QString file = obj
+      ? writeText(name, "v 0 0 0\nv 1 0 0\nv 2 0 0\nv 0 1 0\nv 1 1 0\nv 2 1 0\nv 0 2 0\nv 1 2 0\nv 2 2 0\nf 1 2 5 4\nf 2 3 6 5\nf 4 5 8 7\nf 5 6 9 8\n")
+      : writeModel(name, points, 9, sides, 4);
+    window->loadFile(file); // returns at once
+    QPointer<QMessageBox> box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+    QVERIFY(box);
+    QVERIFY2(box->text().contains("open edges: 8.") && box->text().contains("wrong results"), qPrintable(box->text()));
+    QVERIFY(statusBar()->currentMessage().contains("open edges (8)"));
+    QCOMPARE(window->curFile, name);
+    QVERIFY(!window->isModified());
+    box->button(QMessageBox::Ok)->click();
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+    QVERIFY(!box);
+    QVERIFY(drawsEachWay());
+    const QString exported = dir.filePath("exported.stl");
+    QVERIFY(window->saveFileSTL(exported));
+    QCOMPARE(int(contents(exported).count("facet normal")), stl ? 8 : 16);
+    // The known fault that the box warns of
+    window->subdivideCatmullClark();
+    if ( !stl ) QCOMPARE(faces(), 24);
+    window->undo();
+    QVERIFY(drawsEachWay());
+
+    // A closed model says nothing of the kind
+    window->setModified(false);
+    window->loadFile(writeCube("closed.ply"));
+    QVERIFY(!QApplication::activeModalWidget());
+    QCOMPARE(statusBar()->currentMessage(), QString("File loaded"));
+  }
+
   // PLY and OFF keep the faces. The model, its name, its undo steps and its
   // mark stay.
   void exportsPLYAndOFF_data() {

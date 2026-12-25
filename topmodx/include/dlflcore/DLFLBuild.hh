@@ -54,6 +54,11 @@ namespace DLFL {
   bool isOpenEdge( const DLFLEdge& edge );
   size_t countOpenEdges( const DLFLObject& object );
 
+  // Gives each corner the edge that starts at it. For a model that was read
+  // edge by edge: an open edge has the next corner as its other end, and may
+  // have taken that corner from the edge it belongs to.
+  void updateOpenEdges( DLFLObject& object );
+
 } // end namespace
 
 #endif /* _DLFL_BUILD_HH_ */

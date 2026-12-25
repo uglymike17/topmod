@@ -32,6 +32,7 @@
 */
 
 #include "DLFLObject.hh"
+#include "DLFLBuild.hh"
 #include <cstdio>
 #include <cstring>
 
@@ -221,6 +222,7 @@ namespace DLFL {
 		updateEdgeList();
 		// update all the FacePtr fields for the FaceVertexes through the Faces
 		updateFaceList();
+		updateOpenEdges(*this);
 		
 		// std::cout << "done reading obj\n;";
 	}
@@ -519,6 +521,7 @@ namespace DLFL {
 
 		// Make all Vertexes, Edges and Faces unique
 		makeUnique();
+		updateOpenEdges(*this);
 		
 		// printVertexList();
 		// printFaceList();

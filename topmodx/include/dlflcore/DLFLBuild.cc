@@ -241,4 +241,13 @@ namespace DLFL {
     return open;
   }
 
+  void updateOpenEdges( DLFLObject& object ) {
+    for ( DLFLEdgePtr edge : object.getEdgeList() ) {
+      DLFLFaceVertexPtr a, b;
+      edge->getCorners(a, b);
+      if ( a ) a->setEdgePtr(edge);
+      if ( b && !isOpenEdge(*edge) ) b->setEdgePtr(edge);
+    }
+  }
+
 } // end namespace

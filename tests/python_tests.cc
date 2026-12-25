@@ -732,6 +732,25 @@ private slots:
     QVERIFY2(outside.startsWith("error: Can't read ") && outside.contains("cut off"), qPrintable(outside));
   }
 
+  // load() of a model with open edges goes on without a dialog; the status bar
+  // says it
+  void loadDoesntAskAboutOpenEdges() {
+    QFile file(dir.filePath("triangle.off"));
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    file.write("OFF\n3 1 0\n0 0 0\n1 0 0\n0 1 0\n3 0 1 2\n");
+    file.close();
+    bool asked = false;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&asked]() {
+      if ( QWidget *box = QApplication::activeModalWidget() ) { asked = true; box->close(); }
+    });
+    timer.start(20);
+    QCOMPARE(errorOf("load(r'" + file.fileName() + "')\nprint(len(faces(False)))"), QString("1"));
+    QTest::qWait(100);
+    QVERIFY(!asked);
+    QVERIFY(static_cast<QMainWindow*>(window)->statusBar()->currentMessage().contains("open edges (3)"));
+  }
+
   void loadSaysWhatIsWrong() {
     const QString missing = dir.filePath("none.obj");
     QVERIFY(errorOf("load(r'" + missing + "')").startsWith("dlfl.error: Can't open " + QDir::toNativeSeparators(missing)));
