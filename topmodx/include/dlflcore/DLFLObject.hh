@@ -54,6 +54,10 @@
 #include "DLFLEdge.hh"
 #include "DLFLFace.hh"
 #include "DLFLMaterial.hh"
+
+#include <algorithm>
+#include <map>
+#include <utility>
 #include <Graphics/Transform.hh>
 
 
@@ -467,25 +471,18 @@ public :
   };
 
   // Check if a given edge exists in the edge list. If it does pointer is set to that edge
-  bool edgeExists(const DLFLEdge& e, DLFLEdgePtr& eptr) {
-    DLFLEdgePtrList::iterator first=edge_list.begin(), last=edge_list.end();
-    while ( first != last ) {
-      if ( (*(*first)) == e ) {
-	eptr = *first;
-	return true;
-      }
-      ++first;
-    }
-    eptr = NULL;
-    return false;
-  };
+  // The edges of a file that is being read, by the IDs of their two vertices,
+  // the lower one first: looking through the whole list for every edge would
+  // take minutes for a large model
+  typedef std::map<std::pair<uint,uint>, DLFLEdgePtr> EdgeIndex;
 
-  void addEdges(DLFLEdge * edges, int num_edges) {
-    DLFLEdgePtr eptr;
-  
+  void addEdges(DLFLEdge * edges, int num_edges, EdgeIndex& known) {
     for (int i=0; i < num_edges; ++i) {
-      if ( edgeExists(edges[i],eptr) == false ) {
+      const uint a = edges[i].getFaceVertexPtr1()->getVertexID(), b = edges[i].getFaceVertexPtr2()->getVertexID();
+      DLFLEdgePtr& eptr = known[std::make_pair(std::min(a,b), std::max(a,b))];
+      if ( eptr == NULL ) {
 	addEdge(edges[i]);
+	eptr = edge_list.back();
       } else {
 	// If Edge already exists, then the second FaceVertexPtr in the Edge must
 	// be changed to that from the new Edge with the same ID as the second one
@@ -498,7 +495,6 @@ public :
 	else
 	  eptr->setFaceVertexPtr2(edges[i].getFaceVertexPtr2());
       }
-      eptr = NULL;
     }
   };
 

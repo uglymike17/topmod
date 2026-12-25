@@ -1179,6 +1179,28 @@ c\\\n"""},
     checkCounts(empty, 0, 0, 0, "empty mesh");
   };
 
+  // A model with many faces: a ring of 200 x 200. This took minutes when the
+  // reader looked through all edges for each new one.
+  TEST(open_large_obj) {
+    const int n = 200;
+    std::ostringstream file;
+    for (int i = 0; i < n*n; i++) {
+      const double a = 2*3.14159265358979*(i/n)/n, b = 2*3.14159265358979*(i % n)/n;
+      file << "v " << cos(a)*(2 + cos(b)) << " " << sin(a)*(2 + cos(b)) << " " << sin(b) << "\n";
+    }
+    for (int i = 0; i < n; i++)
+      for (int k = 0; k < n; k++) {
+        const int j = (i + 1) % n, l = (k + 1) % n;
+        file << "f " << i*n + k + 1 << " " << j*n + k + 1 << " " << j*n + l + 1 << " " << i*n + l + 1 << "\n";
+      }
+    std::istringstream obj(file.str()), none;
+    DLFLObject o;
+    o.readObject(obj, none);
+    checkCounts(o, n*n, 2*n*n, n*n, "the ring");
+    checkMesh(o, "the ring");
+    check(countOpenEdges(o) == 0, "the ring is open");
+  };
+
   TEST(obj_variants) {
     const std::string v = "v 0 0 0\nv 1 0 0\nv 0 1 0\nv 0 0 1\n";
     const std::string f = "f 1 3 2\nf 1 2 4\nf 2 3 4\nf 1 4 3\n";

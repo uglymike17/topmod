@@ -68,6 +68,7 @@ namespace DLFL {
 		DLFLFacePtr newfptr;
 		DLFLMaterialPtr cur_mtl = matl_list.front();
 		DLFLEdge * edges = NULL;
+		EdgeIndex known_edges;
 		RGBColor color;
 		bool matl_added = false;
 		char matl_name[32];
@@ -205,7 +206,7 @@ namespace DLFL {
 				// Get the edges from the new face
 				num_edges = newfptr->getEdges(&edges);
 				// Add the edges from the new face
-				addEdges(edges,num_edges);
+				addEdges(edges,num_edges,known_edges);
 				// Delete the Edge array allocated by getEdges, since addEdges makes a copy
 				delete [] edges; edges = NULL;
 				// The rest of the line has been read already
