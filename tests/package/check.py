@@ -61,18 +61,25 @@ except ImportError:
 # it from here leaves no __pycache__ in the package.
 folders = [os.path.join(sys.prefix, *path) for path in (
     ("scripts", "generators"), ("share", "topmod27", "scripts", "generators"), ("Resources", "scripts", "generators"))]
-folder = next((f for f in folders if os.path.isdir(f)), None)
+# Not next(): in the script editor that is a command of dlfl
+folder = ([f for f in folders if os.path.isdir(f)] + [None])[0]
 result["generators"] = sorted(os.listdir(folder)) if folder else []
 if "gyroid.py" in result["generators"]:
     started = time.perf_counter()
     with open(os.path.join(folder, "gyroid.py"), encoding="utf-8") as f:
         generator = {"__name__": "__main__"}
-        exec(compile(f.read(), "gyroid.py", "exec"), generator)
+        made = []
+        create_mesh = dlfl.createMesh
+        dlfl.createMesh = lambda points, faces: made.append((len(faces), create_mesh(points, faces))) or made[-1][1]
+        try:
+            exec(compile(f.read(), "gyroid.py", "exec"), generator)
+        finally:
+            dlfl.createMesh = create_mesh
     result["gyroid"] = {
         "seconds": round(time.perf_counter() - started, 1),
-        "open_edges": generator["open_edges"],
+        "open_edges": made[0][1],
         "faces": len(dlfl.faces(False)),
-        "made": len(generator["faces"]),
+        "made": made[0][0],
     }
 
 out = os.environ["TOPMOD_CHECK_RESULT"]

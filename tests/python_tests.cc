@@ -739,8 +739,8 @@ private slots:
     QTest::newRow("two corners") << three + "[(0,1)]" << "dlfl.error: Face 0";
     QTest::newRow("three faces at an edge") << "[(0,0,0),(1,0,0),(0,1,0),(0,0,1),(0,-1,0)], [(0,1,2),(1,0,3),(0,1,4)]" << "dlfl.error: ";
     QTest::newRow("opposite directions") << "[(0,0,0),(1,0,0),(0,1,0),(0,-1,0)], [(0,1,2),(0,1,3)]" << "dlfl.error: ";
-    QTest::newRow("one list") << "[(0,0,0)]" << "TypeError: ";
-    QTest::newRow("the script's own error") << "(1/0 for i in [1]), []" << "ZeroDivisionError: ";
+    QTest::newRow("one list") << "[(0,0,0)]" << "\nTypeError: ";
+    QTest::newRow("the script's own error") << "(1/0 for i in [1]), []" << "\nZeroDivisionError: ";
   }
 
   void createMeshSaysWhatIsWrong() {
@@ -748,7 +748,8 @@ private slots:
     QFETCH(QString, error);
     const size_t steps = window->undoSteps();
     const QString told = errorOf("createMesh(" + arguments + ")");
-    QVERIFY2(told.startsWith(error) && told.size() > error.size() - 1, qPrintable(told));
+    // Other errors end a traceback
+    QVERIFY2(error.startsWith('\n') ? told.contains(error) : told.startsWith(error), qPrintable(told));
     QCOMPARE(faces(), 6);
     QVERIFY(!window->isModified());
     QCOMPARE(window->undoSteps(), steps);
@@ -824,6 +825,28 @@ private slots:
     // One undo step
     window->undo();
     QCOMPARE(faces(), 6);
+    // The commands still have their names in the script editor
+    QCOMPARE(errorOf("print(len(faces(False)), len(edges(False)), len(verts(False)))"), QString("6 12 8"));
+  }
+
+  // The script of the package tests, which runs gyroid.py of the package; here
+  // that of the source
+  void packageCheck() {
+    const QString out = dir.filePath("check.json");
+    qputenv("TOPMOD_CHECK_RESULT", QFile::encodeName(out));
+    run("import sys, os\nold_prefix = sys.prefix\nsys.prefix = os.path.dirname(r'" TOPMOD_SCRIPTS "')\n"
+        "os.environ['TOPMOD_CHECK_RESULT'] = r'" + out + "'\n");
+    window->runScript(TOPMOD_PACKAGE_CHECK);
+    const QString shown = history->toPlainText().right(1500);
+    run("sys.prefix = old_prefix");
+    QFile file(out);
+    QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(shown));
+    const QJsonObject result = QJsonDocument::fromJson(file.readAll()).object();
+    QVERIFY(result["generators"].toArray().contains("gyroid.py"));
+    const QJsonObject gyroid = result["gyroid"].toObject();
+    QCOMPARE(gyroid["open_edges"].toInt(-1), 0);
+    QVERIFY(gyroid["faces"].toInt() > 1000);
+    QCOMPARE(gyroid["faces"].toInt(), gyroid["made"].toInt());
   }
 
   // The Generators menu lists the scripts of its folder and runs one: it asks

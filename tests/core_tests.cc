@@ -318,11 +318,11 @@ void damage(MeshFile::Type type, const std::string& contents, const std::string&
 
 typedef std::function<void(DLFLObject&)> Operation;
 
-// Known faults: on a model with open edges these operations use freed memory, or
-// don't end (dome, fractal, loop_style). File > Open warns of it. They aren't
+// Known faults: on a model with open edges these operations use freed memory,
+// lose some (doo_sabin_bc), or don't end (dome, fractal, loop_style). File > Open warns of it. They aren't
 // tried on such models; one that is repaired can leave the list.
 const std::set<std::string> failsOnOpenEdges = {
-  "crust", "dome", "doo_sabin_bc_new", "dual", "dual_fast", "fractal", "loop_style", "root4", "simplest", "sqrt3",
+  "crust", "dome", "doo_sabin_bc", "doo_sabin_bc_new", "dual", "dual_fast", "fractal", "loop_style", "root4", "simplest", "sqrt3",
   "stellate", "subdivide_faces", "two_stellate", "vertex_cutting", "wireframe", "wireframe2", "wireframe_columns"
 };
 

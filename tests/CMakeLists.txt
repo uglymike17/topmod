@@ -53,6 +53,7 @@ if(TOPMOD_GUI)
     target_link_libraries(python_tests PRIVATE topmodgui Qt6::Test)
     target_compile_definitions(python_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_SCRIPTS="${PROJECT_SOURCE_DIR}/topmodx/scripts"
+      TOPMOD_PACKAGE_CHECK="${PROJECT_SOURCE_DIR}/tests/package/check.py"
       TOPMOD_REFERENCE="${PROJECT_SOURCE_DIR}/topmodx/include/pydlfl/CommandReference.html")
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES

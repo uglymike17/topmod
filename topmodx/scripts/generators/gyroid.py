@@ -178,6 +178,12 @@ def largest_part(points, faces):
     return kept, [[numbers[p] for p in face] for face in faces if find(face[0]) == largest]
 
 
-points, faces = gyroid()
-open_edges = createMesh(points, faces)
-print("Gyroid: %d points, %d faces, %d open edges" % (len(points), len(faces), open_edges))
+def make():
+    # In a function: a variable called faces would take the place of the
+    # command faces() in the script editor
+    points, faces = gyroid()
+    open_edges = createMesh(points, faces)
+    print("Gyroid: %d points, %d faces, %d open edges" % (len(points), len(faces), open_edges))
+
+
+make()
