@@ -237,6 +237,15 @@ class PythonTests : public QObject {
     return QString();
   }
 
+  // TOPMOD_GENERATOR_PART=2/4, for example, runs the second of four parts of the
+  // rows of a test, so that four programs can share them
+  static bool inThisPart(int row) {
+    const QStringList part = qEnvironmentVariable("TOPMOD_GENERATOR_PART", "1/1").split('/');
+    const int number = part.value(0).toInt(), parts = part.value(1).toInt();
+    if ( number < 1 || number > parts ) qFatal("TOPMOD_GENERATOR_PART is not a number of parts such as 2/4");
+    return row % parts == number - 1;
+  }
+
   // What is wrong with the model after it is saved as OBJ, STL, PLY and OFF and
   // opened again, or nothing
   QString fileProblem() {
@@ -1080,8 +1089,14 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
   // The scripts in scripts/generators, as they are
   void generators_data() {
     QTest::addColumn<QString>("name");
+    int row = 0;
+    bool any = false;
     for ( const QString& name : QDir(TOPMOD_SCRIPTS "/generators").entryList({ "*.py" }, QDir::Files, QDir::Name) )
-      QTest::newRow(qPrintable(name)) << name;
+      if ( inThisPart(row++) ) {
+        QTest::newRow(qPrintable(name)) << name;
+        any = true;
+      }
+    if ( !any ) QSKIP("More parts than generators");
   }
 
   void generators() {
@@ -1512,15 +1527,11 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
 
   // Each generator with the smallest and the largest value of each setting,
   // and with every choice. The other values are the defaults, or those that
-  // go together with it. TOPMOD_GENERATOR_PART=2/4, for example, runs the
-  // second of four parts of the rows, so that four programs can share them.
+  // go together with it.
   void generatorValues_data() {
     QTest::addColumn<QString>("name");
     QTest::addColumn<Shapes::Settings>("settings");
     QTest::addColumn<QString>("error"); // the message, for values that can't be
-    const QStringList part = qEnvironmentVariable("TOPMOD_GENERATOR_PART", "1/1").split('/');
-    const int number = part.value(0).toInt(), parts = part.value(1).toInt();
-    QVERIFY2(number >= 1 && number <= parts, "TOPMOD_GENERATOR_PART is not a number of parts such as 2/4");
     // Smaller models than with the defaults, which generators() makes in full:
     // the finest details still fit in these grids
     const QMap<QString, Shapes::Settings> reduced = {
@@ -1533,7 +1544,7 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
         const Shapes::Settings others = reduced.value(name);
         settings.insert(others.begin(), others.end()); // keeps what is there
       }
-      if ( row++ % parts == number - 1 ) QTest::newRow(qPrintable(name + " " + what)) << name << settings << error;
+      if ( inThisPart(row++) ) QTest::newRow(qPrintable(name + " " + what)) << name << settings << error;
     };
     const std::string joined = "Joined", side = "One side filled", tetrahedron = "Sierpinski tetrahedron";
     // What goes with the smallest or the largest value. A fine grid, and many

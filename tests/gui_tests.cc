@@ -283,14 +283,20 @@ private slots:
         all += QString("%1 x %2 at %3, %4; ").arg(one.width()).arg(one.height()).arg(one.x()).arg(one.y());
       return all.toUtf8();
     };
-    QTRY_VERIFY2(available.contains(start.frameGeometry()), text(start.frameGeometry()));
+    // macOS counts in whole points, which don't fit a scale of 150%
+    int slack = 0;
+#ifdef Q_OS_MACOS
+    if ( start.devicePixelRatioF() != int(start.devicePixelRatioF()) ) slack = 1;
+#endif
+    const QRect room = available.adjusted(-slack, -slack, slack, slack);
+    QTRY_VERIFY2(room.contains(start.frameGeometry()), text(start.frameGeometry()));
     QVERIFY2((start.frameGeometry().center() - available.center()).manhattanLength() <= 4, text(start.frameGeometry()));
-    const QSize room = available.size().shrunkBy(start.windowHandle()->frameMargins());
-    QCOMPARE(start.size(), QSize(1400, 1120).boundedTo(room));
+    const QSize expected = QSize(1400, 1120).boundedTo(available.size().shrunkBy(start.windowHandle()->frameMargins()));
+    QVERIFY2(qAbs(start.width() - expected.width()) <= slack && qAbs(start.height() - expected.height()) <= slack, text(start.geometry()));
     const GLWidget *model = start.getActive();
     const QPoint middle = model->mapToGlobal(model->rect().center());
     for ( const QWidget *dock : docks ) {
-      QVERIFY2(available.contains(dock->frameGeometry()), text(dock->frameGeometry()));
+      QVERIFY2(room.contains(dock->frameGeometry()), text(dock->frameGeometry()));
       QVERIFY2(!dock->frameGeometry().contains(middle), text(dock->frameGeometry()));
     }
     // Called again, it leaves a window that was moved alone

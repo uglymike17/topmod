@@ -57,7 +57,7 @@ if(TOPMOD_GUI)
   add_test(NAME gui.tools COMMAND gui_tools)
   set_tests_properties(gui.tools PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
-    TIMEOUT 600 RUN_SERIAL ON)
+    TIMEOUT 1200 RUN_SERIAL ON)
 
   set(window_tests gui gui.scaled gui.tools)
 
@@ -74,19 +74,23 @@ if(TOPMOD_GUI)
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
-      TIMEOUT 600 RUN_SERIAL ON)
+      TIMEOUT 1200 RUN_SERIAL ON)
     list(APPEND window_tests python)
-    # The first eighth of the values of the generators runs with the other
+    # The first eighth of the tests that run the generators goes with the other
     # script tests. The rest don't need the focus, so they run beside each other.
     set_property(TEST python APPEND PROPERTY ENVIRONMENT "TOPMOD_GENERATOR_PART=1/8")
     foreach(part RANGE 2 8)
-      add_test(NAME python.generators${part} COMMAND python_tests generatorValues)
+      add_test(NAME python.generators${part} COMMAND python_tests generators generatorValues)
       set_tests_properties(python.generators${part} PROPERTIES
         ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_GENERATOR_PART=${part}/8"
         TIMEOUT 600)
       list(APPEND window_tests python.generators${part})
     endforeach()
   endif()
+
+  # Qt Test stops a function whose rows take more than 5 minutes together,
+  # which a slow computer needs with the memory check: leave it to TIMEOUT
+  set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT "QTEST_FUNCTION_TIMEOUT=3600000")
 
   if(WIN32)
     # The Qt DLLs are next to topmod27.exe, and Qt6Test.dll is in the Qt folder
