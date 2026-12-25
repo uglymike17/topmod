@@ -53,7 +53,8 @@ target_link_libraries(topmodgui PUBLIC dlflaux OpenGL::GL OpenGL::GLU
   Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml)
 
 # QCOMPLETER: the command line that pops up in the main window
-target_compile_definitions(topmodgui PUBLIC QCOMPLETER VER="${PROJECT_VERSION}-beta")
+target_compile_definitions(topmodgui PUBLIC QCOMPLETER
+  VER="${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}" README_REF="${TOPMOD_README_REF}")
 if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
@@ -218,7 +219,7 @@ if(WIN32)
   # cmake --build build/msvc --config Release --target packages
   # makensis is looked for when the packages are made; this only overrides that
   set(TOPMOD_MAKENSIS "" CACHE FILEPATH "NSIS's makensis.exe, which makes the installer")
-  set(package_name "TopMod27-${PROJECT_VERSION}-beta-win64")
+  set(package_name "TopMod27-${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}-win64")
   add_custom_target(packages
     COMMAND ${CMAKE_COMMAND}
       -DBUILD_DIR=${CMAKE_BINARY_DIR}
@@ -226,7 +227,7 @@ if(WIN32)
       -DSOURCE_DIR=${PROJECT_SOURCE_DIR}
       -DOUT_DIR=${CMAKE_BINARY_DIR}/packages
       -DNAME=${package_name}
-      -DVERSION=${PROJECT_VERSION}-beta
+      -DVERSION=${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}
       "-DMAKENSIS=${TOPMOD_MAKENSIS}"
       "-DVCREDIST=${MSVC_REDIST_DIR}/vc_redist.x64.exe"
       -P ${PROJECT_SOURCE_DIR}/packaging/windows/package.cmake
@@ -284,8 +285,8 @@ elseif(APPLE)
   # cmake --build build/macos --target packages
   add_custom_target(packages
     COMMAND ${PROJECT_SOURCE_DIR}/packaging/macos/make-dmg.sh
-      ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-beta-macos-arm64
-      "TopMod27 ${PROJECT_VERSION}-beta"
+      ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}-macos-arm64
+      "TopMod27 ${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}"
     COMMENT "Making the .dmg"
     USES_TERMINAL
     VERBATIM)
@@ -323,7 +324,7 @@ elseif(UNIX AND NOT APPLE)
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$" AND TARGET Qt6::qmake)
     add_custom_target(packages
       COMMAND ${PROJECT_SOURCE_DIR}/packaging/linux/make-appimage.sh
-        ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-beta-x86_64
+        ${CMAKE_BINARY_DIR} ${CMAKE_BINARY_DIR}/packages TopMod27-${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}-x86_64
         $<TARGET_FILE:Qt6::qmake> "${python_library_dir}"
       COMMENT "Making the AppImage"
       USES_TERMINAL

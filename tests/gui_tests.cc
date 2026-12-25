@@ -1240,7 +1240,7 @@ private slots:
     QDesktopServices::unsetUrlHandler("https");
     for ( const QUrl& url : opened ) urls << url.toString();
     const QString home = "https://github.com/uglymike17/topmod";
-    QCOMPARE(urls, QStringList({ home + "/blob/v" VER "/README.md", home + "/releases", home,
+    QCOMPARE(urls, QStringList({ home + "/blob/" README_REF "/README.md", home + "/releases", home,
       "https://people.tamu.edu/~ergun/research/topology/index.html", "https://github.com/AMAXIMAL/topmod3d" }));
 
     // In this order in the menu, the related work without a shortcut

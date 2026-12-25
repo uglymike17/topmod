@@ -1836,9 +1836,9 @@ bool MainWindow::openFile(QString fileName){
 }
 
 // The pages of TopMod27 on the web, for the Help menu and About TopMod27. The
-// README is that of this version, at its tag, not the newest one.
+// README is that of this version, not the newest one.
 static const char *const homePage = "https://github.com/uglymike17/topmod";
-static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/v" VER "/README.md";
+static const char *const readmePage = "https://github.com/uglymike17/topmod/blob/" README_REF "/README.md";
 static const char *const releasesPage = "https://github.com/uglymike17/topmod/releases";
 // Related work, which isn't part of this project
 static const char *const meshModelingPage = "https://people.tamu.edu/~ergun/research/topology/index.html";
