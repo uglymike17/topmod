@@ -825,6 +825,97 @@ private slots:
     QCOMPARE(window->undoSteps(), steps);
   }
 
+  // surface() makes what gyroid.py and voronoi.py made in Python, which are
+  // kept for this: the same faces, and points that differ in the last digits
+  // only
+  void surfaceAsInPython_data() {
+    QTest::addColumn<QString>("script");
+    QTest::addColumn<QString>("changes");
+    QTest::newRow("gyroid") << "gyroid" << "";
+    QTest::newRow("gyroid ball") << "gyroid" << "SHAPE='ball',RESOLUTION=25";
+    QTest::newRow("voronoi") << "voronoi" << "RESOLUTION=40";
+  }
+
+  void surfaceAsInPython() {
+    QFETCH(QString, script);
+    QFETCH(QString, changes);
+    // Runs the script's own functions, but with this surface() besides
+    const QString code = QString(R"(
+text = open(r'%1/python/%2.py').read()
+old = {}
+exec(text[:text.rindex('make()')], old)
+old.update(dict(%3))
+own, seen = old['surface'], []
+def both(values, n, crossing):
+    points, faces = own(values, n, crossing)
+    new = [dlfl.surface(v, (n, n, n), 0.5, (1, 2, 3), crossing=crossing) for v in (values, array('d', values))]
+    assert new[0] == new[1]
+    if '%2' == 'voronoi': assert new[0] == dlfl.surface(values, [n]*3, 0.5, [1, 2, 3])
+    def same(new, points, faces):
+        assert [list(f) for f in new[1]] == faces and len(points) == len(new[0])
+        assert max(abs(q[k] - (p[k]*0.5 + 1 + k)) for p, q in zip(points, new[0]) for k in range(3)) < 1e-12
+    same(new[0], points, faces)
+    same(dlfl.surface(values, (n, n, n), 0.5, (1, 2, 3), True, crossing), *old['largest_part'](points, faces))
+    seen.append(len(faces))
+    return points, faces
+old['surface'] = both
+old['%2']()
+raise Exception('the same, %d faces' % seen[0])
+)").arg(TOPMOD_TEST_DATA, script, changes);
+    const QString error = errorOutsideTheWindow(("import dlfl\nfrom array import array\n" + code).toUtf8().constData());
+    QVERIFY2(QRegularExpression("^Exception: the same, \\d{4,} faces$").match(error).hasMatch(), qPrintable(error));
+  }
+
+  void surfaceSaysWhatIsWrong_data() {
+    QTest::addColumn<QString>("arguments");
+    QTest::addColumn<QString>("error");
+    const QString grid = "(3,3,3), 1, (0,0,0)", values = "[1]*13 + [-1] + [1]*13, ";
+    QTest::newRow("no list") << "5, " + grid << "dlfl.error: The values are not a list";
+    QTest::newRow("a word") << "[1]*26 + ['x'], " + grid << "dlfl.error: Value 26 is not a number";
+    QTest::newRow("nan") << "[1]*26 + [float('nan')], " + grid << "dlfl.error: Value 26 is not a number";
+    QTest::newRow("too few") << "[1]*26, " + grid << "dlfl.error: A grid of 3 x 3 x 3 points needs as many values; there are 26";
+    QTest::newRow("array of floats") << "__import__('array').array('f', [1]*26), " + grid << "dlfl.error: A grid of 3 x 3 x 3";
+    QTest::newRow("array of doubles") << "__import__('array').array('d', [1]*26), " + grid << "dlfl.error: A grid of 3 x 3 x 3";
+    QTest::newRow("open") << "[-1]*27, " + grid << "dlfl.error: Value 0, on the outside of the grid, is negative";
+    QTest::newRow("two sizes") << values + "(3,9), 1, (0,0,0)" << "dlfl.error: The size is not three";
+    QTest::newRow("negative size") << values + "(-3,-3,3), 1, (0,0,0)" << "dlfl.error: The size is not three";
+    QTest::newRow("a fraction") << values + "(3,3,3.5), 1, (0,0,0)" << "dlfl.error: The size is not three";
+    QTest::newRow("flat") << "[1]*18, (3,3,2), 1, (0,0,0)" << "dlfl.error: The grid is 3 x 3 x 2 points";
+    QTest::newRow("cell") << values + "(3,3,3), 0, (0,0,0)" << "dlfl.error: The size of a cell";
+    QTest::newRow("position") << values + "(3,3,3), 1, (0,0)" << "dlfl.error: The position is not";
+    QTest::newRow("crossing") << values + grid + ", crossing=3" << "dlfl.error: The crossing is not a function";
+    QTest::newRow("a crossing that is no number") << values + grid + ", crossing=lambda i, a: 'x'" << "dlfl.error: The crossing after grid point";
+    QTest::newRow("the script's own error") << values + grid + ", crossing=lambda i, a: 1/0" << "\nZeroDivisionError: ";
+  }
+
+  void surfaceSaysWhatIsWrong() {
+    QFETCH(QString, arguments);
+    QFETCH(QString, error);
+    const QString told = errorOf("surface(" + arguments + ")");
+    QVERIFY2(error.startsWith('\n') ? told.contains(error) : told.startsWith(error), qPrintable(told));
+    QCOMPARE(errorOf("print([len(l) for l in surface([1]*13 + [-1] + [1]*13, (3,3,3), 1, (0,0,0))], surface([1]*27, (3,3,3), 1, (0,0,0)))"), QString("[6, 8] ([], [])"));
+    QCOMPARE(faces(), 6);
+    QVERIFY(!window->isModified());
+  }
+
+  // The examples of the reference page work as they stand there
+  void referenceExamples_data() {
+    QTest::addColumn<QString>("command");
+    QTest::addColumn<int>("faces");
+    QTest::newRow("surface") << "surface" << 842;
+  }
+
+  void referenceExamples() {
+    QFETCH(QString, command);
+    QFile file(TOPMOD_REFERENCE);
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString page = QString::fromUtf8(file.readAll()).section("<a name=\"" + command + "\">", 1);
+    const QString code = page.section("<pre>", 1, 1).section("</pre>", 0, 0).replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&");
+    run(code);
+    QTEST(faces(), "faces");
+    QCOMPARE(DLFL::countOpenEdges(window->mesh()), size_t(0));
+  }
+
   // The scripts in scripts/generators, as they are
   void generators_data() {
     QTest::addColumn<QString>("name");

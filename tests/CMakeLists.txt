@@ -1,5 +1,5 @@
 add_executable(core_tests core_tests.cc)
-target_link_libraries(core_tests PRIVATE dlflaux meshio)
+target_link_libraries(core_tests PRIVATE dlflaux meshio shapes)
 target_compile_definitions(core_tests PRIVATE TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
 
 set(models "${PROJECT_SOURCE_DIR}/topmodx/objs")
@@ -68,6 +68,7 @@ if(TOPMOD_GUI)
     target_link_libraries(python_tests PRIVATE topmodgui Qt6::Test)
     target_compile_definitions(python_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_SCRIPTS="${PROJECT_SOURCE_DIR}/topmodx/scripts"
+      TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
       TOPMOD_PACKAGE_CHECK="${PROJECT_SOURCE_DIR}/tests/package/check.py"
       TOPMOD_REFERENCE="${PROJECT_SOURCE_DIR}/topmodx/include/pydlfl/CommandReference.html")
     add_test(NAME python COMMAND python_tests)

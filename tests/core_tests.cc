@@ -21,6 +21,7 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
+#include <GridSurface.hh>
 
 #include "mesh_check.hh"
 
@@ -607,6 +608,83 @@ void addTests(Tests& tests) {
     open(o, MeshFile::STL, textSTL(sheetLists(2)), "a sheet");
     checkCounts(o, 9, 16, 8, "a sheet");
     check(countOpenEdges(o) == 8, "a sheet has 8 open edges");
+  };
+
+  // The surface around part of a grid. Random numbers give every kind of cell,
+  // next to every other.
+  TEST(grid_surface) {
+    std::mt19937 random(5);
+    for (int run = 0; run < 24; run++) {
+      const std::string what = "random grid " + std::to_string(run);
+      Shapes::Grid grid;
+      grid.nx = 9 + size_t(run % 3); grid.ny = 14; grid.nz = 10;
+      grid.cell = 0.25;
+      grid.position = Vector3d(-3, 7, 1);
+      const double share = 0.1 + 0.8*(run % 8)/7;
+      for (size_t z = 0; z < grid.nz; z++)
+        for (size_t y = 0; y < grid.ny; y++)
+          for (size_t x = 0; x < grid.nx; x++) {
+            const bool outside = x == 0 || y == 0 || z == 0 || x == grid.nx-1 || y == grid.ny-1 || z == grid.nz-1;
+            const double value = double(random())/4294967296.0;
+            grid.values.push_back(outside ? value : value < share ? -1 - value : value);
+          }
+      for (const Shapes::Parts parts : { Shapes::AllParts, Shapes::OuterParts, Shapes::LargestPart }) {
+        Shapes::Surface surface, again;
+        check(Shapes::gridSurface(grid, surface, parts).empty(), what + ": an error");
+        Shapes::gridSurface(grid, again, parts);
+        check(surface.faces == again.faces, what + ": not the same twice");
+        for (const Vector3d& p : surface.points)
+          for (int k = 0; k < 3; k++) {
+            const double steps = (p[k] - grid.position[k])/grid.cell;
+            check(steps > 0 && steps < double(k == 0 ? grid.nx : k == 1 ? grid.ny : grid.nz) - 1, what + ": a point outside the grid");
+          }
+        DLFLObject o;
+        const MeshReport report = buildMesh(o, surface.points, surface.faces);
+        check(report.ok(), what + ": " + report.error);
+        check(report.openEdges == 0, what + ": open edges");
+        check(report.unusedPoints == 0 && report.splitPoints == 0, what + ": wrong points");
+        checkMesh(o, what);
+        double volume = 0;
+        for (const MeshFace& f : surface.faces)
+          for (size_t i = 1; i + 1 < f.size(); i++)
+            volume += surface.points[size_t(f[0])] * (surface.points[size_t(f[i])] % surface.points[size_t(f[i+1])]);
+        check(volume > 0, what + ": it looks inwards");
+      }
+    }
+
+    // A box with a hollow, and a small box beside it
+    Shapes::Grid grid;
+    grid.nx = 12; grid.ny = grid.nz = 7;
+    for (size_t i = 0; i < 12*7*7; i++) {
+      const int x = int(i % 12), y = int(i/12 % 7), z = int(i/84);
+      const bool box = x >= 1 && x <= 5 && y >= 1 && y <= 5 && z >= 1 && z <= 5;
+      const bool hollow = x == 3 && y == 3 && z == 3;
+      grid.values.push_back((box && !hollow) || (x == 9 && y == 3 && z == 3) ? -1 : 1);
+    }
+    Shapes::Surface surface;
+    Shapes::gridSurface(grid, surface);
+    const size_t all = surface.faces.size();
+    check(all == 152 + 8 + 8, "the faces of the boxes");
+    Shapes::gridSurface(grid, surface, Shapes::OuterParts);
+    check(surface.faces.size() == all - 8, "the hollow is still there");
+    Shapes::gridSurface(grid, surface, Shapes::LargestPart);
+    check(surface.faces.size() == all - 16, "the small box is still there");
+
+    // What is wrong with a grid, and then there is no surface
+    const auto wrong = [&](const std::function<void(Shapes::Grid&)>& change, const std::string& text) {
+      Shapes::Grid other = grid;
+      change(other);
+      const std::string error = Shapes::gridSurface(other, surface);
+      check(error.find(text) != std::string::npos, "\"" + error + "\" doesn't say \"" + text + "\"");
+      check(surface.faces.empty() && surface.points.empty(), text + ": a surface all the same");
+    };
+    wrong([](Shapes::Grid& g) { g.values.pop_back(); }, "there are 587");
+    wrong([](Shapes::Grid& g) { g.nx = 2; }, "at least 3");
+    wrong([](Shapes::Grid& g) { g.nx = g.ny = g.nz = size_t(1) << 62; }, "needs as many values");
+    wrong([](Shapes::Grid& g) { g.cell = 0; }, "more than 0");
+    wrong([](Shapes::Grid& g) { g.values[200] = std::numeric_limits<double>::quiet_NaN(); }, "Value 200 is not a number");
+    wrong([](Shapes::Grid& g) { g.values[3] = -1; }, "Value 3, on the outside of the grid");
+    wrong([](Shapes::Grid& g) { g.position[1] = std::numeric_limits<double>::infinity(); }, "position");
   };
 
   TEST(open_ply) {

@@ -3,6 +3,7 @@
 #   dlflcore  the doubly linked face list mesh structure, and file reading/writing
 #   dlflaux   the modeling and remeshing operations
 #   meshio    files of other programs: STL, PLY and OFF
+#   shapes    points and faces for the generators
 
 find_package(OpenGL REQUIRED)
 
@@ -55,3 +56,8 @@ add_library(meshio STATIC
   meshio/Writers.cc)
 target_include_directories(meshio PUBLIC meshio)
 target_link_libraries(meshio PUBLIC dlflcore)
+
+add_library(shapes STATIC
+  shapes/GridSurface.cc)
+target_include_directories(shapes PUBLIC shapes)
+target_link_libraries(shapes PUBLIC dlflcore)

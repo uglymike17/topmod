@@ -51,44 +51,45 @@
 <option value="6">removeVertex</option>
 <option value="7">createFace</option>
 <option value="8">createMesh</option>
-<option value="9">insertEdge</option>
-<option value="10">deleteEdge</option>
-<option value="11">collapseEdge</option>
-<option value="12">subdivideEdge</option>
-<option value="13">extrude</option>
-<option value="14">subdivide</option>
-<option value="15">subdivideFace</option>
-<option value="16">subdivideFaces</option>
-<option value="17">dual</option>
-<option value="18">connectEdges</option>
-<option value="19">connectCorners</option>
-<option value="20">connectFaces</option>
-<option value="21">addHandle</option>
-<option value="22">rind</option>
-<option value="23">wireframe</option>
-<option value="24">column</option>
-<option value="25">faces</option>
-<option value="26">edges</option>
-<option value="27">verts</option>
-<option value="28">corners</option>
-<option value="29">vertexEdges</option>
-<option value="30">walk</option>
-<option value="31">cornerWalk</option>
-<option value="32">next</option>
-<option value="33">prev</option>
-<option value="34">getCorner</option>
-<option value="35">saveCorner</option>
-<option value="36">restoreCorner</option>
-<option value="37">printObject</option>
-<option value="38">vertexInfo</option>
-<option value="39">edgeInfo</option>
-<option value="40">faceInfo</option>
-<option value="41">cornerInfo</option>
-<option value="42">centroid</option>
-<option value="43">translate</option>
-<option value="44">scale</option>
-<option value="45">freezeTrans</option>
-<option value="46">move</option>
+<option value="9">surface</option>
+<option value="10">insertEdge</option>
+<option value="11">deleteEdge</option>
+<option value="12">collapseEdge</option>
+<option value="13">subdivideEdge</option>
+<option value="14">extrude</option>
+<option value="15">subdivide</option>
+<option value="16">subdivideFace</option>
+<option value="17">subdivideFaces</option>
+<option value="18">dual</option>
+<option value="19">connectEdges</option>
+<option value="20">connectCorners</option>
+<option value="21">connectFaces</option>
+<option value="22">addHandle</option>
+<option value="23">rind</option>
+<option value="24">wireframe</option>
+<option value="25">column</option>
+<option value="26">faces</option>
+<option value="27">edges</option>
+<option value="28">verts</option>
+<option value="29">corners</option>
+<option value="30">vertexEdges</option>
+<option value="31">walk</option>
+<option value="32">cornerWalk</option>
+<option value="33">next</option>
+<option value="34">prev</option>
+<option value="35">getCorner</option>
+<option value="36">saveCorner</option>
+<option value="37">restoreCorner</option>
+<option value="38">printObject</option>
+<option value="39">vertexInfo</option>
+<option value="40">edgeInfo</option>
+<option value="41">faceInfo</option>
+<option value="42">cornerInfo</option>
+<option value="43">centroid</option>
+<option value="44">translate</option>
+<option value="45">scale</option>
+<option value="46">freezeTrans</option>
+<option value="47">move</option>
 </select>
 </form>
 
@@ -110,6 +111,12 @@
 <pre>createMesh([(-1,0,-1), (1,0,-1), (1,0,1), (-1,0,1), (0,1.5,0)],
            [(0,1,2,3), (1,0,4), (2,1,4), (3,2,4), (0,3,4)])</pre>
 <p class="description">It checks everything first: a wrong number or point, an edge with more than 2 faces, or neighbouring faces that go around in opposite directions raise <tt>dlfl.error</tt> and change nothing. Points that no face uses are left out. Open edges, which have a face on one side only, are allowed, but some tools give wrong results on such a model. The result is their number: 0 for a closed model.</p><div class="result">Result:</div><div class="resultdesc">number of open edges</div></div>
+<div class="command"><a name="surface"><span class="fn">surface</span>(<span class="args">values,(nx,ny,nz),cell,(x,y,z)[,largest,crossing]</span>)</a><p class="description">The points and faces of the surface around part of a grid, for <tt>createMesh()</tt>. <tt>values</tt> is a list or an <tt>array.array</tt> with a number for each of the nx*ny*nz grid points, x first, then y, then z. Points with a negative number are inside. <tt>cell</tt> is the distance between two grid points, and (x,y,z) the place of the first one. The surface is closed and its faces look outwards; for that, the numbers on the outside of the grid must not be negative. For example, a ball:</p>
+<pre>n = 20
+places = [(i - (n - 1)/2)*0.15 for i in range(n)]
+values = [x*x + y*y + z*z - 1 for z in places for y in places for x in places]
+createMesh(*surface(values, (n,n,n), 0.15, (places[0],)*3))</pre>
+<p class="description">With <tt>largest</tt> True it leaves out all parts but the one with the most faces. The surface runs where the numbers would be 0 if they changed evenly from one grid point to the next. To be more exact, give a function <tt>crossing(point,axis)</tt>: how far, from 0 to 1, the surface is on the way from this grid point to the next one along the axis (0, 1 or 2). A wrong number of values, and values that aren't numbers, raise <tt>dlfl.error</tt>. The model itself doesn't change.</p><div class="result">Result:</div><div class="resultdesc">[(x,y,z),...],[(point,...),...]</div></div>
 <div class="command"><a name="insertEdge"><span class="fn">insertEdge</span>(<span class="args">(faceid,vertexid),(faceid,vertexid)[,check]</span>)</a><p class="description">Inserts an edge between two corners, each given as (faceid,vertexid). The corners then belong to the same face. With <tt>check</tt> True, the default, it checks the corners first. Because the IDs of the faces change, it returns them too.</p><div class="result">Result:</div><div class="resultdesc">edgeid,(faceid,vertexid),(faceid,vertexid),(faceid,vertexid),(faceid,vertexid)</div></div>
 <div class="command"><a name="deleteEdge"><span class="fn">deleteEdge</span>(<span class="args">edgeid[,cleanup]</span>)</a><p class="description">Deletes an edge. If its sides belonged to two faces, one face remains, and the list holds its ID. If both sides belonged to the same face, it becomes two faces, and the list holds both IDs. With <tt>cleanup</tt> True, the default, a vertex left on its own is removed, with its point-sphere; with False it stays.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="collapseEdge"><span class="fn">collapseEdge</span>(<span class="args">edgeid</span>)</a><p class="description">Collapses an edge into a vertex.</p><div class="result">Result:</div><div class="resultdesc">vertexid</div></div>

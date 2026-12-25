@@ -43,6 +43,7 @@
 #include <DLFLConnect.hh>
 #include <DLFLCrust.hh>
 #include <MeshFile.hh>
+#include <GridSurface.hh>
 
 #include <algorithm>
 #include <climits>
@@ -74,6 +75,7 @@ static PyObject *dlfl_subdivide_edge(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args);
 static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args);
+static PyObject *dlfl_surface(PyObject *self, PyObject *args, PyObject *names);
 static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args);
 
 static PyObject *dlfl_create_face(PyObject *self, PyObject *args);
@@ -150,6 +152,8 @@ static PyMethodDef DLFLMethods[] = {
   {"collapseEdge",   dlfl_collapse_edge,  METH_VARARGS, "Collapse an Edge."},
   {"subdivideEdge",  dlfl_subdivide_edge, METH_VARARGS, "Subdivide an Edge."},
 	{"createMesh",     dlfl_create_mesh,    METH_VARARGS, "Replace the model with one made from points and faces: createMesh(points, faces)"},
+	{"surface",        (PyCFunction)(void(*)(void))dlfl_surface, METH_VARARGS | METH_KEYWORDS,
+	 "The points and faces around the negative values of a grid: surface(values, (nx,ny,nz), cell, (x,y,z)[, largest, crossing])"},
 	{"createVertex",   dlfl_create_vertex,  METH_VARARGS, "Create a vertex at (x,y,z)"},
 	{"removeVertex",   dlfl_remove_vertex,  METH_VARARGS, "Remove a vertex by ID"},
 	/*{"destroyVertex",  dlfl_destroy_vertex, METH_VARARGS, "Remove a vertex from the object"},
@@ -692,6 +696,130 @@ static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args) {
 			return NULL;
 		changing( obj );
 		return PyLong_FromSize_t( DLFL::buildMesh(*obj, points, faces).openEdges );
+	} catch( const std::exception & ) { // such as std::bad_alloc
+		return PyErr_NoMemory();
+	}
+}
+
+// (points, faces) as createMesh() takes them
+static PyObject *surfaceLists(const Shapes::Surface &surface) {
+	Reference points(PyList_New(surface.points.size())), faces(PyList_New(surface.faces.size()));
+	if( !points.object || !faces.object )
+		return NULL;
+	for( size_t i = 0; i < surface.points.size(); i++ ) {
+		const Vector3d &p = surface.points[i];
+		PyObject *point = Py_BuildValue("(ddd)", p[0], p[1], p[2]);
+		if( !point )
+			return NULL;
+		PyList_SET_ITEM(points.object, i, point);
+	}
+	for( size_t i = 0; i < surface.faces.size(); i++ ) {
+		const DLFL::MeshFace &corners = surface.faces[i];
+		PyObject *face = PyTuple_New(corners.size());
+		if( !face )
+			return NULL;
+		PyList_SET_ITEM(faces.object, i, face);
+		for( size_t k = 0; k < corners.size(); k++ ) {
+			PyObject *number = PyLong_FromLongLong(corners[k]);
+			if( !number )
+				return NULL;
+			PyTuple_SET_ITEM(face, k, number);
+		}
+	}
+	return PyTuple_Pack(2, points.object, faces.object);
+}
+
+// The numbers of a list, an array.array or anything else like it
+static bool gridValues(PyObject *list, std::vector<double> &values) {
+	if( PyObject_CheckBuffer(list) ) {
+		Py_buffer view;
+		if( PyObject_GetBuffer(list, &view, PyBUF_CONTIG_RO | PyBUF_FORMAT) == 0 ) {
+			const bool doubles = view.format && strcmp(view.format, "d") == 0;
+			if( doubles ) {
+				const double *first = static_cast<const double*>(view.buf);
+				values.assign(first, first + view.len/sizeof(double));
+			}
+			PyBuffer_Release(&view);
+			if( doubles )
+				return true;
+		} else
+			PyErr_Clear();
+	}
+	Reference items(PySequence_Tuple(list));
+	if( !items.object )
+		return wrongInput("The values are not a list");
+	const Py_ssize_t size = PyTuple_GET_SIZE(items.object);
+	values.reserve(size);
+	for( Py_ssize_t i = 0; i < size; i++ ) {
+		values.push_back(PyFloat_AsDouble(PyTuple_GET_ITEM(items.object, i)));
+		if( PyErr_Occurred() )
+			return wrongInput("Value " + std::to_string(i) + " is not a number");
+	}
+	return true;
+}
+
+static PyObject *dlfl_surface(PyObject *self, PyObject *args, PyObject *names) {
+	static const char *keywords[] = { "values", "size", "cell", "position", "largest", "crossing", NULL };
+	PyObject *list, *sizes, *cell, *position, *crossing = Py_None;
+	int largest = 0;
+	if( !PyArg_ParseTupleAndKeywords(args, names, "OOOO|pO", const_cast<char**>(keywords), &list, &sizes, &cell, &position, &largest, &crossing) )
+		return NULL;
+	try {
+		Shapes::Grid grid;
+		Reference n(PySequence_Tuple(sizes)), at(PySequence_Tuple(position));
+		if( !n.object || !at.object || PyTuple_GET_SIZE(n.object) != 3 || PyTuple_GET_SIZE(at.object) != 3 ) {
+			const bool size = !n.object || PyTuple_GET_SIZE(n.object) != 3;
+			wrongInput(size ? "The size is not three whole numbers (nx, ny, nz)" : "The position is not three numbers (x, y, z)");
+			return NULL;
+		}
+		size_t *counts[] = { &grid.nx, &grid.ny, &grid.nz };
+		for( int k = 0; k < 3; k++ ) {
+			Reference number(PyNumber_Index(PyTuple_GET_ITEM(n.object, k)));
+			const long long count = number.object ? PyLong_AsLongLong(number.object) : -1;
+			if( PyErr_Occurred() || count < 0 ) {
+				wrongInput("The size is not three whole numbers (nx, ny, nz)");
+				return NULL;
+			}
+			*counts[k] = size_t(count);
+			grid.position[k] = PyFloat_AsDouble(PyTuple_GET_ITEM(at.object, k));
+			if( PyErr_Occurred() ) {
+				wrongInput("The position is not three numbers (x, y, z)");
+				return NULL;
+			}
+		}
+		grid.cell = PyFloat_AsDouble(cell);
+		if( PyErr_Occurred() ) {
+			wrongInput("The size of a cell is not a number");
+			return NULL;
+		}
+		if( crossing != Py_None && !PyCallable_Check(crossing) ) {
+			PyErr_SetString(DLFLError, "The crossing is not a function");
+			return NULL;
+		}
+		if( !gridValues(list, grid.values) )
+			return NULL;
+		Shapes::Crossing where;
+		if( crossing != Py_None )
+			// Not a number ends it: the script's own error, or a wrong result
+			where = [crossing](size_t point, int axis) -> double {
+				Reference result(PyObject_CallFunction(crossing, "ni", Py_ssize_t(point), axis));
+				if( !result.object )
+					return Py_NAN;
+				const double way = PyFloat_AsDouble(result.object);
+				if( PyErr_Occurred() ) {
+					PyErr_Clear();
+					return Py_NAN;
+				}
+				return way;
+			};
+		Shapes::Surface surface;
+		const std::string error = Shapes::gridSurface(grid, surface, largest ? Shapes::LargestPart : Shapes::AllParts, where);
+		if( !error.empty() ) {
+			if( !PyErr_Occurred() )
+				PyErr_SetString(DLFLError, error.c_str());
+			return NULL;
+		}
+		return surfaceLists(surface);
 	} catch( const std::exception & ) { // such as std::bad_alloc
 		return PyErr_NoMemory();
 	}
