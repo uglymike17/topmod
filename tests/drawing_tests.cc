@@ -441,6 +441,11 @@ class DrawingTests : public QObject {
   // OpenGL that the other drawing left
   QImage picture(ViewDrawing& drawing) {
     view->setDrawing(&drawing);
+    // The textured renderers don't set the blending: they take what QPainter
+    // left, which depends on what was painted before. Here it is as at the start.
+    view->makeCurrent();
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     return view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
   }
 
