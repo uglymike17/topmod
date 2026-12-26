@@ -184,7 +184,5 @@ There is no package for Macs with an Intel processor.
   extrusions, handles and wireframes. The commands that are written only fit the
   exact model they were made on: they name its faces, edges and corners by
   number.
-- The Linux AppImage was only tested on GitHub's virtual computers, not on a
-  real one yet.
 
 Something else wrong? Tell us at <https://github.com/uglymike17/topmod/issues>.
