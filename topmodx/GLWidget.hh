@@ -29,7 +29,6 @@
 #ifndef _GL_WIDGET_H
 #define _GL_WIDGET_H
 
-#include <functional>
 #include <vector>
 
 #include <QOpenGLWidget>
@@ -56,6 +55,7 @@
 #include <AmbientLight.hh>
 
 #include "Camera3.hh"
+#include "FixedDrawing.hh"
 
 
 using namespace DLFL;
@@ -336,7 +336,6 @@ public :
 
 	void initializeGL( );
 	void paintGL( );
-	void drawAxisIndicator( );
 
 	void drawText( int width, int height );
 	void drawIDs( QPainter *painter, const GLdouble *model, const GLdouble *proj, const GLint	*view);
@@ -441,13 +440,6 @@ public :
 	}
 	QString getSelectionMaskString() { return mSelectionMaskString; }
 	
-	void renderLocatorsForSelect() // brianb
-	{
-		locatorPtr->setRenderSelection(true);
-		locatorPtr->render();
-		locatorPtr->setRenderSelection(false);
-	}
-
 	void resetLocator() // brianb
 	{
 		locatorPtr->setActiveVertex(NULL);
@@ -783,9 +775,6 @@ void clearSelected(void) {
 	object->sel_fvptr_array.clear();
 }
 
-		// Draw the selected items
-void drawSelected(void);
-
 		// Subroutine to translate FLTK events to Viewport events
 // static VPMouseEvent translateEvent(QMouseEvent *event) {
 // 			// QMessageBox::about(NULL, tr("About TopMod27"),tr("%1").arg(event->type()));
@@ -834,11 +823,16 @@ int getRenderFlags(void) const {
 // coordinates are those of the widget, with y upwards from the bottom.
 void getView(GLdouble model[16], GLdouble proj[16], GLint view[4]);
 
+// Draws and picks in another way from now on, or with NULL in the usual one. The
+// caller keeps it, and it must outlive its use here.
+void setDrawing(ViewDrawing *drawing);
+ViewDrawing *getDrawing() const { return mDrawing; }
+
 private :
-// What the mouse can pick: the index that draw() gave to glLoadName, and its depth
-struct PickHit { GLuint depth; GLuint index; };
-std::vector<PickHit> pick(int mx, int my, int w, int h, const std::function<void()>& draw);
-static const PickHit * closest(const std::vector<PickHit>& hits);
+FixedDrawing mFixedDrawing;
+ViewDrawing *mDrawing = &mFixedDrawing;
+ViewScene scene() const;
+PickArea pickArea(int mx, int my, int w, int h);
 
 public :
 DLFLLocatorPtr selectLocator(int mx, int my, int w=10, int h=10);  // brianb

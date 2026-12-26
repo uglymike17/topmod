@@ -28,6 +28,7 @@ qt_add_library(topmodgui OBJECT
   DLFLUndo.cc
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
+  FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
   GeneratorOptions.cc GeneratorOptions.hh
   GeometryRenderer.cc GeometryRenderer.hh
@@ -43,6 +44,7 @@ qt_add_library(topmodgui OBJECT
   TexturingMode.cc TexturingMode.hh
   TopMod.cc TopMod.hh
   TopModPreferences.cc TopModPreferences.hh
+  ViewDrawing.hh
   editor.cc editor.hh
   include/Camera3.cc include/Camera3.hh
   qshortcutdialog.cc qshortcutdialog.hh

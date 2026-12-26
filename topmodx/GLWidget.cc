@@ -32,10 +32,7 @@
  */
 
 #include "GLWidget.hh"
-#include "DLFLSelection.hh"
 
-#include <QOpenGLContext>
-#include <QOpenGLFunctions>
 #include <algorithm>
 
 /*!
@@ -175,28 +172,46 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
 GLWidget::~GLWidget(){ 
 }
 
+// The scene as it is now, for the drawing and the picking
+ViewScene GLWidget::scene() const {
+  ViewScene s;
+  s.object = object;
+  s.patchObject = patchObject;
+  s.renderer = renderer;
+  s.showObject = renderObject;
+  s.camera = mCamera;
+  s.width = width();
+  s.height = height();
+  s.pixelRatio = devicePixelRatioF();
+  s.background = mViewportColor;
+  s.showAxes = showaxes;
+  s.smoothLines = mAntialiasing;
+  s.selectedLocator = sel_lptr_array.empty() ? NULL : sel_lptr_array[0];
+  s.locator = locatorPtr;
+  s.selectedVertexColor = mSelectedVertexColor;
+  s.selectedEdgeColor = mSelectedEdgeColor;
+  s.selectedFaceColor = mSelectedFaceColor;
+  s.selectedVertexThickness = mSelectedVertexThickness;
+  s.selectedEdgeThickness = mSelectedEdgeThickness;
+  return s;
+}
+
+void GLWidget::setDrawing(ViewDrawing *drawing) {
+  mDrawing = drawing ? drawing : &mFixedDrawing;
+  if ( isValid() ) {
+    makeCurrent();
+    mDrawing->initialize(scene());
+  }
+  redraw();
+}
+
 void GLWidget::redraw() {
   repaint();
 }
 
 void GLWidget::initializeGL( ) {
-		
-	
-  glClearColor(mViewportColor.redF(),mViewportColor.greenF(),mViewportColor.blueF(),mViewportColor.alphaF());
-  mCamera->SetProjection(width(),height());
-  // viewport.resize(this->size().width(),this->size().height());
-  if (mAntialiasing){
-    glEnable( GL_LINE_SMOOTH );
-    glHint(GL_LINE_SMOOTH_HINT, GL_NICEST);									// Set Line Antialiasing
-  }
-  else {
-    glDisable( GL_LINE_SMOOTH );
-  }
+  mDrawing->initialize(scene());
 
-  glShadeModel(GL_SMOOTH);
-  glEnable(GL_BLEND);																			// Enable Blending
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);			// Type Of Blending To Use
-	
   //initialize light position and color
   plight.position.set(50,25,0);
   plight.warmcolor.set(1,1,0.6);
@@ -208,95 +223,10 @@ void GLWidget::initializeGL( ) {
 
 
 
-// Draws with fixed-function OpenGL, which only works while no shader is in use.
-// QPainter uses shaders, so the two are kept apart: first the scene, then the
-// painter on top of it.
+// First the scene, then the painter on top of it
 void GLWidget::paintGL(){
+  mDrawing->draw(scene());
 
-  context()->functions()->glUseProgram(0);
-
-  glPushAttrib(GL_ALL_ATTRIB_BITS);
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  // viewport.resize(width(),height());
-  // mCamera->SetProjection(width(),height());
-
-  if( renderer ){
-    renderer->initialize();	
-  }
-	
-  glClearColor(mViewportColor.redF(),mViewportColor.greenF(),mViewportColor.blueF(),mViewportColor.alphaF());
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	
-  // setupViewport(width(), height());
-  glEnable(GL_DEPTH_TEST);
-  // Multiply by the transformation matrix. dave and stuart*
-  // glMatrixMode(GL_PROJECTION);
-  //   glLoadIdentity();
-  //   if ( pickmode ){
-  // 	gluPickMatrix(mousex, mousey, pickw, pickh, viewport);
-  // }
-  // gluPerspective(FOV, WinX/(float)WinY, nearplane, farplane);
-  // glMatrixMode(GL_MODELVIEW);
-  // glLoadIdentity( );
-  // SetCamera();
-  mCamera->SetProjection(width(),height());
-
-  // Draw the axes if required. Use thick lines
-  if ( showaxes ) {
-    glLineWidth(3.0);
-    glEnable(GL_LINE_STIPPLE);
-    glLineStipple(2,0xAAAA);
-    glBegin(GL_LINES);
-    glColor3f(0.5,0.25,0.25);                     // X Axis - Red
-    glVertex3f(0,0,0); glVertex3f(-10,0,0);
-    glColor3f(0.25,0.5,0.25);                     // Z Axis - Green
-    glVertex3f(0,0,0); glVertex3f(0,0,-10);
-    glColor3f(0.25,0.25,0.5);                     // Y Axis - Blue
-    glVertex3f(0,0,0); glVertex3f(0,-10,0);
-    glEnd();
-    glDisable(GL_LINE_STIPPLE);
-    glBegin(GL_LINES);
-    glColor3f(0.6f,0.25f,0.25f);                     // X Axis - Red
-    glVertex3f(0,0,0); glVertex3f(10,0,0);
-    glColor3f(0.25f,0.6f,0.25f);                     // Z Axis - Green
-    glVertex3f(0,0,0); glVertex3f(0,0,10);
-    glColor3f(0.25f,0.25f,0.6f);                     // Y Axis - Blue
-    glVertex3f(0,0,0); glVertex3f(0,10,0);
-    glEnd();
-    glLineWidth(3.0);
-  }	
-  glDepthRange(0,1);
-	
-  if ( renderer ) {
-    if (renderObject){
-      if(patchObject) 
-	renderer->render(patchObject);
-      renderer->render(object);
-    }
-  }
-  // Adjust the depthrange so selected items are shown clearly
-  glDepthRange(0,1-0.0005-0.0005);
-  drawSelected();
-  glDepthRange(0,1);
-	
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-  gluPerspective(60.0f,(GLfloat)width()/(GLfloat)height(),0.1f,100.0f);
-	
-  glPopAttrib();
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
-  // glTranslated(0.0, 0.0, -50.0);	
-  glPopMatrix();
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
-	
-		
-	
   GLdouble model[16], proj[16];
   GLint view[4];
   getView(model, proj, view);
@@ -311,61 +241,8 @@ void GLWidget::paintGL(){
   drawIDs(&painter, model, proj, view); // draw vertex, edge and face ids
 
   painter.beginNativePainting();
-  drawAxisIndicator();
+  mDrawing->drawAxisIndicator(scene());
   painter.endNativePainting();
-}
-
-// The small coloured axes in the bottom left corner
-void GLWidget::drawAxisIndicator(){
-  glPushAttrib(GL_ALL_ATTRIB_BITS);
-
-  // OpenGL counts in device pixels, which on a scaled display are smaller than
-  // the units that Qt uses
-  const double scale = devicePixelRatioF();
-  glViewport(GLint(10*scale), GLint(10*scale), GLsizei(50*scale), GLsizei(50*scale));
-
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-	
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-  gluPerspective(10.0, 1.0, 1.0, 100);
-  // gluOrtho(-10.0, 10.0, -10, 10);
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity( );
-  Vector3d t = normalized(mCamera->getEye() - mCamera->getCenter())*10.0;
-  gluLookAt(t[0], t[1], t[2],
-	    //mCamera->getEye()[0],mCamera->getEye()[1],mCamera->getEye()[2],
-	    // mCamera->getCenter()[0],mCamera->getCenter()[1],mCamera->getCenter()[2],
-	    0.0,0.0,0.0,
-	    mCamera->getUp()[0],mCamera->getUp()[1],mCamera->getUp()[2]);
-  // 0.0,1.0,0.0);
-  glDisable(GL_BLEND);
-  glLineWidth(1.5);
-  glBegin(GL_LINES);
-  glColor3f(1.0,0.25,0.25);                     // X Axis - Red
-  glVertex3f(0,0,0); glVertex3f(1,0,0);
-  glColor3f(0.25,1.0,0.25);                     // Z Axis - Green
-  glVertex3f(0,0,0); glVertex3f(0,0,1);
-  glColor3f(0.25,0.25,1.0);                     // Y Axis - Blue
-  glVertex3f(0,0,0); glVertex3f(0,1,0);
-  glEnd();
-  glLineWidth(3.0);
-  glEnable(GL_BLEND);																			// Enable Blending
-	
-  glMatrixMode(GL_PROJECTION);
-  glLoadIdentity();
-  gluPerspective(60.0f,(GLfloat)width()/(GLfloat)height(),0.1f,100.0f);
-	
-  glPopAttrib();
-  glMatrixMode(GL_MODELVIEW);
-  glLoadIdentity();
-  // glTranslated(0.0, 0.0, -50.0);	
-  glPopMatrix();
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
 }
 
 void GLWidget::resizeGL( int width, int height ){
@@ -762,132 +639,75 @@ void GLWidget::drawSelectedIDs( QPainter *painter, const GLdouble *model, const 
 // 	// mIsFullScreen != mIsFullScreen;
 // }
 
-// Finds what is drawn inside a w by h rectangle around the point (mx,my). The
-// coordinates are those of the widget, with y upwards from the bottom.
-std::vector<GLWidget::PickHit> GLWidget::pick(int mx, int my, int w, int h, const std::function<void()>& draw) {
-  // This runs from mouse events, where no context or that of another window is
-  // current
+// Where the mouse is, for the functions below. They run from mouse events, where
+// no OpenGL context or that of another window is current.
+PickArea GLWidget::pickArea(int mx, int my, int w, int h) {
   makeCurrent();
-  context()->functions()->glUseProgram(0);
-
-  GLint view[4] = { 0, 0, width(), height() };
-  std::vector<GLuint> buffer(8192);
-  GLint hits;
-  do {
-    glSelectBuffer(GLsizei(buffer.size()), buffer.data());
-    glRenderMode(GL_SELECT);
-    glInitNames(); glPushName(0);
-
-    glMatrixMode(GL_PROJECTION);
-    glPushMatrix();
-    glMatrixMode(GL_MODELVIEW);
-    glPushMatrix();
-
-    mCamera->enterSelectionMode(mx,my,w,h,view);
-    mCamera->SetProjection(width(),height());
-    draw();
-    mCamera->leaveSelectionMode();
-
-    glMatrixMode(GL_MODELVIEW);
-    glPopMatrix();
-    glMatrixMode(GL_PROJECTION);
-    glPopMatrix();
-
-    hits = glRenderMode(GL_RENDER);
-    // A negative count means that not everything fitted
-    if ( hits < 0 ) buffer.resize(buffer.size()*4);
-  } while ( hits < 0 && buffer.size() <= (1u << 26) );
-
-  // Each hit is: the number of names, the nearest and furthest depth, the names
-  std::vector<PickHit> found;
-  size_t pos = 0;
-  for ( GLint i = 0; i < hits; ++i ) {
-    const GLuint names = buffer[pos];
-    if ( names > 0 ) {
-      PickHit hit = { buffer[pos+1], buffer[pos+3] };
-      found.push_back(hit);
-    }
-    pos += 3 + names;
-  }
-  return found;
+  return { mx, my, w, h };
 }
 
-const GLWidget::PickHit * GLWidget::closest(const std::vector<PickHit>& hits) {
+// The nearest, or NULL if there are none
+template <class T> static T closest(const std::vector<PickHit<T>>& hits) {
   if ( hits.empty() ) return NULL;
-  return &*std::min_element(hits.begin(), hits.end(),
-    [](const PickHit& a, const PickHit& b) { return a.depth < b.depth; });
+  return std::min_element(hits.begin(), hits.end(),
+    [](const PickHit<T>& a, const PickHit<T>& b) { return a.depth < b.depth; })->item;
+}
+
+template <class T> static std::vector<T> all(const std::vector<PickHit<T>>& hits) {
+  std::vector<T> found;
+  for ( const PickHit<T>& hit : hits ) found.push_back(hit.item);
+  return found;
 }
 
 DLFLVertexPtr GLWidget::selectVertex(int mx, int my, int w, int h) {
-  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderVerticesForSelect(object); });
-  const PickHit * hit = closest(hits);
-  return hit ? DLFLObject::vparray[hit->index] : NULL;
+  return closest(mDrawing->pickVertices(scene(), pickArea(mx,my,w,h)));
 }
 
 DLFLVertexPtrArray GLWidget::selectVertices(int mx, int my, int w, int h) {
-  DLFLVertexPtrArray found;
-  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderVerticesForSelect(object); }) )
-    found.push_back(DLFLObject::vparray[hit.index]);
-  return found;
+  return all(mDrawing->pickVertices(scene(), pickArea(mx,my,w,h)));
 }
 
 DLFLLocatorPtr GLWidget::selectLocator(int mx, int my, int w, int h) { // brianb
-  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderLocatorsForSelect(); });
-  const PickHit * hit = closest(hits);
-  if ( !hit ) return NULL;
-  // The index is that of the axis. There is only one locator for now.
-  locatorPtr->setSelectedAxis(hit->index);
+  const std::vector<PickHit<int>> hits = mDrawing->pickAxes(scene(), pickArea(mx,my,w,h));
+  if ( hits.empty() ) return NULL;
+  // There is only one locator for now
+  locatorPtr->setSelectedAxis(std::min_element(hits.begin(), hits.end(),
+    [](const PickHit<int>& a, const PickHit<int>& b) { return a.depth < b.depth; })->item);
   return locatorPtr;
 }
 
 DLFLEdgePtr GLWidget::selectEdge(int mx, int my, int w, int h) {
-  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderEdgesForSelect(object); });
-  const PickHit * hit = closest(hits);
-  return hit ? DLFLObject::eparray[hit->index] : NULL;
+  return closest(mDrawing->pickEdges(scene(), pickArea(mx,my,w,h)));
 }
 
 DLFLEdgePtrArray GLWidget::selectEdges(int mx, int my, int w, int h) {
-  DLFLEdgePtrArray found;
-  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderEdgesForSelect(object); }) )
-    found.push_back(DLFLObject::eparray[hit.index]);
-  return found;
+  return all(mDrawing->pickEdges(scene(), pickArea(mx,my,w,h)));
 }
 
 DLFLFacePtr GLWidget::selectFace(int mx, int my, int w, int h) {
-  std::vector<PickHit> hits = pick(mx,my,w,h, [this]() { renderFacesForSelect(object); });
-  const PickHit * hit = closest(hits);
-  return hit ? DLFLObject::fparray[hit->index] : NULL;
+  return closest(mDrawing->pickFaces(scene(), pickArea(mx,my,w,h), false));
 }
 
 DLFLFacePtrArray GLWidget::selectFaces(int mx, int my, int w, int h) {
-  DLFLFacePtrArray found;
-  for ( const PickHit& hit : pick(mx,my,w,h, [this]() { renderFacesForSelect(object); }) )
-    found.push_back(DLFLObject::fparray[hit.index]);
-  return found;
+  return all(mDrawing->pickFaces(scene(), pickArea(mx,my,w,h), false));
 }
 
 // The face under the brush, leaving out faces that are turned away
 DLFLFacePtr GLWidget::deselectFaces(int mx, int my, int w, int h) {
-  std::vector<PickHit> hits = pick(mx,my,mBrushSize,mBrushSize, [this]() {
-    glEnable(GL_CULL_FACE);
-    renderFacesForSelect(object);
-    glDisable(GL_CULL_FACE);
-  });
-  const PickHit * hit = closest(hits);
-  return hit ? DLFLObject::fparray[hit->index] : NULL;
+  return closest(mDrawing->pickFaces(scene(), pickArea(mx,my,mBrushSize,mBrushSize), true));
 }
 
 // The corner of the given face nearest to the mouse on the screen. On a small
 // face all its corners are inside the pick area, and the one nearest in depth
 // is often not the one the user points at.
 DLFLFaceVertexPtr GLWidget::selectFaceVertex(DLFLFacePtr fp, int mx, int my, int w, int h) {
-  std::vector<PickHit> hits = pick(mx,my,w,h, [fp]() { renderFaceVerticesForSelect(fp); });
+  const std::vector<PickHit<DLFLFaceVertexPtr>> hits = mDrawing->pickCorners(scene(), pickArea(mx,my,w,h), fp);
   GLdouble model[16], proj[16]; GLint view[4];
   getView(model, proj, view);
   DLFLFaceVertexPtr found = NULL;
   double best = 0.0;
-  for ( const PickHit& hit : hits ) {
-    DLFLFaceVertexPtr corner = DLFLObject::fvparray[hit.index];
+  for ( const PickHit<DLFLFaceVertexPtr>& hit : hits ) {
+    DLFLFaceVertexPtr corner = hit.item;
     const Vector3d p = corner->getVertexCoords();
     GLdouble x, y, z;
     if ( gluProject(p[0], p[1], p[2], model, proj, view, &x, &y, &z) != GL_TRUE ) continue;
@@ -895,71 +715,6 @@ DLFLFaceVertexPtr GLWidget::selectFaceVertex(DLFLFacePtr fp, int mx, int my, int
     if ( !found || d < best ) { found = corner; best = d; }
   }
   return found;
-}
-
-// Draw the selected items
-void GLWidget::drawSelected(void) {
-  if ( !sel_lptr_array.empty() ) {
-    sel_lptr_array[0]->render();
-  }
-
-  if ( !object->sel_vptr_array.empty() ) {
-    glPointSize(mSelectedVertexThickness);
-    //glBegin(GL_POINTS);
-    glColor4f(mSelectedVertexColor.redF(),mSelectedVertexColor.greenF(),mSelectedVertexColor.blueF(),mSelectedVertexColor.alphaF());
-    DLFLVertexPtrArray::iterator first, last;
-    first = object->sel_vptr_array.begin(); last = object->sel_vptr_array.end();
-    while ( first != last ){
-      GeometryRenderer::instance()->renderVertex(*first);
-      ///(*first)->render(); 
-      ++first;
-    }
-    //glEnd();
-    glPointSize(1.0);
-  }
-
-  if ( !object->sel_eptr_array.empty() ){
-    glLineWidth(mSelectedEdgeThickness);
-    glColor4f(mSelectedEdgeColor.redF(),mSelectedEdgeColor.greenF(),mSelectedEdgeColor.blueF(),mSelectedEdgeColor.alphaF());
-    DLFLEdgePtrArray::iterator first, last;
-    first = object->sel_eptr_array.begin(); last = object->sel_eptr_array.end();
-    while ( first != last ){
-      glBegin(GL_LINES); {
-	GeometryRenderer::instance()->renderEdge(*first);
-      } glEnd();
-      ///(*first)->render(); 
-      ++first;
-    }
-    glLineWidth(3.0);
-  }
-
-  if ( !object->sel_fptr_array.empty() ){
-    glLineWidth(mSelectedEdgeThickness);
-    glColor4f(mSelectedFaceColor.redF(),mSelectedFaceColor.greenF(),mSelectedFaceColor.blueF(),mSelectedFaceColor.alphaF());
-    DLFLFacePtrArray::iterator first, last;
-    first = object->sel_fptr_array.begin(); last = object->sel_fptr_array.end();
-    while ( first != last )	{
-      GeometryRenderer::instance()->renderFace(*first,false);
-      ///(*first)->render_FVN(); 
-      ++first;
-    }
-    glLineWidth(3.0);
-  }
-
-  if ( !object->sel_fvptr_array.empty() ) {
-    glPointSize(mSelectedVertexThickness);
-    glColor4f(mSelectedVertexColor.redF(),mSelectedVertexColor.greenF(),mSelectedVertexColor.blueF(),mSelectedVertexColor.alphaF());
-    glBegin(GL_POINTS);
-    DLFLFaceVertexPtrArray::iterator first, last;
-    first = object->sel_fvptr_array.begin(); last = object->sel_fvptr_array.end();
-    while ( first != last ){
-      GeometryRenderer::instance()->renderFaceVertex(*first,false);
-      ///(*first)->render(); 
-      ++first;
-    }
-    glEnd();
-    glPointSize(1.5);
-  }
 }
 
 void GLWidget::wheelEvent(QWheelEvent *event) {

@@ -68,7 +68,27 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
     TIMEOUT 600 RUN_SERIAL ON)
 
-  set(window_tests gui gui.scaled gui.tools gui.mode)
+  # Compares two ways of drawing and picking, also on a display that is scaled
+  # to 150%, and measures how long drawing takes. Pictures that differ are kept.
+  add_executable(drawing_tests drawing_tests.cc)
+  set_target_properties(drawing_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(drawing_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(drawing_tests PRIVATE TOPMOD_MODELS="${models}"
+    TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  set(drawing_env "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures")
+  add_test(NAME drawing COMMAND drawing_tests comparison draws)
+  add_test(NAME drawing.scaled COMMAND drawing_tests draws)
+  add_test(NAME picking COMMAND drawing_tests picks picksAxes clicks drags)
+  add_test(NAME picking.scaled COMMAND drawing_tests picks picksAxes clicks drags)
+  add_test(NAME drawing.times COMMAND drawing_tests times)
+  set_tests_properties(drawing picking drawing.times PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 900)
+  set_tests_properties(drawing.scaled picking.scaled PROPERTIES
+    ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
+  # Alone, or the others would slow it down
+  set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
+
+  set(window_tests gui gui.scaled gui.tools gui.mode
+    drawing drawing.scaled picking picking.scaled drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
