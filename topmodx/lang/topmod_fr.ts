@@ -1015,6 +1015,10 @@ Facteur de Seuil:</translation>
         <translation>La liste des valeurs dans %1 est incorrecte.</translation>
     </message>
     <message>
+        <source>These values give no surface. Change them, for instance make the parts thicker or larger, or go back to the defaults.</source>
+        <translation>Ces valeurs ne donnent aucune surface. Changez-les, par exemple en rendant les parties plus épaisses ou plus grandes, ou revenez aux valeurs par défaut.</translation>
+    </message>
+    <message>
         <source>The model will have %1 faces. That many can make TopMod27 slow.
 Do you want to make it?</source>
         <translation>Le modèle aura %1 faces. Un si grand nombre peut ralentir TopMod27.

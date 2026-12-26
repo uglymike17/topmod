@@ -35,6 +35,7 @@
 #include <Graphics/OpenGL.hh>
 
 #include <Vector3d.hh>
+#include <vector>
 // #include <math.h>
 // #include "Base/Inlines.hh"
 
@@ -153,6 +154,10 @@ public:
 	void setNearPlane(float n) { nearplane = n; };
 	void setFarPlane(float f) { farplane = f; };
 	void setFOV(float f){ FOV = f; };
+	// Moves the camera so that these points fill this part of the view, in its
+	// height or its width, and turns it around their middle from then on. The
+	// direction of the view stays.
+	void frame(const std::vector<Vector3d>& points, int WinX, int WinY, double part);
 	
 protected:
   float FOV;

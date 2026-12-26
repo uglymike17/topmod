@@ -1936,6 +1936,7 @@ void MainWindow::runGenerator(const QString& fileName) {
 		// A generator replaces the model as a primitive does: it asks about the
 		// changes first, and the model it replaces is one undo step
 		mGenerator = QFileInfo(fileName).completeBaseName() + ".obj";
+		mFramed = false;
 		runGeneratorScript([this, fileName]() { runScript(fileName); });
 	}
 }
@@ -1989,17 +1990,43 @@ void MainWindow::createFromValues(const QString& fileName) {
 	const bool made = runGeneratorScript([this, fileName]() { mScriptEditor->runFile(fileName); });
 	PyDLFL::setMeshHook(nullptr);
 	PyDLFL::setValues(nullptr);
-	const QString error = mScriptEditor->lastError();
+	QString error = mScriptEditor->lastError();
 	if ( !error.isEmpty() ) {
+		// The script gave createMesh() an empty model and doesn't say why
+		if ( error == QString::fromStdString(DLFL::checkMesh({}, {}).error) )
+			error = tr("These values give no surface. Change them, for instance make the parts thicker or larger, or go back to the defaults.");
 		// It failed after it had changed the model already
 		if ( made && useUndo ) { undo(); clearRedoList(); }
 		statusBar()->clearMessage();
 		if ( !stopped ) QMessageBox::warning(this, tr("TopMod27"), error);
 	}
 	else if ( made ) {
+		frameModel(mGeneratedBy == fileName);
 		mGeneratedBy = fileName;
 		mGeneratedState = mModelState;
 	}
+}
+
+// Moves the camera so that the whole model fills most of the view. When the
+// same generator made it again, about as large and in the same place, the
+// camera stays where the user has it.
+void MainWindow::frameModel(bool again) {
+	std::vector<Vector3d> points;
+	points.reserve(object.num_vertices());
+	for ( auto v = object.beginVertex(); v != object.endVertex(); ++v ) points.push_back((*v)->getCoords());
+	if ( points.empty() ) return;
+	Vector3d low, high;
+	object.boundingBox(low, high);
+	double size = 0, change = 0;
+	for ( int k = 0; k < 3; k++ ) {
+		size = qMax(size, mFramedHigh[k] - mFramedLow[k]);
+		change = qMax(change, qMax(qAbs(low[k] - mFramedLow[k]), qAbs(high[k] - mFramedHigh[k])));
+	}
+	if ( again && mFramed && change <= 0.1*size ) return;
+	active->frame(points);
+	mFramed = true;
+	mFramedLow = low;
+	mFramedHigh = high;
 }
 
 // Runs the script of mGenerator, and tells about the model if there is one
@@ -4963,6 +4990,7 @@ void MainWindow::modelSaved() {
 // A model from a file or the primitives, or a new one, in place of the last
 void MainWindow::modelReplaced() {
 	mModelState = ++mLastState;
+	mFramed = false;
 	modelSaved();
 }
 

@@ -415,6 +415,8 @@ public :
 	void setBrushSize(double s){ mBrushSize = max(2.0,min(200.0,s)); repaint();	}
 
 	inline void resetCamera(){ mCamera->Reset(); };
+	// The whole model fills most of the view, seen from the same direction
+	void frame(const std::vector<Vector3d>& points){ mCamera->frame(points, width(), height(), 0.8); redraw(); }
 	// Viewport* getViewport() // brianb
 	// {
 	// 	return &viewport;

@@ -34,6 +34,9 @@
 
 #include "Camera3.hh"
 
+#include <algorithm>
+#include <cmath>
+
 /* ***************** CAMERA *********************/
 Camera::Camera()
  : mousex(0), mousey(0), pickw(0), pickh(0), viewport(NULL), pickmode(false) {
@@ -255,7 +258,10 @@ void PerspCamera::SetProjection(int WinX, int WinY) {
   if ( pickmode ){
 		gluPickMatrix(mousex, mousey, pickw, pickh, viewport);
 	}
-	gluPerspective(FOV, WinX/(float)WinY, nearplane, farplane);
+	// Close to a small model, and far from a large one, the planes of the
+	// Preferences would cut off parts of it
+	const double distance = norm(EYE-CENTER);
+	gluPerspective(FOV, WinX/(float)WinY, std::min<double>(nearplane, 0.1*distance), std::max<double>(farplane, 3*distance));
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity( );
 	SetCamera();
@@ -319,6 +325,34 @@ void PerspCamera::HandleMouseWheel(int delta, int WinX, int WinY) {
   float pixelToWorld = viewWidth/WinY;
   
   EYE=EYE-(normalized(looking))*(delta)*pixelToWorld;
+}
+
+void PerspCamera::frame(const std::vector<Vector3d>& points, int WinX, int WinY, double part) {
+	if ( points.empty() || WinX < 1 || WinY < 1 ) return;
+	const Vector3d back = normalized(EYE-CENTER);
+	const Vector3d right = normalized(UP%back);
+	const Vector3d up = back%right;
+	Vector3d low = points[0], high = points[0];
+	for ( const Vector3d& p : points )
+		for ( int k = 0; k < 3; k++ ) {
+			low[k] = std::min(low[k], p[k]);
+			high[k] = std::max(high[k], p[k]);
+		}
+	const Vector3d middle = (low+high)*0.5;
+	// How far beside the middle of the view a point can be, for each unit
+	// that it is in front of the camera
+	const double tall = part*std::tan(FOV*M_PI/360), wide = tall*WinX/WinY;
+	double distance = 0;
+	for ( const Vector3d& p : points ) {
+		const Vector3d from = p-middle;
+		const double needed = std::max(std::fabs(from*right)/wide, std::fabs(from*up)/tall);
+		// Also in front of the near plane, for a long model that points at the
+		// camera
+		distance = std::max(distance, std::max(from*back + needed, 1.15*(from*back)));
+	}
+	if ( !(distance > 0) ) return;
+	CENTER = middle;
+	EYE = middle + back*distance;
 }
 
 /*!

@@ -97,6 +97,10 @@ def minimal_surface(surface, style, inside, size, periods, thickness, resolution
     values = [field(x, y, z, sx, cx, sy, cy, sz, cz)
               for z, sz, cz in axis_values for y, sy, cy in axis_values for x, sx, cx in axis_values]
 
+    if min(values) >= 0:
+        # Schwarz P and Neovius have no surface near the middle of a period
+        raise ValueError("These values give no surface: the pattern is too large for the %s. Use more periods, at least 1" % inside.lower())
+
     def crossing(i, axis):
         # Halves the way between the two grid points again and again
         point = [place[i % n], place[i // n % n], place[i // (n*n)]]

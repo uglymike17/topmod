@@ -211,7 +211,7 @@ Each value has:<ul>
 <li>"min" and "max": the smallest and the largest number, only for "number" and "whole number"</li>
 <li>"choices": a list of texts, only for "choice"</li>
 <li>"help": a short explanation</li></ul>
-A mistake in the list raises <tt>dlfl.error</tt>, and choosing the generator in the menu shows a message that says where it is. If values don't go together, raise an error with a text of your own, such as <tt>raise ValueError("...")</tt>: TopMod27 shows it and leaves the model as it is.</p><div class="result">Result:</div><div class="resultdesc">{'name': value,...}</div></div>
+A mistake in the list raises <tt>dlfl.error</tt>, and choosing the generator in the menu shows a message that says where it is. If values don't go together, raise an error with a text of your own, such as <tt>raise ValueError("...")</tt>: TopMod27 shows it and leaves the model as it is. Do the same if the values give no surface, and say which value to change.</p><div class="result">Result:</div><div class="resultdesc">{'name': value,...}</div></div>
 <a name="ids"><h2>Finding IDs</h2></a>
 <div class="command"><a name="faces"><span class="fn">faces</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the faces. With <tt>selected</tt> True only the selected ones, which is the default in TopMod27's window; otherwise all. Without the window the default is all.</p><div class="result">Result:</div><div class="resultdesc">[faceid,...]</div></div>
 <div class="command"><a name="edges"><span class="fn">edges</span>(<span class="args">[selected]</span>)</a><p class="description">The IDs of the edges, selected or all, as for <tt>faces()</tt>.</p><div class="result">Result:</div><div class="resultdesc">[edgeid,...]</div></div>

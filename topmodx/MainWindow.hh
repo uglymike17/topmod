@@ -656,9 +656,12 @@ private:
 	QMap<QString, GeneratorOptions*> mGeneratorOptions;	//!< the pages with the values, by the name of the script
 	QString mGeneratedBy;													//!< the script whose values made the model in mGeneratedState
 	ModelState mGeneratedState = 0;
+	bool mFramed = false;													//!< whether the camera was moved to show the whole model of a generator
+	Vector3d mFramedLow, mFramedHigh;							//!< the box around that model
 	Shapes::Description describeGenerator(const QString& fileName, bool& found, QString& error) const;
 	void showGenerator(const QString& fileName, const Shapes::Description& description);
 	void createFromValues(const QString& fileName);
+	void frameModel(bool again);
 	bool runGeneratorScript(const std::function<void()>& run);
 	QMenu *generatorsMenu(const QString& group);
 	QMenu *mPrimitivesMenu;												//!< stores actions for one-click loading of primitive objects

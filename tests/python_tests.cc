@@ -1525,6 +1525,135 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QCOMPARE(told.size(), 6);
   }
 
+  // After Create the whole model fills most of the view, seen from the same
+  // direction; clicked again for about the same size, the camera stays
+  void createShowsTheWholeModel() {
+    QTemporaryDir folder;
+    for ( const QString name : { "box.py", "other.py" } ) {
+      QFile file(folder.filePath(name));
+      QVERIFY(file.open(QIODevice::WriteOnly));
+      QVERIFY(file.write("from dlfl import createMesh, values\nGENERATOR = {'values': [\n"
+        "{'name': 'x', 'label': 'X', 'type': 'number', 'default': 2, 'min': 0, 'max': 100, 'help': ''},\n"
+        "{'name': 'y', 'label': 'Y', 'type': 'number', 'default': 2, 'min': 0, 'max': 100, 'help': ''},\n"
+        "{'name': 'at', 'label': 'At', 'type': 'number', 'default': 0, 'min': 0, 'max': 100, 'help': ''}]}\n"
+        "def make():\n  v = values(GENERATOR)\n  x, y, at = v['x']/2, v['y']/2, v['at']\n"
+        "  if x == 0: return createMesh([], [])\n"
+        "  createMesh([(at+i*x, j*y, k*x) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)],\n"
+        "    [(0,1,3,2), (4,6,7,5), (0,4,5,1), (2,3,7,6), (0,2,6,4), (1,5,7,3)])\nmake()\n") > 0);
+    }
+    GLWidget *view = window->getActive();
+    struct Camera {
+      GLdouble model[16], proj[16];
+      bool operator==(const Camera& c) const { return std::equal(model, model + 16, c.model) && std::equal(proj, proj + 16, c.proj); }
+    };
+    const auto camera = [view]() { Camera c; GLint size[4]; view->getView(c.model, c.proj, size); return c; };
+    // How much of the view the model fills in its width or height, 1 being
+    // all, or 100 if a part of it is out of sight in front or behind
+    const auto filled = [&]() {
+      const Camera c = camera();
+      double most = 0;
+      for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) {
+        const Vector3d p = (*v)->getCoords();
+        double eye[4], clip[4];
+        for ( int i = 0; i < 4; i++ ) eye[i] = c.model[i]*p[0] + c.model[4 + i]*p[1] + c.model[8 + i]*p[2] + c.model[12 + i];
+        for ( int i = 0; i < 4; i++ ) clip[i] = c.proj[i]*eye[0] + c.proj[4 + i]*eye[1] + c.proj[8 + i]*eye[2] + c.proj[12 + i]*eye[3];
+        if ( clip[3] <= 0 || std::fabs(clip[2]) > clip[3] ) return 100.0;
+        most = qMax(most, qMax(std::fabs(clip[0]), std::fabs(clip[1]))/clip[3]);
+      }
+      return most;
+    };
+    const auto sameDirection = [](const Camera& a, const Camera& b) {
+      for ( int column = 0; column < 3; column++ )
+        for ( int row = 0; row < 3; row++ )
+          if ( std::fabs(a.model[4*column + row] - b.model[4*column + row]) > 1e-5 ) return false;
+      return true;
+    };
+    const auto isFilled = [&]() { const double f = filled(); if ( std::fabs(f - 0.8) > 0.001 ) qInfo("filled: %g", f); return std::fabs(f - 0.8) <= 0.001; };
+
+    window->setGeneratorsFolder(folder.path());
+    QMenu *menu = menuCalled("Generators");
+    QCOMPARE(menu->actions().size(), 2);
+    menu->actions()[0]->trigger();
+    QWidget *page = window->mToolOptionsStackedWidget->currentWidget();
+    const auto set = [&page](const char *name, double value) { page->findChild<QDoubleSpinBox*>(name)->setValue(value); };
+    const auto create = [&page]() {
+      for ( QPushButton *b : page->findChildren<QPushButton*>() ) if ( b->text() == "Create" ) b->click();
+    };
+    // Another direction than at the start
+    const auto turn = [view]() {
+      const QPoint middle = view->rect().center();
+      QTest::mousePress(view, Qt::MiddleButton, Qt::NoModifier, middle);
+      const QPointF to = middle + QPoint(70, 40);
+      QMouseEvent move(QEvent::MouseMove, to, view->mapToGlobal(to), Qt::NoButton, Qt::MiddleButton, Qt::NoModifier);
+      QCoreApplication::sendEvent(view, &move);
+      QTest::mouseRelease(view, Qt::MiddleButton, Qt::NoModifier, middle + QPoint(70, 40));
+    };
+    view->resetCamera();
+    const Camera start = camera();
+    turn();
+    const Camera turned = camera();
+    QVERIFY(!sameDirection(start, turned));
+    create();
+    QVERIFY(isFilled());
+    QVERIFY(sameDirection(turned, camera()));
+
+    // Again, and about as large: the camera stays where the user has it
+    view->zoomIn();
+    const Camera zoomed = camera();
+    create();
+    QVERIFY(camera() == zoomed);
+    set("x", 2.2);
+    create();
+    QVERIFY(camera() == zoomed);
+    run("dual()");
+    window->setModified(false);
+    create();
+    QVERIFY(camera() == zoomed);
+
+    // Another size, shape or place
+    struct Box { double x, y, at; };
+    for ( const Box& box : { Box{ 3, 2, 0 }, Box{ 100, 100, 0 }, Box{ 0.02, 0.02, 0 }, Box{ 1, 40, 0 }, Box{ 40, 1, 0 }, Box{ 2, 2, 0 }, Box{ 2, 2, 90 } } ) {
+      set("x", box.x); set("y", box.y); set("at", box.at);
+      create();
+      QVERIFY2(isFilled(), qPrintable(QString("%1 x %2 at %3").arg(box.x).arg(box.y).arg(box.at)));
+      QVERIFY(sameDirection(turned, camera()));
+    }
+
+    // The first one after another model, and the first one of another generator
+    view->resetCamera();
+    window->setModified(false);
+    window->loadCube();
+    create();
+    QVERIFY(isFilled());
+    view->zoomOut();
+    window->setModified(false);
+    menu->actions()[1]->trigger();
+    page = window->mToolOptionsStackedWidget->currentWidget();
+    set("at", 90);
+    create();
+    QVERIFY(isFilled());
+
+    // Values without a surface: it says so, and nothing changes
+    QString told;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&told]() {
+      if ( QMessageBox *box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget()) ) { told = box->text(); box->close(); }
+    });
+    timer.start(20);
+    const Camera before = camera();
+    const size_t steps = window->undoSteps();
+    set("x", 0);
+    create();
+    QVERIFY2(told.startsWith("These values give no surface. Change them"), qPrintable(told));
+    QCOMPARE(faces(), 6);
+    QCOMPARE(window->undoSteps(), steps);
+    QVERIFY(camera() == before);
+
+    view->resetCamera();
+    window->mToolOptionsDockWidget->hide();
+    window->setGeneratorsFolder(QString());
+  }
+
   // Each generator with the smallest and the largest value of each setting,
   // and with every choice. The other values are the defaults, or those that
   // go together with it.
@@ -1600,6 +1729,19 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     for ( int level = 1; level <= 2; level++ ) add(QString("sponge %1").arg(level), "fractals.py", { { "level", level } });
     // Values that don't go together
     add("too thin", "tpms.py", { { "thickness", 0.05 } }, "The shell is too thin for this grid: use a thickness of at least 0.0682, or a higher resolution");
+    const auto noSurface = [](const char *shape) { return QString("These values give no surface: the pattern is too large for the %1. Use more periods, at least 1").arg(shape); };
+    for ( const std::string surface : { "Schwarz P", "Neovius" } )
+      for ( const std::string style : { "Shell", "One side filled" } ) {
+        const QString what = QString::fromStdString(surface + ", " + style);
+        const Shapes::Settings ball = { { "surface", surface }, { "style", style }, { "inside", std::string("Ball") } };
+        Shapes::Settings few = ball, enough = ball;
+        few["periods"] = 0.6;
+        add(what + ", too few periods", "tpms.py", few, noSurface("ball"));
+        // What the message says to do helps
+        enough["periods"] = 1;
+        add(what + ", 1 period", "tpms.py", enough);
+      }
+    add("too few periods in a cube", "tpms.py", { { "surface", std::string("Schwarz P") }, { "style", side }, { "periods", 0.5 } }, noSurface("cube"));
     add("too thin", "voronoi.py", { { "radius", 0.03 } }, "The bars are too thin for this grid: use a radius of at least 0.0357, or a higher resolution");
     add("too thick", "voronoi.py", { { "size", 1 }, { "radius", 0.3 } }, "The bars are too thick for the cube: use a radius of at most 0.25");
     add("too thin", "lattice.py", { { "thickness", 0.1 } }, "The bars are too thin for this grid: use a thickness of at least 0.143, or a higher resolution");
