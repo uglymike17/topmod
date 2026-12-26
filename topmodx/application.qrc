@@ -25,6 +25,12 @@
 	
 
 	<file>qss/dark.qss</file>
+	<file>qss/close.png</file>
+	<file>qss/close@2x.png</file>
+	<file>qss/close@3x.png</file>
+	<file>qss/float.png</file>
+	<file>qss/float@2x.png</file>
+	<file>qss/float@3x.png</file>
 	<file>images/dark/camera-photo.png</file>
 	<file>images/dark/collapse_edge.png</file>
 	<file>images/dark/connect_edges.png</file>

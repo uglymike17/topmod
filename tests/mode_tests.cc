@@ -149,6 +149,8 @@ class ModeTests : public QObject {
   // What is wrong with the texts and marks on a page that is shown
   QStringList problems(QWidget *page, bool dark) {
     QStringList wrong;
+    // The focus selects the text of a field, which then has other colors
+    for ( QLineEdit *e : page->findChildren<QLineEdit*>() ) e->deselect();
     const QImage all = picture(page);
     const QRgb back = background(all);
     if ( dark ? !isDarkColor(back) : !isLight(back) ) wrong << "the background is " + QColor(back).name();
@@ -634,6 +636,28 @@ private slots:
     window->mScriptEditorDockWidget->hide();
 #endif
   }
+
+#ifdef WITH_PYTHON
+  // The title that a docked window has, and on some systems each tool window
+  void dockTitle() {
+    choose(ColorMode::Dark);
+    QDockWidget *dock = window->mScriptEditorDockWidget;
+    dock->setFloating(false);
+    dock->show();
+    settle();
+    const auto restore = qScopeGuard([&]() { dock->setFloating(true); dock->hide(); });
+    keep(picture(dock), "docked-dark");
+    int seen = 0;
+    for ( const char *name : { "qt_dockwidget_closebutton", "qt_dockwidget_floatbutton" } ) {
+      QAbstractButton *b = dock->findChild<QAbstractButton*>(name);
+      if ( !b || !b->isVisible() ) continue;
+      const double c = textContrast(part(picture(dock), QRect(b->mapTo(dock, QPoint()), b->size())));
+      QVERIFY2(c >= 4.5, qPrintable(QString("%1 %2").arg(name).arg(c)));
+      seen++;
+    }
+    QCOMPARE(seen, 2);
+  }
+#endif
 
   // Dark leaves nothing behind
   void lightAgainIsTheSame() {

@@ -251,6 +251,8 @@ jobs:
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
+      # Whether this machine let the test change its light or dark setting
+      - run: grep -A1 "followsTheRealSystem" build/macos/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
       - if: always()
         uses: actions/upload-artifact@v7

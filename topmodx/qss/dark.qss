@@ -47,7 +47,11 @@ QToolButton:disabled { color: #8c939a; }
 /* Its dots are black */
 QToolButton#qt_toolbar_ext_button { background-color: #a5abb0; }
 
-QDockWidget { color: #f0f0f0; }
+QDockWidget {
+	color: #f0f0f0;
+	titlebar-close-icon: url(:/qss/close.png);
+	titlebar-normal-icon: url(:/qss/float.png);
+}
 QDockWidget::title { background-color: #525e68; padding: 4px; }
 
 /* Buttons and fields */
@@ -113,7 +117,8 @@ QComboBox::down-arrow:disabled { image: url(:/qss/down-disabled.png); }
 
 /* What can be checked */
 
-QCheckBox, QRadioButton { color: #f0f0f0; background: transparent; spacing: 6px; }
+/* "border: none", or macOS lets them overlap */
+QCheckBox, QRadioButton { color: #f0f0f0; background: transparent; border: none; spacing: 6px; }
 QCheckBox:disabled, QRadioButton:disabled { color: #8c939a; }
 QCheckBox::indicator, QGroupBox::indicator, QAbstractItemView::indicator, QRadioButton::indicator, QMenu::indicator {
 	width: 14px;
@@ -140,7 +145,7 @@ QCheckBox::indicator:disabled, QRadioButton::indicator:disabled, QGroupBox::indi
 	border-color: #6e7378;
 }
 
-QGroupBox { color: #f0f0f0; border: 1px solid #6e7378; border-radius: 4px; margin-top: 1.2em; padding-top: 4px; spacing: 4px; }
+QGroupBox { color: #f0f0f0; border: 1px solid #6e7378; border-radius: 4px; margin-top: 20px; padding-top: 4px; spacing: 4px; }
 QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; color: #f0f0f0; }
 
 /* Tabs, lists and tables */
