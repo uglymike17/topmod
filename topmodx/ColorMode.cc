@@ -10,6 +10,7 @@
 #include <QSettings>
 #include <QStyle>
 #include <QStyleHints>
+#include <QWidget>
 #include <QAction>
 #include <QPointer>
 
