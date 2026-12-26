@@ -154,14 +154,16 @@ class ModeTests : public QObject {
     const QImage all = picture(page);
     const QRgb back = background(all);
     if ( dark ? !isDarkColor(back) : !isLight(back) ) wrong << "the background is " + QColor(back).name();
-    const auto check = [&](QWidget *w, QRect r, const QString& what) {
+    // In Light the system colors what is active: macOS writes white on its blue
+    const auto check = [&](QWidget *w, QRect r, const QString& what, bool active = false) {
+      const bool ofSystem = active && !dark;
       r.translate(w->mapTo(page, QPoint()));
       r &= page->rect();
       if ( r.isEmpty() ) return;
       const QImage image = part(all, r);
-      if ( dark == isLight(background(image)) ) wrong << what + " has the background " + QColor(background(image)).name();
+      if ( !ofSystem && dark == isLight(background(image)) ) wrong << what + " has the background " + QColor(background(image)).name();
       const double c = textContrast(image);
-      if ( c < 4.5 ) wrong << what + QString(" has a contrast of %1").arg(c);
+      if ( c < (ofSystem ? 3.0 : 4.5) ) wrong << what + QString(" has a contrast of %1").arg(c);
     };
     for ( QWidget *w : page->findChildren<QWidget*>() ) {
       if ( !w->isVisible() || !w->isEnabled() || w->width() < 4 || w->height() < 4 ) continue;
@@ -176,7 +178,7 @@ class ModeTests : public QObject {
         const bool box = qobject_cast<QCheckBox*>(w);
         check(w, b->style()->subElementRect(box ? QStyle::SE_CheckBoxContents : QStyle::SE_RadioButtonContents, &option, b), "the text " + b->text());
       } else if ( QPushButton *b = qobject_cast<QPushButton*>(w) ) {
-        if ( !b->text().isEmpty() ) check(w, r.adjusted(4, 3, -4, -3), "the button " + b->text());
+        if ( !b->text().isEmpty() ) check(w, r.adjusted(4, 3, -4, -3), "the button " + b->text(), b->isDefault());
       } else if ( QAbstractSpinBox *b = qobject_cast<QAbstractSpinBox*>(w) ) {
         check(w, r.adjusted(4, 3, -24, -3), "a number field " + b->text());
       } else if ( qobject_cast<QComboBox*>(w) ) {
@@ -415,7 +417,7 @@ private slots:
       for ( const QString& p : problems(preferences, dark) ) wrong << name + ": " + p;
       const QImage bar = picture(tabs()->tabBar());
       for ( int tab = 0; tab < tabs()->count(); tab++ )
-        if ( textContrast(part(bar, tabs()->tabBar()->tabRect(tab).adjusted(6, 4, -6, -4))) < 4.5 ) wrong << name + ": the tab " + tabs()->tabText(tab);
+        if ( textContrast(part(bar, tabs()->tabBar()->tabRect(tab).adjusted(6, 4, -6, -4))) < (!dark && tab == i ? 3.0 : 4.5) ) wrong << name + ": the tab " + tabs()->tabText(tab);
       keep(picture(preferences), QString("preferences-%1-%2").arg(name.toLower().replace(' ', '-'), nameOf(choice)));
     }
     preferences->hide();
