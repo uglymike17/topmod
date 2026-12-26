@@ -560,6 +560,27 @@ private slots:
     QCOMPARE(cube(), QIcon(":/images/prim_cube.png").pixmap(QSize(32, 32), 1.0).toImage());
   }
 
+  // The program has the picture of every icon in the menus and tool bars
+  void noIconIsMissing() {
+    int seen = 0;
+    QStringList missing;
+    for ( QAction *a : window->findChildren<QAction*>() ) {
+      if ( a->icon().isNull() ) continue;
+      seen++;
+      if ( a->icon().pixmap(QSize(32, 32), 1.0).isNull() ) missing << a->text();
+    }
+    QVERIFY2(seen > 30, qPrintable(QString::number(seen)));
+    QVERIFY2(missing.isEmpty(), qPrintable(missing.join(", ")));
+#ifdef WITH_PYTHON
+    for ( const char *name : { "Execute File", "Open File", "Convert Spaces To Tabs", "Set Tab Width" } ) {
+      int found = 0;
+      for ( QAction *a : window->mScriptEditorDockWidget->findChildren<QAction*>() )
+        if ( a->text().remove('&') == name && !a->icon().isNull() ) found++;
+      QVERIFY2(found == 1, name);
+    }
+#endif
+  }
+
   void toolTipsStatusBarAndScrollBars() {
     choose(ColorMode::Dark);
     QStatusBar *status = static_cast<QMainWindow*>(window)->statusBar();
