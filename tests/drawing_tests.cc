@@ -667,7 +667,7 @@ private slots:
     plain("cube");
     view->getLocatorPtr()->setActiveVertex(nth(window->mesh().getVertexList(), 0));
     camera() = PerspCamera(Vector3d(10, 10, 10), Vector3d(0, 0, 0), Vector3d(0, 1, 0));
-    QImage(picture(present)); // the axes take the place of the vertex when they are drawn
+    (void)picture(present); // the axes take the place of the vertex when they are drawn
     QSet<int> axes;
     const auto results = both<QStringList>([&]() {
       QStringList list;
