@@ -18,8 +18,9 @@ suits sculpture and 3D printing.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.1.0-beta, a test version: keep copies of models that matter to
-you. What is new and what doesn't work yet is in
+This is version 1.2.0-dev, which is being worked on. The packages on the
+releases page are of 1.1.0-beta, a test version: keep copies of models that
+matter to you. What is new and what doesn't work yet is in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
@@ -115,6 +116,14 @@ menus show the other keys, and the Preferences change them.
 Some Linux desktops use Alt + drag to move the window, and TopMod27 doesn't get
 it then. Use the middle button there, or change that key in the settings of the
 desktop.
+
+### Light and dark
+
+TopMod27 is light or dark as your system is, and changes with it. To choose
+yourself, open Edit > Preferences, page Mode: Default (follows the system),
+Light or Dark. A click shows the choice at once; OK keeps it and Cancel takes it
+back. The colors of the model and its background, on the page Colors, and those
+of the script editor are the same in both.
 
 ### Files of other programs
 

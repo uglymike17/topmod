@@ -38,6 +38,7 @@
 #include <QtWidgets>
 
 #include "BasicsMode.hh"
+#include "ColorMode.hh"
 
 /*!
 	\ingroup gui
@@ -89,7 +90,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	setupSelectionOptions();
 	
 	mInsertEdgeAction = new QAction(tr("Insert Edge"),this);
-	mInsertEdgeAction->setIcon(QIcon(":/images/insert_edge.png"));
+	mInsertEdgeAction->setIcon(modeIcon("insert_edge.png"));
 	mInsertEdgeAction->setCheckable(true);
 	// mInsertEdgeAction->setChecked(true);
 	// sm->registerAction(mInsertEdgeAction, "Basics Modes", "9");
@@ -100,7 +101,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mInsertEdgeAction);	
 
 	mDeleteEdgeAction = new QAction(tr("Delete Edge"),this);
-	mDeleteEdgeAction->setIcon(QIcon(":/images/delete_edge.png"));
+	mDeleteEdgeAction->setIcon(modeIcon("delete_edge.png"));
 	mDeleteEdgeAction->setCheckable(true);
 	// sm->registerAction(mDeleteEdgeAction, "Basics Modes", "9");
 	mDeleteEdgeAction->setStatusTip(tr("Enter Delete Edge Mode"));
@@ -109,7 +110,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mDeleteEdgeAction);
 
 	mCollapseEdgeAction = new QAction(tr("Collapse Edge"),this);
-	mCollapseEdgeAction->setIcon(QIcon(":/images/collapse_edge.png"));
+	mCollapseEdgeAction->setIcon(modeIcon("collapse_edge.png"));
 	mCollapseEdgeAction->setCheckable(true);
 	// sm->registerAction(mCollapseEdgeAction, "Basics Modes", "9");
 	mCollapseEdgeAction->setStatusTip(tr("Enter Collapse Edge Mode"));
@@ -118,7 +119,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mCollapseEdgeAction);
 
 	mSubdivideEdgeAction = new QAction(tr("Subdivide Edge"),this);
-	mSubdivideEdgeAction->setIcon(QIcon(":/images/subdivide_edge.png"));
+	mSubdivideEdgeAction->setIcon(modeIcon("subdivide_edge.png"));
 	mSubdivideEdgeAction->setCheckable(true);
 	// sm->registerAction(mDeleteEdgeAction, "Basics Modes", "9");
 	mSubdivideEdgeAction->setStatusTip(tr("Enter Subdivide Edge Mode"));
@@ -127,7 +128,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mSubdivideEdgeAction);
 	
 	mConnectEdgesAction = new QAction(tr("Connect Edges"),this);
-	mConnectEdgesAction->setIcon(QIcon(":/images/connect_edges.png"));
+	mConnectEdgesAction->setIcon(modeIcon("connect_edges.png"));
 	mConnectEdgesAction->setCheckable(true);
 	// sm->registerAction(mDeleteEdgeAction, "Basics Modes", "9");
 	mConnectEdgesAction->setStatusTip(tr("Enter Connect Edges Mode"));
@@ -136,7 +137,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mConnectEdgesAction);
 	
 	mSpliceCornersAction = new QAction(tr("Splice Corners"),this);
-	mSpliceCornersAction->setIcon(QIcon(":/images/splice_corners.png"));
+	mSpliceCornersAction->setIcon(modeIcon("splice_corners.png"));
 	mSpliceCornersAction->setCheckable(true);
 	// sm->registerAction(mDeleteEdgeAction, "Basics Modes", "9");
 	mSpliceCornersAction->setStatusTip(tr("Enter Splice Corners Mode"));
@@ -145,7 +146,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mSpliceCornersAction);
 
 	mTransformsAction = new QAction(tr("Transforms"),this);
-	mTransformsAction->setIcon(QIcon(":/images/transforms.png"));
+	mTransformsAction->setIcon(modeIcon("transforms.png"));
 	mTransformsAction->setCheckable(true);
 	// sm->registerAction(mDeleteEdgeAction, "Basics Modes", "9");
 	mTransformsAction->setStatusTip(tr("Enter Transforms Mode"));
@@ -154,7 +155,7 @@ BasicsMode::BasicsMode(QWidget *parent, QShortcutManager *sm, QWidget *actionLis
 	actionList->addAction(mTransformsAction);
 
 	mSelectionOptionsAction = new QAction(tr("Selection Options"),this);
-	mSelectionOptionsAction->setIcon(QIcon(":/images/selection-options.png"));
+	mSelectionOptionsAction->setIcon(modeIcon("selection-options.png"));
 	mSelectionOptionsAction->setCheckable(true);
 	mSelectionOptionsAction->setStatusTip(tr("Enter Selection Options Mode"));
 	mSelectionOptionsAction->setToolTip(tr("Selection Options Mode"));

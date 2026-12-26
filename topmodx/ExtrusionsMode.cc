@@ -34,6 +34,7 @@
 #include <QtWidgets>
 
 #include "ExtrusionsMode.hh"
+#include "ColorMode.hh"
 
 /*!
 	\ingroup gui
@@ -82,7 +83,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	setupDoubleStellateExtrude();
 	setupDomeExtrude();
  	
-	mDooSabinExtrudeAction = new QAction(QIcon(":images/extrude_doosabin.png"),tr("Doo Sabin"),this);
+	mDooSabinExtrudeAction = new QAction(modeIcon("extrude_doosabin.png"),tr("Doo Sabin"),this);
 	mDooSabinExtrudeAction->setCheckable(true);
 	sm->registerAction(mDooSabinExtrudeAction, "Extrusion Operations", "");
 	mDooSabinExtrudeAction->setStatusTip(tr("Enter Doo Sabin Extrude Mode"));
@@ -90,7 +91,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mDooSabinExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerDooSabinExtrude()));
 	actionList->addAction(mDooSabinExtrudeAction);
 	
-	mCubicalExtrudeAction = new QAction(QIcon(":images/extrude_cubical.png"),tr("Cubical"),this);
+	mCubicalExtrudeAction = new QAction(modeIcon("extrude_cubical.png"),tr("Cubical"),this);
 	mCubicalExtrudeAction->setCheckable(true);
 	sm->registerAction(mCubicalExtrudeAction, "Extrusion Operations", "");
 	mCubicalExtrudeAction->setStatusTip(tr("Enter Cubical Extrude Mode"));
@@ -98,7 +99,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mCubicalExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerCubicalExtrude()));
 	actionList->addAction(mCubicalExtrudeAction);
 	
-	mDodecahedralExtrudeAction = new QAction(QIcon(":images/extrude_dodecahedral.png"),tr("Dodecahedral"),this);
+	mDodecahedralExtrudeAction = new QAction(modeIcon("extrude_dodecahedral.png"),tr("Dodecahedral"),this);
 	mDodecahedralExtrudeAction->setCheckable(true);
 	mDodecahedralExtrudeAction->setEnabled(true);
 	sm->registerAction(mDodecahedralExtrudeAction, "Extrusion Operations", "");
@@ -107,7 +108,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mDodecahedralExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerDodecahedralExtrude()));
 	actionList->addAction(mDodecahedralExtrudeAction);
 	
-	mIcosahedralExtrudeAction = new QAction(QIcon(":images/extrude_icosahedral.png"),tr("Icosahedral"),this);
+	mIcosahedralExtrudeAction = new QAction(modeIcon("extrude_icosahedral.png"),tr("Icosahedral"),this);
 	mIcosahedralExtrudeAction->setCheckable(true);
 	mIcosahedralExtrudeAction->setEnabled(true);
 	sm->registerAction(mIcosahedralExtrudeAction, "Extrusion Operations", "");
@@ -116,7 +117,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mIcosahedralExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerIcosahedralExtrude()));
 	actionList->addAction(mIcosahedralExtrudeAction);
 	
-	mOctahedralExtrudeAction = new QAction(QIcon(":images/extrude_octahedral.png"),tr("Octahedral"),this);
+	mOctahedralExtrudeAction = new QAction(modeIcon("extrude_octahedral.png"),tr("Octahedral"),this);
 	mOctahedralExtrudeAction->setCheckable(true);
 	mOctahedralExtrudeAction->setEnabled(true);
 	sm->registerAction(mOctahedralExtrudeAction, "Extrusion Operations", "");
@@ -125,7 +126,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mOctahedralExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerOctahedralExtrude()));
 	actionList->addAction(mOctahedralExtrudeAction);
 	
-	mStellateExtrudeAction = new QAction(QIcon(":images/extrude_stellate.png"),tr("Stellate"),this);
+	mStellateExtrudeAction = new QAction(modeIcon("extrude_stellate.png"),tr("Stellate"),this);
 	mStellateExtrudeAction->setCheckable(true);
 	sm->registerAction(mStellateExtrudeAction, "Extrusion Operations", "");
 	mStellateExtrudeAction->setStatusTip(tr("Enter Stellate Extrude Mode"));
@@ -133,7 +134,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mStellateExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerStellateExtrude()));
 	actionList->addAction(mStellateExtrudeAction);
 	
-	mDoubleStellateExtrudeAction = new QAction(QIcon(":images/extrude_doublestellate.png"),tr("Double Stellate"),this);
+	mDoubleStellateExtrudeAction = new QAction(modeIcon("extrude_doublestellate.png"),tr("Double Stellate"),this);
 	mDoubleStellateExtrudeAction->setCheckable(true);
 	sm->registerAction(mDoubleStellateExtrudeAction, "Extrusion Operations", "");
 	mDoubleStellateExtrudeAction->setStatusTip(tr("Enter Double Stellate Mode"));
@@ -141,7 +142,7 @@ ExtrusionsMode::ExtrusionsMode(QWidget *parent, QShortcutManager *sm, QWidget *a
 	connect(mDoubleStellateExtrudeAction, SIGNAL(triggered()), this, SLOT(triggerDoubleStellateExtrude()));
 	actionList->addAction(mDoubleStellateExtrudeAction);
 
-	mDomeExtrudeAction = new QAction(QIcon(":images/extrude_dome.png"),tr("Dome"),this);
+	mDomeExtrudeAction = new QAction(modeIcon("extrude_dome.png"),tr("Dome"),this);
 	mDomeExtrudeAction->setCheckable(true);
 	sm->registerAction(mDomeExtrudeAction, "Extrusion Operations", "");
 	mDomeExtrudeAction->setStatusTip(tr("Enter Dome Extrude Mode"));

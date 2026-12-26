@@ -33,8 +33,9 @@
 
 #include "TopModPreferences.hh"
 #include "ColorDialog.hh"
+#include "ColorMode.hh"
 
-TopModPreferences::TopModPreferences(QSettings *settings, StyleSheetEditor *sse, QShortcutManager *sm, QWidget *parent) 
+TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, QWidget *parent) 
 :	QDialog(parent) {
 	
 	mSettings = settings;
@@ -46,7 +47,6 @@ TopModPreferences::TopModPreferences(QSettings *settings, StyleSheetEditor *sse,
 	// setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
 		
 	// mMainTab = new QWidget;
-	mStyleSheetsTab = sse;
 	mShortcutsManager = sm;
 	mShortcutsTab = sm->getShortcutDialog();
 	
@@ -71,6 +71,7 @@ TopModPreferences::TopModPreferences(QSettings *settings, StyleSheetEditor *sse,
 	readSettings();
 	setupColors();
 	setupMain();
+	setupMode();
 
 }
 
@@ -81,6 +82,8 @@ TopModPreferences::~TopModPreferences(){
 int TopModPreferences::display(){
 	
 	mShortcutsTab->exec();
+	mModeBefore = ColorMode::instance()->choice();
+	mModeButtons->button(mModeBefore)->setChecked(true);
 	return exec();
 }
 
@@ -88,11 +91,12 @@ void TopModPreferences::createTabs(){
 
 	mMainTab = new QWidget;
 	mColorsTab = new QWidget;
+	mModeTab = new QWidget;
 	 
 	mPrefTabs->addTab(mMainTab,tr("Main"));
 	mPrefTabs->addTab(mColorsTab,tr("Colors"));
 	mPrefTabs->addTab(((QWidget*)mShortcutsTab),tr("Shortcuts"));
-	mPrefTabs->addTab(mStyleSheetsTab,tr("Stylesheets"));
+	mPrefTabs->addTab(mModeTab,tr("Mode"));
 #ifdef WITH_PYTHON
 	mScriptEditTab = new QWidget;
 	mPrefTabs->addTab(mScriptEditTab,tr("Script Editor"));
@@ -158,6 +162,8 @@ void TopModPreferences::saveSettings(){
 	#endif
 	mSettings->endGroup();
 	
+	ColorMode::instance()->save();
+
 	accept();
 }
 
@@ -313,11 +319,14 @@ void TopModPreferences::discardSettings(){
 	reject();
 }
 
-void TopModPreferences::setButtonColor(QColor color, QPushButton *button){
-	// color = c;
-	QPalette p = button->palette();
-	p.setColor(QPalette::Button, color);
-	button->setPalette(p);
+// Also for the Esc key and the button that closes the window
+void TopModPreferences::reject(){
+	ColorMode::instance()->setChoice(ColorMode::Choice(mModeBefore));
+	QDialog::reject();
+}
+
+void TopModPreferences::setButtonColor(QColor color, ColorButton *button){
+	button->setColor(color);
 }
 
 /*!
@@ -515,16 +524,10 @@ void TopModPreferences::setupMain(){
 	// persp->switchTo(VPPersp);
 }
 
-QPushButton* TopModPreferences::addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, QStyle *style, int row, int col){
+ColorButton* TopModPreferences::addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col){
 	
 	label = new QLabel(text);
-	QPushButton *button = new QPushButton(mColorsTab);
-	button->setMaximumSize(QSize(100,25));
-	button->setAutoFillBackground(true);
-	button->setStyle(style);
-	QPalette p = button->palette();
-	p.setColor(button->backgroundRole(), color);
-	button->setPalette(p);	
+	ColorButton *button = new ColorButton(color, mColorsTab);
 	layout->addWidget(label,row,col);
 	layout->addWidget(button,row,col+1);
 	return button;
@@ -543,58 +546,72 @@ QDoubleSpinBox* TopModPreferences::addSpinBoxPreference(QLabel *label, QString t
 	return spinbox;
 }
 
+// Light or dark. A click shows it at once; Cancel takes it back.
+void TopModPreferences::setupMode(){
+	mModeButtons = new QButtonGroup(this);
+	mModeButtons->addButton(new QRadioButton(tr("Default (follows the system)")), ColorMode::Default);
+	mModeButtons->addButton(new QRadioButton(tr("Light")), ColorMode::Light);
+	mModeButtons->addButton(new QRadioButton(tr("Dark")), ColorMode::Dark);
+	mModeBefore = ColorMode::instance()->choice();
+	mModeButtons->button(mModeBefore)->setChecked(true);
+	QVBoxLayout *layout = new QVBoxLayout(mModeTab);
+	for ( QAbstractButton *button : mModeButtons->buttons() )
+		layout->addWidget(button);
+	layout->addStretch(1);
+	connect(mModeButtons, &QButtonGroup::idToggled, this, [](int id, bool checked) {
+		if ( checked ) ColorMode::instance()->setChoice(ColorMode::Choice(id));
+	});
+}
+
 void TopModPreferences::setupColors(){
 	
 	//layout for colors tab page
 	QGridLayout *mColorsLayout = new QGridLayout;
-	//style for the color
-	QStyle* colorPickerStyle = QStyleFactory::create("Fusion");
-	QPalette p;
 
 	//viewport background color
-	mViewportColorButton = addColorPreference(mViewportColorLabel, tr("Viewport Background:"), mViewportColor, mColorsLayout, colorPickerStyle, 0, 0);
+	mViewportColorButton = addColorPreference(mViewportColorLabel, tr("Viewport Background:"), mViewportColor, mColorsLayout, 0, 0);
 	connect(mViewportColorButton,SIGNAL(clicked()),this,SLOT(setViewportColor()));
 	//object render color
-	mRenderColorButton = addColorPreference(mRenderColorLabel, tr("Object Render Color:"), mRenderColor, mColorsLayout, colorPickerStyle, 1, 0);
+	mRenderColorButton = addColorPreference(mRenderColorLabel, tr("Object Render Color:"), mRenderColor, mColorsLayout, 1, 0);
 	connect(mRenderColorButton,SIGNAL(clicked()),this,SLOT(setRenderColor()));
 	//CoolLight  color
-	mCoolLightColorButton = addColorPreference(mCoolLightColorLabel, tr("Cool Light Color:"), mCoolLightColor, mColorsLayout, colorPickerStyle, 2, 0);
+	mCoolLightColorButton = addColorPreference(mCoolLightColorLabel, tr("Cool Light Color:"), mCoolLightColor, mColorsLayout, 2, 0);
 	connect(mCoolLightColorButton,SIGNAL(clicked()),this,SLOT(setCoolLightColor()));
 	//WarmLight  color
-	mWarmLightColorButton = addColorPreference(mWarmLightColorLabel, tr("Warm Light Color:"), mWarmLightColor, mColorsLayout, colorPickerStyle, 3, 0);
+	mWarmLightColorButton = addColorPreference(mWarmLightColorLabel, tr("Warm Light Color:"), mWarmLightColor, mColorsLayout, 3, 0);
 	connect(mWarmLightColorButton,SIGNAL(clicked()),this,SLOT(setWarmLightColor()));
 	//Wireframe  color
-	mWireframeColorButton = addColorPreference(mWireframeColorLabel, tr("Wireframe Color:"), mWireframeColor, mColorsLayout, colorPickerStyle, 4, 0);
+	mWireframeColorButton = addColorPreference(mWireframeColorLabel, tr("Wireframe Color:"), mWireframeColor, mColorsLayout, 4, 0);
 	connect(mWireframeColorButton,SIGNAL(clicked()),this,SLOT(setWireframeColor()));
 	//Silhouette  color
-	mSilhouetteColorButton = addColorPreference(mSilhouetteColorLabel, tr("Silhouette Color:"), mSilhouetteColor, mColorsLayout, colorPickerStyle, 5, 0);
+	mSilhouetteColorButton = addColorPreference(mSilhouetteColorLabel, tr("Silhouette Color:"), mSilhouetteColor, mColorsLayout, 5, 0);
 	connect(mSilhouetteColorButton,SIGNAL(clicked()),this,SLOT(setSilhouetteColor()));
 	//PatchBoundary  color
-	mPatchBoundaryColorButton = addColorPreference(mPatchBoundaryColorLabel, tr("Patch Boundary Color:"), mPatchBoundaryColor, mColorsLayout, colorPickerStyle, 6, 0);
+	mPatchBoundaryColorButton = addColorPreference(mPatchBoundaryColorLabel, tr("Patch Boundary Color:"), mPatchBoundaryColor, mColorsLayout, 6, 0);
 	connect(mPatchBoundaryColorButton,SIGNAL(clicked()),this,SLOT(setPatchBoundaryColor()));
 	//SelectedVertex  color
-	mSelectedVertexColorButton = addColorPreference(mSelectedVertexColorLabel, tr("Selected Vertex Color:"), mSelectedVertexColor, mColorsLayout, colorPickerStyle, 7, 0);
+	mSelectedVertexColorButton = addColorPreference(mSelectedVertexColorLabel, tr("Selected Vertex Color:"), mSelectedVertexColor, mColorsLayout, 7, 0);
 	connect(mSelectedVertexColorButton,SIGNAL(clicked()),this,SLOT(setSelectedVertexColor()));
 	//SelectedEdge  color
-	mSelectedEdgeColorButton = addColorPreference(mSelectedEdgeColorLabel, tr("Selected Edge Color:"), mSelectedEdgeColor, mColorsLayout, colorPickerStyle, 8, 0);
+	mSelectedEdgeColorButton = addColorPreference(mSelectedEdgeColorLabel, tr("Selected Edge Color:"), mSelectedEdgeColor, mColorsLayout, 8, 0);
 	connect(mSelectedEdgeColorButton,SIGNAL(clicked()),this,SLOT(setSelectedEdgeColor()));
 	//SelectedFace  color
-	mSelectedFaceColorButton = addColorPreference(mSelectedFaceColorLabel, tr("Selected Face Color:"), mSelectedFaceColor, mColorsLayout, colorPickerStyle, 9, 0);
+	mSelectedFaceColorButton = addColorPreference(mSelectedFaceColorLabel, tr("Selected Face Color:"), mSelectedFaceColor, mColorsLayout, 9, 0);
 	connect(mSelectedFaceColorButton,SIGNAL(clicked()),this,SLOT(setSelectedFaceColor()));
 	//VertexIDBg  color
-	mVertexIDBgColorButton = addColorPreference(mVertexIDBgColorLabel, tr("Vertex ID Bg Color:"), mVertexIDBgColor, mColorsLayout, colorPickerStyle, 10, 0);
+	mVertexIDBgColorButton = addColorPreference(mVertexIDBgColorLabel, tr("Vertex ID Bg Color:"), mVertexIDBgColor, mColorsLayout, 10, 0);
 	connect(mVertexIDBgColorButton,SIGNAL(clicked()),this,SLOT(setVertexIDBgColor()));
 	//FaceIDBg  color
-	mFaceIDBgColorButton = addColorPreference(mFaceIDBgColorLabel, tr("Face ID Bg Color:"), mFaceIDBgColor, mColorsLayout, colorPickerStyle, 11, 0);
+	mFaceIDBgColorButton = addColorPreference(mFaceIDBgColorLabel, tr("Face ID Bg Color:"), mFaceIDBgColor, mColorsLayout, 11, 0);
 	connect(mFaceIDBgColorButton,SIGNAL(clicked()),this,SLOT(setFaceIDBgColor()));
 	//EdgeIDBg  color
-	mEdgeIDBgColorButton = addColorPreference(mEdgeIDBgColorLabel, tr("Edge ID Bg Color:"), mEdgeIDBgColor, mColorsLayout, colorPickerStyle, 12, 0);
+	mEdgeIDBgColorButton = addColorPreference(mEdgeIDBgColorLabel, tr("Edge ID Bg Color:"), mEdgeIDBgColor, mColorsLayout, 12, 0);
 	connect(mEdgeIDBgColorButton,SIGNAL(clicked()),this,SLOT(setEdgeIDBgColor()));
 	//Normal  color
-	mNormalColorButton = addColorPreference(mNormalColorLabel, tr("Normal Color:"), mNormalColor, mColorsLayout, colorPickerStyle, 13, 0);
+	mNormalColorButton = addColorPreference(mNormalColorLabel, tr("Normal Color:"), mNormalColor, mColorsLayout, 13, 0);
 	connect(mNormalColorButton,SIGNAL(clicked()),this,SLOT(setNormalColor()));
 	//FaceCentroid  color
-	mFaceCentroidColorButton = addColorPreference(mFaceCentroidColorLabel, tr("Face Centroid Color:"), mFaceCentroidColor, mColorsLayout, colorPickerStyle, 14, 0);
+	mFaceCentroidColorButton = addColorPreference(mFaceCentroidColorLabel, tr("Face Centroid Color:"), mFaceCentroidColor, mColorsLayout, 14, 0);
 	connect(mFaceCentroidColorButton,SIGNAL(clicked()),this,SLOT(setFaceCentroidColor()));
 	
 	//new column

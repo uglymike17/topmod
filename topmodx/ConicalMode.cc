@@ -38,6 +38,7 @@
 #include <QtWidgets>
 
 #include "ConicalMode.hh"
+#include "ColorMode.hh"
 
 /*!
 	\ingroup gui
@@ -74,14 +75,14 @@ ConicalMode::ConicalMode(QWidget *parent, QShortcutManager *sm)
 	// setupTruncateVertex();
 	setupDualConvexHull();
 
-	mCutbyEdgeAction = new QAction(QIcon(":images/sculpting-cutedges.png"),tr("Cut by Edge"),this);
+	mCutbyEdgeAction = new QAction(modeIcon("sculpting-cutedges.png"),tr("Cut by Edge"),this);
 	mCutbyEdgeAction->setCheckable(true);
 	sm->registerAction(mCutbyEdgeAction, "Conical Operations", "");
 	mCutbyEdgeAction->setStatusTip(tr("Enter Cut by Edge Mode"));
 	mCutbyEdgeAction->setToolTip(tr("Cut by Edge Mode"));
 	connect(mCutbyEdgeAction, SIGNAL(triggered()), this, SLOT(triggerCutbyEdge()));
 
-	mCutbyVertexAction = new QAction(QIcon(":images/sculpting-cutvertices.png"),tr("Cut by Vertex"),this);
+	mCutbyVertexAction = new QAction(modeIcon("sculpting-cutvertices.png"),tr("Cut by Vertex"),this);
 	mCutbyVertexAction->setCheckable(true);
 	sm->registerAction(mCutbyVertexAction, "Conical Operations", "");
 	mCutbyVertexAction->setStatusTip(tr("Enter Cut by Vertex Mode"));
@@ -95,7 +96,7 @@ ConicalMode::ConicalMode(QWidget *parent, QShortcutManager *sm)
 	// mCutbyEdgeVertexAction->setToolTip(tr("Cut by EdgeVertex Mode"));
 	// connect(mCutbyEdgeVertexAction, SIGNAL(triggered()), this, SLOT(triggerCutbyEdgeVertex()));
 
-	mCutbyFaceAction = new QAction(QIcon(":images/sculpting-cutfaces.png"),tr("Cut by Face"),this);
+	mCutbyFaceAction = new QAction(modeIcon("sculpting-cutfaces.png"),tr("Cut by Face"),this);
 	mCutbyFaceAction->setCheckable(true);
 	sm->registerAction(mCutbyFaceAction, "Conical Operations", "");
 	mCutbyFaceAction->setStatusTip(tr("Enter Cut by Face Mode"));
@@ -116,7 +117,7 @@ ConicalMode::ConicalMode(QWidget *parent, QShortcutManager *sm)
 	// mTruncateVertexAction->setToolTip(tr("Truncate Vertex Mode"));
 	// connect(mTruncateVertexAction, SIGNAL(triggered()), this, SLOT(triggerTruncateVertex()));
 	// 
-	mDualConvexHullAction = new QAction(QIcon(":images/prim_cube.png"),tr("Dual Convex Hull"),this);
+	mDualConvexHullAction = new QAction(modeIcon("prim_cube.png"),tr("Dual Convex Hull"),this);
 	mDualConvexHullAction->setCheckable(true);
 	sm->registerAction(mDualConvexHullAction, "Conical Operations", "");
 	mDualConvexHullAction->setStatusTip(tr("Enter Dual Convex Hull Mode"));

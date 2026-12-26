@@ -13,6 +13,8 @@ env:
   # embeddable package of this version, whose checksum is in
   # packaging/python-embed.sha256
   PYTHON_VERSION: "3.14.11"
+  # The test gui.mode may switch these machines between light and dark
+  TOPMOD_CHANGE_SYSTEM: "1"
 
 jobs:
   windows:
@@ -45,6 +47,13 @@ jobs:
       # that comes with Qt. The program itself doesn't need this step.
       - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
       - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
+      # What light and dark look like here, to look at
+      - if: always() && matrix.config == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-windows
+          path: build/msvc/pictures/*.png
+          if-no-files-found: ignore
       # The installer and the zip, from the Release build
       - name: Install NSIS
         if: matrix.config == 'release'
@@ -138,6 +147,13 @@ jobs:
       - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_PYTHON=${{ matrix.python }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
+      # What light and dark look like here, to look at
+      - if: always() && matrix.preset == 'linux' && matrix.python == 'ON'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-linux
+          path: build/linux/pictures/*.png
+          if-no-files-found: ignore
 
   # The AppImage, on the oldest Ubuntu that GitHub has and Qt 6.12 supports:
   # it runs on Linux as new as this one or newer (glibc 2.35). Qt 6.12.1
@@ -235,6 +251,13 @@ jobs:
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
+      # What light and dark look like here, to look at
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-macos
+          path: build/macos/pictures/*.png
+          if-no-files-found: ignore
       - run: cmake --build --preset macos --target packages
       - uses: actions/upload-artifact@v7
         with:

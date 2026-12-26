@@ -34,6 +34,7 @@
 #include <QtWidgets>
 
 #include "HighgenusMode.hh"
+#include "ColorMode.hh"
 
 /*!
 	\ingroup gui
@@ -86,7 +87,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	setupMengerSponge();
 	
 	//setup the 10 modes for high genus modeling
-	mAddHoleHandleAction = new QAction(QIcon(":images/highgenus_addholehandle.png"),tr("Add Hole/Handle"),this);
+	mAddHoleHandleAction = new QAction(modeIcon("highgenus_addholehandle.png"),tr("Add Hole/Handle"),this);
 	mAddHoleHandleAction->setCheckable(true);
 	sm->registerAction(mAddHoleHandleAction, "High Genus Operations", "");
 	mAddHoleHandleAction->setStatusTip(tr("Enter Add Hole/Handle Mode"));
@@ -94,7 +95,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mAddHoleHandleAction, SIGNAL(triggered()), this, SLOT(triggerAddHoleHandle()));
 	actionList->addAction(mAddHoleHandleAction);
 	
-	mAddHoleHandleCVAction = new QAction(QIcon(":images/highgenus_addholehandlecv.png"),tr("Add Hole/Handle CV"),this);
+	mAddHoleHandleCVAction = new QAction(modeIcon("highgenus_addholehandlecv.png"),tr("Add Hole/Handle CV"),this);
 	mAddHoleHandleCVAction->setCheckable(true);
 	sm->registerAction(mAddHoleHandleCVAction, "High Genus Operations", "");
 	mAddHoleHandleCVAction->setStatusTip(tr("Enter Add Hole/Handle CV Mode"));
@@ -102,7 +103,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mAddHoleHandleCVAction, SIGNAL(triggered()), this, SLOT(triggerAddHoleHandleCV()));
 	actionList->addAction(mAddHoleHandleCVAction);
 
-	mAddHandleSIAction = new QAction(QIcon(":images/highgenus_addhandlesi.png"),tr("Add Handle SI"),this);
+	mAddHandleSIAction = new QAction(modeIcon("highgenus_addhandlesi.png"),tr("Add Handle SI"),this);
 	mAddHandleSIAction->setCheckable(true);
 	sm->registerAction(mAddHandleSIAction, "High Genus Operations", "");
 	mAddHandleSIAction->setStatusTip(tr("Enter Add Handle (Shape Interpolation) Mode"));
@@ -110,7 +111,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mAddHandleSIAction, SIGNAL(triggered()), this, SLOT(triggerAddHandleSI()));
 	actionList->addAction(mAddHandleSIAction);
 
-	mRindModelingScalingAction = new QAction(QIcon(":images/highgenus_rindscaling.png"),tr("Rind Modeling Scaling"),this);
+	mRindModelingScalingAction = new QAction(modeIcon("highgenus_rindscaling.png"),tr("Rind Modeling Scaling"),this);
 	mRindModelingScalingAction->setCheckable(true);
 	sm->registerAction(mRindModelingScalingAction, "High Genus Operations", "");
 	mRindModelingScalingAction->setStatusTip(tr("Enter Rind Modeling Scaling Mode"));
@@ -118,7 +119,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mRindModelingScalingAction, SIGNAL(triggered()), this, SLOT(triggerRindModelingScaling()));
 	actionList->addAction(mRindModelingScalingAction);
 
-	mRindModelingThicknessAction = new QAction(QIcon(":images/highgenus_rindthickness.png"),tr("Rind Modeling Thickness"),this);
+	mRindModelingThicknessAction = new QAction(modeIcon("highgenus_rindthickness.png"),tr("Rind Modeling Thickness"),this);
 	mRindModelingThicknessAction->setCheckable(true);
 	sm->registerAction(mRindModelingThicknessAction, "High Genus Operations", "");
 	mRindModelingThicknessAction->setStatusTip(tr("Enter Rind Modeling Thickness Mode"));
@@ -126,7 +127,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mRindModelingThicknessAction, SIGNAL(triggered()), this, SLOT(triggerRindModelingThickness()));
 	actionList->addAction(mRindModelingThicknessAction);
 
-	mWireframeModelingAction = new QAction(QIcon(":images/highgenus_wireframe.png"),tr("Wireframe Modeling"),this);
+	mWireframeModelingAction = new QAction(modeIcon("highgenus_wireframe.png"),tr("Wireframe Modeling"),this);
 	mWireframeModelingAction->setCheckable(true);
 	sm->registerAction(mWireframeModelingAction, "High Genus Operations", "");
 	mWireframeModelingAction->setStatusTip(tr("Enter Wireframe Modeling Mode"));
@@ -134,7 +135,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mWireframeModelingAction, SIGNAL(triggered()), this, SLOT(triggerWireframeModeling()));
 	actionList->addAction(mWireframeModelingAction);
 
-	mWireframeModeling2Action = new QAction(QIcon(":images/highgenus_wireframe.png"),tr("Wireframe Modeling 2"),this);
+	mWireframeModeling2Action = new QAction(modeIcon("highgenus_wireframe.png"),tr("Wireframe Modeling 2"),this);
 	mWireframeModeling2Action->setCheckable(true);
 	sm->registerAction(mWireframeModeling2Action, "High Genus Operations", "");
 	mWireframeModeling2Action->setStatusTip(tr("Enter Wireframe Modeling 2 Mode"));
@@ -142,7 +143,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mWireframeModeling2Action, SIGNAL(triggered()), this, SLOT(triggerWireframeModeling2()));
 	actionList->addAction(mWireframeModeling2Action);
 
-	mColumnModelingAction = new QAction(QIcon(":images/highgenus_column.png"),tr("Column Modeling"),this);
+	mColumnModelingAction = new QAction(modeIcon("highgenus_column.png"),tr("Column Modeling"),this);
 	mColumnModelingAction->setCheckable(true);
 	sm->registerAction(mColumnModelingAction, "High Genus Operations", "");
 	mColumnModelingAction->setStatusTip(tr("Enter Column Modeling Mode"));
@@ -150,7 +151,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mColumnModelingAction, SIGNAL(triggered()), this, SLOT(triggerColumnModeling()));
 	actionList->addAction(mColumnModelingAction);
 
-	mSierpinskyAction = new QAction(QIcon(":images/highgenus_sierpinsky.png"),tr("Sierpinsky"),this);
+	mSierpinskyAction = new QAction(modeIcon("highgenus_sierpinsky.png"),tr("Sierpinsky"),this);
 	mSierpinskyAction->setCheckable(true);
 	sm->registerAction(mSierpinskyAction, "High Genus Operations", "");
 	mSierpinskyAction->setStatusTip(tr("Enter Sierpinsky Mode"));
@@ -158,7 +159,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mSierpinskyAction, SIGNAL(triggered()), this, SLOT(triggerSierpinsky()));
 	actionList->addAction(mSierpinskyAction);
 
-	mMultiFaceHandleAction = new QAction(QIcon(":images/highgenus_multifacehandle.png"),tr("Multi-face Handle"),this);
+	mMultiFaceHandleAction = new QAction(modeIcon("highgenus_multifacehandle.png"),tr("Multi-face Handle"),this);
 	mMultiFaceHandleAction->setCheckable(true);
 	sm->registerAction(mMultiFaceHandleAction, "High Genus Operations", "");
 	mMultiFaceHandleAction->setStatusTip(tr("Enter Multi-face Handle Mode"));
@@ -166,7 +167,7 @@ HighgenusMode::HighgenusMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	connect(mMultiFaceHandleAction, SIGNAL(triggered()), this, SLOT(triggerMultiFaceHandle()));
 	actionList->addAction(mMultiFaceHandleAction);
 
-	mMengerSpongeAction = new QAction(QIcon(":images/highgenus_mengersponge.png"),tr("Menger Sponge"),this);
+	mMengerSpongeAction = new QAction(modeIcon("highgenus_mengersponge.png"),tr("Menger Sponge"),this);
 	mMengerSpongeAction->setCheckable(true);
 	sm->registerAction(mMengerSpongeAction, "High Genus Operations", "");
 	mMengerSpongeAction->setStatusTip(tr("Enter Menger Sponge Mode"));
@@ -666,7 +667,7 @@ void HighgenusMode::setupMultiFaceHandle(){
 	mMultiFaceHandleLayout->setVerticalSpacing(1);
 	mMultiFaceHandleLayout->setHorizontalSpacing(1);
 	
-	multiFaceAlgorithmGroupBox = new QGroupBox(tr("Use Convex Hull\nAlgorithm"));
+	multiFaceAlgorithmGroupBox = new QGroupBox(tr("Use Convex Hull Algorithm"));
 	multiFaceAlgorithmGroupBox->setCheckable(true);
 	multiFaceAlgorithmGroupBox->setChecked(false);
 	
@@ -868,7 +869,7 @@ void HighgenusMode::retranslateUi(){
 	mColumnModelingWidget->setWindowTitle(tr("Column Modeling"));
 	sierpinskyButton->setText(tr("Create Sierpinsky\nTetrahedra"));
 	mSierpinskyWidget->setWindowTitle(tr("Sierpinsky Tetrahedra"));
-	multiFaceAlgorithmGroupBox->setTitle(tr("Use Convex Hull\nAlgorithm"));
+	multiFaceAlgorithmGroupBox->setTitle(tr("Use Convex Hull Algorithm"));
 	multiFaceHandleScaleLabel->setText(tr("Scale Factor:"));
 	multiFaceHandleExtrudeDistanceLabel->setText(tr("Extrude Dist.\nFactor:"));
 	multiFaceHandleMaxOffsetsCheckBox->setText(tr("Use max offsets"));

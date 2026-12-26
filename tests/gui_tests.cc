@@ -1848,6 +1848,11 @@ private slots:
     QVERIFY2(about.contains("TopMod original par Ergun Akleman"), qPrintable(about));
     QCOMPARE(QCoreApplication::translate("MainWindow", "See also"), QString("Voir aussi"));
     QVERIFY(QCoreApplication::translate("MainWindow", DLFL::needsClosedModelText).startsWith("Cet outil"));
+    // The Mode page of the Preferences
+    const auto preferences = [](const char *text) { return QCoreApplication::translate("TopModPreferences", text); };
+    QCOMPARE(preferences("Default (follows the system)"), QString::fromUtf8("Par d\xc3\xa9" "faut (suit le syst\xc3\xa8me)"));
+    QCOMPARE(preferences("Light"), QString("Clair"));
+    QCOMPARE(preferences("Dark"), QString("Sombre"));
     window->setLanguageEnglish();
     window->retranslateUi();
     QCOMPARE(static_cast<QMainWindow*>(window)->menuBar()->actions().first()->text().remove('&'), QString("File"));

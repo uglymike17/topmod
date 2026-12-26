@@ -5,12 +5,12 @@ cmake_minimum_required(VERSION 3.21)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "The oldest macOS to build for")
 
 project(TopMod27
-  VERSION 1.1.0
+  VERSION 1.2.0
   DESCRIPTION "Topological mesh modeler"
   LANGUAGES CXX)
 
-# What follows the number: 1.1.0-beta
-set(TOPMOD_VERSION_SUFFIX "beta")
+# What follows the number: 1.2.0-dev
+set(TOPMOD_VERSION_SUFFIX "dev")
 # Online Help opens the README of this version: that of its tag, or for a
 # version in development, which has no tag yet, that of its branch
 if(TOPMOD_VERSION_SUFFIX STREQUAL "dev")

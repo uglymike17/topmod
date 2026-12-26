@@ -1,3 +1,25 @@
+# TopMod27 1.2.0-dev
+
+This version is being worked on and isn't released yet.
+
+## What is new since 1.1.0-beta
+
+**Light and dark**
+
+- TopMod27 is light or dark as Windows, macOS or Linux is, and changes at once
+  when the system does. If the system doesn't say, it is light.
+- Preferences has a page **Mode**, with **Default (follows the system)**,
+  **Light** and **Dark**. Light and Dark win over the system. A click shows the
+  choice at once, OK keeps it, and Cancel takes it back.
+- Title bars, file dialogs and message boxes match where the system allows it.
+- Dark is new: the item under the mouse stands out in the menus, check boxes and
+  number fields are easy to see, and the dark icons have lighter versions.
+- The page Mode replaces the page Stylesheets, with its Qt styles and its text box
+  for a style sheet. TopMod27 chooses the style itself.
+- The colors of the 3D view and of the script editor stay as they are.
+
+The notes of 1.1.0-beta follow.
+
 # TopMod27 1.1.0-beta
 
 This is a test version of TopMod27, a modernized TopMod. Try it out, but keep

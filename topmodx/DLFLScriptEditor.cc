@@ -4,6 +4,7 @@
 #include "PythonInclude.hh"
 
 #include "DLFLScriptEditor.hh"
+#include "ColorMode.hh"
 #include "DLFLModule.hh"
 
 #include <QtGui>
@@ -61,49 +62,49 @@ DLFLScriptEditor::DLFLScriptEditor( DLFLObjectPtr obj, QWidget *parent, Qt::Wind
 	
 	mScriptMenu = mMenuBar->addMenu(tr("&Script"));
 
-	mExecFile = new QAction(QIcon(":images/applications-system.png"),tr("&Execute File"), this);
+	mExecFile = new QAction(modeIcon("applications-system.png"),tr("&Execute File"), this);
 	mExecFile->setStatusTip(tr("Execute an existing Python script"));
 	connect(mExecFile, SIGNAL(triggered()), this, SLOT(execFile()));
 	mScriptMenu->addAction(mExecFile);
 
-	mOpenFile = new QAction(QIcon(":images/folder-open.png"),tr("&Open File"), this);
+	mOpenFile = new QAction(modeIcon("folder-open.png"),tr("&Open File"), this);
 	mOpenFile->setStatusTip(tr("Open the input window to a Python script"));
 	connect(mOpenFile, SIGNAL(triggered()), this, SLOT(openFile()));
 	mScriptMenu->addAction(mOpenFile);
 
-	mSaveFile = new QAction(QIcon(":images/document-save-as.png"),tr("&Save File"), this);
+	mSaveFile = new QAction(modeIcon("document-save-as.png"),tr("&Save File"), this);
 	mSaveFile->setStatusTip(tr("Save the input window to a Python script"));
 	connect(mSaveFile, SIGNAL(triggered()), this, SLOT(saveFile()));
 	mScriptMenu->addAction(mSaveFile);
 
-	mSaveOutput = new QAction(QIcon(":images/document-save-as.png"),tr("Save Out&put"), this);
+	mSaveOutput = new QAction(modeIcon("document-save-as.png"),tr("Save Out&put"), this);
 	mSaveOutput->setStatusTip(tr("Save the output window to a Python script"));
 	connect(mSaveOutput, SIGNAL(triggered()), this, SLOT(saveOutput()));
 	mScriptMenu->addAction(mSaveOutput);
 
-	mClearHistory = new QAction(QIcon(":images/clear_scriptoutput.png"),tr("Clear &History"), this);
+	mClearHistory = new QAction(modeIcon("clear_scriptoutput.png"),tr("Clear &History"), this);
 	mClearHistory->setStatusTip(tr("Clears both output window and history"));
 	connect(mClearHistory, SIGNAL(triggered()), this, SLOT(clearHistory()));
 	mScriptMenu->addAction(mClearHistory);
 
-	mClearInput = new QAction(QIcon(":images/clear_scriptinput.png"),tr("&Clear Input"), this);
+	mClearInput = new QAction(modeIcon("clear_scriptinput.png"),tr("&Clear Input"), this);
 	mClearInput->setStatusTip(tr("Clears everythin in the input window"));
 	connect(mClearInput, SIGNAL(triggered()), this, SLOT(clearInput()));
 	mScriptMenu->addAction(mClearInput);
 	
-	mToggleEchoing = new QAction(QIcon(":images/accessories-text-editor.png"),tr("&Toggle Echoing"), this);
+	mToggleEchoing = new QAction(modeIcon("accessories-text-editor.png"),tr("&Toggle Echoing"), this);
 	mToggleEchoing->setStatusTip(tr("Turn on/off command echoing"));
 	connect(mToggleEchoing, SIGNAL(triggered()), this, SLOT(toggleEchoing()));
 	mScriptMenu->addAction(mToggleEchoing);
 
 	mFormatMenu = mMenuBar->addMenu(tr("&Format"));
 
-	mConvertSpaces = new QAction(QIcon(":images/applications-system.png"),tr("&Convert Spaces To Tabs"), this);
+	mConvertSpaces = new QAction(modeIcon("applications-system.png"),tr("&Convert Spaces To Tabs"), this);
 	mConvertSpaces->setStatusTip((tr("Convert each set of spaces into a TAB character")));
 	connect(mConvertSpaces, SIGNAL(triggered()), this, SLOT(spacesToTABs()));
 	mFormatMenu->addAction(mConvertSpaces);
 
-	mSetTabWidth = new QAction(QIcon(":images/applications-system.png"),tr("&Set Tab Width"), this);
+	mSetTabWidth = new QAction(modeIcon("applications-system.png"),tr("&Set Tab Width"), this);
 	mSetTabWidth->setStatusTip((tr("Will affect conversion of spaces to Tabs")));
 	connect(mSetTabWidth, SIGNAL(triggered()), this, SLOT(toggleTabWidthWidget()));
 	mSetTabWidth->setCheckable(true);

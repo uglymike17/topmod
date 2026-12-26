@@ -43,6 +43,8 @@
 
 #include "MainWindow.hh"
 
+class ColorButton;
+
 class MainWindow;
 
 class ExperimentalMode : public QWidget {
@@ -56,9 +58,8 @@ public:
 	
 	QDoubleSpinBox *createDoubleSpinBox(QGridLayout *layout, QLabel *label, QString s, double low, double high, double step, double value, double decimals, int row, int col);
 
-	QPushButton* addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, QStyle *style, int row, int col);
+	ColorButton* addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col);
 
-	void setButtonColor(QColor color, QPushButton *button);
 	void setPaintBucketColor(QColor c);
 
 	QWidget *mPaintBucketWidget;
@@ -80,14 +81,12 @@ private:
 
 	//Face Painting Color
 	QColor mPaintBucketColor, mPaintBucketColorDefault;
-	QPushButton *mPaintBucketColorButton;
+	ColorButton *mPaintBucketColorButton;
 	QPushButton *mPaintSelectedFacesButton;
 	QPushButton *mResetMaterialsButton;
 	QLabel *mPaintBucketColorLabel;
 
 
-	QStyle* colorPickerStyle;
-	QPalette p;
 
 };
 #endif

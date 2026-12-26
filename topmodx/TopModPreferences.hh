@@ -53,6 +53,7 @@
 class QShortcutDialog;
 class QShortcutManager;
 class MainWindow;
+class ColorButton;
 
 class TopModPreferences : public QDialog {
 	Q_OBJECT
@@ -73,53 +74,55 @@ private:
 #endif
 	QShortcutDialog *mShortcutsTab;
 	QShortcutManager *mShortcutsManager;
-	StyleSheetEditor *mStyleSheetsTab;
+	QWidget *mModeTab;
+	QButtonGroup *mModeButtons;
+	int mModeBefore; // when the window was opened
 	
 		//COLORS
 	
 	//viewport color
 	QColor mViewportColor, mViewportColorDefault;
-	QPushButton *mViewportColorButton;
+	ColorButton *mViewportColorButton;
 	QLabel *mViewportColorLabel;
 	
 	//Render color
 	QColor mRenderColor,mRenderColorDefault;
-	QPushButton *mRenderColorButton;
+	ColorButton *mRenderColorButton;
 	QLabel *mRenderColorLabel;
 	
 	//Cool Light Color
 	QColor mCoolLightColor,mCoolLightColorDefault;
-	QPushButton *mCoolLightColorButton;
+	ColorButton *mCoolLightColorButton;
 	QLabel *mCoolLightColorLabel;
 	
 	//Warm Light Color
 	QColor mWarmLightColor,mWarmLightColorDefault;
-	QPushButton *mWarmLightColorButton;
+	ColorButton *mWarmLightColorButton;
 	QLabel *mWarmLightColorLabel;
 	
 	//Wireframe Color
 	QColor mWireframeColor,mWireframeColorDefault;
-	QPushButton *mWireframeColorButton;
+	ColorButton *mWireframeColorButton;
 	QLabel *mWireframeColorLabel;
 	
 	//Silhouette Color
 	QColor mSilhouetteColor,mSilhouetteColorDefault;
-	QPushButton *mSilhouetteColorButton;
+	ColorButton *mSilhouetteColorButton;
 	QLabel *mSilhouetteColorLabel;
 
 	//FaceCentroid Color
 	QColor mFaceCentroidColor, mFaceCentroidColorDefault;
-	QPushButton *mFaceCentroidColorButton;
+	ColorButton *mFaceCentroidColorButton;
 	QLabel *mFaceCentroidColorLabel;
 
 	//Normal Color
 	QColor mNormalColor,mNormalColorDefault;
-	QPushButton *mNormalColorButton;
+	ColorButton *mNormalColorButton;
 	QLabel *mNormalColorLabel;
 	
 	//patch boundary color
 	QColor mPatchBoundaryColor,mPatchBoundaryColorDefault;
-	QPushButton *mPatchBoundaryColorButton;
+	ColorButton *mPatchBoundaryColorButton;
 	QLabel *mPatchBoundaryColorLabel;
 	
 	//light intensity
@@ -169,32 +172,32 @@ private:
 	
 	//selected edge color
 	QColor mSelectedEdgeColor,mSelectedEdgeColorDefault;
-	QPushButton *mSelectedEdgeColorButton;
+	ColorButton *mSelectedEdgeColorButton;
 	QLabel *mSelectedEdgeColorLabel;
 	
 	//selected vertex color
 	QColor mSelectedVertexColor,mSelectedVertexColorDefault;
-	QPushButton *mSelectedVertexColorButton;
+	ColorButton *mSelectedVertexColorButton;
 	QLabel *mSelectedVertexColorLabel;
 	
 	//selected face color
 	QColor mSelectedFaceColor,mSelectedFaceColorDefault;
-	QPushButton *mSelectedFaceColorButton;
+	ColorButton *mSelectedFaceColorButton;
 	QLabel *mSelectedFaceColorLabel;
 	
 	//vertex id bg color
 	QColor mVertexIDBgColor,mVertexIDBgColorDefault;
-	QPushButton *mVertexIDBgColorButton;
+	ColorButton *mVertexIDBgColorButton;
 	QLabel *mVertexIDBgColorLabel;
 	
 	//face id bg color
 	QColor mFaceIDBgColor,mFaceIDBgColorDefault;
-	QPushButton *mFaceIDBgColorButton;
+	ColorButton *mFaceIDBgColorButton;
 	QLabel *mFaceIDBgColorLabel;
 	
 	//edge id bg color
 	QColor mEdgeIDBgColor,mEdgeIDBgColorDefault;
-	QPushButton *mEdgeIDBgColorButton;
+	ColorButton *mEdgeIDBgColorButton;
 	QLabel *mEdgeIDBgColorLabel;
 	
 	//reset button
@@ -231,7 +234,7 @@ private:
 	bool mSingleClickExtrude, mSingleClickExtrudeDefault;
 	
 public:
-	TopModPreferences(QSettings *settings, StyleSheetEditor *sse, QShortcutManager *sm, QWidget *parent = 0 );
+	TopModPreferences(QSettings *settings, QShortcutManager *sm, QWidget *parent = 0 );
 	~TopModPreferences();
 	
 	int display();
@@ -242,8 +245,9 @@ protected:
 	void createTabs();
 	void setupColors();
 	void setupMain();
-	QPushButton* addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, QStyle *style, int row, int col);
-	void setButtonColor(QColor color, QPushButton *button);
+	void setupMode();
+	ColorButton* addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col);
+	void setButtonColor(QColor color, ColorButton *button);
 	QDoubleSpinBox* addSpinBoxPreference(QLabel *label, QString text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col);
 	
 	
@@ -251,6 +255,7 @@ public slots:
 
 	void saveSettings();
 	void discardSettings();
+	void reject() override;
 
 	void setViewportColor();
 	void setRenderColor();

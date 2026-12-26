@@ -941,10 +941,8 @@ Connecter (0=all)</translation>
     </message>
     <message>
         <location filename="../HighgenusMode.cc" line="557"/>
-        <source>Use Convex Hull
-Algorithm</source>
-        <translation>Utiliser Coque Convexe
-Algorithme</translation>
+        <source>Use Convex Hull Algorithm</source>
+        <translation>Utiliser l&apos;algorithme de la coque convexe</translation>
     </message>
     <message>
         <location filename="../HighgenusMode.cc" line="571"/>
@@ -3722,39 +3720,6 @@ que vous voulez assigner.</translation>
     </message>
 </context>
 <context>
-    <name>StyleSheetEditor</name>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="115"/>
-        <source>Style Editor</source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="119"/>
-        <source>Default</source>
-        <translation>Défaut</translation>
-    </message>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="120"/>
-        <source>Modo</source>
-        <translation>Modo</translation>
-    </message>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="121"/>
-        <source>Style:</source>
-        <translation>Façon:</translation>
-    </message>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="122"/>
-        <source>&amp;Apply</source>
-        <translation>&amp;Demander</translation>
-    </message>
-    <message>
-        <location filename="../ui_stylesheeteditor.h" line="123"/>
-        <source>Style Sheet:</source>
-        <translation>Feuille Façon:</translation>
-    </message>
-</context>
-<context>
     <name>TexturingMode</name>
     <message>
         <location filename="../TexturingMode.cc" line="119"/>
@@ -3822,9 +3787,24 @@ de Texture</translation>
         <translation>Raccourcis</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="61"/>
-        <source>Stylesheets</source>
-        <translation>Styles papiers</translation>
+        <location filename="../TopModPreferences.cc" line="99"/>
+        <source>Mode</source>
+        <translation>Mode</translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="552"/>
+        <source>Default (follows the system)</source>
+        <translation>Par défaut (suit le système)</translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="553"/>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="554"/>
+        <source>Dark</source>
+        <translation>Sombre</translation>
     </message>
     <message>
         <location filename="../TopModPreferences.cc" line="64"/>

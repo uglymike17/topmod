@@ -1303,8 +1303,7 @@ Tetrahedra</source>
     <message>
         <location filename="../HighgenusMode.cc" line="669"/>
         <location filename="../HighgenusMode.cc" line="871"/>
-        <source>Use Convex Hull
-Algorithm</source>
+        <source>Use Convex Hull Algorithm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4752,45 +4751,6 @@ you want to assign.</source>
     </message>
 </context>
 <context>
-    <name>StyleSheetEditor</name>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="13"/>
-        <location filename="../ui_stylesheeteditor.h" line="124"/>
-        <source>Style Editor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="52"/>
-        <location filename="../ui_stylesheeteditor.h" line="127"/>
-        <source>Default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="57"/>
-        <location filename="../ui_stylesheeteditor.h" line="128"/>
-        <source>Modo</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="97"/>
-        <location filename="../ui_stylesheeteditor.h" line="130"/>
-        <source>Style:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="122"/>
-        <location filename="../ui_stylesheeteditor.h" line="131"/>
-        <source>&amp;Apply</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../stylesheeteditor.ui" line="140"/>
-        <location filename="../ui_stylesheeteditor.h" line="132"/>
-        <source>Style Sheet:</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>TexturingMode</name>
     <message>
         <location filename="../TexturingMode.cc" line="71"/>
@@ -4864,8 +4824,23 @@ Coordinates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="94"/>
-        <source>Stylesheets</source>
+        <location filename="../TopModPreferences.cc" line="99"/>
+        <source>Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="552"/>
+        <source>Default (follows the system)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="553"/>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../TopModPreferences.cc" line="554"/>
+        <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

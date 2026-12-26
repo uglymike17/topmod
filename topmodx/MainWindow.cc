@@ -38,6 +38,7 @@
  
 #include <QtWidgets>
 #include "MainWindow.hh"
+#include "ColorMode.hh"
 #include "GeneratorOptions.hh"
 #ifdef WITH_PYTHON
 #include <DLFLModule.hh>
@@ -233,6 +234,9 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 																				 undolimit(20), useUndo(true), mSpinBoxMode(None), mIsModified(false), mIsPrimitive(false), mWasPrimitive(false) {
 																					
 																					
+	// Light or dark, before the first window shows
+	ColorMode::instance();
+
 	// i18n stuff
 	translator_es = new QTranslator(this);
 	translator_fr = new QTranslator(this);
@@ -368,11 +372,9 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	createMenus();
 	//initialize the help file...
 	initializeHelp();
-	//style sheet editor
-	mStyleSheetEditor = new StyleSheetEditor;
 	//preference dialog
 	mSettings = new QSettings(QSettings::defaultFormat(), QSettings::UserScope, "TopMod27");
-	mPreferencesDialog = new TopModPreferences(mSettings, mStyleSheetEditor, sm, this);	
+	mPreferencesDialog = new TopModPreferences(mSettings, sm, this);	
 	
 	// //testing shortcut context
 	// for (int i = 0; i < mActionListWidget->actions().count(); i++){
@@ -403,67 +405,67 @@ void MainWindow::createActions() {
 	connect(mNewFileAct, SIGNAL(triggered()), this, SLOT(newFile()));
 	mActionListWidget->addAction(mNewFileAct);
 
-	mOpenAct = new QAction(QIcon(":images/folder.png"),tr("&Open..."), this);
+	mOpenAct = new QAction(modeIcon("folder.png"),tr("&Open..."), this);
 	sm->registerAction(mOpenAct, "File Menu", "CTRL+O");
 	mOpenAct->setStatusTip(tr("Open an existing file"));
 	connect(mOpenAct, SIGNAL(triggered()), this, SLOT(openFile()));
 	mActionListWidget->addAction(mOpenAct);
 	
-	mSaveAct = new QAction(QIcon(":images/document-save.png"),tr("&Save"), this);
+	mSaveAct = new QAction(modeIcon("document-save.png"),tr("&Save"), this);
 	sm->registerAction(mSaveAct, "File Menu", "CTRL+S");
 	mSaveAct->setStatusTip(tr("Save the document to disk"));
 	connect(mSaveAct, SIGNAL(triggered()), this, SLOT(saveFile()));
 	mActionListWidget->addAction(mSaveAct);
 
-	mSaveAsAct = new QAction(QIcon(":images/document-save-as.png"),tr("Save &As..."), this);
+	mSaveAsAct = new QAction(modeIcon("document-save-as.png"),tr("Save &As..."), this);
 	sm->registerAction(mSaveAsAct, "File Menu", "CTRL+SHIFT+S");
 	mSaveAsAct->setStatusTip(tr("Save the document under a new name"));
 	connect(mSaveAsAct, SIGNAL(triggered()), this, SLOT(saveFileAs()));
 	mActionListWidget->addAction(mSaveAsAct);
 
-	mSavePatchesAct = new QAction(QIcon(":images/saveas.png"),tr("Save &Patch OBJ..."), this);
+	mSavePatchesAct = new QAction(modeIcon("saveas.png"),tr("Save &Patch OBJ..."), this);
 	sm->registerAction(mSavePatchesAct, "File Menu", "");
 	mSavePatchesAct->setStatusTip(tr("Save a bezier patch .obj file"));
 	connect(mSavePatchesAct, SIGNAL(triggered()), this, SLOT(saveFileBezierOBJ()));
 	mActionListWidget->addAction(mSavePatchesAct);
 
-	mSaveLG3dAct = new QAction(QIcon(":images/saveas.png"),tr("Export LiveGrahpics3D..."), this);
+	mSaveLG3dAct = new QAction(modeIcon("saveas.png"),tr("Export LiveGrahpics3D..."), this);
 	sm->registerAction(mSaveLG3dAct, "File Menu", "CTRL+ALT+S");
 	mSaveLG3dAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	connect(mSaveLG3dAct, SIGNAL(triggered()), this, SLOT(saveFileLG3d()));
 	mActionListWidget->addAction(mSaveLG3dAct);
 
-	mSaveLG3dSelectedAct = new QAction(QIcon(":images/saveas.png"),tr("Export LG3d (Sel. Faces)..."), this);
+	mSaveLG3dSelectedAct = new QAction(modeIcon("saveas.png"),tr("Export LG3d (Sel. Faces)..."), this);
 	sm->registerAction(mSaveLG3dSelectedAct, "File Menu", "");
 	mSaveLG3dSelectedAct->setStatusTip(tr("Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27"));
 	connect(mSaveLG3dSelectedAct, SIGNAL(triggered()), this, SLOT(saveFileLG3dSelected()));
 	mActionListWidget->addAction(mSaveLG3dSelectedAct);
 
-	mExportSTLAct = new QAction(QIcon(":images/saveas.png"),tr("Export STL..."), this);
+	mExportSTLAct = new QAction(modeIcon("saveas.png"),tr("Export STL..."), this);
 	sm->registerAction(mExportSTLAct, "File Menu", "CTRL+ALT+SHIFT+S");
 	mExportSTLAct->setStatusTip(tr("Export a stereolithography (*.stl) file for use with various rapid prototyping software and hardware"));
 	connect(mExportSTLAct, SIGNAL(triggered()), this, SLOT(saveFileSTL()));
 	mActionListWidget->addAction(mExportSTLAct);
 
-	mExportPLYAct = new QAction(QIcon(":images/saveas.png"),tr("Export PLY..."), this);
+	mExportPLYAct = new QAction(modeIcon("saveas.png"),tr("Export PLY..."), this);
 	sm->registerAction(mExportPLYAct, "File Menu", "");
 	mExportPLYAct->setStatusTip(tr("Export a polygon (*.ply) file, which keeps faces with more than 3 sides"));
 	connect(mExportPLYAct, SIGNAL(triggered()), this, SLOT(exportPLY()));
 	mActionListWidget->addAction(mExportPLYAct);
 
-	mExportOFFAct = new QAction(QIcon(":images/saveas.png"),tr("Export OFF..."), this);
+	mExportOFFAct = new QAction(modeIcon("saveas.png"),tr("Export OFF..."), this);
 	sm->registerAction(mExportOFFAct, "File Menu", "");
 	mExportOFFAct->setStatusTip(tr("Export an object file format (*.off) file, which keeps faces with more than 3 sides"));
 	connect(mExportOFFAct, SIGNAL(triggered()), this, SLOT(exportOFF()));
 	mActionListWidget->addAction(mExportOFFAct);
 
-	mScreenshotViewportAct = new QAction(QIcon(":images/camera-photo.png"),tr("Save Viewport Screenshot..."), this);
+	mScreenshotViewportAct = new QAction(modeIcon("camera-photo.png"),tr("Save Viewport Screenshot..."), this);
 	sm->registerAction(mScreenshotViewportAct, "File Menu", "0");
 	mScreenshotViewportAct->setStatusTip(tr("Save a screenshot of the contents of the OpenGL viewport (*.png)"));
 	connect(mScreenshotViewportAct, SIGNAL(triggered()), this, SLOT(viewportScreenshot()));
 	mActionListWidget->addAction(mScreenshotViewportAct);
 
-	mScreenshotAppAct = new QAction(QIcon(":images/image-x-generic.png"),tr("Save App Screenshot..."), this);
+	mScreenshotAppAct = new QAction(modeIcon("image-x-generic.png"),tr("Save App Screenshot..."), this);
 	sm->registerAction(mScreenshotAppAct, "File Menu", "9");
 	mScreenshotAppAct->setStatusTip(tr("Save a screenshot of the entire main application window (*.png)"));
 	connect(mScreenshotAppAct, SIGNAL(triggered()), this, SLOT(appScreenshot()));
@@ -527,13 +529,13 @@ void MainWindow::createActions() {
 	connect(mDeleteSelectedAct, SIGNAL(triggered()), this, SLOT(deleteSelected()));
 	mActionListWidget->addAction(mDeleteSelectedAct);
 
-	mUndoAct = new QAction(QIcon(":images/edit-undo.png"), tr("&Undo"), this);
+	mUndoAct = new QAction(modeIcon("edit-undo.png"), tr("&Undo"), this);
 	sm->registerAction(mUndoAct, "Edit Menu", "CTRL+Z");
 	mUndoAct->setStatusTip(tr("Undo the last operation"));
 	connect(mUndoAct, SIGNAL(triggered()), this, SLOT(undo()));
 	mActionListWidget->addAction(mUndoAct);
 
-	mRedoAct = new QAction(QIcon(":images/edit-redo.png"), tr("&Redo"), this);
+	mRedoAct = new QAction(modeIcon("edit-redo.png"), tr("&Redo"), this);
 	sm->registerAction(mRedoAct, "Edit Menu", "CTRL+SHIFT+Z");
 	mRedoAct->setStatusTip(tr("Redo the last operation"));
 	connect(mRedoAct, SIGNAL(triggered()), this, SLOT(redo()));
@@ -602,7 +604,7 @@ void MainWindow::createActions() {
 	// // mActionListWidget->addAction(mRightViewAct);
 
 	//Display Menu Actions
-	mFullscreenAct = new QAction(QIcon(":images/view-fullscreen.png"),tr("&Full Screen"), this);
+	mFullscreenAct = new QAction(modeIcon("view-fullscreen.png"),tr("&Full Screen"), this);
 	mFullscreenAct->setCheckable(true);
 	sm->registerAction( mFullscreenAct, "Display Menu", "ALT+F");
 	mFullscreenAct->setStatusTip(tr("Toggle Full Screen"));
@@ -784,43 +786,43 @@ void MainWindow::createActions() {
 	lightedRendererAct->setChecked(true);
 
 	//PRIMITIVES MENU ACTIONS
-	pCubeAct = new QAction(QIcon(":/images/prim_cube.png"), tr("&Cube"), this);
+	pCubeAct = new QAction(modeIcon("prim_cube.png"), tr("&Cube"), this);
 	sm->registerAction(pCubeAct, "Primitives Menu", "CTRL+1");
 	pCubeAct->setStatusTip(tr("Load a Cube"));
 	connect(pCubeAct, SIGNAL(triggered()), this, SLOT(loadCube()));
 	mActionListWidget->addAction(pCubeAct);
 
-	pOctahedronAct = new QAction(QIcon(":/images/prim_octahedron.png"), tr("&Octahedron"), this);
+	pOctahedronAct = new QAction(modeIcon("prim_octahedron.png"), tr("&Octahedron"), this);
 	sm->registerAction(pOctahedronAct, "Primitives Menu", "CTRL+2");
 	pOctahedronAct->setStatusTip(tr("Load an octahedron"));
 	connect(pOctahedronAct, SIGNAL(triggered()), this, SLOT(loadOctahedron()));
 	mActionListWidget->addAction(pOctahedronAct);
 
-	pTetrahedronAct = new QAction(QIcon(":/images/prim_tetrahedron.png"), tr("&Tetrahedron"), this);
+	pTetrahedronAct = new QAction(modeIcon("prim_tetrahedron.png"), tr("&Tetrahedron"), this);
 	sm->registerAction(pTetrahedronAct, "Primitives Menu", "CTRL+3");
 	pTetrahedronAct->setStatusTip(tr("Load a tetrahedron"));
 	connect(pTetrahedronAct, SIGNAL(triggered()), this, SLOT(loadTetrahedron()));
 	mActionListWidget->addAction(pTetrahedronAct);
 
-	pDodecahedronAct = new QAction(QIcon(":/images/prim_dodecahedron.png"), tr("&Dodecahedron"), this);
+	pDodecahedronAct = new QAction(modeIcon("prim_dodecahedron.png"), tr("&Dodecahedron"), this);
 	sm->registerAction(pDodecahedronAct, "Primitives Menu", "CTRL+4");
 	pDodecahedronAct->setStatusTip(tr("Load a dodecahedron"));
 	connect(pDodecahedronAct, SIGNAL(triggered()), this, SLOT(loadDodecahedron()));
 	mActionListWidget->addAction(pDodecahedronAct);
 
-	pIcosahedronAct = new QAction(QIcon(":/images/prim_icosahedron.png"), tr("&Icosahedron"), this);
+	pIcosahedronAct = new QAction(modeIcon("prim_icosahedron.png"), tr("&Icosahedron"), this);
 	sm->registerAction(pIcosahedronAct, "Primitives Menu", "CTRL+5");
 	pIcosahedronAct->setStatusTip(tr("Load an icosahedron"));
 	connect(pIcosahedronAct, SIGNAL(triggered()), this, SLOT(loadIcosahedron()));
 	mActionListWidget->addAction(pIcosahedronAct);
 
-	pSoccerBallAct = new QAction(QIcon(":/images/prim_soccerball.png"), tr("&Soccer ball"), this);
+	pSoccerBallAct = new QAction(modeIcon("prim_soccerball.png"), tr("&Soccer ball"), this);
 	sm->registerAction(pSoccerBallAct, "Primitives Menu", "CTRL+6");
 	pSoccerBallAct->setStatusTip(tr("Load a soccer ball"));
 	connect(pSoccerBallAct, SIGNAL(triggered()), this, SLOT(loadSoccerball()));
 	mActionListWidget->addAction(pSoccerBallAct);
 
-	pGeodesicAct = new QAction(QIcon(":/images/prim_geodesic.png"), tr("&Geodesic Dome"), this);
+	pGeodesicAct = new QAction(modeIcon("prim_geodesic.png"), tr("&Geodesic Dome"), this);
 	sm->registerAction(pGeodesicAct, "Primitives Menu", "CTRL+7");
 	pGeodesicAct->setStatusTip(tr("Load a geodesic dome"));
 	connect(pGeodesicAct, SIGNAL(triggered()), this, SLOT(loadGeodesic()));
@@ -1090,21 +1092,21 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(selectVerticesFromFacesAct);
 
 	//selection masks
-	mSelectVerticesMaskAct = new QAction(QIcon(":images/selection-mask-vertices.png"), tr("Select &Vertices"), this);
+	mSelectVerticesMaskAct = new QAction(modeIcon("selection-mask-vertices.png"), tr("Select &Vertices"), this);
 	mSelectVerticesMaskAct->setCheckable(true);
 	sm->registerAction(mSelectVerticesMaskAct, "Selection", "SHIFT+V");
 	mSelectVerticesMaskAct->setStatusTip(tr("Select by Component type: Vertices"));
 	connect( mSelectVerticesMaskAct , SIGNAL( triggered() ), this, SLOT( selectionMaskVertices() ) );
 	mActionListWidget->addAction(mSelectVerticesMaskAct);
 
-	mSelectEdgesMaskAct = new QAction(QIcon(":images/selection-mask-edges.png"), tr("Select &Edges"), this);
+	mSelectEdgesMaskAct = new QAction(modeIcon("selection-mask-edges.png"), tr("Select &Edges"), this);
 	mSelectEdgesMaskAct->setCheckable(true);
 	sm->registerAction(mSelectEdgesMaskAct, "Selection", "SHIFT+E");
 	mSelectEdgesMaskAct->setStatusTip(tr("Select by Component type: Edges"));
 	connect( mSelectEdgesMaskAct , SIGNAL( triggered() ), this, SLOT( selectionMaskEdges() ) );
 	mActionListWidget->addAction(mSelectEdgesMaskAct);
 
-	mSelectFacesMaskAct = new QAction(QIcon(":images/selection-mask-faces.png"), tr("Select &Faces"), this);
+	mSelectFacesMaskAct = new QAction(modeIcon("selection-mask-faces.png"), tr("Select &Faces"), this);
 	mSelectFacesMaskAct->setCheckable(true);
 	sm->registerAction(mSelectFacesMaskAct, "Selection", "SHIFT+F");
 	mSelectFacesMaskAct->setStatusTip(tr("Select by Component type: Faces"));
@@ -1113,7 +1115,7 @@ void MainWindow::createActions() {
 
 	// Plural, as for the other masks: the shortcut manager knows an action by
 	// its text, and "Select &Corner" is the Select Corner mode, on Shift+C
-	mSelectCornersMaskAct = new QAction(QIcon(":images/selection-mask-corners.png"), tr("Select &Corners"), this);
+	mSelectCornersMaskAct = new QAction(modeIcon("selection-mask-corners.png"), tr("Select &Corners"), this);
 	mSelectCornersMaskAct->setCheckable(true);
 	sm->registerAction(mSelectCornersMaskAct, "Selection", "");
 	mSelectCornersMaskAct->setStatusTip(tr("Select by Component type: Corners"));
@@ -1129,7 +1131,7 @@ void MainWindow::createActions() {
 	// mSelectCornersMaskAct->setChecked(true);
 
 	//SETTINGS ACTIONS	
-	mPreferencesAct = new QAction(QIcon(":images/preferences-system.png"), tr("&Preferences"), this);
+	mPreferencesAct = new QAction(modeIcon("preferences-system.png"), tr("&Preferences"), this);
 	sm->registerAction(mPreferencesAct, "Settings", "CTRL+,");
 	mPreferencesAct->setStatusTip(tr("Open the Preferences Dialog"));
 	connect(mPreferencesAct, SIGNAL(triggered()), this, SLOT(openPreferences()));	
@@ -1242,31 +1244,31 @@ void MainWindow::createActions() {
 	mActionListWidget->addAction(mExtrudeMultipleAct);
 
 	//help menu actions
-	mHelpAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Online Help"), this);
+	mHelpAct = new QAction(modeIcon("applications-internet.png"),tr("&Online Help"), this);
 	mHelpAct->setStatusTip( tr("Read about TopMod27 and its keys on GitHub") );
 	connect(mHelpAct, SIGNAL(triggered()), this, SLOT(help()));
 	sm->registerAction(mHelpAct, "Help Menu", "F1");
 	mActionListWidget->addAction(mHelpAct);
 
-	mTopModWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("&TopMod27 on the Web"), this);
+	mTopModWebAct = new QAction(modeIcon("applications-internet.png"),tr("&TopMod27 on the Web"), this);
 	mTopModWebAct->setStatusTip( tr("Go to the page of TopMod27 on GitHub") );
 	connect(mTopModWebAct, SIGNAL(triggered()), this, SLOT(topModWeb()));
 	sm->registerAction(mTopModWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mTopModWebAct);
 
-	mMeshModelingWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("Topological Mesh Modeling (Texas A&&M)"), this);
+	mMeshModelingWebAct = new QAction(modeIcon("applications-internet.png"),tr("Topological Mesh Modeling (Texas A&&M)"), this);
 	mMeshModelingWebAct->setStatusTip( tr("Go to the page of the research behind TopMod") );
 	connect(mMeshModelingWebAct, SIGNAL(triggered()), this, SLOT(meshModelingWeb()));
 	sm->registerAction(mMeshModelingWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mMeshModelingWebAct);
 
-	mTopMod3DWebAct = new QAction(QIcon(":images/applications-internet.png"),tr("TopMod 3D by AMAXIMAL (separate project)"), this);
+	mTopMod3DWebAct = new QAction(modeIcon("applications-internet.png"),tr("TopMod 3D by AMAXIMAL (separate project)"), this);
 	mTopMod3DWebAct->setStatusTip( tr("Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod") );
 	connect(mTopMod3DWebAct, SIGNAL(triggered()), this, SLOT(topMod3DWeb()));
 	sm->registerAction(mTopMod3DWebAct, "Help Menu", "");
 	mActionListWidget->addAction(mTopMod3DWebAct);
 
-	mCheckForUpdatesAct = new QAction(QIcon(":images/applications-internet.png"),tr("&Check for Updates"), this);
+	mCheckForUpdatesAct = new QAction(modeIcon("applications-internet.png"),tr("&Check for Updates"), this);
 	mCheckForUpdatesAct->setStatusTip( tr("See the versions of TopMod27 on GitHub") );
 	connect(mCheckForUpdatesAct, SIGNAL(triggered()), this, SLOT(checkForUpdates()));
 	sm->registerAction(mCheckForUpdatesAct, "Help Menu", "");
@@ -1326,7 +1328,7 @@ void MainWindow::createMenus(){
 	
 
 	mExportMenu = new QMenu(tr("&Export"));
-	mExportMenu->setIcon(QIcon(":images/document-save-as.png"));
+	mExportMenu->setIcon(modeIcon("document-save-as.png"));
 	// mFileMenu->addAction(mNewFileAct);
 	mFileMenu->addAction(mOpenAct);
 	mFileMenu->addAction(mSaveAct);
@@ -2223,11 +2225,6 @@ void MainWindow::topMod3DWeb(){
 
 void MainWindow::documentWasModified() {
 	setWindowModified(this->isModified());
-}
-
-void MainWindow::on_editStyleAction_triggered() {
-	mStyleSheetEditor->show();
-	mStyleSheetEditor->activateWindow();
 }
 
 void MainWindow::openPreferences() {

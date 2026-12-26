@@ -59,7 +59,16 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 1200 RUN_SERIAL ON)
 
-  set(window_tests gui gui.scaled gui.tools)
+  # Light and dark. Its pictures of the windows are kept to look at.
+  add_executable(mode_tests mode_tests.cc)
+  set_target_properties(mode_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(mode_tests PRIVATE topmodgui Qt6::Test)
+  add_test(NAME gui.mode COMMAND mode_tests)
+  set_tests_properties(gui.mode PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
+    TIMEOUT 600 RUN_SERIAL ON)
+
+  set(window_tests gui gui.scaled gui.tools gui.mode)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)

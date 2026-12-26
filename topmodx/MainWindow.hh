@@ -35,7 +35,6 @@
 #define MAINWINDOW_H
 
 #include <QtWidgets>
-#include "stylesheeteditor.hh"
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
@@ -887,8 +886,6 @@ private:
 			
 	QAction *mShowToolOptionsAct;
 			
-	StyleSheetEditor *mStyleSheetEditor;
-	QAction *mEditStyleSheetAct;
 	TopModPreferences *mPreferencesDialog;
 	QAction *mPreferencesAct;
 	QSettings *mSettings;
@@ -1086,7 +1083,6 @@ public slots:
 	void toggleMengerSpongeFractionalThicknessFlag(int state);
 	void changeMengerSpongeCollapseThreshold(double value);
 
-	void on_editStyleAction_triggered(); // stylesheet editor
 	void openPreferences();
 
 	void changeCutOffsetE(double value);   //ozgur

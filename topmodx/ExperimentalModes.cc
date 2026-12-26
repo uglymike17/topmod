@@ -35,6 +35,7 @@
 
 #include "ExperimentalModes.hh"
 #include "ColorDialog.hh"
+#include "ColorMode.hh"
 
 /*!
 	\ingroup gui
@@ -68,7 +69,7 @@ ExperimentalMode::ExperimentalMode(QWidget *parent, QShortcutManager *sm, QWidge
 	
 	
 	
-	mPaintBucketAct = new QAction(QIcon(":images/color-fill.png"),tr("Paint Bucket"),this);
+	mPaintBucketAct = new QAction(modeIcon("color-fill.png"),tr("Paint Bucket"),this);
 	mPaintBucketAct->setCheckable(true);
 	sm->registerAction(mPaintBucketAct, "Experimental", "");
 	mPaintBucketAct->setStatusTip(tr("Enter Paint Bucket Mode"));
@@ -119,16 +120,10 @@ QDoubleSpinBox *ExperimentalMode::createDoubleSpinBox(QGridLayout *layout, QLabe
 	return spinbox;
 }
 
-QPushButton* ExperimentalMode::addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, QStyle *style, int row, int col){
+ColorButton* ExperimentalMode::addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col){
 	
 	label->setText(text);
-	QPushButton *button = new QPushButton(this);
-	button->setMaximumSize(QSize(100,25));
-	button->setAutoFillBackground(true);
-	button->setStyle(style);
-	QPalette p = button->palette();
-	p.setColor(button->backgroundRole(), color);
-	button->setPalette(p);	
+	ColorButton *button = new ColorButton(color, this);
 	layout->addWidget(label,row,col);
 	layout->addWidget(button,row,col+1);
 	return button;
@@ -137,15 +132,13 @@ QPushButton* ExperimentalMode::addColorPreference(QLabel *label, QString text, Q
 
 void ExperimentalMode::setupPaintBucket(){
 	
-	colorPickerStyle = QStyleFactory::create("Fusion");
-	
 	mPaintBucketLayout = new QGridLayout;
 	mPaintBucketLayout->setVerticalSpacing(1);
 	mPaintBucketLayout->setHorizontalSpacing(1);
 
 	//viewport background color
 	mPaintBucketColorLabel = new QLabel;
-	mPaintBucketColorButton = addColorPreference(mPaintBucketColorLabel, tr("Paint Bucket\nColor:"), mPaintBucketColor, mPaintBucketLayout, colorPickerStyle, 0, 0);
+	mPaintBucketColorButton = addColorPreference(mPaintBucketColorLabel, tr("Paint Bucket\nColor:"), mPaintBucketColor, mPaintBucketLayout, 0, 0);
 	connect(mPaintBucketColorButton,SIGNAL(clicked()),this,SLOT(setPaintBucketColor()));
 	
 	//paint selcted faces 
@@ -168,18 +161,12 @@ void ExperimentalMode::setPaintBucketColor(){
 	mPaintBucketColor = chooseColor(mPaintBucketColor, this);
 	if (mPaintBucketColor.isValid()){
 		((MainWindow*)mParent)->setPaintBucketColor(mPaintBucketColor);
-		setButtonColor(mPaintBucketColor, mPaintBucketColorButton);
+		mPaintBucketColorButton->setColor(mPaintBucketColor);
 	}
 }
 void ExperimentalMode::setPaintBucketColor(QColor c){
 	mPaintBucketColor = c;
-	setButtonColor(mPaintBucketColor,mPaintBucketColorButton);
-}
-
-void ExperimentalMode::setButtonColor(QColor color, QPushButton *button){
-	p = button->palette();
-	p.setColor(QPalette::Button, color);
-	button->setPalette(p);
+	mPaintBucketColorButton->setColor(mPaintBucketColor);
 }
 
 
