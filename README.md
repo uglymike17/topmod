@@ -18,9 +18,9 @@ suits sculpture and 3D printing.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.1.0-dev, which is being worked on. The packages on the
-releases page are of an earlier version. What is new and what doesn't work yet
-is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
+This is version 1.1.0-beta, a test version: keep copies of models that matter to
+you. What is new and what doesn't work yet is in
+[RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
 
@@ -142,8 +142,10 @@ The Generators menu replaces the model with one that a Python script makes:
 
 Choosing one shows its values in the Tool Options window. Change them and click
 Create; the model you have stays until then. You can change the values and
-click Create again, and each Create can be undone. Defaults brings back the
-values that the generator starts with. TopMod27 asks before it makes a model of
+click Create again, and each Create can be undone. The camera moves so that the
+whole model fills most of the view, but not when you click Create again and the
+model has about the same size. Defaults brings back the values that the
+generator starts with. TopMod27 asks before it makes a model of
 more than 200,000 faces.
 
 All models are closed, as 3D printing needs. The parts of the Sierpinski

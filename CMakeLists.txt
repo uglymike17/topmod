@@ -9,8 +9,8 @@ project(TopMod27
   DESCRIPTION "Topological mesh modeler"
   LANGUAGES CXX)
 
-# What follows the number: 1.1.0-dev
-set(TOPMOD_VERSION_SUFFIX "dev")
+# What follows the number: 1.1.0-beta
+set(TOPMOD_VERSION_SUFFIX "beta")
 # Online Help opens the README of this version: that of its tag, or for a
 # version in development, which has no tag yet, that of its branch
 if(TOPMOD_VERSION_SUFFIX STREQUAL "dev")

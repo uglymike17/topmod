@@ -1,47 +1,4 @@
-# TopMod27 1.1.0-dev
-
-This version is being worked on and isn't released yet.
-
-## What is new since 1.0.0-beta
-
-- **STL, PLY and OFF files open** in File > Open, on the command line and with
-  `load()` in a script: STL and PLY as text and binary. A damaged file gives a
-  message and leaves your model as it is. These file types aren't linked to
-  TopMod27 in Windows or macOS.
-- **Export PLY and OFF**, next to STL. They keep faces with more than 3 sides.
-- After opening an STL, PLY or OFF file, Save asks for a new name and offers one
-  with .obj, so that the original file isn't overwritten.
-- TopMod27 says when a model that you open has **open edges**, and how many.
-- The menu **Generators** makes minimal surfaces (Gyroid, Schwarz P, Diamond and
-  Neovius), fractals (Menger sponge and Sierpinski tetrahedron), branching
-  structures, lattices and Voronoi frames. All are closed models.
-- You set the values of a generator in the **Tool Options** window, such as the
-  size, the thickness and the pattern. The model changes only when you click
-  Create, and each Create can be undone.
-- Generators are Python scripts. Your own can have values too: a list at the top
-  of the script describes them. The command reference shows how.
-- After a generator has run, the status bar shows how many faces the model has
-  and which key hides the edges.
-- New script commands: `createMesh(points, faces)` makes a model from lists,
-  `surface()` finds the surface around part of a grid, `tubes()` makes one closed
-  surface around lines, and `values()` gives a generator its values.
-- Opening a large .obj file and exporting a large model as STL take seconds now.
-  With 40,000 faces, each took minutes.
-- TopMod27 starts with a larger window, in the middle of the screen. On a small
-  screen it is as large as fits.
-
-## Known problems in 1.1.0-dev
-
-- On a model with open edges, some tools give wrong results. Catmull-Clark, for
-  example, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
-- Some tools can't be used on such a model and say so. The known problems of
-  1.0.0-beta below list them.
-- Saving as .obj and Undo keep 6 digits after the decimal point. Scale up a
-  model that is much smaller than 1 before you work on it.
-
-The notes of 1.0.0-beta follow.
-
-# TopMod27 1.0.0-beta
+# TopMod27 1.1.0-beta
 
 This is a test version of TopMod27, a modernized TopMod. Try it out, but keep
 copies of models that matter to you.
@@ -56,18 +13,62 @@ under the GNU General Public License, version 2.
 
 ## What is new since 1.0.0-alpha
 
+**Generators**
+
+- The new menu **Generators** makes minimal surfaces (Gyroid, Schwarz P, Diamond
+  and Neovius), fractals (Menger sponge and Sierpinski tetrahedron), branching
+  structures, lattices and Voronoi frames. All are closed models.
+- You set the values of a generator in the **Tool Options** window, such as the
+  size, the thickness and the pattern. The model changes only when you click
+  Create, and each Create can be undone.
+- After Create, the whole model fills most of the view. When you click Create
+  again and the model has about the same size, the view stays as it is.
+- If the values give no model, TopMod27 says so, and says what to change.
+- After a generator has run, the status bar shows how many faces the model has
+  and which key hides the edges.
+- Generators are Python scripts. Your own can have values too: a list at the top
+  of the script describes them. The command reference shows how.
+- New script commands: `createMesh(points, faces)` makes a model from lists,
+  `surface()` finds the surface around part of a grid, `tubes()` makes one closed
+  surface around lines, and `values()` gives a generator its values.
+
+**New file formats**
+
+- **STL, PLY and OFF files open** in File > Open, on the command line and with
+  `load()` in a script: STL and PLY as text and binary. A damaged file gives a
+  message and leaves your model as it is. These file types aren't linked to
+  TopMod27 in Windows or macOS.
+- **Export PLY and OFF**, next to STL. They keep faces with more than 3 sides.
+- After opening an STL, PLY or OFF file, Save asks for a new name and offers one
+  with .obj, so that the original file isn't overwritten.
+- Opening a large .obj file and exporting a large model as STL take seconds now.
+  With 40,000 faces, each took minutes.
+
+**No more crashes on open models**
+
+- Models with open edges, such as a sheet or a box without a lid, no longer
+  crash TopMod27 or make it hang in our tests. Tools that can't work on them say
+  so and leave the model as it is; see "Known problems".
+- TopMod27 says when a model that you open has open edges, and how many.
+- Exporting a model of a single face as STL no longer crashes.
+- Undo and Save no longer lose a model with spikes or flat, double-sided parts
+  after Modified Corner Cutting, a crust, a cut or the dual convex hull.
+
+**The new name**
+
 - The program is called TopMod27 now, to tell it from the original TopMod. On
   Windows it is `topmod27.exe`, in the folder `TopMod27`.
 - It installs next to TopMod 1.0.0-alpha and doesn't replace it. Uninstall the
   alpha if you don't need it anymore.
 - It has settings of its own: preferences and shortcuts that you changed in the
   alpha have to be set again.
-- Models with open edges, such as a sheet or a box without a lid, no longer
-  crash it or make it hang in our tests. Tools that can't work on them say so
-  and leave the model as it is; see "Known problems".
-- Exporting a model of a single face as STL no longer crashes.
-- Undo and Save no longer lose a model with spikes or flat, double-sided parts
-  after Modified Corner Cutting, a crust, a cut or the dual convex hull.
+
+**The view**
+
+- TopMod27 starts with a larger window, in the middle of the screen. On a small
+  screen it is as large as fits.
+- When you zoom in closely, or look at a very large model, less of the model is
+  cut off.
 
 ## What is new since the original TopMod
 
@@ -120,9 +121,9 @@ download.
 
 ### Windows 10 (1809 or later) or 11, 64-bit
 
-- **Installer:** run `TopMod27-1.0.0-beta-win64-setup.exe`, then start TopMod27
+- **Installer:** run `TopMod27-1.1.0-beta-win64-setup.exe`, then start TopMod27
   from the Start menu.
-- **Without installing:** unpack all of `TopMod27-1.0.0-beta-win64.zip` into a
+- **Without installing:** unpack all of `TopMod27-1.1.0-beta-win64.zip` into a
   folder and start `topmod27.exe` there.
 
 If Windows says "Windows protected your PC", click **More info**, then **Run
@@ -133,15 +134,15 @@ an unknown publisher: click **Yes**.
 
 Make the file executable and run it:
 
-    chmod +x TopMod27-1.0.0-beta-x86_64.AppImage
-    ./TopMod27-1.0.0-beta-x86_64.AppImage
+    chmod +x TopMod27-1.1.0-beta-x86_64.AppImage
+    ./TopMod27-1.1.0-beta-x86_64.AppImage
 
 If it says that FUSE is missing, install the package `fuse3`, or add
 `--appimage-extract-and-run` to the second line.
 
 ### macOS 14.4 or newer, Apple Silicon
 
-Open `TopMod27-1.0.0-beta-macos-arm64.dmg`, copy TopMod27 to Applications and
+Open `TopMod27-1.1.0-beta-macos-arm64.dmg`, copy TopMod27 to Applications and
 open it there. macOS refuses at first, because Apple hasn't checked this app.
 To open it all the same, once:
 
@@ -171,12 +172,14 @@ There is no package for Macs with an Intel processor.
     fractal, loop style, root 3, root 4, simplest, vertex cutting, the
     stellations of the whole model, and subdividing all faces
 - Other tools can give a wrong result on a model with open edges. Catmull-Clark,
-  for instance, makes 24 faces of a sheet of 4, not 16.
+  for instance, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
 - A few tools can crash or take very long on a closed model that several other
   tools have changed before, for instance the dome, the wireframes and Cleanup
   2-gons. Save your work before you use them on such a model.
 - Collapsing a large part of a model's edges can damage the mesh. Save first,
   and undo when the model looks wrong afterwards.
+- Saving as .obj and Undo keep 6 digits after the decimal point. Scale up a
+  model that is much smaller than 1 before you work on it.
 - Some tools write no command in the script editor's history, for instance the
   extrusions, handles and wireframes. The commands that are written only fit the
   exact model they were made on: they name its faces, edges and corners by
