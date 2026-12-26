@@ -190,6 +190,9 @@ class ModeTests : public QObject {
         option.subControls = QStyle::SC_All;
         option.lineWidth = 1;
         check(w, b->style()->subControlRect(QStyle::CC_GroupBox, &option, QStyle::SC_GroupBoxLabel, b), "the title " + b->title());
+        // Its box must not be higher than the title, which would cut it off
+        const QRect box = b->style()->subControlRect(QStyle::CC_GroupBox, &option, QStyle::SC_GroupBoxCheckBox, b);
+        if ( dark && b->isCheckable() && (box.isEmpty() || !r.contains(box)) ) wrong << QString("the box of the title is cut off: at %1, %2 high").arg(box.y()).arg(box.height());
       } else if ( QTreeView *t = qobject_cast<QTreeView*>(w) ) {
         for ( int row = 0; row < qMin(5, t->model()->rowCount()); row++ )
           check(t->viewport(), t->visualRect(t->model()->index(row, 0)) & t->viewport()->rect(), QString("row %1").arg(row));

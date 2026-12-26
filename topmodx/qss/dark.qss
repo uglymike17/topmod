@@ -127,6 +127,8 @@ QCheckBox::indicator, QGroupBox::indicator, QAbstractItemView::indicator, QRadio
 	background-color: #262526;
 	border-radius: 3px;
 }
+/* Not higher than the title in a small font, which would cut it off */
+QGroupBox::indicator { width: 11px; height: 11px; }
 QRadioButton::indicator, QMenu::indicator:exclusive { border-radius: 8px; }
 QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover { border-color: #f19203; }
 QCheckBox::indicator:checked, QGroupBox::indicator:checked, QAbstractItemView::indicator:checked, QMenu::indicator:checked {
