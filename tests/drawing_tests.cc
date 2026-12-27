@@ -582,6 +582,8 @@ public :
 
   Comparing(FixedDrawing& p, ViewDrawing& o) : present(p), other(o) { start(); }
   void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = borders = ties = 0; furthest = 0; }
+  // How often OpenGL has something else, or could choose something else
+  int causes() const { return notches + turned + cuts + splits + borders + ties; }
   // What it found, for the log
   void report() const {
     qInfo("PICKS %s, %s: %d compared, %d wrong, depths up to %.2g apart; %d of concave faces are right, where OpenGL has %d in a notch and %d turned away; "
@@ -1237,7 +1239,7 @@ private slots:
     comparing.report();
     QVERIFY2(comparing.wrong.isEmpty(), qPrintable(comparing.text()));
     // Without a cause that lies in OpenGL, what is selected is the same
-    if ( !(comparing.notches + comparing.turned + comparing.cuts + comparing.borders + comparing.ties) ) {
+    if ( !comparing.causes() ) {
       const QString wrong = differences(results.first, results.second);
       QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
     }
@@ -1271,7 +1273,7 @@ private slots:
     comparing.report();
     QVERIFY2(comparing.wrong.isEmpty(), qPrintable(comparing.text()));
     // Without a cause that lies in OpenGL, what is selected is the same
-    if ( !(comparing.notches + comparing.turned + comparing.cuts + comparing.borders + comparing.ties) ) {
+    if ( !comparing.causes() ) {
       const QString wrong = differences(results.first, results.second);
       QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
     }
@@ -1300,7 +1302,7 @@ private slots:
     comparing.report();
     QVERIFY2(comparing.wrong.isEmpty(), qPrintable(comparing.text()));
     // Without a cause that lies in OpenGL, what is selected is the same
-    if ( !(comparing.notches + comparing.turned + comparing.cuts + comparing.borders + comparing.ties) ) {
+    if ( !comparing.causes() ) {
       const QString wrong = differences(results.first, results.second);
       QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
     }
@@ -1334,7 +1336,7 @@ private slots:
     comparing.report();
     QVERIFY2(comparing.wrong.isEmpty(), qPrintable(comparing.text()));
     // Without a cause that lies in OpenGL, what is selected is the same
-    if ( !(comparing.notches + comparing.turned + comparing.cuts + comparing.borders + comparing.ties) ) {
+    if ( !comparing.causes() ) {
       const QString wrong = differences(results.first, results.second);
       QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
     }
