@@ -452,6 +452,35 @@ struct Shape {
     }
     return depth;
   }
+  // The same, if the outline of a bent face isn't split, but cut at the borders of
+  // the rectangle as a whole, and what is left has one direction. Apple's OpenGL
+  // does that, in this order: another order gives other depths.
+  double nearestOutline(const QRectF& r, bool front) const {
+    Shape s = *this;
+    for ( int side : { 0, 1, 2, 3 } ) { // y upwards, and QRectF calls the lowest y its top
+      const auto in = [&](QPointF p) { return side == 0 ? p.y() - r.top() : side == 1 ? r.bottom() - p.y() : side == 2 ? r.right() - p.x() : p.x() - r.left(); };
+      Shape next;
+      for ( int i = 0; i < s.size(); i++ ) {
+        const int k = (i + 1) % s.size();
+        const double a = in(s.points[i]), b = in(s.points[k]);
+        if ( a >= 0 ) { next.points.push_back(s.points[i]); next.depths.push_back(s.depths[i]); }
+        if ( (a >= 0) != (b >= 0) ) {
+          next.points.push_back(s.points[i] + a/(a - b)*(s.points[k] - s.points[i]));
+          next.depths.push_back(s.depths[i] + a/(a - b)*(s.depths[k] - s.depths[i]));
+        }
+      }
+      s = next;
+    }
+    double depth = 2;
+    if ( !front || s.area() > 0 ) for ( double d : s.depths ) depth = qMin(depth, d);
+    return depth;
+  }
+  // Seen so exactly from the side that the rounding of its corners can turn it
+  bool fromTheSide() const {
+    double length = 0;
+    for ( QPointF p : points ) length = qMax(length, QLineF(points[0], p).length());
+    return size() > 2 && std::fabs(area()) <= borderWidth*length;
+  }
   // A part of the rectangle is beside the face, and would be in it if its corners
   // that point inwards were filled
   bool notchIn(const QRectF& r) const {
@@ -559,6 +588,15 @@ class Comparing : public FixedDrawing {
       for ( int k = 1; k < shape.size() && !shape.flat && !otherSplit; k++ )
         otherSplit = old >= shape.nearestSplit(r.adjusted(-b, -b, b, b), front, k) - limit && old <= shape.nearestSplit(r.adjusted(b, b, -b, -b), front, k) + limit;
       if ( otherSplit ) { splits++; continue; }
+      if ( !shape.flat ) {
+        const double whole[3] = { shape.nearestOutline(r, front), shape.nearestOutline(r.adjusted(-b, -b, b, b), front), shape.nearestOutline(r.adjusted(b, b, -b, -b), front) };
+        bool asWhole = whole[1] < 2 && whole[2] < 2 && old >= qMin(whole[1], whole[2]) - limit && old <= qMax(whole[1], whole[2]) + limit;
+        for ( double d : whole ) asWhole = asWhole || std::fabs(old - d) <= limit;
+        if ( asWhole ) { outlines++; continue; }
+      }
+      // The rounding can also turn a sliver at the border away, or a face that is
+      // seen from the side
+      if ( front && shape.flat && ((old == 2 && (shape.turnsWhenCut(r) || shape.turnsWhenCut(r.adjusted(b, b, -b, -b)))) || shape.fromTheSide()) ) { slivers++; continue; }
       say(QString("which only the second one has right, for no known reason (%1 corners, %2, area %3)").arg(shape.size()).arg(shape.flat ? "flat" : "bent").arg(shape.area()));
     }
     // In the same order
@@ -577,18 +615,18 @@ class Comparing : public FixedDrawing {
 
 public :
   QStringList wrong;
-  int compared, checked, notches, turned, cuts, splits, borders, ties;
+  int compared, checked, notches, turned, cuts, splits, outlines, slivers, borders, ties;
   double furthest;
 
   Comparing(FixedDrawing& p, ViewDrawing& o) : present(p), other(o) { start(); }
-  void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = borders = ties = 0; furthest = 0; }
+  void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = outlines = slivers = borders = ties = 0; furthest = 0; }
   // How often OpenGL has something else, or could choose something else
-  int causes() const { return notches + turned + cuts + splits + borders + ties; }
+  int causes() const { return notches + turned + cuts + splits + outlines + slivers + borders + ties; }
   // What it found, for the log
   void report() const {
     qInfo("PICKS %s, %s: %d compared, %d wrong, depths up to %.2g apart; %d of concave faces are right, where OpenGL has %d in a notch and %d turned away; "
-      "%d turned over where the border cuts them; %d bent and split in another way; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
-      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, splits, borders, ties);
+      "%d turned over where the border cuts them; %d bent and split in another way; %d bent and cut as a whole; %d slivers turned by rounding; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
+      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, splits, outlines, slivers, borders, ties);
   }
   QString text() const { return QString("%1 differ:\n").arg(wrong.size()) + wrong.mid(0, 12).join('\n'); }
 
