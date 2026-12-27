@@ -395,9 +395,10 @@ struct Shape {
     };
     if ( !flat && anyTriangle(*this, [](QPointF a, QPointF b, QPointF c) { return cross(a, b, c) > 0; })
          && anyTriangle(*this, [](QPointF a, QPointF b, QPointF c) { return cross(a, b, c) < 0; }) ) return true;
-    for ( int i = 1; i + 1 < size(); i++ ) {
+    // Split from any corner, because that is up to the driver
+    for ( int k = 0; k < size(); k++ ) for ( int i = 1; i + 1 < size(); i++ ) {
       Shape triangle;
-      triangle.points = { points[0], points[i], points[i + 1] };
+      triangle.points = { points[k], points[(k + i) % size()], points[(k + i + 1) % size()] };
       if ( anyTriangle(triangle.cut(r), [&](QPointF a, QPointF b, QPointF c) {
              return std::fabs(cross(a, b, c)) <= 2*borderWidth*qMax(QLineF(a, b).length(), qMax(QLineF(b, c).length(), QLineF(c, a).length())); }) ) return true;
     }
@@ -406,17 +407,9 @@ struct Shape {
   // The depth of the nearest part inside the rectangle, or 2 if nothing is.
   // With front, only of what isn't turned away.
   double nearest(const QRectF& r, bool front) const {
+    if ( !flat ) return nearestSplit(r, front, 0); // such a face is what it is split into
     double depth = 2;
     const int n = size();
-    if ( !flat ) {
-      // Such a face is what it is split into
-      for ( int i = 1; i + 1 < n; i++ ) {
-        Shape triangle;
-        for ( int k : { 0, i, i + 1 } ) { triangle.points.push_back(points[k]); triangle.depths.push_back(depths[k]); }
-        depth = qMin(depth, triangle.nearest(r, front));
-      }
-      return depth;
-    }
     if ( front && n > 2 && area() < 0 ) return 2;
     if ( n == 1 ) return points[0].x() >= r.left() && points[0].x() <= r.right() && points[0].y() >= r.top() && points[0].y() <= r.bottom() ? depths[0] : 2;
     for ( int i = 0; i < (n == 2 ? 1 : n); i++ ) {
@@ -446,6 +439,17 @@ struct Shape {
         const double u = cross(points[0], p, points[third])/all, v = cross(points[0], points[off], p)/all;
         depth = qMin(depth, depths[0] + u*(depths[off] - depths[0]) + v*(depths[third] - depths[0]));
       }
+    return depth;
+  }
+  // The same, of the triangles that the face is split into from this corner
+  double nearestSplit(const QRectF& r, bool front, int corner) const {
+    double depth = 2;
+    const int n = size();
+    for ( int i = 1; i + 1 < n; i++ ) {
+      Shape triangle;
+      for ( int k : { corner, corner + i, corner + i + 1 } ) { triangle.points.push_back(points[k % n]); triangle.depths.push_back(depths[k % n]); }
+      depth = qMin(depth, triangle.nearest(r, front));
+    }
     return depth;
   }
   // A part of the rectangle is beside the face, and would be in it if its corners
@@ -548,7 +552,14 @@ class Comparing : public FixedDrawing {
       if ( concave && front && shape.area() < 0 ) { turned++; continue; }
       if ( concave && shape.notchIn(r) ) { notches++; continue; }
       if ( front && now == 2 && (shape.turnsWhenCut(r) || shape.turnsWhenCut(r.adjusted(b, b, -b, -b))) ) { cuts++; continue; }
-      say("which only the second one has right, for no known reason");
+      // Which triangles a bent face is split into is up to the driver: Mesa splits a
+      // face of four corners along the other diagonal. Then OpenGL has exactly
+      // the depth of that.
+      bool otherSplit = false;
+      for ( int k = 1; k < shape.size() && !shape.flat && !otherSplit; k++ )
+        otherSplit = old >= shape.nearestSplit(r.adjusted(-b, -b, b, b), front, k) - limit && old <= shape.nearestSplit(r.adjusted(b, b, -b, -b), front, k) + limit;
+      if ( otherSplit ) { splits++; continue; }
+      say(QString("which only the second one has right, for no known reason (%1 corners, %2, area %3)").arg(shape.size()).arg(shape.flat ? "flat" : "bent").arg(shape.area()));
     }
     // In the same order
     std::vector<T> orders[2];
@@ -566,16 +577,16 @@ class Comparing : public FixedDrawing {
 
 public :
   QStringList wrong;
-  int compared, checked, notches, turned, cuts, borders, ties;
+  int compared, checked, notches, turned, cuts, splits, borders, ties;
   double furthest;
 
   Comparing(FixedDrawing& p, ViewDrawing& o) : present(p), other(o) { start(); }
-  void start() { wrong.clear(); compared = checked = notches = turned = cuts = borders = ties = 0; furthest = 0; }
+  void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = borders = ties = 0; furthest = 0; }
   // What it found, for the log
   void report() const {
     qInfo("PICKS %s, %s: %d compared, %d wrong, depths up to %.2g apart; %d of concave faces are right, where OpenGL has %d in a notch and %d turned away; "
-      "%d turned over where the border cuts them; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
-      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, borders, ties);
+      "%d turned over where the border cuts them; %d bent and split in another way; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
+      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, splits, borders, ties);
   }
   QString text() const { return QString("%1 differ:\n").arg(wrong.size()) + wrong.mid(0, 12).join('\n'); }
 
