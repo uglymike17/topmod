@@ -103,6 +103,8 @@ if(TOPMOD_GUI)
     ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
   set_tests_properties(drawing.onesample PROPERTIES
     ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0" TIMEOUT 900)
+  # With the memory check on GitHub these take 9 minutes, and 15 at 150%
+  set_tests_properties(drawing drawing.scaled PROPERTIES TIMEOUT 2700)
   # Alone, or the others would slow it down
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 

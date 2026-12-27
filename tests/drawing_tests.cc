@@ -1139,10 +1139,12 @@ class DrawingTests : public QObject {
   }
 
   // The depth of Mesa's old lines is a bit wrong, so that the faces beside a line
-  // hide some of its samples, although it is drawn in front of them. These are
-  // the scenes where it shows; each is the same without the faces.
+  // hide some of its samples, although it is drawn in front of them; or, where a
+  // curved patch turns away, one sample less than they should. These are the scenes
+  // where it shows. The lines are the same where there are no faces.
   bool mesaHidesLines(const QString& model, int renderer, const QString& extra) const {
-    return softwareMesa && ((model == "cube" && (extra == "selected" || extra == "from nearby")) || (model == "holes" && extra.isEmpty() && renderer > 0));
+    return softwareMesa && ((model == "cube" && (extra == "selected" || extra == "from nearby")) || (model == "holes" && extra.isEmpty() && renderer > 0)
+      || (model == "joined" && extra.isEmpty() && renderer == 5));
   }
 
   // Another test beside this one can have the focus. These tests don't need it.
@@ -1421,7 +1423,7 @@ private slots:
     // Seen straight from a side, both borders of the small axes in the corner lie
     // exactly on samples. Apple's old lines have both, and triangles one of them.
     if ( d.tooMuch() && softwareApple && QRect(0, b.height() - 70, 70, 70).contains(d.where) ) QEXPECT_FAIL("", "a line whose borders lie on samples", Continue);
-    if ( d.tooMuch() && mesaHidesLines(model, renderer, extra) ) QEXPECT_FAIL("", "Mesa's faces hide samples of its old lines", Continue);
+    if ( d.tooMuch() && mesaHidesLines(model, renderer, extra) ) QEXPECT_FAIL("", "the depth of Mesa's old lines", Continue);
     QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
   }
 
