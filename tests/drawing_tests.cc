@@ -454,12 +454,12 @@ struct Shape {
     }
     return depth;
   }
-  // OpenGL found this depth, or 2 for nothing, because it doesn't split the face but
-  // cuts its outline at the borders of the rectangle as a whole, and what is left
-  // has one direction. Apple's OpenGL does that, in this order: another order gives
+  // The nearest depth (2 for nothing) and the area of what is left, if OpenGL
+  // doesn't split the face but cuts its outline at the borders of the rectangle as
+  // a whole. What is left has one direction. Apple's OpenGL does that, in this order: another order gives
   // other depths. It is cut before the division by the distance, so this is also
   // right for a face that is partly before the near plane.
-  bool asOutline(const ViewScene& scene, const QRectF& r, bool front, double old, double limit) const {
+  std::pair<double, double> cutAsOutline(const ViewScene& scene, const QRectF& r) const {
     typedef std::array<double, 4> Point;
     double view[4][4], projection[4][4];
     scene.camera->getMatrices(scene.width, scene.height, view, projection);
@@ -495,10 +495,21 @@ struct Shape {
       depth = qMin(depth, (q[2]/q[3] + 1)/2);
       rest.points.push_back({ q[0]/q[3], q[1]/q[3] });
     }
+    return { depth, rest.area() };
+  }
+  // OpenGL found this depth, or 2 for nothing, because it cuts the face like that
+  bool asOutline(const ViewScene& scene, const QRectF& r, bool front, double old, double limit) const {
     // With less than this left, in square pixels, the 32 bits of OpenGL decide its direction
     const double tiny = 0.001;
-    if ( old == 2 ) return depth == 2 || (front && rest.area() < tiny);
-    return std::fabs(old - depth) <= limit && (!front || rest.area() > -tiny);
+    // As everywhere, a tiny bit around the rectangle and inside it
+    const double b = borderWidth;
+    const auto larger = cutAsOutline(scene, r.adjusted(-b, -b, b, b)), same = cutAsOutline(scene, r), smaller = cutAsOutline(scene, r.adjusted(b, b, -b, -b));
+    for ( const auto& cut : { larger, same, smaller } ) {
+      if ( old == 2 && (cut.first == 2 || (front && cut.second < tiny)) ) return true;
+      if ( old < 2 && std::fabs(old - cut.first) <= limit && (!front || cut.second > -tiny) ) return true;
+    }
+    return old < 2 && larger.first < 2 && smaller.first < 2 && (!front || same.second > -tiny)
+      && old >= qMin(larger.first, smaller.first) - limit && old <= qMax(larger.first, smaller.first) + limit;
   }
   // A part of the rectangle is beside the face, and would be in it if its corners
   // that point inwards were filled
@@ -584,8 +595,7 @@ class Comparing : public FixedDrawing {
       };
       const auto isOutline = [&]() {
         if ( shape.corners.size() < 3 || (shape.flat && !front) ) return false; // then it makes no difference
-        for ( double d : { 0., b, -b } ) if ( shape.asOutline(scene, r.adjusted(-d, -d, d, d), front, old, limit) ) return true;
-        return false;
+        return shape.asOutline(scene, r, front, old, limit);
       };
       if ( !shape.known && isOutline() ) { outlines++; continue; }
       if ( !shape.known ) { say("and the right answer isn't known"); continue; }
