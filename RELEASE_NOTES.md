@@ -18,6 +18,14 @@ This version is being worked on and isn't released yet.
   for a style sheet. TopMod27 chooses the style itself.
 - The colors of the 3D view and of the script editor stay as they are.
 
+**Selecting with the mouse**
+
+- A click in the notch of a face, such as between the points of a star, no longer
+  selects that face.
+- Selecting in large models is much faster: in a model with 200,000 faces, a click
+  took 160 ms on our computer and takes 18 ms now, and selecting all faces with a
+  rectangle took 800 ms and takes 23 ms.
+
 The notes of 1.1.0-beta2 follow.
 
 # TopMod27 1.1.0-beta2

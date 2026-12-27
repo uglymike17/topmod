@@ -209,7 +209,7 @@ ViewScene GLWidget::scene() const {
 }
 
 void GLWidget::setDrawing(ViewDrawing *drawing) {
-  mDrawing = drawing ? drawing : &mFixedDrawing;
+  mDrawing = drawing ? drawing : &mUsualDrawing;
   if ( isValid() ) {
     makeCurrent();
     mDrawing->initialize(scene());

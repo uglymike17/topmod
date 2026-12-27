@@ -268,6 +268,30 @@ void PerspCamera::SetProjection(int WinX, int WinY) {
 }
 
 
+void PerspCamera::getMatrices(int WinX, int WinY, double view[4][4], double projection[4][4]) const {
+	for ( int row = 0; row < 4; row++ )
+		for ( int c = 0; c < 4; c++ ) view[row][c] = projection[row][c] = 0;
+	// As gluLookAt
+	const Vector3d forward = normalized(CENTER-EYE);
+	const Vector3d side = normalized(forward%UP);
+	const Vector3d axes[3] = { side, side%forward, -forward };
+	for ( int row = 0; row < 3; row++ ) {
+		for ( int c = 0; c < 3; c++ ) view[row][c] = axes[row][c];
+		view[row][3] = -(axes[row]*EYE);
+	}
+	view[3][3] = 1;
+	// As gluPerspective, with the planes of SetProjection
+	const double distance = norm(EYE-CENTER);
+	const double near_ = std::min<double>(nearplane, 0.1*distance), far_ = std::max<double>(farplane, 3*distance);
+	const double tall = 1/std::tan(FOV*M_PI/360);
+	projection[0][0] = tall/(WinX/(float)WinY);
+	projection[1][1] = tall;
+	projection[2][2] = -(far_ + near_)/(far_ - near_);
+	projection[2][3] = -2*near_*far_/(far_ - near_);
+	projection[3][2] = -1;
+}
+
+
 void PerspCamera::HandleMouseMotion(int x, int y,int WinX, int WinY) {
   if(MOUSEBUTTON == Qt::MiddleButton){
     Vector3d looking = EYE-CENTER;

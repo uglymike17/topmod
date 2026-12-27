@@ -5,6 +5,7 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Xml LinguistTools
 # The OpenGL targets found in include/ are only visible there. On Linux, Qt
 # happens to find OpenGL again here, but not on Windows.
 find_package(OpenGL REQUIRED)
+find_package(Threads REQUIRED)
 qt_standard_project_setup()
 
 # Not with AUTOUIC: the tests need to find these headers too
@@ -17,6 +18,7 @@ qt_add_library(topmodgui OBJECT
   ${ui_headers}
   ${resource_sources}
   BasicsMode.cc BasicsMode.hh
+  CalculatedPicking.cc CalculatedPicking.hh
   ColorDialog.hh
   ColorMode.cc ColorMode.hh
   CommandCompleter.cc CommandCompleter.hh
@@ -28,6 +30,7 @@ qt_add_library(topmodgui OBJECT
   DLFLUndo.cc
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
+  FaceTriangles.cc FaceTriangles.hh
   FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
   GeneratorOptions.cc GeneratorOptions.hh
@@ -54,7 +57,7 @@ qt_add_library(topmodgui OBJECT
 target_include_directories(topmodgui PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} include/Graphics include/Light)
 target_link_libraries(topmodgui PUBLIC dlflaux meshio shapes OpenGL::GL OpenGL::GLU
-  Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml)
+  Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml Threads::Threads)
 
 # QCOMPLETER: the command line that pops up in the main window
 target_compile_definitions(topmodgui PUBLIC QCOMPLETER

@@ -78,9 +78,17 @@ if(TOPMOD_GUI)
   set(drawing_env "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures")
   add_test(NAME drawing COMMAND drawing_tests comparison draws)
   add_test(NAME drawing.scaled COMMAND drawing_tests draws)
-  add_test(NAME picking COMMAND drawing_tests picks picksAxes clicks drags)
-  add_test(NAME picking.scaled COMMAND drawing_tests picks picksAxes clicks drags)
-  add_test(NAME drawing.times COMMAND drawing_tests times)
+  set(picking_tests splitsFaces splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picks picksAxes clicks drags)
+  add_test(NAME picking COMMAND drawing_tests ${picking_tests})
+  add_test(NAME picking.scaled COMMAND drawing_tests ${picking_tests})
+  # In parts, which run beside each other
+  set(finds)
+  foreach(part RANGE 1 6)
+    add_test(NAME picking.finds${part} COMMAND drawing_tests finds)
+    set_tests_properties(picking.finds${part} PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_FINDS_PART=${part}/6" TIMEOUT 900)
+    list(APPEND finds picking.finds${part})
+  endforeach()
+  add_test(NAME drawing.times COMMAND drawing_tests times pickTimes)
   set_tests_properties(drawing picking drawing.times PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 900)
   set_tests_properties(drawing.scaled picking.scaled PROPERTIES
     ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
@@ -88,7 +96,7 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   set(window_tests gui gui.scaled gui.tools gui.mode
-    drawing drawing.scaled picking picking.scaled drawing.times)
+    drawing drawing.scaled picking picking.scaled ${finds} drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)

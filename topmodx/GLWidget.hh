@@ -55,7 +55,7 @@
 #include <AmbientLight.hh>
 
 #include "Camera3.hh"
-#include "FixedDrawing.hh"
+#include "CalculatedPicking.hh"
 
 
 using namespace DLFL;
@@ -828,11 +828,12 @@ void getView(GLdouble model[16], GLdouble proj[16], GLint view[4]);
 // caller keeps it, and it must outlive its use here.
 void setDrawing(ViewDrawing *drawing);
 ViewDrawing *getDrawing() const { return mDrawing; }
+// What is shown now, for the drawing and the picking
+ViewScene scene() const;
 
 private :
-FixedDrawing mFixedDrawing;
-ViewDrawing *mDrawing = &mFixedDrawing;
-ViewScene scene() const;
+CalculatedPicking mUsualDrawing;
+ViewDrawing *mDrawing = &mUsualDrawing;
 PickArea pickArea(int mx, int my, int w, int h);
 
 public :

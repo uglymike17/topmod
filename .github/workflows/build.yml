@@ -48,7 +48,7 @@ jobs:
       - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
       - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
       - name: How long drawing takes
-        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "OpenGL [0-9]" | ForEach-Object Line
+        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "PICKS ", "OpenGL [0-9]" | ForEach-Object Line
       # What light and dark look like here, to look at
       - if: always() && matrix.config == 'release'
         uses: actions/upload-artifact@v7
@@ -150,7 +150,7 @@ jobs:
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
       - name: How long drawing takes
-        run: grep -E "TIME |OpenGL [0-9]" build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |PICKS |OpenGL [0-9]" build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
       - if: always() && matrix.preset == 'linux' && matrix.python == 'ON'
         uses: actions/upload-artifact@v7
@@ -256,7 +256,7 @@ jobs:
       - run: cmake --build --preset macos --parallel
       - run: ctest --preset macos --parallel 4
       - name: How long drawing takes
-        run: grep -E "TIME |OpenGL [0-9]" build/macos/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |PICKS |OpenGL [0-9]" build/macos/Testing/Temporary/LastTest.log
       # Whether this machine let the test change its light or dark setting
       - run: grep -A1 "followsTheRealSystem" build/macos/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at

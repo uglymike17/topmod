@@ -154,6 +154,8 @@ public:
 	void setNearPlane(float n) { nearplane = n; };
 	void setFarPlane(float f) { farplane = f; };
 	void setFOV(float f){ FOV = f; };
+	// What SetProjection gives to OpenGL, calculated: rows of columns
+	void getMatrices(int WinX, int WinY, double view[4][4], double projection[4][4]) const;
 	// Moves the camera so that these points fill this part of the view, in its
 	// height or its width, and turns it around their middle from then on. The
 	// direction of the view stays.
