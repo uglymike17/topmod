@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <tuple>
 
 namespace {
 
@@ -60,61 +59,116 @@ bool flatten(const std::vector<Vector3d>& corners, std::vector<Point>& flat) {
 	return true;
 }
 
-bool equalPoints(const std::vector<Vector3d>& corners) {
-	std::vector<std::tuple<double, double, double>> sorted;
-	for ( const Vector3d& p : corners ) sorted.emplace_back(p[0], p[1], p[2]);
-	std::sort(sorted.begin(), sorted.end());
-	return std::adjacent_find(sorted.begin(), sorted.end()) != sorted.end();
+// Whether a line goes through the inside of the triangle, and not only along its
+// border. The triangle turns left.
+bool goesThrough(const Point& from, const Point& to, const Point& a, const Point& b, const Point& c) {
+	double first = 0, last = 1;
+	const Point *corners[4] = { &a, &b, &c, &a };
+	for ( int side = 0; side < 3; side++ ) {
+		const double inFrom = turn(*corners[side], *corners[side + 1], from) - straightness;
+		const double inTo = turn(*corners[side], *corners[side + 1], to) - straightness;
+		if ( inFrom <= 0 && inTo <= 0 ) return false;
+		if ( inFrom < 0 ) first = std::max(first, inFrom/(inFrom - inTo));
+		else if ( inTo < 0 ) last = std::min(last, inFrom/(inFrom - inTo));
+	}
+	return first < last;
 }
 
-// Cuts off one corner after the other, where nothing else of the face is inside
-// the triangle. False if there is no such corner, as in a face that crosses itself.
+// Cuts off one corner after the other, where the triangle is inside the face and
+// nothing else of the face is in it. False if there is no such corner.
+//
+// "Inside" is where the outline goes around once. A hole that an edge joins to the
+// outline is outside: the outline goes around it once forwards and once backwards.
+// Each triangle takes away a part where the outline went around once, and nothing
+// is left in the end. So this can't succeed with a face that crosses itself: at a
+// crossing there is always a part where the outline goes around another number of
+// times.
 bool cutCorners(const std::vector<Point>& p, std::vector<int>& triangles) {
 	const int n = int(p.size());
 	std::vector<int> before(n), after(n);
 	for ( int i = 0; i < n; i++ ) { before[i] = (i + n - 1) % n; after[i] = (i + 1) % n; }
 	const auto turnAt = [&](int i) { return turn(p[before[i]], p[i], p[after[i]]); };
-	// Only these can be inside a triangle: the corners that don't turn left
+	const auto samePlace = [&](int i, int k) { return p[i].x == p[k].x && p[i].y == p[k].y; };
+	// Most triangles that can't be cut have one of these inside: the corners that
+	// don't turn left
 	std::vector<int> inward;
 	for ( int i = 0; i < n; i++ ) if ( turnAt(i) <= straightness ) inward.push_back(i);
 
-	const auto canCut = [&](int i) {
+	// However many corners there are, this ends soon enough
+	double work = 0;
+	int left = n;
+
+	// With touching, other corners may be on the border of the triangle. At its
+	// corners they always may, as where an edge joins a hole to the outline.
+	const auto canCut = [&](int i, bool touching) {
 		const int a = before[i], c = after[i];
-		if ( turn(p[a], p[i], p[c]) <= straightness ) return false;
-		const double left = std::min(p[a].x, std::min(p[i].x, p[c].x)), right = std::max(p[a].x, std::max(p[i].x, p[c].x));
+		if ( turnAt(i) <= straightness ) return false;
+		const double low = std::min(p[a].x, std::min(p[i].x, p[c].x)), high = std::max(p[a].x, std::max(p[i].x, p[c].x));
+		const double border = touching ? straightness : -straightness;
+		work += double(inward.size());
 		for ( int k : inward ) {
-			if ( k == a || k == i || k == c || p[k].x < left || p[k].x > right ) continue;
-			if ( turn(p[a], p[i], p[k]) >= -straightness && turn(p[i], p[c], p[k]) >= -straightness && turn(p[c], p[a], p[k]) >= -straightness ) return false;
+			if ( k == a || k == i || k == c || p[k].x < low || p[k].x > high || samePlace(k, a) || samePlace(k, i) || samePlace(k, c) ) continue;
+			if ( turn(p[a], p[i], p[k]) >= border && turn(p[i], p[c], p[k]) >= border && turn(p[c], p[a], p[k]) >= border ) return false;
 		}
-		return true;
+		// The edges, and how often they go around the middle of the triangle
+		const Point middle = { (p[a].x + p[i].x + p[c].x)/3, (p[a].y + p[i].y + p[c].y)/3 };
+		int around = 0;
+		work += left;
+		int k = i;
+		do {
+			const Point& from = p[k], & to = p[after[k]];
+			if ( k != a && k != i && std::max(from.x, to.x) > low && std::min(from.x, to.x) < high && goesThrough(from, to, p[a], p[i], p[c]) ) return false;
+			if ( (from.y > middle.y) != (to.y > middle.y) && from.x + (middle.y - from.y)/(to.y - from.y)*(to.x - from.x) > middle.x )
+				around += to.y > from.y ? 1 : -1;
+			k = after[k];
+		} while ( k != i );
+		return around == 1;
 	};
 	const auto cut = [&](int i) {
 		const int a = before[i], c = after[i];
 		triangles.insert(triangles.end(), { a, i, c });
 		after[a] = c; before[c] = a;
+		left--;
 		inward.erase(std::remove_if(inward.begin(), inward.end(),
 			[&](int k) { return k == i || ((k == a || k == c) && turnAt(k) > straightness); }), inward.end());
+		// An edge that goes back over itself can make a corner turn less
+		for ( int k : { a, c } ) if ( turnAt(k) <= straightness && std::find(inward.begin(), inward.end(), k) == inward.end() ) inward.push_back(k);
 	};
 
-	// However many corners there are, this ends soon enough
-	double work = 0;
-	int left = n, i = 0, tried = 0;
+	int i = 0, tried = 0;
 	while ( left > 3 ) {
-		work += double(inward.size()) + 1;
 		if ( work > 2e8 ) return false;
-		if ( canCut(i) ) { cut(i); left--; tried = 0; }
+		if ( canCut(i, false) ) { cut(i); tried = 0; }
 		else if ( ++tried >= left ) {
-			// Only straight corners may be in the way: a triangle without area is right there
+			// Only straight corners may be in the way, or an edge that goes back over
+			// itself: a triangle without area is right there
 			int k = after[i], looked = 0;
 			while ( looked < left && std::fabs(turnAt(k)) > straightness ) { k = after[k]; looked++; }
-			if ( looked == left ) return false;
+			if ( looked == left ) {
+				// Or parts of the face that touch each other
+				looked = 0;
+				while ( looked < left && work <= 2e8 && !canCut(k, true) ) { k = after[k]; looked++; }
+				if ( looked == left || work > 2e8 ) return false;
+			}
 			i = k;
-			cut(i); left--; tried = 0;
+			cut(i); tried = 0;
 		}
 		i = after[i];
 	}
 	triangles.insert(triangles.end(), { before[i], i, after[i] });
 	return turnAt(i) >= -straightness;
+}
+
+// All corners turn left or go straight on, and none goes back
+bool isConvex(const std::vector<Point>& p) {
+	const size_t n = p.size();
+	for ( size_t i = 0; i < n; i++ ) {
+		const Point& a = p[(i + n - 1) % n], & b = p[i], & c = p[(i + 1) % n];
+		const double t = turn(a, b, c);
+		if ( t < -straightness ) return false;
+		if ( t <= straightness && (b.x - a.x)*(c.x - b.x) + (b.y - a.y)*(c.y - b.y) < 0 ) return false;
+	}
+	return true;
 }
 
 }
@@ -124,11 +178,7 @@ void splitFace(const std::vector<Vector3d>& corners, std::vector<int>& triangles
 	const int n = int(corners.size());
 	if ( n < 3 ) return;
 	std::vector<Point> flat;
-	if ( n > 3 && flatten(corners, flat) ) {
-		bool convex = true;
-		for ( int i = 0; i < n && convex; i++ ) convex = turn(flat[(i + n - 1) % n], flat[i], flat[(i + 1) % n]) >= -straightness;
-		if ( !convex && !equalPoints(corners) && cutCorners(flat, triangles) ) return;
-	}
+	if ( n > 3 && flatten(corners, flat) && !isConvex(flat) && cutCorners(flat, triangles) ) return;
 	triangles.clear();
 	for ( int i = 1; i + 1 < n; i++ ) triangles.insert(triangles.end(), { 0, i, i + 1 });
 }

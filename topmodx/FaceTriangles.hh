@@ -19,10 +19,12 @@
 //! each, in the direction of the face. There are always two triangles less than
 //! corners.
 /*!
-	A flat face with corners that point inwards is split along lines inside it. Any
-	other face is split as OpenGL does with a convex one, all triangles from its
-	first corner: that is right when it is convex, and all that can be done when it
-	isn't flat, crosses itself, has two corners at the same place or has no area.
+	A flat face with corners that point inwards is split along lines inside it. That
+	includes a face with holes, each joined to the outline or to another hole by an
+	edge that is used twice, as Insert Edge between two faces makes them: the
+	triangles leave the holes open. Any other face is split as OpenGL does with a
+	convex one, all triangles from its first corner: that is right when it is convex,
+	and all that can be done when it isn't flat, crosses itself or has no area.
 */
 void splitFace(const std::vector<Vector3d>& corners, std::vector<int>& triangles);
 
