@@ -1780,7 +1780,6 @@ private slots:
     for ( DLFLFaceVertexPtr c : corners ) { places.push_back(c->vertex->coords); outline << QPointF(c->vertex->coords[0], c->vertex->coords[1]); }
     std::vector<int> t;
     splitFace(places, t);
-for(int i=0;i<outline.size();i++)qInfo("DBG %d %g %g %.17g",i,outline[i].x(),outline[i].y(),places[i][2]);for(size_t i=0;i<t.size();i+=3)qInfo("DBG t %d %d %d %g",t[i],t[i+1],t[i+2],Shape::cross(outline[t[i]],outline[t[i+1]],outline[t[i+2]]));
     const QString wrong = wrongWith(outline, t);
     QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
 
