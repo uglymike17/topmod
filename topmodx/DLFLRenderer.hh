@@ -281,6 +281,25 @@ public :
 	void setNormalColor(QColor c){ DLFLRenderer::mNormalColor = c; };
 	void setNormalThickness(double t){ DLFLRenderer::mNormalThickness = t; };
 	void setNormalLength(double l){ DLFLRenderer::mNormalLength = l; };
+
+	// For a drawing that doesn't call render(), see ShaderDrawing
+	static bool isAntialiasing(){ return antialiasing; }
+	static QColor wireframeColor(){ return mWireframeColor; }
+	static QColor silhouetteColor(){ return mSilhouetteColor; }
+	static QColor vertexColor(){ return mVertexColor; }
+	static QColor faceCentroidColor(){ return mFaceCentroidColor; }
+	static QColor normalColor(){ return mNormalColor; }
+	static double wireframeThickness(){ return mWireframeThickness; }
+	static double silhouetteThickness(){ return mSilhouetteThickness; }
+	static double vertexThickness(){ return mVertexThickness; }
+	static double faceCentroidThickness(){ return mFaceCentroidThickness; }
+	static double normalThickness(){ return mNormalThickness; }
+	static double normalLength(){ return mNormalLength; }
+
+	//! What render() draws below the edges and vertices: the faces with the settings
+	//! of setState(), the curved patches, or nothing
+	enum Surface { Nothing, Faces, Patches };
+	virtual Surface surface() const { return Faces; }
 	
 	
 };

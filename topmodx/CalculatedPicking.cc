@@ -5,13 +5,10 @@
 
 #include "CalculatedPicking.hh"
 #include "FaceTriangles.hh"
+#include "ModelReading.hh"
 
 #include <algorithm>
-#include <atomic>
 #include <cmath>
-#include <future>
-#include <list>
-#include <thread>
 
 namespace {
 
@@ -135,79 +132,11 @@ bool toTheFront(const Seen& a, const Seen& b, const Seen& c) {
 	return a.x*(b.y*c.w - c.y*b.w) - a.y*(b.x*c.w - c.x*b.w) + a.w*(b.x*c.y - c.x*b.y) > 0;
 }
 
-// The faces, edges and corners of a large model are all over the memory, and each
-// is only found through the one before: reading them one by one is mostly waiting.
-// So a number of faces or edges is read side by side first, when the processor can
-// wait for all of them at once. That makes a click several times as fast.
-const int sideBySide = 64;
-std::atomic<size_t> alreadyRead; // so that the compiler doesn't leave the reading out
-
-void readAhead(DLFLFacePtr *faces, int n) {
-	DLFLFaceVertexPtr corners[sideBySide];
-	size_t sum = 0;
-	for ( int i = 0; i < n; i++ ) corners[i] = faces[i]->front();
-	// The first corners are enough for most faces
-	for ( int step = 0; step < 4; step++ ) {
-		DLFLVertexPtr vertices[sideBySide];
-		for ( int i = 0; i < n; i++ ) {
-			vertices[i] = corners[i] ? corners[i]->vertex : NULL;
-			corners[i] = corners[i] ? corners[i]->next() : NULL;
-		}
-		for ( int i = 0; i < n; i++ ) if ( vertices[i] ) sum += vertices[i]->coords[0] != 0;
-	}
-	alreadyRead.store(sum, std::memory_order_relaxed);
-}
-
-void readAhead(DLFLEdgePtr *edges, int n) {
-	DLFLFaceVertexPtr ends[2*sideBySide];
-	DLFLVertexPtr vertices[2*sideBySide];
-	size_t sum = 0;
-	for ( int i = 0; i < n; i++ ) edges[i]->getFaceVertexPointers(ends[2*i], ends[2*i + 1]);
-	for ( int i = 0; i < 2*n; i++ ) vertices[i] = ends[i] ? ends[i]->vertex : NULL;
-	for ( int i = 0; i < 2*n; i++ ) if ( vertices[i] ) sum += vertices[i]->coords[0] != 0;
-	alreadyRead.store(sum, std::memory_order_relaxed);
-}
-
-// The items of a list. It is read from both ends at once, for the same reason.
-template <class T> std::vector<T> itemsOf(const std::list<T>& list) {
-	std::vector<T> items(list.size());
-	size_t first = 0, last = items.size();
-	auto forwards = list.begin();
-	auto backwards = list.end();
-	while ( last - first >= 2 ) {
-		items[first++] = *forwards++;
-		items[--last] = *--backwards;
-	}
-	if ( first < last ) items[first] = *forwards;
-	return items;
-}
-
 // What look finds in the list, in its order. A large model is divided among some
 // threads; look(items, how many, found) only reads the model.
 template <class T, class Look> std::vector<PickHit<T>> findIn(const std::list<T>& list, const Look& look) {
-	const std::vector<T> items = itemsOf(list);
-	const auto lookFrom = [&](size_t from, size_t to) {
-		std::vector<PickHit<T>> found;
-		T some[sideBySide];
-		for ( size_t i = from; i < to; i += sideBySide ) {
-			const int n = int(std::min<size_t>(sideBySide, to - i));
-			std::copy(items.begin() + i, items.begin() + i + n, some);
-			readAhead(some, n);
-			look(some, n, found);
-		}
-		return found;
-	};
-	const size_t enough = 10000; // for a thread: with less, starting it takes longer than it saves
-	const size_t threads = std::min<size_t>(std::min<size_t>(8, std::max(1u, std::thread::hardware_concurrency())), items.size()/enough);
-	if ( threads < 2 ) return lookFrom(0, items.size());
-	std::vector<std::future<std::vector<PickHit<T>>>> others;
-	for ( size_t i = 1; i < threads; i++ )
-		others.push_back(std::async(std::launch::async, lookFrom, items.size()*i/threads, items.size()*(i + 1)/threads));
-	std::vector<PickHit<T>> found = lookFrom(0, items.size()/threads);
-	for ( auto& other : others ) {
-		const std::vector<PickHit<T>> more = other.get();
-		found.insert(found.end(), more.begin(), more.end());
-	}
+	std::vector<PickHit<T>> found;
+	for ( const auto& part : readInParts<std::vector<PickHit<T>>>(itemsOf(list), look) ) found.insert(found.end(), part.begin(), part.end());
 	return found;
 }
 

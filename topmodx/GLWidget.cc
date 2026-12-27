@@ -97,6 +97,14 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
   mSelectionWindowStartX = mSelectionWindowStartY = 0;
   setMouseTracking(true);
 
+  // Whatever changed the model without drawing it shows up soon after the camera
+  // has moved, as it did when each picture was made from the model
+  mLookAgain.setSingleShot(true);
+  mLookAgain.setInterval(200);
+  connect(&mLookAgain, &QTimer::timeout, this, [this]() {
+    if ( isValid() && !mDrawing->isCurrent(scene()) ) redraw();
+  });
+
   locatorPtr = new DLFLLocator(); // brianb
 
   // Vector3d neweye = eye - center;
@@ -180,6 +188,8 @@ GLWidget::~GLWidget(){
 void GLWidget::releaseGL() {
   if ( !isValid() ) return;
   makeCurrent();
+  mDrawing->release();
+  if ( mUsualDrawing != mDrawing ) mUsualDrawing->release();
   TexturedRenderer::texture.release();
   doneCurrent();
 }
@@ -205,11 +215,12 @@ ViewScene GLWidget::scene() const {
   s.selectedFaceColor = mSelectedFaceColor;
   s.selectedVertexThickness = mSelectedVertexThickness;
   s.selectedEdgeThickness = mSelectedEdgeThickness;
+  s.onlyCameraMoved = mOnlyCameraMoved;
   return s;
 }
 
 void GLWidget::setDrawing(ViewDrawing *drawing) {
-  mDrawing = drawing ? drawing : &mUsualDrawing;
+  mDrawing = drawing ? drawing : mUsualDrawing;
   if ( isValid() ) {
     makeCurrent();
     mDrawing->initialize(scene());
@@ -218,11 +229,44 @@ void GLWidget::setDrawing(ViewDrawing *drawing) {
 }
 
 void GLWidget::redraw() {
+  mLookNeeded = true;
+  mOnlyCameraMoved = false;
   repaint();
+}
+
+// Draws the model from the new place, without looking whether it has changed: that
+// takes longer than drawing a large one. Qt can put off the painting until the
+// screen shows the last one, so this is remembered until then.
+void GLWidget::cameraMoved() {
+  mOnlyCameraMoved = !mLookNeeded;
+  mLookAgain.start();
+  repaint();
+}
+
+QSurfaceFormat GLWidget::surfaceFormat(bool newDrawing) {
+  QSurfaceFormat format;
+  if ( newDrawing ) {
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+  }
+  else {
+    format.setVersion(2, 1);
+    format.setProfile(QSurfaceFormat::NoProfile);
+  }
+  format.setDepthBufferSize(24);
+  format.setSamples(4);
+  return format;
 }
 
 void GLWidget::initializeGL( ) {
   connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &GLWidget::releaseGL);
+  // A core profile doesn't have the functions that FixedDrawing uses
+  const bool wasUsual = mDrawing == mUsualDrawing;
+  mUsualDrawing = &mFixedDrawing;
+  if ( context()->format().profile() == QSurfaceFormat::CoreProfile && ShaderDrawing::isPossible() ) mUsualDrawing = &mShaderDrawing;
+  else if ( QSurfaceFormat::defaultFormat().profile() == QSurfaceFormat::CoreProfile )
+    qWarning("There is no OpenGL 3.3 core profile here: the model is drawn with the old code");
+  if ( wasUsual ) mDrawing = mUsualDrawing;
   mDrawing->initialize(scene());
 
   //initialize light position and color
@@ -239,6 +283,7 @@ void GLWidget::initializeGL( ) {
 // First the scene, then the painter on top of it
 void GLWidget::paintGL(){
   mDrawing->draw(scene());
+  mOnlyCameraMoved = mLookNeeded = false;
 
   GLdouble model[16], proj[16];
   GLint view[4];
@@ -262,22 +307,16 @@ void GLWidget::resizeGL( int width, int height ){
   // Nothing to do: Qt sets the viewport, and paintGL sets the projection
 }
 
+// As OpenGL has them: column after column
 void GLWidget::getView(GLdouble model[16], GLdouble proj[16], GLint view[4]) {
-  makeCurrent();
-  glMatrixMode(GL_PROJECTION);
-  glPushMatrix();
-  glMatrixMode(GL_MODELVIEW);
-  glPushMatrix();
-
-  mCamera->SetProjection(width(),height());
-  glGetDoublev(GL_MODELVIEW_MATRIX, model);
-  glGetDoublev(GL_PROJECTION_MATRIX, proj);
+  double m[4][4], p[4][4];
+  mCamera->getMatrices(width(), height(), m, p);
+  for ( int row = 0; row < 4; row++ )
+    for ( int c = 0; c < 4; c++ ) {
+      model[4*c + row] = m[row][c];
+      proj[4*c + row] = p[row][c];
+    }
   view[0] = 0; view[1] = 0; view[2] = width(); view[3] = height();
-
-  glMatrixMode(GL_MODELVIEW);
-  glPopMatrix();
-  glMatrixMode(GL_PROJECTION);
-  glPopMatrix();
 }
 
 void GLWidget::setupViewport(int width, int height){	
@@ -737,7 +776,7 @@ void GLWidget::wheelEvent(QWheelEvent *event) {
   // int numSteps = numDegrees / 15;
   // double z;
   mCamera->HandleMouseWheel(event->angleDelta().y(), width(),height());
-  repaint();
+  cameraMoved();
 
   // if ( viewport.current() == VPRotate) {
   // 	viewport.handle_rotate(VPRelease,x,y); // Stop rotating
@@ -837,7 +876,7 @@ void GLWidget::mousePressEvent(QMouseEvent *event) {
   if ( mCameraButton != Qt::NoButton ) {
     if ( alt ) qApp->installEventFilter(this);
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
-    repaint();
+    cameraMoved();
   }	
   else event->ignore();
 	
@@ -909,7 +948,7 @@ void GLWidget::mousePressEvent(QMouseEvent *event) {
 void GLWidget::mouseMoveEvent(QMouseEvent *event) {	
   if ( event->buttons() & mCameraButton ) {
     mCamera->HandleMouseMotion(event->position().x(), event->position().y(), width(), height() );
-    repaint();
+    cameraMoved();
   }	
   else event->ignore();
 	
@@ -938,7 +977,7 @@ void GLWidget::mouseReleaseEvent(QMouseEvent *event) {
   if ( event->button() == Qt::MiddleButton || event->button() == mCameraButton ) {
     mCameraButton = Qt::NoButton;
     mCamera->HandleMouseEvent(event->button(), event->type(), event->position().x(), event->position().y());
-    repaint();	
+    cameraMoved();	
   }	
   // Another button, during a drag that moves the camera
   else if ( mCameraButton != Qt::NoButton ) return;

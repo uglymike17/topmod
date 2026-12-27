@@ -1,15 +1,26 @@
 // Compares two ways of drawing the view and of picking with the mouse, in the
-// same program on the same computer. The picking of OpenGL (FixedDrawing) is
-// compared with the one that TopMod27 uses, CalculatedPicking; both draw the same
-// way until there is another drawing.
+// same program on the same computer.
+//
+// The drawing with the fixed functions of OpenGL 2.1 (FixedDrawing), in the view of
+// the window, is compared with the one with shaders (ShaderDrawing). That one needs
+// a core profile, so it has a view of its own, which shows the same model. The old
+// drawing leaves it to OpenGL how a face is filled, and OpenGL only does it right
+// for convex faces: for the others the new drawing is compared with the old one of
+// a model where these faces are split into triangles (SplitFaces).
+//
+// The picking of OpenGL (FixedDrawing) is compared with the one that TopMod27 uses,
+// CalculatedPicking.
 //
 // draws      two pictures of the same scene
+// drawsFew.. faces of one corner and of two
+// sends...   what goes to the graphics card, and when
 // splits...  faces into triangles, also bad ones
 // finds      everything in areas of several sizes, from all directions
 // picks      what is found at a grid of points
 // clicks     what real clicks select, in the window
 // drags      what a rectangle selects, in the window
-// times      how long drawing one picture takes; it only fails if nothing is drawn
+// times      how long drawing one picture takes, in both ways; it only fails if
+//            nothing is drawn
 // pickTimes  how long picking takes; in a Release build a click must be quick
 //
 // The two pickings must find the same, with the same depth. Comparing looks at each
@@ -28,6 +39,7 @@
 #include <cmath>
 #include <functional>
 #include <map>
+#include <sstream>
 
 #include "CalculatedPicking.hh"
 #include "FaceTriangles.hh"
@@ -201,7 +213,7 @@ QImage besides(const QImage& a, const QImage& b) {
 
 // ---- Models
 
-const QStringList models = { "cube", "holes", "concave", "colored", "generated" };
+const QStringList models = { "cube", "holes", "concave", "joined", "colored", "generated" };
 
 // A star of 5 points and an L, each as a plate: their fronts and backs are faces
 // with corners that point inwards
@@ -232,6 +244,29 @@ QByteArray concaveModel() {
   }
   return points + faces;
 }
+
+// Boxes, each from one corner to the other. One that is inside out is a hollow.
+struct Box { double low[3], high[3]; bool insideOut; };
+QByteArray boxes(const QList<Box>& list) {
+  QByteArray points, faces;
+  int first = 1;
+  for ( const Box& box : list ) {
+    for ( int i = 0; i < 8; i++ )
+      points += QString("v %1 %2 %3\n").arg(i & 1 ? box.high[0] : box.low[0]).arg(i & 2 ? box.high[1] : box.low[1]).arg(i & 4 ? box.high[2] : box.low[2]).toLatin1();
+    const int sides[6][4] = { { 0, 2, 3, 1 }, { 4, 5, 7, 6 }, { 0, 1, 5, 4 }, { 2, 6, 7, 3 }, { 0, 4, 6, 2 }, { 1, 3, 7, 5 } };
+    for ( const auto& side : sides ) {
+      faces += 'f';
+      for ( int k = 0; k < 4; k++ ) faces += ' ' + QByteArray::number(first + side[box.insideOut ? 3 - k : k]);
+      faces += '\n';
+    }
+    first += 8;
+  }
+  return points + faces;
+}
+// A plate with two hollows and a box that stands on it. An edge joins each of them
+// to the top of the plate, which becomes one face with three holes.
+const QList<Box> plateBoxes = { { { -3, -2, 0 }, { 3, 2, 1 }, false }, { { -2.5, -1.5, 0.3 }, { -1, 1, 1 }, true },
+  { { -0.5, -1.5, 0.5 }, { 0.5, 0.5, 1 }, true }, { { 1.5, -1, 1 }, { 2.5, 1, 1.8 }, false } };
 
 // A torus of n by m quads, with a place in the texture for every corner
 QByteArray torus(int n, int m) {
@@ -273,6 +308,9 @@ const char *const rendererSlots[7][2] = {
   { "textured", "useTexturedRenderer" }, { "textured lighted", "useTexturedLitRenderer" },
   { "patch", "usePatchRenderer" }, { "colorable", "useColorableRenderer" } };
 
+// In a face, joined to a corner that is there already. It goes around the other way.
+struct Hole { QPointF from; QList<QPointF> points; };
+
 // Measures the drawing of the scene until the graphics card is done with it
 class Timed : public ViewDrawing {
   ViewDrawing& d;
@@ -290,11 +328,134 @@ public:
     milliseconds.push_back(timer.nsecsElapsed()/1e6);
   }
   void drawAxisIndicator(const ViewScene& s) override { d.drawAxisIndicator(s); }
+  bool isCurrent(const ViewScene& s) override { return d.isCurrent(s); }
+  void release() override { d.release(); }
   std::vector<PickHit<DLFLVertexPtr>> pickVertices(const ViewScene& s, const PickArea& a) override { return d.pickVertices(s, a); }
   std::vector<PickHit<DLFLEdgePtr>> pickEdges(const ViewScene& s, const PickArea& a) override { return d.pickEdges(s, a); }
   std::vector<PickHit<DLFLFacePtr>> pickFaces(const ViewScene& s, const PickArea& a, bool front) override { return d.pickFaces(s, a, front); }
   std::vector<PickHit<DLFLFaceVertexPtr>> pickCorners(const ViewScene& s, const PickArea& a, DLFLFacePtr f) override { return d.pickCorners(s, a, f); }
   std::vector<PickHit<int>> pickAxes(const ViewScene& s, const PickArea& a) override { return d.pickAxes(s, a); }
+};
+
+// ---- The old drawing, with faces that it can fill
+
+// Whether OpenGL fills this face right by itself: splitFace() splits it from its
+// first corner too. That splitFace() is right is tested without a picture.
+bool isFan(const std::vector<int>& triangles) {
+  for ( size_t i = 0; i < triangles.size(); i += 3 )
+    if ( triangles[i] != 0 || triangles[i + 1] != int(i/3) + 1 || triangles[i + 2] != int(i/3) + 2 ) return false;
+  return true;
+}
+
+// As the program has it, or with another number of samples for each pixel: not every
+// driver has several, and then lines and points are made in another way
+QSurfaceFormat testFormat(bool newDrawing) {
+  QSurfaceFormat format = GLWidget::surfaceFormat(newDrawing);
+  if ( qEnvironmentVariableIsSet("TOPMOD_SAMPLES") ) format.setSamples(qEnvironmentVariableIntValue("TOPMOD_SAMPLES"));
+  return format;
+}
+
+// Draws as the present drawing, but the faces of a copy of the model in which those
+// that aren't fans are split into triangles. The edges, vertices, normals and so on
+// are those of the model itself.
+class SplitFaces : public FixedDrawing {
+  // Every face on its own, with corners of its own
+  struct Copy {
+    DLFLObject object;
+    std::map<DLFLFacePtr, DLFLFacePtrArray> parts; // of each face of the model
+    int split = 0;
+    explicit Copy(DLFLObjectPtr model) {
+      std::ostringstream text;
+      text.precision(17);
+      struct Part { DLFLFacePtr face; DLFLFaceVertexPtrArray corners; };
+      std::vector<Part> all;
+      DLFLFacePtrArray faces;
+      for ( auto m = model->beginMaterial(); m != model->endMaterial(); ++m ) faces.insert(faces.end(), (*m)->faces.begin(), (*m)->faces.end());
+      for ( DLFLFacePtr f : faces ) {
+        DLFLFaceVertexPtrArray corners;
+        f->getCorners(corners);
+        std::vector<Vector3d> places;
+        for ( DLFLFaceVertexPtr c : corners ) places.push_back(c->vertex->coords);
+        std::vector<int> triangles;
+        splitFace(places, triangles);
+        if ( isFan(triangles) ) { all.push_back({ f, corners }); continue; }
+        split++;
+        for ( size_t i = 0; i < triangles.size(); i += 3 ) {
+          const Part part = { f, { corners[triangles[i]], corners[triangles[i + 1]], corners[triangles[i + 2]] } };
+          // One without area can't be seen, and not be read either
+          if ( norm((part.corners[1]->vertex->coords - part.corners[0]->vertex->coords) % (part.corners[2]->vertex->coords - part.corners[0]->vertex->coords)) > 1e-9 ) all.push_back(part);
+        }
+      }
+      std::ostringstream lines;
+      int n = 0;
+      for ( const Part& p : all ) {
+        lines << "f";
+        for ( DLFLFaceVertexPtr c : p.corners ) {
+          text << "v " << c->vertex->coords[0] << ' ' << c->vertex->coords[1] << ' ' << c->vertex->coords[2] << '\n';
+          lines << ' ' << ++n;
+        }
+        lines << '\n';
+      }
+      std::istringstream file(text.str() + lines.str()), none;
+      object.readObject(file, none);
+      if ( object.num_faces() != all.size() ) qFatal("the copy has %d faces instead of %d", int(object.num_faces()), int(all.size()));
+      std::vector<std::pair<DLFLFacePtr, DLFLMaterialPtr>> materials;
+      size_t i = 0;
+      DLFLFacePtrArray copies;
+      object.getFaces(copies);
+      for ( DLFLFacePtr copy : copies ) {
+        const Part& p = all[i++];
+        DLFLFaceVertexPtrArray corners;
+        copy->getCorners(corners);
+        for ( DLFLFaceVertexPtr c : corners ) {
+          // The reader may start with another corner
+          const auto same = std::find_if(p.corners.begin(), p.corners.end(), [&](DLFLFaceVertexPtr o) { return norm(o->vertex->coords - c->vertex->coords) < 1e-9; });
+          if ( same == p.corners.end() ) qFatal("a corner of the copy is at another place");
+          c->vertex->coords = (*same)->vertex->coords;
+          c->color = (*same)->color;
+          c->texcoord = (*same)->texcoord;
+        }
+        copy->setMaterial(object.addMaterial(p.face->material()->color));
+        parts[p.face].push_back(copy);
+      }
+    }
+  };
+  // Draws the faces of the copy, and on top what the renderer draws there
+  struct Renderer : DLFLRenderer {
+    DLFLRendererPtr real;
+    DLFLObjectPtr copy;
+    using Settings = std::array<bool, 2>;
+    static Settings settings() { return { DLFLRenderer::antialiasing, GeometryRenderer::instance()->drawWireframe }; }
+    static void set(const Settings& s) { DLFLRenderer::antialiasing = s[0]; GeometryRenderer::instance()->drawWireframe = s[1]; }
+    // This constructor changes these two, and the other one the colors
+    Renderer(DLFLRendererPtr r, DLFLObjectPtr c, Settings before = settings())
+      : DLFLRenderer(QColor(), 0, QColor(), 0, QColor(), 0, QColor(), 0, QColor(), 0), real(r), copy(c) { set(before); }
+    int render(TMPatchObjectPtr patches) override { return real->render(patches); }
+    int render(DLFLObjectPtr object) override {
+      if ( real->surface() != Faces ) return real->render(object);
+      bool *const flags[5] = { &gr->drawWireframe, &gr->drawSilhouette, &gr->drawVertices, &gr->drawFaceNormals, &gr->drawFaceCentroids };
+      bool before[5];
+      for ( int i = 0; i < 5; i++ ) { before[i] = *flags[i]; *flags[i] = false; }
+      const int result = real->render(copy);
+      for ( int i = 0; i < 5; i++ ) *flags[i] = before[i];
+      if ( result == 0 ) drawOverlays(object);
+      return result;
+    }
+  };
+public :
+  int split = 0; // faces of the last picture
+  void draw(const ViewScene& scene) override {
+    Copy copy(scene.object);
+    split = copy.split;
+    Renderer renderer(scene.renderer, &copy.object);
+    ViewScene other = scene;
+    if ( scene.renderer ) other.renderer = &renderer;
+    const DLFLFacePtrArray selected = scene.object->sel_fptr_array;
+    scene.object->sel_fptr_array.clear();
+    for ( DLFLFacePtr f : selected ) scene.object->sel_fptr_array.insert(scene.object->sel_fptr_array.end(), copy.parts[f].begin(), copy.parts[f].end());
+    FixedDrawing::draw(other);
+    scene.object->sel_fptr_array = selected;
+  }
 };
 
 // ---- The right answer, to compare a picking with: where the corners of a point,
@@ -680,7 +841,16 @@ class DrawingTests : public QObject {
   QString pictures, loaded;
   QHash<QString, QImage> plainPictures;
 
-  // The two that are compared. They still draw the same way.
+  // The other view, with a core profile, in a window of its own
+  QWidget *newWindow = NULL;
+  GLWidget *newView = NULL;
+  SplitFaces splitFaces;
+  bool severalSamples = false; // for each pixel
+  // False if there is no core profile beside the old kind of context, as with the
+  // Mesa that comes with Qt for Windows: then only the old drawing is tested
+  bool hasNew = false;
+
+  // The two pickings that are compared
   FixedDrawing present;
   CalculatedPicking other;
   Comparing comparing{present, other};
@@ -710,6 +880,11 @@ class DrawingTests : public QObject {
     window->setModified(false);
     if ( model == "cube" ) window->loadCube();
     else if ( model == "concave" ) open("concave.obj", concaveModel());
+    else if ( model == "joined" ) {
+      open("joined.obj", boxes(plateBoxes));
+      joinBoxes();
+      view->recomputePatches();
+    }
     else if ( model == "holes" ) window->loadFile(TOPMOD_MODELS "/genus3hexa1.obj");
     else if ( model == "generated" ) window->loadFile(TOPMOD_TEST_DATA "/generated.obj");
     else if ( model == "colored" ) {
@@ -723,6 +898,36 @@ class DrawingTests : public QObject {
     }
     view->recomputeNormals();
     window->clearUndoList();
+  }
+
+  // Insert Edge from the top of the plate to the face of each other box at its height:
+  // two at one corner of the plate, and one at the next corner
+  void joinBoxes() {
+    DLFLObject& o = window->mesh();
+    for ( int i = 1; i < 4; i++ ) {
+      DLFLFaceVertexPtr from = NULL, to = NULL;
+      for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+        DLFLFaceVertexPtrArray corners;
+        (*f)->getCorners(corners);
+        bool level = true;
+        for ( DLFLFaceVertexPtr c : corners ) level = level && c->vertex->coords[2] == 1;
+        if ( !level ) continue;
+        for ( DLFLFaceVertexPtr c : corners ) {
+          const Vector3d p = c->vertex->coords;
+          const auto at = [&](int box) { return p[0] == (i < 3 ? plateBoxes[box].low : plateBoxes[box].high)[0] && p[1] == plateBoxes[box].low[1]; };
+          if ( at(0) ) from = c;
+          if ( at(i) ) to = c;
+        }
+      }
+      QVERIFY(from && to && from->getFacePtr() != to->getFacePtr());
+      QVERIFY(DLFL::insertEdge(&o, from, to) != NULL);
+    }
+  }
+  // The top of the plate: 4 corners, and 6 more for each hole
+  DLFLFacePtr plateTop() {
+    DLFLFacePtr top = NULL;
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) if ( (*f)->size() == 22 ) top = *f;
+    return top;
   }
 
   PerspCamera& camera() { return *(view->*View::camera); }
@@ -830,6 +1035,99 @@ class DrawingTests : public QObject {
     return view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
   }
 
+  // The other view shows what this one shows
+  void showSame() {
+    *newView->mCamera = *view->mCamera;
+    for ( auto flag : { &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs, &GLWidget::mShowFaceVertexIDs,
+                        &GLWidget::mShowHUD, &GLWidget::mShowBrush, &GLWidget::mAntialiasing, &GLWidget::renderObject, &GLWidget::showaxes } )
+      newView->*flag = view->*flag;
+    for ( auto color : { &GLWidget::mRenderColor, &GLWidget::mViewportColor, &GLWidget::mVertexIDBgColor, &GLWidget::mEdgeIDBgColor, &GLWidget::mFaceIDBgColor,
+                         &GLWidget::mSelectedVertexColor, &GLWidget::mSelectedFaceColor, &GLWidget::mSelectedEdgeColor } )
+      newView->*color = view->*color;
+    for ( auto text : { &GLWidget::mModeString, &GLWidget::mRemeshingSchemeString, &GLWidget::mSelectionMaskString, &GLWidget::mExtrusionModeString } )
+      newView->*text = view->*text;
+    newView->mSelectedVertexThickness = view->mSelectedVertexThickness;
+    newView->mSelectedEdgeThickness = view->mSelectedEdgeThickness;
+    newView->patchObject = view->patchObject;
+    newView->renderer = view->renderer;
+    if ( newView->size() != view->size() ) newView->setFixedSize(view->size());
+  }
+  ShaderDrawing& newDrawing() { return newView->mShaderDrawing; }
+
+  // The new drawing of what the view shows. A core profile takes a function that it
+  // doesn't have as an error.
+  QImage newPicture() {
+    showSame();
+    newView->makeCurrent();
+    while ( glGetError() != GL_NO_ERROR ) {}
+    const QImage image = newView->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
+    newView->makeCurrent();
+    const GLenum error = glGetError();
+    if ( error != GL_NO_ERROR ) QTest::qFail(qPrintable(QString("OpenGL error 0x%1").arg(error, 0, 16)), __FILE__, __LINE__);
+    return image;
+  }
+
+  // From what gluProject says to the pixels of the picture. Qt rounds the size of the
+  // picture, but cuts off the parts of a pixel of the area that OpenGL draws in.
+  QPointF inPicture(double x, double y, QSize size) const {
+    const double ratio = view->devicePixelRatioF();
+    return QPointF(x*int(view->width()*ratio)/view->width(), size.height() - y*int(view->height()*ratio)/view->height());
+  }
+
+  // Where the points of a picture are, and how wide
+  struct Point { QPointF place; double width; };
+  QList<Point> pointsShown(QSize size) {
+    const GeometryRenderer& gr = *GeometryRenderer::instance();
+    DLFLObject& o = window->mesh();
+    GLdouble model[16], proj[16]; GLint area[4];
+    view->getView(model, proj, area);
+    QList<Point> all;
+    const auto add = [&](Vector3d p, double width, bool ofModel) {
+      if ( ofModel ) { double m[16]; o.tr.fillArrayColumnMajor(m); const Vector3d q = p; for ( int i = 0; i < 3; i++ ) p[i] = m[i]*q[0] + m[4 + i]*q[1] + m[8 + i]*q[2] + m[12 + i]; }
+      GLdouble x, y, z;
+      if ( gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z) == GL_TRUE ) all << Point{ inPicture(x, y, size), width };
+    };
+    if ( view->renderObject ) {
+      if ( gr.drawVertices ) for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) add((*v)->coords, DLFLRenderer::vertexThickness(), true);
+      for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+        if ( gr.drawFaceCentroids ) { (*f)->updateCentroid(); add((*f)->centroid, DLFLRenderer::faceCentroidThickness(), true); }
+        if ( (*f)->size() == 1 ) add((*f)->front()->vertex->coords, 1, true);
+      }
+      if ( gr.drawVertices && view->renderer->surface() == DLFLRenderer::Patches ) {
+        const TMPatchFacePtrList& faces = view->patchObject->list();
+        for ( TMPatchFacePtr f : faces ) for ( const TMPatch& patch : f->patches() ) for ( int i = 0; i < 16; i++ ) {
+          const GLdouble *p = patch.glPoints() + 3*i;
+          add(Vector3d(p[0], p[1], p[2]), 5, true);
+        }
+      }
+    }
+    for ( DLFLVertexPtr v : o.sel_vptr_array ) add(v->coords, view->mSelectedVertexThickness, false);
+    for ( DLFLFaceVertexPtr c : o.sel_fvptr_array ) add(c->vertex->coords, view->mSelectedVertexThickness, false);
+    for ( DLFLFacePtr f : o.sel_fptr_array ) if ( f->size() == 1 ) add(f->front()->vertex->coords, 1, false);
+    return all;
+  }
+
+  // The old drawing and the new one. With several samples for each pixel, OpenGL's own
+  // points are not quite round, each driver has another shape, and NVIDIA's of width 8
+  // cover 43 pixels instead of 50. The new ones are discs. So the border of a point isn't
+  // compared, only what is in it and around it; shapes() looks at the new ones.
+  Difference compareDrawings(const QImage& old, QImage now) {
+    if ( severalSamples && old.size() == now.size() )
+      for ( const Point& p : pointsShown(old.size()) ) {
+        const int reach = int(p.width/2) + 3, x = qFloor(p.place.x()), y = qFloor(p.place.y());
+        for ( int j = qMax(0, y - reach); j <= qMin(now.height() - 1, y + reach); j++ )
+          for ( int i = qMax(0, x - reach); i <= qMin(now.width() - 1, x + reach); i++ )
+            if ( std::fabs(std::hypot(i + 0.5 - p.place.x(), j + 0.5 - p.place.y()) - p.width/2) < 1.4 ) now.setPixel(i, j, old.pixel(i, j));
+      }
+    return comparePictures(old, now);
+  }
+
+  static QWidget *makeWindow() {
+    QWidget *w = new QWidget;
+    w->setAttribute(Qt::WA_ShowWithoutActivating);
+    return w;
+  }
+
   static int otherColors(const QImage& image) {
     int n = 0;
     const QRgb back = image.pixel(image.width() - 5, 5);
@@ -931,6 +1229,20 @@ class DrawingTests : public QObject {
     for ( const QString& model : models ) QTest::newRow(qPrintable(model)) << model;
   }
 
+  void makeNewView() {
+    const QSurfaceFormat usual = QSurfaceFormat::defaultFormat();
+    QSurfaceFormat::setDefaultFormat(testFormat(true));
+    newWindow = makeWindow();
+    newView = new GLWidget(500, 600, view->getRenderer(), QColor(255, 255, 255, 255), QColor(255, 255, 255, 255), &window->mesh(), newWindow);
+    newView->setFixedSize(view->size());
+    // Beside the first window: one that is covered completely isn't painted
+    newWindow->move(window->frameGeometry().right() + 10, window->frameGeometry().top());
+    newWindow->show();
+    const bool exposed = QTest::qWaitForWindowExposed(newWindow);
+    QSurfaceFormat::setDefaultFormat(usual);
+    QVERIFY(exposed);
+  }
+
 private slots:
   void initTestCase() {
     QTest::failOnWarning(QRegularExpression("QObject::connect"));
@@ -940,6 +1252,7 @@ private slots:
     window = new Window;
     view = window->getActive();
     window->resize(760, 640);
+    window->move(20, 40);
     window->show();
     QVERIFY(QTest::qWaitForWindowExposed(window));
     QVERIFY(view->isValid());
@@ -949,8 +1262,43 @@ private slots:
     view->makeCurrent();
     qInfo("scale factor %g, view of %d by %d, %s, OpenGL %s", view->devicePixelRatioF(), view->width(), view->height(),
       reinterpret_cast<const char*>(glGetString(GL_RENDERER)), reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+
+    // Qt has one table for the whole program with the source of what a QPainter
+    // draws texts with, for the kind of context that was made last. So this view
+    // paints all kinds once before there is another one: Qt keeps the result.
+    // TopMod27 itself only has one kind.
+    window->loadCube();
+    for ( auto flag : { View::faceIDs, View::edgeIDs, View::vertexIDs, View::hud } ) view->*flag = true;
+    (void)view->grabFramebuffer();
+    for ( auto flag : { View::faceIDs, View::edgeIDs, View::vertexIDs, View::hud } ) view->*flag = false;
+
+    // Qt itself draws a window with OpenGL when there is such a view in it, and
+    // shares what it has with the view. So all of the other window needs a core
+    // profile: macOS can't share between the two kinds.
+    makeNewView();
+    QVERIFY(newView->isValid());
+    QCOMPARE(newView->devicePixelRatioF(), view->devicePixelRatioF());
+    newView->makeCurrent();
+    GLint samples[2] = { 0, 0 };
+    glGetIntegerv(GL_SAMPLES, &samples[1]);
+    qInfo("new drawing: OpenGL %s, %d samples", reinterpret_cast<const char*>(glGetString(GL_VERSION)), samples[1]);
+    // The view chooses by the context that it got
+    hasNew = newView->context()->format().profile() == QSurfaceFormat::CoreProfile;
+    if ( !hasNew ) {
+      qInfo("NO CORE PROFILE: the new drawing is not tested");
+      QVERIFY2(!qEnvironmentVariableIntValue("TOPMOD_NEEDS_CORE"), "there must be a core profile here");
+    }
+    QCOMPARE(newView->getDrawing(), hasNew ? static_cast<ViewDrawing*>(&newView->mShaderDrawing) : &newView->mFixedDrawing);
+    QCOMPARE(view->getDrawing(), static_cast<ViewDrawing*>(&view->mFixedDrawing));
+    view->makeCurrent();
+    glGetIntegerv(GL_SAMPLES, &samples[0]);
+    QCOMPARE(samples[1], samples[0]);
+    severalSamples = samples[0] > 1;
+    window->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(window));
   }
   void cleanupTestCase() {
+    delete newWindow; // and its view
     if ( window && view ) view->setDrawing(NULL);
     window->setModified(false);
     delete window;
@@ -1010,8 +1358,12 @@ private slots:
       for ( const Extra& e : extras + once + directions ) if ( extra == e.name ) e.show();
     }
 
-    const QImage a = picture(present), b = picture(other);
+    const QImage before = picture(present), a = picture(splitFaces), b = hasNew ? newPicture() : a;
     view->setDrawing(NULL);
+    // Without faces that OpenGL can't fill, the reference is the old drawing itself
+    if ( model == "concave" || model == "joined" ) QVERIFY(splitFaces.split > 0);
+    else QCOMPARE(splitFaces.split, 0);
+    if ( !splitFaces.split ) QVERIFY(!comparePictures(before, a).tooMuch());
     // The scene is what it says: something is drawn, and not the same as without
     // the extra. The small axes are always there. Lines are smooth already where
     // OpenGL takes several samples for each pixel.
@@ -1020,37 +1372,325 @@ private slots:
     QVERIFY2(empty ? drawn < few : drawn > few, qPrintable(QString("%1 pixels are drawn").arg(drawn)));
     if ( !extra.isEmpty() && extra != "smooth lines" ) QVERIFY2(a != plainPictures[key], "this looks the same without it");
 
-    const Difference d = comparePictures(a, b);
+    const Difference d = compareDrawings(a, b);
     if ( d.tooMuch() || qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(a, b);
+    if ( d.pixels || d.boxes ) qInfo("%s", qPrintable(d.text()));
     QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
+  }
+
+  // Faces of one corner and of two are points and lines
+  void drawsFacesOfFewCorners_data() {
+    QTest::addColumn<int>("renderer");
+    for ( int r = 0; r < 7; r++ ) QTest::newRow(rendererSlots[r][0]) << r;
+  }
+  void drawsFacesOfFewCorners() {
+    QFETCH(int, renderer);
+    if ( !hasNew ) QSKIP("without a core profile");
+    plain("cube");
+    const auto again = qScopeGuard([this]() { view->clearSelected(); loaded.clear(); });
+    DLFLObject& o = window->mesh();
+    o.createPointSphere(Vector3d(1.8, 1.2, 0));
+    DLFLFaceVertexPtr a = o.createPointSphere(Vector3d(-2, 0.5, 1)), b = o.createPointSphere(Vector3d(0, 2, 1));
+    DLFL::insertEdge(&o, a, b);
+    view->recomputeNormals();
+    useRenderer(renderer);
+    for ( bool selected : { false, true } ) {
+      if ( selected ) for ( auto f = o.beginFace(); f != o.endFace(); ++f ) if ( (*f)->size() < 3 ) view->setSelectedFace(*f);
+      const QImage old = picture(present), now = newPicture();
+      view->setDrawing(NULL);
+      const Difference d = compareDrawings(old, now);
+      if ( d.tooMuch() ) keep(old, now);
+      QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
+    }
+  }
+
+  // Lines and points of every width are as large as they should be, and where they
+  // should be: also wider ones than OpenGL draws
+  void shapes() {
+    if ( !hasNew ) QSKIP("without a core profile");
+    plain("cube");
+    const auto again = qScopeGuard([this, vertex = view->mSelectedVertexColor, edge = view->mSelectedEdgeColor, v = view->mSelectedVertexThickness, e = view->mSelectedEdgeThickness]() {
+      view->clearSelected();
+      view->mSelectedVertexColor = vertex; view->mSelectedEdgeColor = edge;
+      view->mSelectedVertexThickness = v; view->mSelectedEdgeThickness = e;
+    });
+    view->mSelectedVertexColor = view->mSelectedEdgeColor = Qt::black;
+    const bool smooth = view->mAntialiasing;
+    view->mAntialiasing = false; // whole pixels, if they have one sample
+    const auto smoothAgain = qScopeGuard([this, smooth]() { view->mAntialiasing = smooth; });
+    view->setRenderingEnabled(false);
+    const QImage empty = newPicture();
+    GLdouble model[16], proj[16]; GLint area[4];
+    view->getView(model, proj, area);
+    const auto place = [&](const Vector3d& p) {
+      GLdouble x = 0, y = 0, z = 0;
+      gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z);
+      return inPicture(x, y, empty.size());
+    };
+    // How many pixels are covered, and where their middle is
+    const auto covered = [&](QPointF& middle) {
+      const QImage image = newPicture();
+      double sum = 0;
+      middle = QPointF();
+      for ( int y = 0; y < image.height(); y++ )
+        for ( int x = 0; x < image.width(); x++ ) {
+          const double c = (qRed(empty.pixel(x, y)) - qRed(image.pixel(x, y)))/255.0;
+          sum += c; middle += c*QPointF(x + 0.5, y + 0.5);
+        }
+      if ( sum > 0 ) middle /= sum;
+      return sum;
+    };
+    DLFLObject& o = window->mesh();
+    for ( double width : { 1.0, 2.0, 3.0, 5.0, 8.0, 12.0, 20.0, 40.0 } ) {
+      double sum = 0, lengths = 0, expected = 0;
+      int n = 0;
+      QPointF middle;
+      view->mSelectedVertexThickness = view->mSelectedEdgeThickness = width;
+      for ( auto v = o.beginVertex(); v != o.endVertex(); ++v, ++n ) {
+        view->clearSelected();
+        view->setSelectedVertex(*v);
+        sum += covered(middle);
+        const QPointF off = middle - place((*v)->coords);
+        QVERIFY2(std::hypot(off.x(), off.y()) < (severalSamples ? 0.2 + 0.4/width : 0.75), qPrintable(QString("a point of width %1 is off by %2, %3").arg(width).arg(off.x()).arg(off.y())));
+      }
+      expected = n*(severalSamples ? M_PI/4 : 1)*width*width;
+      QVERIFY2(std::fabs(sum - expected) < 0.03*expected + 0.1*n, qPrintable(QString("points of width %1 cover %2 pixels instead of %3").arg(width).arg(sum/n).arg(expected/n)));
+      sum = 0;
+      for ( auto e = o.beginEdge(); e != o.endEdge(); ++e ) {
+        view->clearSelected();
+        view->setSelectedEdge(*e);
+        DLFLFaceVertexPtr a, b;
+        (*e)->getFaceVertexPointers(a, b);
+        const QPointF from = place(a->vertex->coords), to = place(b->vertex->coords), along = to - from;
+        // Whole pixels are counted in the direction in which the line is longer
+        lengths += severalSamples ? std::hypot(along.x(), along.y()) : qMax(std::fabs(along.x()), std::fabs(along.y()));
+        sum += covered(middle);
+        const QPointF off = middle - (from + to)/2;
+        const double length = std::hypot(along.x(), along.y()), beside = (off.x()*along.y() - off.y()*along.x())/length, ahead = (off.x()*along.x() + off.y()*along.y())/length;
+        QVERIFY2(std::fabs(beside) < 0.75 && std::fabs(ahead) < 0.02*length, qPrintable(QString("a line of width %1 is off by %2, %3").arg(width).arg(off.x()).arg(off.y())));
+      }
+      QVERIFY2(std::fabs(sum/lengths - width) < 0.02*width + 0.02, qPrintable(QString("lines of width %1 are %2 wide").arg(width).arg(sum/lengths)));
+    }
+  }
+
+  // The new picture is the same as the old one
+  void sameNow(const char *what) {
+    const QImage old = picture(splitFaces), now = newPicture();
+    view->setDrawing(NULL);
+    const Difference d = compareDrawings(old, now);
+    if ( d.tooMuch() ) keep(old, now);
+    QVERIFY2(!d.tooMuch(), qPrintable(QString("%1: %2").arg(what, d.text())));
+  }
+
+  // The model goes to the graphics card once. Turning, zooming and selecting don't
+  // send it again.
+  void sendsOnce() {
+    if ( !hasNew ) QSKIP("without a core profile");
+    plain("colored");
+    GeometryRenderer::instance()->drawVertices = true;
+    (void)newPicture();
+    newView->repaint();
+    const ShaderDrawing::Sent start = newDrawing().sent();
+    QVERIFY(start.models > 0 && start.modelBytes > 1000);
+    const auto modelStays = [&](const char *what) {
+      QVERIFY2(newDrawing().sent().models == start.models && newDrawing().sent().modelBytes == start.modelBytes, what);
+    };
+    const auto shown = [&]() { return newView->grabFramebuffer(); };
+    QImage last = shown();
+    const auto moved = [&](const char *what) {
+      const QImage next = shown();
+      QVERIFY2(next != last, what);
+      last = next;
+    };
+    // Turning
+    const QPoint middle = newView->rect().center();
+    QTest::mousePress(newView, Qt::MiddleButton, Qt::NoModifier, middle);
+    for ( int i = 1; i <= 5; i++ ) {
+      const QPoint p = middle + QPoint(12*i, 7*i);
+      QMouseEvent move(QEvent::MouseMove, p, newView->mapToGlobal(p), Qt::NoButton, Qt::MiddleButton, Qt::NoModifier);
+      QApplication::sendEvent(newView, &move);
+    }
+    QTest::mouseRelease(newView, Qt::MiddleButton, Qt::NoModifier, middle + QPoint(60, 35));
+    moved("turning"); modelStays("turning");
+    // Zooming
+    QWheelEvent wheel(middle, newView->mapToGlobal(middle), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+    QApplication::sendEvent(newView, &wheel);
+    moved("the wheel"); modelStays("the wheel");
+    newView->zoomOut();
+    moved("zooming out"); modelStays("zooming out");
+    // The mouse moves more often than the screen shows a picture. Those that Qt puts
+    // off don't look at the model either, unless something else wants to be drawn.
+    QTest::qWait(400);
+    int looks = newDrawing().sent().looks;
+    for ( int i = 0; i < 40; i++ ) { if ( i % 2 ) newView->zoomIn(); else newView->zoomOut(); if ( i % 7 == 0 ) QApplication::processEvents(); }
+    QApplication::processEvents();
+    QCOMPARE(newDrawing().sent().looks, looks);
+    moved("moving fast"); modelStays("moving fast");
+    QTest::qWait(400);
+    looks = newDrawing().sent().looks;
+    newView->zoomIn(); newView->zoomIn();
+    newView->redraw();
+    newView->zoomIn();
+    QTest::qWait(100);
+    QCOMPARE(newDrawing().sent().looks, looks + 1);
+    last = shown();
+    // It looks again a bit later, and finds nothing new
+    QTest::qWait(400);
+    modelStays("waiting");
+    // Selecting only sends what is selected
+    QCOMPARE(newDrawing().sent().selections, start.selections);
+    select(true, true, true, true);
+    newView->redraw();
+    moved("selecting"); modelStays("selecting");
+    const ShaderDrawing::Sent selected = newDrawing().sent();
+    QCOMPARE(selected.selections, start.selections + 4);
+    QVERIFY(selected.selectionBytes - start.selectionBytes < 1000);
+    newView->zoomIn();
+    moved("zooming in");
+    QCOMPARE(newDrawing().sent().selections, selected.selections);
+    // Other settings don't need it again either
+    newView->setWireframeThickness(2);
+    newView->setViewportColor(Qt::gray);
+    newView->toggleAxes();
+    moved("other settings"); modelStays("other settings");
+    view->setWireframeThickness(1);
+  }
+
+  // Whatever changes in the model shows up, also when nobody says so
+  void sendsChanges() {
+    if ( !hasNew ) QSKIP("without a core profile");
+    plain("colored");
+    GeometryRenderer *gr = GeometryRenderer::instance();
+    const auto again = qScopeGuard([this]() { view->clearSelected(); loaded.clear(); window->mesh().tr.reset(); });
+    DLFLObject& o = window->mesh();
+    int models = 0;
+    sameNow("start");
+    const struct { const char *name; bool sends; std::function<void()> change; } changes[] = {
+      { "a vertex moves", true, [&]() { o.firstVertex()->coords[1] += 0.7; } },
+      { "the light", true, [&]() { view->recomputeNormals(); } },
+      { "the color of a corner", true, [&]() { (*o.beginFace())->front()->color = RGBColor(1, 0, 1); } },
+      { "an edge less", true, [&]() { DLFL::deleteEdge(&o, *o.beginEdge()); } },
+      { "undo", true, [&]() { window->undoPush(); DLFL::deleteEdge(&o, *o.beginEdge()); window->undo(); view->recomputeNormals(); o.firstVertex()->coords[0] += 0.4; } },
+      { "the color of a material", true, [&]() { useRenderer(6); (*o.beginMaterial())->color = RGBColor(0.2, 0.9, 0.9); } },
+      { "another material", true, [&]() { (*o.beginFace())->setMaterial(o.addMaterial(RGBColor(0.3, 0.1, 0.6))); } },
+      { "the transformation", false, [&]() { o.tr.transform[0][3] = 0.8; } },
+      { "vertices", true, [&]() { gr->drawVertices = true; } },
+      { "normals", true, [&]() { gr->drawFaceNormals = true; } },
+      { "longer normals", true, [&]() { view->setNormalLength(2); } },
+      { "middles of faces", true, [&]() { gr->drawFaceCentroids = true; } },
+      { "the place in the texture", true, [&]() { useRenderer(3); (*o.beginFace())->front()->texcoord[0] += 0.4; } },
+      { "patches", true, [&]() { useRenderer(5); view->recomputePatches(); view->recomputeLighting(); } },
+      { "patches of a vertex that moves", true, [&]() { o.firstVertex()->coords[1] -= 0.9; view->recomputePatches(); view->recomputeLighting(); } },
+      { "another model", true, [&]() { gr->drawVertices = gr->drawFaceNormals = gr->drawFaceCentroids = false; useRenderer(2); o.tr.reset(); load("holes"); } },
+    };
+    for ( const auto& c : changes ) {
+      models = newDrawing().sent().models;
+      c.change();
+      sameNow(c.name);
+      if ( QTest::currentTestFailed() ) return;
+      QVERIFY2((newDrawing().sent().models > models) == c.sends, c.name);
+    }
+    view->setNormalLength(1);
+    // Another texture
+    useRenderer(3);
+    const QImage before = newPicture();
+    QImage blue(8, 8, QImage::Format_RGB32);
+    blue.fill(qRgb(20, 30, 200));
+    QVERIFY(blue.save(dir.filePath("blue.png")) && window->loadTexture(dir.filePath("blue.png")));
+    sameNow("another texture");
+    QVERIFY(newPicture() != before);
+    QVERIFY(window->loadTexture(dir.filePath("texture.png")));
+    // Changed without drawing it, and then only the camera moves
+    useRenderer(2);
+    (void)newPicture();
+    models = newDrawing().sent().models;
+    o.firstVertex()->coords[1] += 0.5;
+    newView->zoomIn();
+    QCOMPARE(newDrawing().sent().models, models);
+    QTRY_VERIFY(newDrawing().sent().models > models);
+  }
+
+  // In another window the view gets another context, and the graphics card everything again
+  void sendsAgainInAnotherWindow() {
+    if ( !hasNew ) QSKIP("without a core profile");
+    plain("joined");
+    GeometryRenderer::instance()->drawVertices = true;
+    (void)newPicture();
+    QImage pictures[2];
+    for ( QImage& p : pictures ) {
+      const int models = newDrawing().sent().models;
+      const QSurfaceFormat usual = QSurfaceFormat::defaultFormat();
+      QSurfaceFormat::setDefaultFormat(testFormat(true));
+      QWidget *old = newWindow;
+      newWindow = makeWindow();
+      newView->setParent(newWindow);
+      newView->show();
+      newWindow->show();
+      const bool exposed = QTest::qWaitForWindowExposed(newWindow);
+      QSurfaceFormat::setDefaultFormat(usual);
+      delete old;
+      QVERIFY(exposed && newView->isValid());
+      p = newPicture();
+      QVERIFY(newDrawing().sent().models > models);
+    }
+    // Two moves, as Qt itself forgets at the first one that a pixel has several samples
+    QVERIFY(otherColors(pictures[0]) > view->width()*view->height()/20);
+    QCOMPARE(pictures[1], pictures[0]);
+    delete newWindow;
+    makeNewView();
+    window->activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(window));
   }
 
   // ---- Picking
 
-  // Splits a flat face, given on the plane, and checks that its triangles cover it
-  // once: all are turned as the face is, and their areas make up its area
+  // How often the outline goes around a point
+  static int around(const QList<QPointF>& face, QPointF p) {
+    int n = 0;
+    for ( int i = 0; i < face.size(); i++ ) {
+      const QPointF a = face[i], b = face[(i + 1) % face.size()];
+      if ( (a.y() > p.y()) != (b.y() > p.y()) && a.x() + (p.y() - a.y())/(b.y() - a.y())*(b.x() - a.x()) > p.x() ) n += b.y() > a.y() ? 1 : -1;
+    }
+    return n;
+  }
+  // Empty if the triangles are right: all are turned as the face is, and every place
+  // that the outline goes around once is in one of them, and no other place in any
+  static QString wrongWith(const QList<QPointF>& face, const std::vector<int>& t) {
+    if ( int(t.size()) != 3*(face.size() - 2) ) return QString("%1 triangles").arg(t.size()/3);
+    for ( size_t i = 0; i < t.size(); i += 3 )
+      if ( Shape::cross(face[t[i]], face[t[i + 1]], face[t[i + 2]]) < -1e-7 ) return QString("triangle %1 is turned over").arg(i/3);
+    const QRectF r = QPolygonF(face).boundingRect().adjusted(-0.1, -0.1, 0.1, 0.1);
+    QRandomGenerator random(3);
+    for ( int k = 0; k < 500; k++ ) {
+      const QPointF p(r.left() + r.width()*random.generateDouble(), r.top() + r.height()*random.generateDouble());
+      int in = 0;
+      for ( size_t i = 0; i < t.size(); i += 3 ) {
+        const QPointF a = face[t[i]], b = face[t[i + 1]], c = face[t[i + 2]];
+        in += Shape::cross(a, b, p) > 0 && Shape::cross(b, c, p) > 0 && Shape::cross(c, a, p) > 0;
+      }
+      if ( in != around(face, p) ) return QString("%1, %2 is in %3 triangles, and the outline goes around it %4 times").arg(p.x()).arg(p.y()).arg(in).arg(around(face, p));
+    }
+    return QString();
+  }
+
+  // Splits a flat face, given on the plane, from several of its corners and also from
+  // its other side
   void splitsRight(const QList<QPointF>& face, const char *name) {
     const int n = int(face.size());
     for ( bool turnedOver : { false, true } )
-      for ( int start = 0; start < n; start += qMax(1, n/12) ) {
+      for ( int start = 0; start < n; start += qMax(1, n/30) ) {
         std::vector<Vector3d> corners;
+        QList<QPointF> seen;
         for ( int i = 0; i < n; i++ ) {
           const QPointF p = face[turnedOver ? (start + n - i) % n : (start + i) % n];
+          seen << (turnedOver ? QPointF(-p.x(), p.y()) : p);
           // A plane at an angle, far from the origin
           corners.push_back(Vector3d(50, -20, 30) + p.x()*normalized(Vector3d(1, 2, 0.5)) + p.y()*normalized(Vector3d(1, 2, 0.5) % Vector3d(0.3, -1, 2)));
         }
         std::vector<int> t;
         splitFace(corners, t);
-        QVERIFY2(int(t.size()) == 3*(n - 2), name);
-        Vector3d all;
-        for ( int i = 0; i < n; i++ ) all += (corners[i] - corners[0]) % (corners[(i + 1) % n] - corners[0]);
-        double area = 0;
-        for ( size_t i = 0; i < t.size(); i += 3 ) {
-          const double part = ((corners[t[i + 1]] - corners[t[i]]) % (corners[t[i + 2]] - corners[t[i]]))*normalized(all);
-          QVERIFY2(part >= -1e-9*norm(all), qPrintable(QString("%1: triangle %2 is turned over").arg(name).arg(i/3)));
-          area += part;
-        }
-        QVERIFY2(std::fabs(area - norm(all)) <= 1e-9*norm(all), name);
+        const QString wrong = wrongWith(seen, t);
+        QVERIFY2(wrong.isEmpty(), qPrintable(QString("%1, from corner %2%3: %4").arg(name).arg(start).arg(turnedOver ? ", turned over" : "", wrong)));
       }
   }
   static QList<QPointF> star(int points, double inner) {
@@ -1076,6 +1716,99 @@ private slots:
     splitsRight(spiral, "spiral");
   }
 
+  // An outline with holes
+  static QList<QPointF> withHoles(QList<QPointF> face, const QList<Hole>& holes) {
+    for ( const Hole& hole : holes ) {
+      const int at = int(face.indexOf(hole.from));
+      QList<QPointF> way = hole.points;
+      way << hole.points.first() << hole.from;
+      for ( int i = 0; i < way.size(); i++ ) face.insert(at + 1 + i, way[i]);
+    }
+    return face;
+  }
+  static QList<QPointF> square(double x, double y, double size, int first = 0) { // clockwise
+    const QList<QPointF> c = { { x, y }, { x, y + size }, { x + size, y + size }, { x + size, y } };
+    return { c[first % 4], c[(first + 1) % 4], c[(first + 2) % 4], c[(first + 3) % 4] };
+  }
+  void splitsFacesWithHoles() {
+    const QList<QPointF> plate = { { 0, 0 }, { 10, 0 }, { 10, 10 }, { 0, 10 } };
+    // From each corner of the plate to each of the hole, where that is possible
+    splitsRight(withHoles(plate, { { { 0, 0 }, square(3, 3, 4) } }), "a hole");
+    splitsRight(withHoles(plate, { { { 0, 0 }, square(3, 3, 4, 1) } }), "a hole, another corner");
+    splitsRight(withHoles(plate, { { { 10, 10 }, square(3, 3, 4, 1) } }), "a hole, from the other side");
+    splitsRight(withHoles(plate, { { { 0, 0 }, square(1, 1, 2) }, { { 10, 0 }, square(6, 1, 2, 3) }, { { 10, 10 }, square(6, 6, 2, 2) }, { { 0, 10 }, square(1, 6, 2, 1) } }), "four holes");
+    splitsRight(withHoles(plate, { { { 0, 0 }, square(1, 1, 2) }, { { 3, 3 }, square(4, 4, 2) }, { { 6, 6 }, square(7, 7, 2) } }), "a chain of holes");
+    splitsRight(withHoles(plate, { { { 0, 0 }, square(5, 1, 2) }, { { 0, 0 }, square(3, 3, 2) }, { { 0, 0 }, square(1, 6, 2) } }), "three holes at one corner");
+    QList<QPointF> hole = star(6, 1);
+    std::reverse(hole.begin(), hole.end());
+    for ( QPointF& p : hole ) p += QPointF(5, 5);
+    splitsRight(withHoles(plate, { { { 10, 0 }, hole } }), "a star as a hole");
+    splitsRight(withHoles({ { 0, 0 }, { 10, 0 }, { 10, 10 }, { 6, 10 }, { 6, 6 }, { 3, 6 }, { 3, 10 }, { 0, 10 } }, { { { 3, 6 }, square(1, 3, 1, 2) }, { { 6, 6 }, square(7, 2, 2, 1) } }), "holes in a U");
+    // Many, each joined to the one before
+    QList<Hole> many;
+    for ( int y = 0; y < 7; y++ )
+      for ( int x = 0; x < 7; x++ ) many << Hole{ x ? QPointF(1.4*x - 0.4, 1.4*y + 1) : y ? QPointF(0.4, 1.4*y - 0.4) : QPointF(0, 0), square(1.4*x + 0.4, 1.4*y + 0.4, 0.6, x ? 1 : 0) };
+    for ( Hole& h : many ) if ( h.from.x() > 1 ) h.from = QPointF(h.points[0].x() - 0.8, h.points[0].y());
+    for ( int i = 0; i < many.size(); i++ ) if ( i % 7 == 0 && i ) many[i].from = many[i - 7].points[1];
+    // Take the corner of an earlier hole exactly as it is there
+    QList<QPointF> all = plate;
+    for ( Hole& h : many ) {
+      QPointF nearest = all[0];
+      for ( QPointF p : all ) if ( QLineF(p, h.from).length() < QLineF(nearest, h.from).length() ) nearest = p;
+      h.from = nearest;
+      all << h.points;
+    }
+    splitsRight(withHoles(plate, many), "49 holes");
+    // Other corners at the same place
+    splitsRight({ { 0, 0 }, { 3, 0 }, { 3, 0 }, { 1, 1 }, { 0, 3 } }, "the same corner twice");
+    splitsRight({ { 0, 0 }, { 4, 0 }, { 4, 4 }, { 0, 4 }, { 0, 0 }, { 2, 2 } }, "an edge into the face");
+    splitsRight({ { 0, 0 }, { 4, 0 }, { 2, 2 }, { 4, 4 }, { 0, 4 }, { 2, 2 } }, "two halves that touch");
+    splitsRight({ { 0, 0 }, { 10, 0 }, { 10, 10 }, { 0, 10 }, { 0, 0 }, { 2, 6 }, { 6, 6 }, { 6, 2 } }, "a hole that touches the outline");
+    splitsRight({ { 0, 0 }, { 6, 0 }, { 8, 0 }, { 6, 0 }, { 6, 6 }, { 3, 2 }, { 0, 6 } }, "an edge that sticks out");
+    splitsRight({ { 0, 0 }, { 2, 0 }, { 1, 1 }, { 2, 0 }, { 6, 0 }, { 6, 6 }, { 3, 2 }, { 0, 6 } }, "an edge that sticks in");
+  }
+
+  // As Insert Edge between two faces makes them, and with the click
+  void splitsFacesOfInsertEdge() {
+    plain("joined");
+    const DLFLFacePtr top = plateTop();
+    QVERIFY(top);
+    DLFLFaceVertexPtrArray corners;
+    top->getCorners(corners);
+    std::vector<Vector3d> places;
+    QList<QPointF> outline;
+    for ( DLFLFaceVertexPtr c : corners ) { places.push_back(c->vertex->coords); outline << QPointF(c->vertex->coords[0], c->vertex->coords[1]); }
+    std::vector<int> t;
+    splitFace(places, t);
+for(int i=0;i<outline.size();i++)qInfo("DBG %d %g %g %.17g",i,outline[i].x(),outline[i].y(),places[i][2]);for(size_t i=0;i<t.size();i+=3)qInfo("DBG t %d %d %d %g",t[i],t[i+1],t[i+2],Shape::cross(outline[t[i]],outline[t[i+1]],outline[t[i+2]]));
+    const QString wrong = wrongWith(outline, t);
+    QVERIFY2(wrong.isEmpty(), qPrintable(wrong));
+
+    // In the hollows a click finds their bottom, and only there
+    lookFrom(Vector3d(0, 0, 10));
+    view->grabFramebuffer();
+    GLdouble model[16], proj[16], x, y, z; GLint area[4];
+    view->getView(model, proj, area);
+    const struct { double x, y, z; bool onTop; } spots[] = { { -1.7, 0, 0.3, false }, { -2.3, -1.3, 0.3, false }, { 0, -0.5, 0.5, false }, { 2, 0, 1.8, false },
+      { -0.75, 0, 1, true }, { 1, 0, 1, true }, { 0, 1, 1, true }, { -2.8, 1.8, 1, true }, { 2.8, -1.8, 1, true } };
+    for ( const auto& spot : spots ) {
+      QCOMPARE(gluProject(spot.x, spot.y, spot.z, model, proj, area, &x, &y, &z), GL_TRUE);
+      const QByteArray where = QString("at %1, %2 of the model").arg(spot.x).arg(spot.y).toLatin1();
+      view->clearSelected();
+      window->setMode(MainWindow::SelectFace);
+      QTest::mouseClick(view, Qt::LeftButton, Qt::NoModifier, QPoint(qRound(x), qRound(view->height() - y)));
+      QVERIFY2(view->numSelectedFaces() == 1, where);
+      const DLFLFacePtr found = view->getSelectedFaces()[0];
+      QVERIFY2((found == top) == spot.onTop, where);
+      if ( !spot.onTop ) QVERIFY2(std::fabs(found->front()->vertex->coords[2] - spot.z) < 1e-9, where);
+      // Hidden or not, the top isn't found where it isn't
+      bool top_ = false;
+      for ( DLFLFacePtr f : view->selectFaces(qRound(x), qRound(y)) ) top_ = top_ || f == top;
+      QVERIFY2(top_ == spot.onTop, where);
+    }
+    view->clearSelected();
+  }
+
   // These are split from their first corner, as before
   void splitsBadFaces() {
     const double nan = qQNaN(), inf = qInf();
@@ -1085,8 +1818,13 @@ private slots:
       { "not flat", { { 0, 0, 0 }, { 3, 0, 1 }, { 1, 1, 0 }, { 0, 3, 1 }, { -1, 1, 2 } } },
       { "one point", std::vector<Vector3d>(6, Vector3d(1, 2, 3)) },
       { "a line", { { 0, 0, 0 }, { 1, 1, 1 }, { 2, 2, 2 }, { 3, 3, 3 }, { 1.5, 1.5, 1.5 } } },
-      { "equal points", { { 0, 0, 0 }, { 3, 0, 0 }, { 3, 0, 0 }, { 1, 1, 0 }, { 0, 3, 0 } } },
-      { "a hole with a bridge", { { 0, 0, 0 }, { 4, 0, 0 }, { 4, 4, 0 }, { 0, 4, 0 }, { 0, 0, 0 }, { 1, 1, 0 }, { 1, 3, 0 }, { 3, 3, 0 }, { 3, 1, 0 }, { 1, 1, 0 } } },
+      { "a hole that isn't flat", { { 0, 0, 0 }, { 4, 0, 1 }, { 4, 4, 0 }, { 0, 4, 0 }, { 0, 0, 0 }, { 1, 1, 0 }, { 1, 3, 0 }, { 3, 3, 0 }, { 3, 1, 0 }, { 1, 1, 0 } } },
+      { "crosses itself once", { { 0, 0, 0 }, { 4, 0, 0 }, { 1, 3, 0 }, { 3, 3, 0 }, { 0, 1, 0 } } },
+      { "crosses itself in a corner", { { 0, 0, 0 }, { 5, 0, 0 }, { 2, 2, 0 }, { 0, 4, 0 }, { 3, 4, 0 }, { 2, 2, 0 } } },
+      { "a star of five lines", { { 0, 2, 0 }, { -1.2, -1.6, 0 }, { 1.9, 0.6, 0 }, { -1.9, 0.6, 0 }, { 1.2, -1.6, 0 } } },
+      { "a hole that goes around the same way", { { 0, 0, 0 }, { 4, 0, 0 }, { 4, 4, 0 }, { 0, 4, 0 }, { 0, 0, 0 }, { 1, 1, 0 }, { 3, 1, 0 }, { 3, 3, 0 }, { 1, 3, 0 }, { 1, 1, 0 } } },
+      { "a hole beside the face", { { 0, 0, 0 }, { 4, 0, 0 }, { 4, 4, 0 }, { 0, 4, 0 }, { 0, 0, 0 }, { -3, 1, 0 }, { -3, 3, 0 }, { -1, 3, 0 }, { -1, 1, 0 }, { -3, 1, 0 } } },
+      { "a hole across the border", { { 0, 0, 0 }, { 4, 0, 0 }, { 4, 4, 0 }, { 0, 4, 0 }, { 0, 0, 0 }, { 1, 1, 0 }, { 1, 3, 0 }, { 6, 3, 0 }, { 6, 1, 0 }, { 1, 1, 0 } } },
       { "no area, two halves", { { 0, 0, 0 }, { 1, 1, 0 }, { 1, 0, 0 }, { 0, 1, 0 } } },
       { "no number", { { 0, 0, 0 }, { nan, 0, 0 }, { 1, 1, 0 }, { 0, 3, 0 } } },
       { "endless", { { 0, 0, 0 }, { inf, 0, 0 }, { 1, 1, 0 }, { 0, 3, 0 } } },
@@ -1105,7 +1843,10 @@ private slots:
       splitFace(std::vector<Vector3d>(n), t);
       QVERIFY(t.empty());
     }
-    // Any corners at all, some of them at the same place
+    // Any corners at all, some of them at the same place: split right, or from the
+    // first corner. Those that go around some part once and no part otherwise are
+    // split right, but for a few.
+    int right = 0, possible = 0;
     QRandomGenerator random(7);
     for ( int i = 0; i < 3000; i++ ) {
       std::vector<Vector3d> corners;
@@ -1115,7 +1856,21 @@ private slots:
       splitFace(corners, t);
       QCOMPARE(int(t.size()), 3*(n - 2));
       for ( int k : t ) QVERIFY(k >= 0 && k < n);
+      if ( i % 3 == 0 ) continue; // these aren't flat
+      QList<QPointF> outline;
+      double area = 0;
+      for ( const Vector3d& p : corners ) outline << QPointF(p[0], p[1]);
+      for ( int k = 1; k + 1 < n; k++ ) area += Shape::cross(outline[0], outline[k], outline[k + 1]);
+      if ( area < 0 ) for ( QPointF& p : outline ) p.setX(-p.x()); // from the other side
+      const bool splitRight = wrongWith(outline, t).isEmpty();
+      if ( !isFan(t) ) QVERIFY2(splitRight, qPrintable(QString::number(i)));
+      bool once = std::fabs(area) > 1e-9;
+      for ( double x = -4.875; x < 5 && once; x += 0.25 )
+        for ( double y = 0.0625; y < 5 && once; y += 0.25 ) once = around(outline, { x + 0.0317, y }) == 0 || around(outline, { x + 0.0317, y }) == 1;
+      if ( once ) { possible++; right += splitRight; }
     }
+    qInfo("%d of %d random faces that don't cross themselves are split right", right, possible);
+    QVERIFY(possible > 100 && right >= possible*0.98);
   }
 
   // What the camera calculates is what it gives to OpenGL
@@ -1124,8 +1879,11 @@ private slots:
     for ( const Extra& e : std::as_const(directions) ) {
       plain("holes");
       e.show();
-      GLdouble glModel[16], glProj[16]; GLint area[4];
-      view->getView(glModel, glProj, area);
+      GLdouble glModel[16], glProj[16];
+      view->makeCurrent();
+      camera().SetProjection(view->width(), view->height());
+      glGetDoublev(GL_MODELVIEW_MATRIX, glModel);
+      glGetDoublev(GL_PROJECTION_MATRIX, glProj);
       double model[4][4], proj[4][4];
       camera().getMatrices(view->width(), view->height(), model, proj);
       for ( int row = 0; row < 4; row++ )
@@ -1435,25 +2193,64 @@ private slots:
     loaded = "large";
     QCOMPARE(int(window->mesh().num_faces()), around*across);
     lookFrom(Vector3d(10, 10, 10));
+    const PerspCamera turned = camera();
+    lookFrom(Vector3d(10, 9, 11));
     view->recomputeNormals();
     qInfo("opened in %.1f s", opening.elapsed()/1e3);
-    Timed timed(present);
+    const auto median = [](std::vector<double> ms) { std::sort(ms.begin(), ms.end()); return ms[ms.size()/2]; };
     const struct { const char *name; int renderer; bool edges; } ways[] = {
       { "lighted, with edges (as at the start)", 2, true }, { "lighted, without edges", 2, false }, { "textured, without edges", 3, false } };
     for ( const auto& way : ways ) {
       useRenderer(way.renderer);
       GeometryRenderer::instance()->drawWireframe = way.edges;
-      view->setDrawing(&timed);
-      timed.milliseconds.clear(); // of the first picture
-      QElapsedTimer total;
-      total.start();
-      while ( timed.milliseconds.size() < 5 || (timed.milliseconds.size() < 41 && total.elapsed() < 3000) ) view->repaint();
-      std::vector<double>& ms = timed.milliseconds;
-      std::sort(ms.begin(), ms.end());
-      qInfo("TIME %s, %s: %.1f ms (median of %d pictures, %.1f to %.1f)", QTest::currentDataTag(), way.name,
-        ms[ms.size()/2], int(ms.size()), ms.front(), ms.back());
-      view->setDrawing(NULL);
+      showSame();
+      for ( bool isNew : { false, true } ) {
+        if ( isNew && !hasNew ) continue;
+        // One that has nothing on the graphics card yet
+        ShaderDrawing shaders;
+        Timed timed(isNew ? static_cast<ViewDrawing&>(shaders) : present);
+        GLWidget *shown = isNew ? newView : view;
+        const auto pictures = [&](const std::function<void()>& next) {
+          timed.milliseconds.clear();
+          QElapsedTimer total;
+          total.start();
+          while ( total.elapsed() < 30000 && (timed.milliseconds.size() < 5 || (timed.milliseconds.size() < 41 && total.elapsed() < 1500)) ) {
+            // Qt can put off the painting until the screen shows the last one
+            const size_t before = timed.milliseconds.size();
+            next();
+            while ( timed.milliseconds.size() == before && total.elapsed() < 30000 ) QApplication::processEvents(QEventLoop::AllEvents, 5);
+          }
+          return timed.milliseconds;
+        };
+        shown->setDrawing(&timed);
+        // Qt can leave out a painting, such as the first one after opening a file
+        for ( int i = 0; i < 100 && timed.milliseconds.empty(); i++ ) { QTest::qWait(10); shown->repaint(); }
+        QVERIFY2(!timed.milliseconds.empty(), "the window isn't painted");
+        const double first = timed.milliseconds.front();
+        bool in = false;
+        std::vector<double> turning = pictures([&]() { in = !in; *shown->mCamera = in ? turned : camera(); shown->cameraMoved(); });
+        *shown->mCamera = camera();
+        const double same = median(pictures([&]() { shown->redraw(); }));
+        const DLFLVertexPtr v = window->mesh().firstVertex();
+        const double changed = median(pictures([&]() { v->coords[1] += 1e-5; shown->redraw(); }));
+        std::sort(turning.begin(), turning.end());
+        qInfo("TIME %s, %s, %s drawing: %.1f ms when the camera moves (median of %d pictures, %.1f to %.1f), %.1f ms otherwise, %.1f ms after a change, %.1f ms for the first picture",
+          QTest::currentDataTag(), way.name, isNew ? "new" : "old", median(turning), int(turning.size()), turning.front(), turning.back(), same, changed, first);
+        if ( isNew ) { // the first picture, and each change
+          QVERIFY(shaders.sent().models >= 6);
+          QVERIFY(shaders.sent().looks < int(turning.size()) + 100);
+        }
+        shown->makeCurrent();
+        shown->setDrawing(NULL);
+        shown->makeCurrent();
+        shaders.release();
+      }
       QVERIFY(otherColors(picture(present)) > view->width()*view->height()/10);
+      const QImage old = picture(splitFaces), now = hasNew ? newPicture() : old;
+      view->setDrawing(NULL);
+      const Difference d = compareDrawings(old, now);
+      if ( d.tooMuch() ) keep(old, now);
+      QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
     }
     window->clearUndoList();
   }
@@ -1523,11 +2320,7 @@ int main(int argc, char **argv) {
   _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
   // As in main.cc of the program
-  QSurfaceFormat format;
-  format.setVersion(2, 1);
-  format.setDepthBufferSize(24);
-  format.setSamples(4);
-  QSurfaceFormat::setDefaultFormat(format);
+  QSurfaceFormat::setDefaultFormat(testFormat(false));
 #ifdef Q_OS_WIN
   QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
 #endif

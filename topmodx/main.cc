@@ -70,14 +70,12 @@
 
 #include <iostream>
 int main( int argc, char **argv ) {
-	// The drawing code uses the fixed functions of OpenGL 2.1. This has to be set
-	// before the application object is made.
-	QSurfaceFormat format;
-	format.setVersion(2, 1);
-	format.setProfile(QSurfaceFormat::NoProfile);
-	format.setDepthBufferSize(24);
-	format.setSamples(4);
-	QSurfaceFormat::setDefaultFormat(format);
+	// Which OpenGL the view gets decides which drawing it uses. This has to be set
+	// before the application object is made, so the option is looked for here.
+	bool newDrawing = false;
+	for ( int i = 1; i < argc; i++ )
+		if ( qstrcmp( argv[i], "--new-drawing" ) == 0 ) newDrawing = true;
+	QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(newDrawing));
 
 #ifdef Q_OS_WIN
 	// Our own OpenGL calls always go to opengl32.dll, so Qt has to use that too,

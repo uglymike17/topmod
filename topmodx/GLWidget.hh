@@ -43,6 +43,8 @@
 #include <QKeyEvent>
 #include <QFont>
 #include <QPushButton>
+#include <QSurfaceFormat>
+#include <QTimer>
 
 #include <DLFLObject.hh>
 #include "DLFLRenderer.hh"
@@ -55,7 +57,7 @@
 #include <AmbientLight.hh>
 
 #include "Camera3.hh"
-#include "CalculatedPicking.hh"
+#include "ShaderDrawing.hh"
 
 
 using namespace DLFL;
@@ -71,8 +73,11 @@ class QImage;
 //extern DLFLFacePtrArray DLFLObject::sel_fptr_array; // List of selected DLFLFace pointers
 //extern DLFLFaceVertexPtrArray DLFLObject::sel_fvptr_array; // List of selected DLFLFaceVertex pointers
 
+class DrawingTests;
+
 class GLWidget : public QOpenGLWidget {
 	Q_OBJECT        // must include this if you use Qt signals/slots
+	friend class ::DrawingTests; // which shows the same in two views
 
 public :
 	
@@ -122,8 +127,8 @@ public :
 	void setFarPlane(double f){ mCamera->setFarPlane(f); redraw(); };
 	void setFOV(double fov){ mCamera->setFOV(fov); redraw(); };
 	
-	void zoomIn(){ mCamera->HandleMouseWheel(100, width(),height()); repaint(); };
-	void zoomOut(){ mCamera->HandleMouseWheel(-100, width(),height()); repaint(); };
+	void zoomIn(){ mCamera->HandleMouseWheel(100, width(),height()); cameraMoved(); };
+	void zoomOut(){ mCamera->HandleMouseWheel(-100, width(),height()); cameraMoved(); };
 	
 		//compute lighting and normals functions now moved here from MainWindow
 	void recomputeNormals();
@@ -828,12 +833,24 @@ void getView(GLdouble model[16], GLdouble proj[16], GLint view[4]);
 // caller keeps it, and it must outlive its use here.
 void setDrawing(ViewDrawing *drawing);
 ViewDrawing *getDrawing() const { return mDrawing; }
+
+// What the view needs from OpenGL: with newDrawing the core profile of 3.3, for
+// ShaderDrawing, otherwise 2.1, for FixedDrawing. It has to be set as the default
+// before the application object is made. The view then draws with whatever suits
+// the context that it got.
+static QSurfaceFormat surfaceFormat(bool newDrawing);
 // What is shown now, for the drawing and the picking
 ViewScene scene() const;
 
 private :
-CalculatedPicking mUsualDrawing;
-ViewDrawing *mDrawing = &mUsualDrawing;
+CalculatedPicking mFixedDrawing;
+ShaderDrawing mShaderDrawing;
+ViewDrawing *mUsualDrawing = &mFixedDrawing; // the one of these two that suits the context
+ViewDrawing *mDrawing = mUsualDrawing;
+bool mOnlyCameraMoved = false;               // since the last picture
+bool mLookNeeded = false;                    // something else was to be drawn since then
+QTimer mLookAgain;
+void cameraMoved();
 PickArea pickArea(int mx, int my, int w, int h);
 
 public :

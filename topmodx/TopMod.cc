@@ -65,12 +65,13 @@ TopMod::TopMod(int & argc, char ** argv )
 	// On Linux the window gets its title bar and borders once it is up
 	QTimer::singleShot( 200, mainWindow, [this]() { mainWindow->placeAtStart(); } );
 
-	// TopMod27 [--script file.py] [model]: opens the model, as a double click
-	// on it does, and then runs the script. Arguments it doesn't know are
-	// left alone.
+	// TopMod27 [--new-drawing] [--script file.py] [model]: opens the model, as a
+	// double click on it does, and then runs the script. Arguments it doesn't
+	// know are left alone. main() has already looked for --new-drawing.
 	QCommandLineParser parser;
 	const QCommandLineOption script( "script", tr( "Runs a Python script, after opening the model." ), "file.py" );
 	parser.addOption( script );
+	parser.addOption( QCommandLineOption( "new-drawing", tr( "Draws the model with the new code, for OpenGL 3.3." ) ) );
 	parser.parse( arguments() );
 	const QStringList models = parser.positionalArguments();
 	const QString scriptFile = parser.value( script );

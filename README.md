@@ -117,6 +117,16 @@ Some Linux desktops use Alt + drag to move the window, and TopMod27 doesn't get
 it then. Use the middle button there, or change that key in the settings of the
 desktop.
 
+### The new drawing
+
+Version 1.2 gets new code that draws the model. It is much faster with large
+models, and isn't used yet unless you start TopMod27 with `--new-drawing`:
+
+    topmod27 --new-drawing model.obj
+
+It needs OpenGL 3.3; without it, TopMod27 draws as before. The picture should look
+the same. Please report it if it doesn't.
+
 ### Light and dark
 
 TopMod27 is light or dark as your system is, and changes with it. To choose

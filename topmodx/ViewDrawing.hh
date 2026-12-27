@@ -43,6 +43,7 @@ struct ViewScene {
 	DLFLLocatorPtr locator;           //!< the one that pickAxes looks at
 	QColor selectedVertexColor, selectedEdgeColor, selectedFaceColor;
 	double selectedVertexThickness, selectedEdgeThickness;
+	bool onlyCameraMoved;             //!< since the last picture: the rest needn't be looked at again
 };
 
 //! A rectangle of the view: its middle, with y upwards from the bottom, and its size
@@ -63,6 +64,11 @@ public :
 	virtual void draw(const ViewScene& scene) = 0;
 	//! The small axes in the bottom left corner, on top of all else
 	virtual void drawAxisIndicator(const ViewScene& scene) = 0;
+	//! Whether the object is still as the last picture shows it, for a drawing that
+	//! keeps what it draws
+	virtual bool isCurrent(const ViewScene& scene) { return true; }
+	//! Frees what OpenGL keeps for it, before the context goes away
+	virtual void release() {}
 
 	// Everything inside the area, hidden behind something else or not, in the
 	// order of the lists of the object

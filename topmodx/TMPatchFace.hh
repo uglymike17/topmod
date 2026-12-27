@@ -71,6 +71,8 @@ public :
     return (*this);
   }
 
+  const TMPatchArray& patches() const { return patcharray; }
+
   // Resize all patches
   void resizePatches(int psize);
 

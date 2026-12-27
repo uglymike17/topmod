@@ -29,6 +29,11 @@ public :
 	static QString filePatterns();
 
 	bool isValid() const { return !image.isNull(); }
+	//! The picture, with four bytes for each pixel, and not larger than this many
+	//! pixels in each direction
+	QImage picture(int most) const;
+	//! Another number for each picture
+	int number() const { return pictures; }
 
 	// These are called with the OpenGL context of the view current
 
@@ -41,6 +46,7 @@ public :
 
 private :
 	QImage image;
+	int pictures = 0;
 	GLuint name = 0;
 };
 

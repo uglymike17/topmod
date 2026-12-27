@@ -26,6 +26,15 @@ This version is being worked on and isn't released yet.
   took 160 ms on our computer and takes 18 ms now, and selecting all faces with a
   rectangle took 800 ms and takes 23 ms.
 
+**Drawing**
+
+- A face with holes, as Insert Edge between two faces makes it, can be clicked
+  exactly where it is: not in its holes.
+- New code draws the model, to try out: start TopMod27 with `--new-drawing`. With
+  200,000 faces and their edges, a picture took 230 ms on our computer while the
+  view turns, and takes 3 ms now. It also draws concave faces and faces with holes
+  right. Without that option, TopMod27 draws as before.
+
 The notes of 1.1.0-beta2 follow.
 
 # TopMod27 1.1.0-beta2

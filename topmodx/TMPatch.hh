@@ -173,6 +173,14 @@ public :
     return ctrlpts[j][i];
   }
 
+  // What OpenGL gets: the control points and their colors, row after row, with 3
+  // and 4 numbers for each
+  int size() const { return patchsize; }
+  const GLdouble *glPoints() const { return glctrlpts; }
+  const GLdouble *glColors() const { return glctrlptcolors; }
+  // The normal at the same place in the same order
+  const Vector3d& glNormal(int i, int j) const { return ctrlptnormals[j][i]; }
+
   void setControlPoint(int i, int j, const Vector3d& p)
   {
     // Set the control point at the specified location
@@ -380,6 +388,7 @@ public :
 	  Vector3d vec = ctrlpts[i][j] + 0.25*ctrlptnormals[i][j];
 	  glVertex3dv( vec.getCArray() );
 	}
+    glEnd();
   }
   /* stuart - bezier export */
   void printControlPoints( std::ostream &stream ) {

@@ -1,7 +1,7 @@
 # The user interface. Everything but main.cc is an object library, so that the
 # program and its tests share it.
 
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGLWidgets Xml LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets OpenGL OpenGLWidgets Xml LinguistTools)
 # The OpenGL targets found in include/ are only visible there. On Linux, Qt
 # happens to find OpenGL again here, but not on Windows.
 find_package(OpenGL REQUIRED)
@@ -39,8 +39,10 @@ qt_add_library(topmodgui OBJECT
   MainWindow.cc MainWindow.hh
   MainWindowCallbacks.cc
   MainWindowRemeshingCallbacks.cc
+  ModelReading.hh
   PythonHighlighter.cc PythonHighlighter.hh
   RemeshingMode.cc RemeshingMode.hh
+  ShaderDrawing.cc ShaderDrawing.hh
   TMPatch.hh
   TMPatchFace.cc TMPatchFace.hh
   TMPatchObject.cc TMPatchObject.hh
@@ -57,7 +59,7 @@ qt_add_library(topmodgui OBJECT
 target_include_directories(topmodgui PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR} include/Graphics include/Light)
 target_link_libraries(topmodgui PUBLIC dlflaux meshio shapes OpenGL::GL OpenGL::GLU
-  Qt6::Widgets Qt6::OpenGLWidgets Qt6::Xml Threads::Threads)
+  Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Xml Threads::Threads)
 
 # QCOMPLETER: the command line that pops up in the main window
 target_compile_definitions(topmodgui PUBLIC QCOMPLETER

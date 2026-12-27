@@ -25,6 +25,12 @@ void Texture::setImage(const QImage& picture) {
 	release();
 	// Four bytes for each pixel: red, green, blue and alpha, as OpenGL takes them
 	image = picture.convertToFormat(QImage::Format_RGBA8888);
+	pictures++;
+}
+
+QImage Texture::picture(int most) const {
+	if ( most <= 0 || qMax(image.width(), image.height()) <= most ) return image;
+	return image.scaled(most, most, Qt::KeepAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888);
 }
 
 void Texture::bind() {
@@ -32,8 +38,7 @@ void Texture::bind() {
 	if ( !isValid() ) return;
 	GLint most = 0;
 	glGetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
-	const QImage fits = most > 0 && qMax(image.width(), image.height()) > most
-		? image.scaled(most, most, Qt::KeepAspectRatio, Qt::SmoothTransformation).convertToFormat(QImage::Format_RGBA8888) : image;
+	const QImage fits = picture(most);
 	glGenTextures(1, &name);
 	glBindTexture(GL_TEXTURE_2D, name);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

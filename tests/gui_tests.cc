@@ -1898,7 +1898,9 @@ private slots:
     textured();
     view->makeCurrent();
     const GLuint name = TexturedRenderer::texture.id();
-    QVERIFY(glIsTexture(name));
+    // The new drawing keeps a texture of its own
+    const bool old = view->context()->format().profile() != QSurfaceFormat::CoreProfile;
+    if ( old ) QVERIFY(glIsTexture(name));
     const int before = texturesInOpenGL();
     for ( int i = 0; i < 5; i++ ) {
       window->useTexturedRenderer();
@@ -1998,12 +2000,8 @@ int main(int argc, char **argv) {
   _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
   _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
-  // As in main.cc of the program
-  QSurfaceFormat format;
-  format.setVersion(2, 1);
-  format.setDepthBufferSize(24);
-  format.setSamples(4);
-  QSurfaceFormat::setDefaultFormat(format);
+  // As in main.cc of the program, also with --new-drawing
+  QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(qEnvironmentVariableIntValue("TOPMOD_NEW_DRAWING")));
 #ifdef Q_OS_WIN
   QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
 #endif

@@ -141,6 +141,8 @@ public :
     return 0;
   }
 
+  virtual Surface surface() const { return Patches; }
+
   virtual void setState( ) {
     gr->useLighting = false;
 		gr->useColorable = false; 

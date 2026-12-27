@@ -4399,7 +4399,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		selectionmask = m;
 	
 		// active->clearSelected();
-		active->repaint();
+		active->redraw();
 		//make sure we clear all other selected objects here...
 		switch(selectionmask){
 		case MaskVertices : 

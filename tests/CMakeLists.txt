@@ -40,6 +40,9 @@ if(TOPMOD_GUI)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%
   add_test(NAME gui.scaled COMMAND gui_tests)
+  # The same with --new-drawing. Mesa's old version for Windows has a core profile
+  # only when it is told so.
+  add_test(NAME gui.new COMMAND gui_tests)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
   # only, and CTest would show nothing when a test fails.
@@ -47,7 +50,9 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1")
   set_tests_properties(gui.scaled PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;QT_SCALE_FACTOR=1.5")
-  set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
+  set_tests_properties(gui.new PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_NEW_DRAWING=1$<$<BOOL:${WIN32}>:;MESA_GL_VERSION_OVERRIDE=3.3>")
+  set_tests_properties(gui gui.scaled gui.new PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
 
   # Every tool, each on its own row. A row that hangs stops it after a minute.
   add_executable(gui_tools gui_tools.cc)
@@ -76,9 +81,13 @@ if(TOPMOD_GUI)
   target_compile_definitions(drawing_tests PRIVATE TOPMOD_MODELS="${models}"
     TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
   set(drawing_env "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures")
-  add_test(NAME drawing COMMAND drawing_tests comparison draws)
-  add_test(NAME drawing.scaled COMMAND drawing_tests draws)
-  set(picking_tests splitsFaces splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picks picksAxes clicks drags)
+  set(sending_tests drawsFacesOfFewCorners shapes sendsOnce sendsChanges sendsAgainInAnotherWindow)
+  add_test(NAME drawing COMMAND drawing_tests comparison draws ${sending_tests})
+  add_test(NAME drawing.scaled COMMAND drawing_tests draws ${sending_tests})
+  # With one sample for each pixel, lines and points are made in another way. Then
+  # each pixel that is a tie shows, so old and new aren't compared there.
+  add_test(NAME drawing.onesample COMMAND drawing_tests shapes sendsOnce sendsAgainInAnotherWindow)
+  set(picking_tests splitsFaces splitsFacesWithHoles splitsFacesOfInsertEdge splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picks picksAxes clicks drags)
   add_test(NAME picking COMMAND drawing_tests ${picking_tests})
   add_test(NAME picking.scaled COMMAND drawing_tests ${picking_tests})
   # In parts, which run beside each other
@@ -92,11 +101,13 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing picking drawing.times PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 900)
   set_tests_properties(drawing.scaled picking.scaled PROPERTIES
     ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
+  set_tests_properties(drawing.onesample PROPERTIES
+    ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0" TIMEOUT 900)
   # Alone, or the others would slow it down
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   set(window_tests gui gui.scaled gui.tools gui.mode
-    drawing drawing.scaled picking picking.scaled ${finds} drawing.times)
+    gui.new drawing drawing.scaled drawing.onesample picking picking.scaled ${finds} drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
@@ -145,7 +156,7 @@ if(TOPMOD_GUI)
   # On GitHub's macOS runners each row takes about a second, 10 to 20 times
   # as long as elsewhere: gui.tools took 541 seconds of its 600.
   if(APPLE)
-    set_tests_properties(gui gui.scaled PROPERTIES TIMEOUT 900)
+    set_tests_properties(gui gui.scaled gui.new PROPERTIES TIMEOUT 900)
     set_tests_properties(gui.tools PROPERTIES TIMEOUT 1800)
   endif()
 endif()
