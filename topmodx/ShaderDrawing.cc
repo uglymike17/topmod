@@ -1228,6 +1228,7 @@ void ShaderDrawing::initialize(const ViewScene&) {
 	if ( g && g->context == context ) return;
 	(void)g.release(); // what it kept went away with its context
 	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count));
+	if ( g && leastWidth > 0 ) g->leastWidth = leastWidth;
 }
 
 void ShaderDrawing::release() { g.reset(); }

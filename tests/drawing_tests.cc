@@ -198,7 +198,9 @@ Difference comparePictures(const QImage& a, const QImage& b) {
 }
 
 // The first picture, the second, and in black where they aren't the same
-QImage besides(const QImage& a, const QImage& b) {
+QImage besides(QImage a, QImage b) {
+  a.setDevicePixelRatio(1); // else QPainter draws them smaller
+  b.setDevicePixelRatio(1);
   QImage all(a.width() + b.width() + a.width(), qMax(a.height(), b.height()), QImage::Format_RGB32);
   all.fill(Qt::white);
   QPainter p(&all);
@@ -364,7 +366,7 @@ class SplitFaces : public FixedDrawing {
     DLFLObject object;
     std::map<DLFLFacePtr, DLFLFacePtrArray> parts; // of each face of the model
     int split = 0;
-    explicit Copy(DLFLObjectPtr model) {
+    Copy(DLFLObjectPtr model, bool everyFace) {
       std::ostringstream text;
       text.precision(17);
       struct Part { DLFLFacePtr face; DLFLFaceVertexPtrArray corners; };
@@ -378,8 +380,9 @@ class SplitFaces : public FixedDrawing {
         for ( DLFLFaceVertexPtr c : corners ) places.push_back(c->vertex->coords);
         std::vector<int> triangles;
         splitFace(places, triangles);
-        if ( isFan(triangles) ) { all.push_back({ f, corners }); continue; }
-        split++;
+        const bool fan = isFan(triangles);
+        if ( fan && (!everyFace || triangles.size() <= 3) ) { all.push_back({ f, corners }); continue; }
+        if ( !fan ) split++;
         for ( size_t i = 0; i < triangles.size(); i += 3 ) {
           const Part part = { f, { corners[triangles[i]], corners[triangles[i + 1]], corners[triangles[i + 2]] } };
           // One without area can't be seen, and not be read either
@@ -443,9 +446,10 @@ class SplitFaces : public FixedDrawing {
     }
   };
 public :
-  int split = 0; // faces of the last picture
+  int split = 0; // faces of the last picture that aren't fans
+  bool everyFace = false; // split also the fans
   void draw(const ViewScene& scene) override {
-    Copy copy(scene.object);
+    Copy copy(scene.object, everyFace);
     split = copy.split;
     Renderer renderer(scene.renderer, &copy.object);
     ViewScene other = scene;
@@ -776,7 +780,7 @@ class Comparing : public FixedDrawing {
       // finds a face to the front that is turned away.
       if ( concave && front && shape.area() < 0 ) { turned++; continue; }
       if ( concave && shape.notchIn(r) ) { notches++; continue; }
-      if ( front && now == 2 && (shape.turnsWhenCut(r) || shape.turnsWhenCut(r.adjusted(b, b, -b, -b))) ) { cuts++; continue; }
+      if ( front && now == 2 && (shape.turnsWhenCut(r) || shape.turnsWhenCut(r.adjusted(-b, -b, b, b)) || shape.turnsWhenCut(r.adjusted(b, b, -b, -b))) ) { cuts++; continue; }
       // Which triangles a bent face is split into is up to the driver: Mesa splits a
       // face of four corners along the other diagonal. Then OpenGL has exactly
       // the depth of that.
@@ -847,6 +851,10 @@ class DrawingTests : public QObject {
   SplitFaces splitFaces;
   bool severalSamples = false; // for each pixel
   bool softwareMesa = false;   // see compareDrawings() and mesaHidesLines()
+  // Apple's old software OpenGL leaves out parts of faces that are not quite flat or
+  // that the border of the view cuts, but not of triangles: there every face is split
+  // for the comparison. And its lines are at least one pixel wide.
+  bool softwareApple = false;
   // False if there is no core profile beside the old kind of context, as with the
   // Mesa that comes with Qt for Windows: then only the old drawing is tested
   bool hasNew = false;
@@ -1137,14 +1145,14 @@ class DrawingTests : public QObject {
     return softwareMesa && ((model == "cube" && (extra == "selected" || extra == "from nearby")) || (model == "holes" && extra.isEmpty() && renderer > 0));
   }
 
-  // Another test beside this one can take the focus while this one waits for it
-  bool activate() {
-    for ( int i = 0; i < 20; i++ ) {
+  // Another test beside this one can have the focus. These tests don't need it.
+  void activate() {
+    for ( int i = 0; i < 3; i++ ) {
       window->raise();
       window->activateWindow();
-      if ( QTest::qWaitForWindowActive(window, 1000) ) return true;
+      if ( QTest::qWaitForWindowActive(window, 1000) ) return;
     }
-    return false;
+    qInfo("another program has the focus");
   }
 
   static QWidget *makeWindow() {
@@ -1260,9 +1268,12 @@ class DrawingTests : public QObject {
     newWindow = makeWindow();
     newView = new GLWidget(500, 600, view->getRenderer(), QColor(255, 255, 255, 255), QColor(255, 255, 255, 255), &window->mesh(), newWindow);
     newView->setFixedSize(view->size());
+    if ( softwareApple ) newView->mShaderDrawing.setLeastWidth(1);
     // Beside the first window: one that is covered completely isn't painted
-    newWindow->move(window->frameGeometry().right() + 10, window->frameGeometry().top());
+    // On a small screen part of it is outside, but never all of it
+    newWindow->move(qMin(window->frameGeometry().right() + 10, window->screen()->availableGeometry().right() - 100), window->frameGeometry().top());
     newWindow->show();
+    newWindow->raise();
     const bool exposed = QTest::qWaitForWindowExposed(newWindow);
     QSurfaceFormat::setDefaultFormat(usual);
     QVERIFY(exposed);
@@ -1287,6 +1298,13 @@ private slots:
     view->makeCurrent();
     qInfo("scale factor %g, view of %d by %d, %s, OpenGL %s", view->devicePixelRatioF(), view->width(), view->height(),
       reinterpret_cast<const char*>(glGetString(GL_RENDERER)), reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+
+    softwareApple = QByteArray(reinterpret_cast<const char*>(glGetString(GL_RENDERER))).contains("Apple Software");
+    splitFaces.everyFace = softwareApple;
+    GLfloat widths[2] = { 0, 0 }, step = 0;
+    glGetFloatv(GL_SMOOTH_LINE_WIDTH_RANGE, widths);
+    glGetFloatv(GL_SMOOTH_LINE_WIDTH_GRANULARITY, &step);
+    qInfo("old lines: from %g to %g wide, in steps of %g", widths[0], widths[1], step);
 
     // Qt has one table for the whole program with the source of what a QPainter
     // draws texts with, for the kind of context that was made last. So this view
@@ -1320,7 +1338,7 @@ private slots:
     QCOMPARE(samples[1], samples[0]);
     severalSamples = samples[0] > 1;
     softwareMesa = QByteArray(reinterpret_cast<const char*>(glGetString(GL_RENDERER))).contains("llvmpipe");
-    QVERIFY(activate());
+    activate();
   }
   void cleanupTestCase() {
     delete newWindow; // and its view
@@ -1388,7 +1406,7 @@ private slots:
     // Without faces that OpenGL can't fill, the reference is the old drawing itself
     if ( model == "concave" || model == "joined" ) QVERIFY(splitFaces.split > 0);
     else QCOMPARE(splitFaces.split, 0);
-    if ( !splitFaces.split ) QVERIFY(!comparePictures(before, a).tooMuch());
+    if ( !splitFaces.split && !softwareApple ) QVERIFY(!comparePictures(before, a).tooMuch());
     // The scene is what it says: something is drawn, and not the same as without
     // the extra. The small axes are always there. Lines are smooth already where
     // OpenGL takes several samples for each pixel.
@@ -1400,6 +1418,9 @@ private slots:
     const Difference d = compareDrawings(a, b);
     if ( d.tooMuch() || qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(a, b);
     if ( d.pixels || d.boxes ) qInfo("%s", qPrintable(d.text()));
+    // Seen straight from a side, both borders of the small axes in the corner lie
+    // exactly on samples. Apple's old lines have both, and triangles one of them.
+    if ( d.tooMuch() && softwareApple && QRect(0, b.height() - 70, 70, 70).contains(d.where) ) QEXPECT_FAIL("", "a line whose borders lie on samples", Continue);
     if ( d.tooMuch() && mesaHidesLines(model, renderer, extra) ) QEXPECT_FAIL("", "Mesa's faces hide samples of its old lines", Continue);
     QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
   }
@@ -1676,7 +1697,7 @@ private slots:
     QCOMPARE(pictures[1], pictures[0]);
     delete newWindow;
     makeNewView();
-    QVERIFY(activate());
+    activate();
   }
 
   // ---- Picking

@@ -47,10 +47,15 @@ public :
 	struct Sent { int models = 0, selections = 0, looks = 0; long long modelBytes = 0, selectionBytes = 0; };
 	const Sent& sent() const { return count; }
 
+	//! The width that thinner lines get, for a comparison with a driver whose old
+	//! OpenGL has another one. 0: as initialize() finds it. Set it before the first picture.
+	void setLeastWidth(double width) { leastWidth = width; }
+
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g; //!< NULL without a context
 	Sent count;
+	double leastWidth = 0;
 };
 
 #endif /* _SHADER_DRAWING_HH_ */
