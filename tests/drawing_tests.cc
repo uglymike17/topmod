@@ -23,6 +23,7 @@
 #include <QSurfaceFormat>
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cmath>
 #include <functional>
@@ -304,11 +305,12 @@ const double borderWidth = 0.001; // how far the rounding of OpenGL moves a corn
 struct Shape {
   std::vector<QPointF> points;   // y upwards
   std::vector<double> depths;
+  std::vector<Vector3d> corners; // in the model
   bool known = true;             // false if a part is before the near plane
   bool flat = true;
 
   Shape() {}
-  Shape(const ViewScene& scene, const std::vector<Vector3d>& corners) {
+  Shape(const ViewScene& scene, const std::vector<Vector3d>& c) : corners(c) {
     GLdouble model[16], proj[16];
     const GLint view[4] = { 0, 0, scene.width, scene.height };
     glMatrixMode(GL_PROJECTION);
@@ -452,34 +454,51 @@ struct Shape {
     }
     return depth;
   }
-  // The same, if the outline of a bent face isn't split, but cut at the borders of
-  // the rectangle as a whole, and what is left has one direction. Apple's OpenGL
-  // does that, in this order: another order gives other depths.
-  double nearestOutline(const QRectF& r, bool front) const {
-    Shape s = *this;
-    for ( int side : { 0, 1, 2, 3 } ) { // y upwards, and QRectF calls the lowest y its top
-      const auto in = [&](QPointF p) { return side == 0 ? p.y() - r.top() : side == 1 ? r.bottom() - p.y() : side == 2 ? r.right() - p.x() : p.x() - r.left(); };
-      Shape next;
-      for ( int i = 0; i < s.size(); i++ ) {
-        const int k = (i + 1) % s.size();
-        const double a = in(s.points[i]), b = in(s.points[k]);
-        if ( a >= 0 ) { next.points.push_back(s.points[i]); next.depths.push_back(s.depths[i]); }
-        if ( (a >= 0) != (b >= 0) ) {
-          next.points.push_back(s.points[i] + a/(a - b)*(s.points[k] - s.points[i]));
-          next.depths.push_back(s.depths[i] + a/(a - b)*(s.depths[k] - s.depths[i]));
-        }
-      }
-      s = next;
+  // OpenGL found this depth, or 2 for nothing, because it doesn't split the face but
+  // cuts its outline at the borders of the rectangle as a whole, and what is left
+  // has one direction. Apple's OpenGL does that, in this order: another order gives
+  // other depths. It is cut before the division by the distance, so this is also
+  // right for a face that is partly before the near plane.
+  bool asOutline(const ViewScene& scene, const QRectF& r, bool front, double old, double limit) const {
+    typedef std::array<double, 4> Point;
+    double view[4][4], projection[4][4];
+    scene.camera->getMatrices(scene.width, scene.height, view, projection);
+    std::vector<Point> left;
+    for ( const Vector3d& c : corners ) {
+      double eye[4];
+      for ( int i = 0; i < 4; i++ ) eye[i] = view[i][0]*c[0] + view[i][1]*c[1] + view[i][2]*c[2] + view[i][3];
+      Point q;
+      for ( int i = 0; i < 4; i++ ) q[i] = projection[i][0]*eye[0] + projection[i][1]*eye[1] + projection[i][2]*eye[2] + projection[i][3]*eye[3];
+      q[0] = (q[0] + q[3])*scene.width/2;  // on the screen, times q[3]
+      q[1] = (q[1] + q[3])*scene.height/2;
+      left.push_back(q);
     }
+    for ( int side = 0; side < 6; side++ ) { // y upwards, and QRectF calls the lowest y its top
+      const auto in = [&](const Point& q) {
+        return side == 0 ? q[1] - r.top()*q[3] : side == 1 ? r.bottom()*q[3] - q[1] : side == 2 ? r.right()*q[3] - q[0] : side == 3 ? q[0] - r.left()*q[3]
+          : side == 4 ? q[3] + q[2] : q[3] - q[2]; };
+      std::vector<Point> next;
+      for ( size_t i = 0; i < left.size(); i++ ) {
+        const Point& a = left[i], & b = left[(i + 1) % left.size()];
+        const double inA = in(a), inB = in(b);
+        if ( inA >= 0 ) next.push_back(a);
+        if ( (inA >= 0) == (inB >= 0) ) continue;
+        Point cut;
+        for ( int k = 0; k < 4; k++ ) cut[k] = a[k] + inA/(inA - inB)*(b[k] - a[k]);
+        next.push_back(cut);
+      }
+      left = next;
+    }
+    Shape rest;
     double depth = 2;
-    if ( !front || s.area() > 0 ) for ( double d : s.depths ) depth = qMin(depth, d);
-    return depth;
-  }
-  // Seen so exactly from the side that the rounding of its corners can turn it
-  bool fromTheSide() const {
-    double length = 0;
-    for ( QPointF p : points ) length = qMax(length, QLineF(points[0], p).length());
-    return size() > 2 && std::fabs(area()) <= borderWidth*length;
+    for ( const Point& q : left ) {
+      depth = qMin(depth, (q[2]/q[3] + 1)/2);
+      rest.points.push_back({ q[0]/q[3], q[1]/q[3] });
+    }
+    // With less than this left, in square pixels, the 32 bits of OpenGL decide its direction
+    const double tiny = 0.001;
+    if ( old == 2 ) return depth == 2 || (front && rest.area() < tiny);
+    return std::fabs(old - depth) <= limit && (!front || rest.area() > -tiny);
   }
   // A part of the rectangle is beside the face, and would be in it if its corners
   // that point inwards were filled
@@ -563,6 +582,12 @@ class Comparing : public FixedDrawing {
         wrong << QString("%1 %2 at %3, %4 in %5 x %6: depth %7 by OpenGL, %8 calculated (2 is not found), %9").arg(what, id(item)).arg(a.x).arg(a.y)
           .arg(a.width).arg(a.height).arg(old, 0, 'g', 10).arg(now, 0, 'g', 10).arg(why);
       };
+      const auto isOutline = [&]() {
+        if ( shape.corners.size() < 3 || (shape.flat && !front) ) return false; // then it makes no difference
+        for ( double d : { 0., b, -b } ) if ( shape.asOutline(scene, r.adjusted(-d, -d, d, d), front, old, limit) ) return true;
+        return false;
+      };
+      if ( !shape.known && isOutline() ) { outlines++; continue; }
       if ( !shape.known ) { say("and the right answer isn't known"); continue; }
       // The right answer, a tiny bit around the area and inside it
       const double larger = shape.nearest(r.adjusted(-b, -b, b, b), front), smaller = shape.nearest(r.adjusted(b, b, -b, -b), front);
@@ -588,15 +613,7 @@ class Comparing : public FixedDrawing {
       for ( int k = 1; k < shape.size() && !shape.flat && !otherSplit; k++ )
         otherSplit = old >= shape.nearestSplit(r.adjusted(-b, -b, b, b), front, k) - limit && old <= shape.nearestSplit(r.adjusted(b, b, -b, -b), front, k) + limit;
       if ( otherSplit ) { splits++; continue; }
-      if ( !shape.flat ) {
-        const double whole[3] = { shape.nearestOutline(r, front), shape.nearestOutline(r.adjusted(-b, -b, b, b), front), shape.nearestOutline(r.adjusted(b, b, -b, -b), front) };
-        bool asWhole = whole[1] < 2 && whole[2] < 2 && old >= qMin(whole[1], whole[2]) - limit && old <= qMax(whole[1], whole[2]) + limit;
-        for ( double d : whole ) asWhole = asWhole || std::fabs(old - d) <= limit;
-        if ( asWhole ) { outlines++; continue; }
-      }
-      // The rounding can also turn a sliver at the border away, or a face that is
-      // seen from the side
-      if ( front && shape.flat && ((old == 2 && (shape.turnsWhenCut(r) || shape.turnsWhenCut(r.adjusted(b, b, -b, -b)))) || shape.fromTheSide()) ) { slivers++; continue; }
+      if ( isOutline() ) { outlines++; continue; }
       say(QString("which only the second one has right, for no known reason (%1 corners, %2, area %3)").arg(shape.size()).arg(shape.flat ? "flat" : "bent").arg(shape.area()));
     }
     // In the same order
@@ -615,18 +632,18 @@ class Comparing : public FixedDrawing {
 
 public :
   QStringList wrong;
-  int compared, checked, notches, turned, cuts, splits, outlines, slivers, borders, ties;
+  int compared, checked, notches, turned, cuts, splits, outlines, borders, ties;
   double furthest;
 
   Comparing(FixedDrawing& p, ViewDrawing& o) : present(p), other(o) { start(); }
-  void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = outlines = slivers = borders = ties = 0; furthest = 0; }
+  void start() { wrong.clear(); compared = checked = notches = turned = cuts = splits = outlines = borders = ties = 0; furthest = 0; }
   // How often OpenGL has something else, or could choose something else
-  int causes() const { return notches + turned + cuts + splits + outlines + slivers + borders + ties; }
+  int causes() const { return notches + turned + cuts + splits + outlines + borders + ties; }
   // What it found, for the log
   void report() const {
     qInfo("PICKS %s, %s: %d compared, %d wrong, depths up to %.2g apart; %d of concave faces are right, where OpenGL has %d in a notch and %d turned away; "
-      "%d turned over where the border cuts them; %d bent and split in another way; %d bent and cut as a whole; %d slivers turned by rounding; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
-      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, splits, outlines, slivers, borders, ties);
+      "%d turned over where the border cuts them; %d bent and split in another way; %d cut as a whole; %d on the border; %d times as near as another", QTest::currentTestFunction(), QTest::currentDataTag(),
+      compared, int(wrong.size()), furthest, checked, notches, turned, cuts, splits, outlines, borders, ties);
   }
   QString text() const { return QString("%1 differ:\n").arg(wrong.size()) + wrong.mid(0, 12).join('\n'); }
 
