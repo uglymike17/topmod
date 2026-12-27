@@ -18,8 +18,8 @@ suits sculpture and 3D printing.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.1.0-beta, a test version: keep copies of models that matter to
-you. What is new and what doesn't work yet is in
+This is version 1.1.0-beta2, a test version: keep copies of models that matter
+to you. What is new and what doesn't work yet is in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start

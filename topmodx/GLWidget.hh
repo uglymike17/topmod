@@ -335,6 +335,7 @@ public :
 	protected :
 
 	void initializeGL( );
+	void releaseGL( );
 	void paintGL( );
 	void drawAxisIndicator( );
 

@@ -1080,6 +1080,18 @@ Voulez-vous le créer ?</translation>
         <translation>Charger Texture d&apos;un fichier</translation>
     </message>
     <message>
+        <source>Load Texture</source>
+        <translation>Charger une texture</translation>
+    </message>
+    <message>
+        <source>Pictures (%1);;All Files (*)</source>
+        <translation>Images (%1);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read the picture %1</source>
+        <translation>Impossible de lire l&apos;image %1</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="5030"/>
         <source>Print &amp;Information</source>
         <translation>Imprimer &amp;Information</translation>

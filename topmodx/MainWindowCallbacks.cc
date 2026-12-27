@@ -43,41 +43,30 @@
 using namespace std;
 
 void MainWindow::load_texture() {
-	QString fileName = QFileDialog::getOpenFileName(this,
-		tr("Open File..."),
-		"$HOME",
-		tr("All Supported Files (*.jpg *.png);;JPEG Files (*.jpg);;PNG Files (*.png);;All Files (*)"));
-		
-	if (!fileName.isEmpty()){
-		// undoPush();
-		QByteArray ba = QFile::encodeName(fileName);
-		const char *texfile = ba.data();
-		if (texfile != NULL){
-			textured->setTexture(texfile);
-			texturedlit->setTexture(texfile);
-			// getActive()->valid(0); // To ensure new texture is loaded into OpenGL
-			redraw();
-		}
-		// readObject(filename);
-		// active->recomputePatches();
- 		// active->recomputeNormals();
-		// //loadFile(fileName);
-		// active->redraw();
+	if ( mTextureDirectory.isEmpty() || !QDir(mTextureDirectory).exists() ) {
+		mTextureDirectory = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
+		if ( !QDir(mTextureDirectory).exists() ) mTextureDirectory = QDir::homePath();
 	}
+	const QString fileName = QFileDialog::getOpenFileName(this, tr("Load Texture"), mTextureDirectory,
+		tr("Pictures (%1);;All Files (*)").arg(Texture::filePatterns()));
+	if ( fileName.isEmpty() ) return;
+	mTextureDirectory = QFileInfo(fileName).absolutePath();
+	loadTexture(fileName);
 }
 
-// void DLFLAppWindow :: load_texture(Fl_Menu_*, void*)
-// {
-//   char * texfile = fl_file_chooser("Load Texture","*.{jpg,png}","");
-//   if ( texfile != NULL )
-//      {
-//        textured->setTexture(texfile);
-//        texturedlit->setTexture(texfile);
-//        mainWindowPtr->getActive()->valid(0); // To ensure new texture is loaded into OpenGL
-//        mainWindowPtr->redraw();
-//        Fl :: focus(mainWindowPtr);
-//      }
-// }
+// If the file can't be read, says so and keeps the texture that is there
+bool MainWindow::loadTexture(const QString& fileName) {
+	QString why;
+	const QImage picture = Texture::read(fileName, &why);
+	if ( picture.isNull() ) {
+		QMessageBox::warning(this, tr("TopMod27"), tr("Can't read the picture %1").arg(QDir::toNativeSeparators(fileName)) + "\n\n" + why);
+		return false;
+	}
+	active->makeCurrent();
+	TexturedRenderer::texture.setImage(picture);
+	redraw();
+	return true;
+}
 
 //use a specific renderer...
 void MainWindow::useWireframeRenderer() {

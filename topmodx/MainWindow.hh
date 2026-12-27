@@ -408,6 +408,7 @@ class MainWindow : public QMainWindow {
 	static QColor paint_bucket_color;
 	
 	QString curFile;
+	QString mTextureDirectory;	//!< where Load Texture was last used
 	//document modified
 	bool isModified();
 	void setModified(bool isModified);
@@ -491,6 +492,7 @@ public :
 		clearUndoList();
 		clearRedoList();
 		delete active;
+		destroyRenderers();
 	}
 	
 	/**
@@ -967,6 +969,7 @@ public slots:
 	void hideAllToolBars();
 	
 	void load_texture();
+	bool loadTexture(const QString& fileName);
 	//renderers
 	void useWireframeRenderer();
 	void useNormalRenderer();

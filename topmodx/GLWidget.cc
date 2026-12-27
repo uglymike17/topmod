@@ -33,6 +33,7 @@
 
 #include "GLWidget.hh"
 #include "DLFLSelection.hh"
+#include "include/TexturedRenderer.hh"
 
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
@@ -173,6 +174,16 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
 }
 
 GLWidget::~GLWidget(){ 
+  if ( context() ) disconnect(context(), nullptr, this, nullptr);
+  releaseGL();
+}
+
+// Frees what OpenGL keeps for the view, before its context goes away
+void GLWidget::releaseGL() {
+  if ( !isValid() ) return;
+  makeCurrent();
+  TexturedRenderer::texture.release();
+  doneCurrent();
 }
 
 void GLWidget::redraw() {
@@ -180,6 +191,7 @@ void GLWidget::redraw() {
 }
 
 void GLWidget::initializeGL( ) {
+  connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &GLWidget::releaseGL);
 		
 	
   glClearColor(mViewportColor.redF(),mViewportColor.greenF(),mViewportColor.blueF(),mViewportColor.alphaF());
