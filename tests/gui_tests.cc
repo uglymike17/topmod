@@ -187,6 +187,29 @@ class GuiTests : public QObject {
     return to;
   }
 
+  // A picture of one color, in the format of its name or in this one
+  QString writePicture(const QString& name, QColor color, const char *format = nullptr) {
+    QImage image(20, 10, QImage::Format_RGB32);
+    image.fill(color);
+    const QString to = dir.filePath(name);
+    return image.save(to, format) ? to : QString();
+  }
+  // The color in the middle of a face of the cube, as the textured renderer draws it
+  QColor textured() {
+    window->useTexturedRenderer();
+    const QImage image = view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
+    return image.pixelColor(image.width()/2 + 8, image.height()/2 + 8);
+  }
+  static bool sameColor(QColor a, QColor b) {
+    return qMax(qAbs(a.red() - b.red()), qMax(qAbs(a.green() - b.green()), qAbs(a.blue() - b.blue()))) <= 6;
+  }
+  int texturesInOpenGL() {
+    view->makeCurrent();
+    int n = 0;
+    for ( GLuint name = 1; name < 5000; name++ ) n += glIsTexture(name) == GL_TRUE;
+    return n;
+  }
+
 private slots:
   void openedUrl(const QUrl& url) { opened << url; }
 
@@ -320,7 +343,11 @@ private slots:
     view->clearSelected();
   }
 
-  void cleanupTestCase() { window->setModified(false); delete window; }
+  void cleanupTestCase() {
+    window->setModified(false);
+    delete window;
+    QCOMPARE(TexturedRenderer::texture.id(), 0u); // freed with the view
+  }
 
   void drawsTheCube() {
     QImage image = view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
@@ -1781,6 +1808,112 @@ private slots:
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
     QVERIFY(!view->grabFramebuffer().isNull());
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
+  }
+
+  // ---- Textures
+
+  void loadsTextures_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QByteArray>("format"); // if it isn't that of the name
+    for ( const char *name : { "a.png", "a.PNG", "a.jpg", "a.jpeg", "a.JPEG", "a.bmp", "a.ppm", "a.xpm" } )
+      QTest::newRow(name) << name << QByteArray();
+    QTest::newRow("a PNG named .jpg") << "b.jpg" << QByteArray("png");
+    QTest::newRow("without an extension") << "picture" << QByteArray("png");
+    QTest::newRow("accents") << QString::fromUtf8("\xc3\x9c""berg\xc3\xa4nge \xc3\xa9t\xc3\xa9.png") << QByteArray();
+    QTest::newRow("other alphabets") << QString::fromUtf8("\xce\xb1\xce\xb2 \xe6\xbc\xa2\xe5\xad\x97 \xd0\x96.jpeg") << QByteArray();
+  }
+  void loadsTextures() {
+    QFETCH(QString, name);
+    QFETCH(QByteArray, format);
+    const QColor color(200, 60, 20); // not the same with red and blue swapped
+    const QString file = writePicture(name, color, format.isEmpty() ? nullptr : format.constData());
+    QVERIFY2(!file.isEmpty(), "this Qt can't write the format");
+    Answer ok(QMessageBox::Ok);
+    QVERIFY(window->loadTexture(file));
+    QVERIFY(ok.told.isEmpty());
+    const QColor drawn = textured();
+    QVERIFY2(sameColor(drawn, color), qPrintable(drawn.name()));
+  }
+
+  void keepsTheTextureThatCantBeReplaced_data() {
+    QTest::addColumn<QString>("name");
+    QTest::addColumn<QByteArray>("contents");
+    QByteArray png;
+    QBuffer buffer(&png);
+    buffer.open(QIODevice::WriteOnly);
+    QImage image(64, 64, QImage::Format_RGB32);
+    image.fill(Qt::green);
+    image.save(&buffer, "png");
+    QTest::newRow("no picture") << "text.jpg" << QByteArray("this is no picture");
+    QTest::newRow("no picture, .txt") << "text.txt" << QByteArray("this is no picture");
+    QTest::newRow("empty") << "empty.png" << QByteArray("");
+    QTest::newRow("cut off") << "cut.png" << png.left(40);
+    QTest::newRow("damaged .bmp") << "damaged.bmp" << QByteArray("BM\x10\x00\x00\x00", 6);
+    QTest::newRow("not there") << "missing.png" << QByteArray();
+  }
+  void keepsTheTextureThatCantBeReplaced() {
+    QFETCH(QString, name);
+    QFETCH(QByteArray, contents);
+    const QColor before(30, 90, 210);
+    QVERIFY(window->loadTexture(writePicture("before.png", before)));
+    const QString file = contents.isNull() ? dir.filePath(name) : writeText(name, contents);
+    QVERIFY(!file.isEmpty());
+    Answer ok(QMessageBox::Ok);
+    QVERIFY(!window->loadTexture(file));
+    QCOMPARE(int(ok.told.size()), 1);
+    QVERIFY2(ok.told[0].contains(name), qPrintable(ok.told[0]));
+    const QColor drawn = textured();
+    QVERIFY2(sameColor(drawn, before), qPrintable(drawn.name()));
+  }
+
+  // The dialog offers every format that Qt reads, and starts in a folder that is there
+  void choosesATexture() {
+    const QColor color(20, 150, 90);
+    const QString file = writePicture("chosen.bmp", color);
+    QStringList folders, filters;
+    QTimer timer;
+    connect(&timer, &QTimer::timeout, [&]() {
+      if ( QFileDialog *dialog = qobject_cast<QFileDialog*>(QApplication::activeModalWidget()) ) {
+        folders << dialog->directory().absolutePath();
+        filters = dialog->nameFilters();
+        dialog->findChild<QLineEdit*>("fileNameEdit")->setText(file);
+        static_cast<QDialog*>(dialog)->accept();
+      }
+    });
+    timer.start(50);
+    window->mTextureDirectory.clear();
+    action("Load Texture...")->trigger();
+    QVERIFY(sameColor(textured(), color));
+    action("Load Texture...")->trigger();
+    timer.stop();
+    QCOMPARE(int(folders.size()), 2);
+    QVERIFY2(QDir(folders[0]).exists() && !folders[0].contains("$HOME"), qPrintable(folders[0]));
+    QCOMPARE(folders[1], QFileInfo(file).absolutePath()); // where the last one was
+    for ( const QByteArray& format : QImageReader::supportedImageFormats() )
+      QVERIFY2(filters.value(0).contains("*." + format), format.constData());
+  }
+
+  void makesTheTextureOnce() {
+    QVERIFY(window->loadTexture(writePicture("first.png", Qt::red)));
+    textured();
+    view->makeCurrent();
+    const GLuint name = TexturedRenderer::texture.id();
+    QVERIFY(glIsTexture(name));
+    const int before = texturesInOpenGL();
+    for ( int i = 0; i < 5; i++ ) {
+      window->useTexturedRenderer();
+      QVERIFY(!view->grabFramebuffer().isNull());
+      window->useTexturedLitRenderer();
+      QVERIFY(!view->grabFramebuffer().isNull());
+    }
+    QCOMPARE(TexturedRenderer::texture.id(), name);
+    QCOMPARE(texturesInOpenGL(), before);
+    // The old one goes when another takes its place
+    for ( int i = 0; i < 5; i++ ) {
+      QVERIFY(window->loadTexture(writePicture("next.png", i % 2 ? Qt::red : Qt::blue)));
+      QVERIFY(sameColor(textured(), i % 2 ? Qt::red : Qt::blue));
+    }
+    QCOMPARE(texturesInOpenGL(), before);
   }
 
   void helpOpensGitHub() {

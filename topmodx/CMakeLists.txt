@@ -41,6 +41,7 @@ qt_add_library(topmodgui OBJECT
   TMPatch.hh
   TMPatchFace.cc TMPatchFace.hh
   TMPatchObject.cc TMPatchObject.hh
+  Texture.cc Texture.hh
   TexturingMode.cc TexturingMode.hh
   TopMod.cc TopMod.hh
   TopModPreferences.cc TopModPreferences.hh

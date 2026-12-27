@@ -35,11 +35,6 @@ class Window : public MainWindow {
   friend class ::DrawingTests;
 public:
   DLFLObject& mesh() { return object; }
-  void setTexture(const QString& file) {
-    const QByteArray name = QFile::encodeName(file);
-    textured->setTexture(name.constData());
-    texturedlit->setTexture(name.constData());
-  }
 };
 struct View : GLWidget {
   static constexpr auto camera = &View::mCamera;
@@ -563,7 +558,7 @@ private slots:
     QVERIFY(view->isValid());
     window->mToolOptionsDockWidget->hide();
     QVERIFY(texture().save(dir.filePath("texture.png")));
-    window->setTexture(dir.filePath("texture.png"));
+    QVERIFY(window->loadTexture(dir.filePath("texture.png")));
     view->makeCurrent();
     qInfo("scale factor %g, view of %d by %d, %s, OpenGL %s", view->devicePixelRatioF(), view->width(), view->height(),
       reinterpret_cast<const char*>(glGetString(GL_RENDERER)), reinterpret_cast<const char*>(glGetString(GL_VERSION)));

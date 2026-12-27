@@ -2,7 +2,7 @@
 
 This version is being worked on and isn't released yet.
 
-## What is new since 1.1.0-beta
+## What is new since 1.1.0-beta2
 
 **Light and dark**
 
@@ -18,9 +18,9 @@ This version is being worked on and isn't released yet.
   for a style sheet. TopMod27 chooses the style itself.
 - The colors of the 3D view and of the script editor stay as they are.
 
-The notes of 1.1.0-beta follow.
+The notes of 1.1.0-beta2 follow.
 
-# TopMod27 1.1.0-beta
+# TopMod27 1.1.0-beta2
 
 This is a test version of TopMod27, a modernized TopMod. Try it out, but keep
 copies of models that matter to you.
@@ -32,6 +32,19 @@ handles, wireframes, shells and lattices, starting from a simple solid such as
 a cube. It continues TopMod, which was created by the TopMod team at Texas A&M
 University and which nobody had worked on for many years. It is free software
 under the GNU General Public License, version 2.
+
+## What is new since 1.1.0-beta
+
+- **Load Texture opens every kind of picture that Qt can read**, such as .jpeg,
+  .bmp and .gif, and no longer crashes on them. If it can't read a file, it says
+  so and keeps the texture that you had.
+- Pictures with accents and other special characters in their name open on
+  Windows too.
+- Load Texture starts in your Pictures folder, and then in the folder that you
+  used last.
+- Textures have their right colors: red and blue were swapped.
+- Drawing with a texture no longer takes more memory with every picture that is
+  drawn.
 
 ## What is new since 1.0.0-alpha
 
@@ -143,9 +156,9 @@ download.
 
 ### Windows 10 (1809 or later) or 11, 64-bit
 
-- **Installer:** run `TopMod27-1.1.0-beta-win64-setup.exe`, then start TopMod27
+- **Installer:** run `TopMod27-1.1.0-beta2-win64-setup.exe`, then start TopMod27
   from the Start menu.
-- **Without installing:** unpack all of `TopMod27-1.1.0-beta-win64.zip` into a
+- **Without installing:** unpack all of `TopMod27-1.1.0-beta2-win64.zip` into a
   folder and start `topmod27.exe` there.
 
 If Windows says "Windows protected your PC", click **More info**, then **Run
@@ -156,15 +169,15 @@ an unknown publisher: click **Yes**.
 
 Make the file executable and run it:
 
-    chmod +x TopMod27-1.1.0-beta-x86_64.AppImage
-    ./TopMod27-1.1.0-beta-x86_64.AppImage
+    chmod +x TopMod27-1.1.0-beta2-x86_64.AppImage
+    ./TopMod27-1.1.0-beta2-x86_64.AppImage
 
 If it says that FUSE is missing, install the package `fuse3`, or add
 `--appimage-extract-and-run` to the second line.
 
 ### macOS 14.4 or newer, Apple Silicon
 
-Open `TopMod27-1.1.0-beta-macos-arm64.dmg`, copy TopMod27 to Applications and
+Open `TopMod27-1.1.0-beta2-macos-arm64.dmg`, copy TopMod27 to Applications and
 open it there. macOS refuses at first, because Apple hasn't checked this app.
 To open it all the same, once:
 

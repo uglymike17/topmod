@@ -727,7 +727,6 @@ static int startOnce(int argc, char **argv) {
   for ( const QString& shown : firstShown ) printf("mode: %s\n", qPrintable(shown));
   fflush(stdout);
   app.getMainWindow()->setModified(false);
-  delete app.getMainWindow();
   return 0;
 }
 

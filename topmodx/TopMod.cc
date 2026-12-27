@@ -39,7 +39,7 @@
 #include <QTimer>
 
 TopMod::~TopMod(){
-	
+	delete mainWindow;
 }
 
 TopMod::TopMod(int & argc, char ** argv )

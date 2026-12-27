@@ -32,7 +32,9 @@
  */
 
 #include "GLWidget.hh"
+#include "include/TexturedRenderer.hh"
 
+#include <QOpenGLContext>
 #include <algorithm>
 
 /*!
@@ -170,6 +172,16 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
 }
 
 GLWidget::~GLWidget(){ 
+  if ( context() ) disconnect(context(), nullptr, this, nullptr);
+  releaseGL();
+}
+
+// Frees what OpenGL keeps for the view, before its context goes away
+void GLWidget::releaseGL() {
+  if ( !isValid() ) return;
+  makeCurrent();
+  TexturedRenderer::texture.release();
+  doneCurrent();
 }
 
 // The scene as it is now, for the drawing and the picking
@@ -210,6 +222,7 @@ void GLWidget::redraw() {
 }
 
 void GLWidget::initializeGL( ) {
+  connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &GLWidget::releaseGL);
   mDrawing->initialize(scene());
 
   //initialize light position and color
