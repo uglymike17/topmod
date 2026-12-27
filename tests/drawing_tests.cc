@@ -516,6 +516,24 @@ class DrawingTests : public QObject {
     return points;
   }
 
+  // A point just inside each corner of each face, also of those behind: a grid
+  // can miss a corner, which depends on the height that the window leaves the view
+  QList<QPoint> insideCorners() {
+    GLdouble model[16], proj[16], x, y, z; GLint area[4];
+    view->getView(model, proj, area);
+    QList<QPoint> points;
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) {
+      const Vector3d center = (*f)->geomCentroid();
+      DLFLFaceVertexPtrArray corners;
+      (*f)->getCorners(corners);
+      for ( DLFLFaceVertexPtr corner : corners ) {
+        const Vector3d p = corner->getVertexCoords()*0.97 + center*0.03;
+        if ( gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z) == GL_TRUE ) points << QPoint(qRound(x), qRound(view->height() - y));
+      }
+    }
+    return points;
+  }
+
   void drag(QPoint from, QPoint to) {
     QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, from);
     // QTest::mouseMove has no buttons
@@ -631,9 +649,10 @@ private slots:
     plain(model);
     QSet<QString> found[5];
     int nothing = 0;
+    const QList<QPoint> points = grid(26, 20) + (model == "cube" ? insideCorners() : QList<QPoint>());
     const auto results = both<QStringList>([&]() {
       QStringList list;
-      for ( QPoint p : grid(26, 20) ) {
+      for ( QPoint p : points ) {
         const int x = p.x(), y = view->height() - p.y();
         const DLFLFacePtr face = view->selectFace(x, y);
         const QString is[5] = { id(face), id(view->selectEdge(x, y)), id(view->selectVertex(x, y)),
