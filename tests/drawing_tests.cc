@@ -1673,18 +1673,23 @@ private slots:
         for ( int x = r.left(); x <= r.right(); x++ )
           QVERIFY2(sameShade(shown.pixel(x, y), qRgb(127, 127, 127), 12), qPrintable(QString("%1 drawing, smaller: %2").arg(drawing, QColor(shown.pixel(x, y)).name())));
     }
-    // Shown larger, there are no colors between those of the picture
+    // Shown larger, there are no colors between those of the picture. Where the border
+    // of two of its pixels goes through the middle of a pixel of the screen, as in the
+    // middle of a view with an odd height, OpenGL may mix its samples: that is one pixel
+    // wide, between two that have the colors of the picture.
     useTexture(quarters(8));
     for ( const auto& [drawing, shown] : bothPictures() ) {
       const QRect r = inside(shown);
+      const auto known = [&image = shown](int x, int y) {
+        for ( double u : { 0.2, 0.8 } ) for ( double v : { 0.2, 0.8 } ) if ( sameShade(image.pixel(x, y), quarter(u, v)) ) return true;
+        return false;
+      };
       int between = 0;
       for ( int y = r.top(); y <= r.bottom(); y++ )
-        for ( int x = r.left(); x <= r.right(); x++ ) {
-          bool known = false;
-          for ( double u : { 0.2, 0.8 } ) for ( double v : { 0.2, 0.8 } ) known = known || sameShade(shown.pixel(x, y), quarter(u, v));
-          between += !known;
-        }
-      QVERIFY2(between == 0, qPrintable(QString("%1 drawing, larger: %2 pixels between two colors").arg(drawing).arg(between)));
+        for ( int x = r.left(); x <= r.right(); x++ )
+          between += !known(x, y) && !(known(x - 1, y) && known(x + 1, y)) && !(known(x, y - 1) && known(x, y + 1));
+      // Where four colors meet, there can be one more
+      QVERIFY2(between <= 1, qPrintable(QString("%1 drawing, larger: %2 pixels between two colors").arg(drawing).arg(between)));
     }
   }
 
