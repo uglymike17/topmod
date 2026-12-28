@@ -1555,7 +1555,7 @@ private slots:
     QTest::addColumn<QString>("tool");
     for ( const char *shape : { "cube", "triangle", "twelve corners", "holes" } )
       for ( const char *tool : { "none", "assignWholePictures", "assignPictureAround" } )
-        QTest::addRow("%s, %s", shape, tool) << shape << tool;
+        QTest::newRow(qPrintable(QString("%1, %2").arg(shape, tool))) << shape << tool;
     QTest::newRow("coordinates of a file") << "square" << "file";
   }
   void showsPictures() {
