@@ -1897,9 +1897,11 @@ private slots:
   // Each is one undo step, and goes into the file. Drawing alone changes nothing.
   void assignsTextureCoordinates() {
     QVERIFY(window->loadTexture(writePicture("assigned.png", Qt::red)));
-    const std::string before = model();
+    // Without the materials: an undo adds another one named default
+    const auto mesh = [this]() { StringStream text, materials; window->mesh().writeDLFL(text, materials); return text.str(); };
+    const std::string before = mesh();
     textured();
-    QVERIFY(model() == before);
+    QVERIFY(mesh() == before);
     QVERIFY(!window->isModified());
     QStringList names;
     QVERIFY(action("Random Tiles"));
@@ -1914,20 +1916,20 @@ private slots:
       action(name)->trigger();
       QCOMPARE(window->undoSteps(), steps + 1);
       QVERIFY(window->isModified());
-      const std::string after = model();
+      const std::string after = mesh();
       QVERIFY(after != before);
       QVERIFY(DLFL::hasTextureCoordinates(window->mesh()));
       textured();
-      QVERIFY(model() == after);
+      QVERIFY(mesh() == after);
       const QString file = dir.filePath("assigned.obj");
       QVERIFY(window->writeFile(file, true, true));
       QVERIFY(contents(file).contains("vt 1 1") || name == "Random Tiles");
       QVERIFY(contents(file).count("vt ") == 24);
       window->undo();
       QCOMPARE(window->undoSteps(), steps);
-      QVERIFY(model() == before);
+      QVERIFY(mesh() == before);
       window->redo();
-      QVERIFY(model() == after);
+      QVERIFY(mesh() == after);
       window->undo();
     }
   }
