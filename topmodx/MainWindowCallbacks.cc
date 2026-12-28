@@ -37,6 +37,7 @@
 // All these are static methods
 
 #include "MainWindow.hh"
+#include <DLFLPicture.hh>
 
 #include <set>
 
@@ -1617,6 +1618,20 @@ void MainWindow::assignTileTexCoords(void) // Assign texture coordinates for til
 {
 	undoPush();
 	object.assignTileTexCoords(MainWindow::tile_tex_n);
+	redraw();
+}
+
+void MainWindow::assignWholePictures()
+{
+	undoPush();
+	DLFL::assignWholePictures(object);
+	redraw();
+}
+
+void MainWindow::assignPictureAround()
+{
+	undoPush();
+	DLFL::assignPictureAround(object);
 	redraw();
 }
 

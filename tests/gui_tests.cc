@@ -11,6 +11,7 @@
 
 #include "Camera3.hh"
 #include "MainWindow.hh"
+#include "DLFLPicture.hh"
 #include "mesh_check.hh"
 
 #ifdef _MSC_VER
@@ -1891,6 +1892,44 @@ private slots:
     QCOMPARE(folders[1], QFileInfo(file).absolutePath()); // where the last one was
     for ( const QByteArray& format : QImageReader::supportedImageFormats() )
       QVERIFY2(filters.value(0).contains("*." + format), format.constData());
+  }
+
+  // Each is one undo step, and goes into the file. Drawing alone changes nothing.
+  void assignsTextureCoordinates() {
+    QVERIFY(window->loadTexture(writePicture("assigned.png", Qt::red)));
+    const std::string before = model();
+    textured();
+    QVERIFY(model() == before);
+    QVERIFY(!window->isModified());
+    QStringList names;
+    QVERIFY(action("Random Tiles"));
+    for ( QObject *owner : action("Random Tiles")->associatedObjects() )
+      if ( const QMenu *menu = qobject_cast<QMenu*>(owner) ) {
+        QCOMPARE(shown(menu->menuAction()), QString("Assign Texture Coordinates"));
+        for ( const QAction *a : menu->actions() ) names << shown(a);
+      }
+    QCOMPARE(names, QStringList({ "Whole Picture on Each Face", "Around the Model", "Random Tiles" }));
+    for ( const QString& name : names ) {
+      const size_t steps = window->undoSteps();
+      action(name)->trigger();
+      QCOMPARE(window->undoSteps(), steps + 1);
+      QVERIFY(window->isModified());
+      const std::string after = model();
+      QVERIFY(after != before);
+      QVERIFY(DLFL::hasTextureCoordinates(window->mesh()));
+      textured();
+      QVERIFY(model() == after);
+      const QString file = dir.filePath("assigned.obj");
+      QVERIFY(window->writeFile(file, true, true));
+      QVERIFY(contents(file).contains("vt 1 1") || name == "Random Tiles");
+      QVERIFY(contents(file).count("vt ") == 24);
+      window->undo();
+      QCOMPARE(window->undoSteps(), steps);
+      QVERIFY(model() == before);
+      window->redo();
+      QVERIFY(model() == after);
+      window->undo();
+    }
   }
 
   void makesTheTextureOnce() {

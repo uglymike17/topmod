@@ -917,11 +917,23 @@ void MainWindow::createActions() {
 	connect(computeNormalsAndLightingAct, SIGNAL(triggered()), getActive(), SLOT(recomputeNormals()));
 	mActionListWidget->addAction(computeNormalsAndLightingAct);
 
-	assignTextureCoordinatesAct = new QAction(tr("Assign &Texture Coordinates"), this);
-	sm->registerAction(assignTextureCoordinatesAct, "Tools", "");
-	// assignTextureCoordinatesAct->setStatusTip(tr("Copy the current selection's contents to the "
-	connect(assignTextureCoordinatesAct, SIGNAL(triggered()), this, SLOT(assignTileTexCoords()));
-	mActionListWidget->addAction(assignTextureCoordinatesAct);
+	wholePictureAct = new QAction(tr("&Whole Picture on Each Face"), this);
+	sm->registerAction(wholePictureAct, "Tools", "");
+	wholePictureAct->setStatusTip(tr("Texture coordinates that show the whole texture upright on every face"));
+	connect(wholePictureAct, SIGNAL(triggered()), this, SLOT(assignWholePictures()));
+	mActionListWidget->addAction(wholePictureAct);
+
+	pictureAroundAct = new QAction(tr("&Around the Model"), this);
+	sm->registerAction(pictureAroundAct, "Tools", "");
+	pictureAroundAct->setStatusTip(tr("Texture coordinates that lay the texture on the model from six sides"));
+	connect(pictureAroundAct, SIGNAL(triggered()), this, SLOT(assignPictureAround()));
+	mActionListWidget->addAction(pictureAroundAct);
+
+	randomTilesAct = new QAction(tr("&Random Tiles"), this);
+	sm->registerAction(randomTilesAct, "Tools", "");
+	randomTilesAct->setStatusTip(tr("Texture coordinates that show a random tile of the texture on every face"));
+	connect(randomTilesAct, SIGNAL(triggered()), this, SLOT(assignTileTexCoords()));
+	mActionListWidget->addAction(randomTilesAct);
 
 	// //SELECTION MENU ACTIONS
 	mSelectionWindowAct = new QAction(tr("Selection Window"), this);
@@ -1527,7 +1539,11 @@ void MainWindow::createMenus(){
 	mToolsMenu->addAction(mClearMaterialsAct);
 	mObjectMenu->addAction(computeLightingAct);
 	mObjectMenu->addAction(computeNormalsAndLightingAct);
-	mObjectMenu->addAction(assignTextureCoordinatesAct);
+	mObjectMenu->addSeparator();
+	mTextureCoordinatesMenu = mObjectMenu->addMenu(tr("Assign &Texture Coordinates"));
+	mTextureCoordinatesMenu->addAction(wholePictureAct);
+	mTextureCoordinatesMenu->addAction(pictureAroundAct);
+	mTextureCoordinatesMenu->addAction(randomTilesAct);
 
 	//selection Masks (vertices / edges / faces / face-vertices)
 	mSelectionMaskMenu = new QMenu(tr("Selection &Masks"));
@@ -5446,7 +5462,13 @@ void MainWindow::retranslateUi() {
 	makeSierpinskiAct->setStatusTip(tr("Create a sierpinski tetrahedra"));
 	computeLightingAct->setText(tr("Compute &Lighting"));
 	computeNormalsAndLightingAct->setText(tr("Compute &Normals and Lighting"));
-	assignTextureCoordinatesAct->setText(tr("Assign &Texture Coordinates"));
+	mTextureCoordinatesMenu->setTitle(tr("Assign &Texture Coordinates"));
+	wholePictureAct->setText(tr("&Whole Picture on Each Face"));
+	wholePictureAct->setStatusTip(tr("Texture coordinates that show the whole texture upright on every face"));
+	pictureAroundAct->setText(tr("&Around the Model"));
+	pictureAroundAct->setStatusTip(tr("Texture coordinates that lay the texture on the model from six sides"));
+	randomTilesAct->setText(tr("&Random Tiles"));
+	randomTilesAct->setStatusTip(tr("Texture coordinates that show a random tile of the texture on every face"));
 	//SELECTION MENU ACTIONS
 	selectVertexAct->setText(tr("Select &Vertex"));
 	selectVertexAct->setStatusTip(tr("Select a Vertex"));

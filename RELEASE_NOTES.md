@@ -33,7 +33,31 @@ This version is being worked on and isn't released yet.
 - New code draws the model, to try out: start TopMod27 with `--new-drawing`. With
   200,000 faces and their edges, a picture took 230 ms on our computer while the
   view turns, and takes 3 ms now. It also draws concave faces and faces with holes
-  right. Without that option, TopMod27 draws as before.
+  right. Without that option, TopMod27 draws as before, except for textures.
+
+**Textures**
+
+- A model without texture coordinates, such as the built-in shapes and what the
+  generators make, shows the whole texture upright on every face: from corner to
+  corner on a face with 4 corners, and fitted to the outline of any other. Before,
+  such a model had a single color. This is only how it is drawn: the model and its
+  file stay as they are.
+- **Tools > Object > Assign Texture Coordinates** has three choices now. Each can be
+  undone, and is saved with the model:
+  - **Whole Picture on Each Face**
+  - **Around the Model** lays the texture on the model from the front, the back,
+    the right, the left, the top and the bottom. Each face gets it from the side
+    that it looks at most.
+  - **Random Tiles** is what Assign Texture Coordinates did. Faces with more or
+    fewer than 4 corners get a whole tile too; with more than 10 corners, TopMod27
+    could crash.
+- Textures are no longer mirrored: a .obj file with texture coordinates looks as in
+  other programs. A file that an older version saved after Assign Texture
+  Coordinates shows its tiles mirrored now: assign them again.
+- The border of a texture no longer shows pixels of its opposite border, where a
+  face ends at the border of the texture.
+- A large texture on a small face is smooth instead of speckled. Shown larger than
+  it is, a texture keeps its sharp pixels.
 
 The notes of 1.1.0-beta2 follow.
 

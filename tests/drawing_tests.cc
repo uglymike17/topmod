@@ -13,6 +13,8 @@
 //
 // draws      two pictures of the same scene
 // drawsFew.. faces of one corner and of two
+// showsPictures   the texture is upright and not mirrored, on faces of several shapes
+// pictureBorders, pictureSizes   its edges, and shown larger and smaller than it is
 // sends...   what goes to the graphics card, and when
 // splits...  faces into triangles, also bad ones
 // finds      everything in areas of several sizes, from all directions
@@ -27,7 +29,13 @@
 // difference and fails if it doesn't find one of the causes that it knows.
 //
 // The pictures that differ are kept in the folder that TOPMOD_PICTURES names, if
-// it is set. With TOPMOD_ALL_PICTURES=1, all are.
+// is set. With TOPMOD_ALL_PICTURES=1, all are.
+//
+// The old drawing is the reference, but its pictures of the textured renderers have
+// changed on purpose since 1.1.0-beta2, together with those of the new one: they were
+// mirrored left to right, showed one pixel of the texture on all of a model without
+// texture coordinates, and took single pixels of a texture that is shown smaller. So
+// showsPictures, pictureBorders and pictureSizes compare both with what is right.
 
 #include <QtTest>
 #include <QtWidgets>
@@ -45,6 +53,7 @@
 #include "FaceTriangles.hh"
 #include "FixedDrawing.hh"
 #include "MainWindow.hh"
+#include "DLFLPicture.hh"
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
@@ -295,8 +304,6 @@ QByteArray torus(int n, int m) {
 }
 
 // A picture that isn't the same upside down, mirrored, or with red and blue swapped.
-// Its frame has one color: a model without places in the texture has its corner
-// everywhere, where rounding decides between the first pixel and the last.
 QImage texture() {
   QImage image(64, 64, QImage::Format_RGB32);
   for ( int y = 0; y < 64; y++ )
@@ -369,6 +376,9 @@ class SplitFaces : public FixedDrawing {
     Copy(DLFLObjectPtr model, bool everyFace) {
       std::ostringstream text;
       text.precision(17);
+      // Without texture coordinates, a triangle gets its part of the picture on the face
+      std::map<DLFLFaceVertexPtr, Vector2d> pictures;
+      const bool wholePictures = !DLFL::hasTextureCoordinates(*model);
       struct Part { DLFLFacePtr face; DLFLFaceVertexPtrArray corners; };
       std::vector<Part> all;
       DLFLFacePtrArray faces;
@@ -378,6 +388,11 @@ class SplitFaces : public FixedDrawing {
         f->getCorners(corners);
         std::vector<Vector3d> places;
         for ( DLFLFaceVertexPtr c : corners ) places.push_back(c->vertex->coords);
+        if ( wholePictures ) {
+          Vector2dArray whole;
+          DLFL::wholePicture(places, whole);
+          for ( size_t i = 0; i < corners.size(); i++ ) pictures[corners[i]] = whole[i];
+        }
         std::vector<int> triangles;
         splitFace(places, triangles);
         const bool fan = isFan(triangles);
@@ -416,7 +431,7 @@ class SplitFaces : public FixedDrawing {
           if ( same == p.corners.end() ) qFatal("a corner of the copy is at another place");
           c->vertex->coords = (*same)->vertex->coords;
           c->color = (*same)->color;
-          c->texcoord = (*same)->texcoord;
+          c->texcoord = wholePictures ? pictures[*same] : (*same)->texcoord;
         }
         copy->setMaterial(object.addMaterial(p.face->material()->color));
         parts[p.face].push_back(copy);
@@ -1469,6 +1484,201 @@ private slots:
       const Difference d = compareDrawings(old, now);
       if ( d.tooMuch() ) keep(old, now);
       QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
+    }
+  }
+
+private:
+  // ---- The texture
+
+  void useTexture(const QImage& image) {
+    QVERIFY(image.save(dir.filePath("test.png")) && window->loadTexture(dir.filePath("test.png")));
+  }
+  // Another color in each corner, so that it isn't the same turned or mirrored
+  static QRgb quarter(double u, double v) {
+    return v > 0.5 ? (u < 0.5 ? qRgb(220, 30, 30) : qRgb(30, 200, 40)) : (u < 0.5 ? qRgb(40, 50, 230) : qRgb(230, 210, 30));
+  }
+  static QImage quarters(int size) {
+    QImage image(size, size, QImage::Format_RGB32);
+    for ( int y = 0; y < size; y++ ) for ( int x = 0; x < size; x++ ) image.setPixel(x, y, quarter((x + 0.5)/size, 1 - (y + 0.5)/size));
+    return image;
+  }
+  static bool sameShade(QRgb a, QRgb b, int most = 8) {
+    return qAbs(qRed(a) - qRed(b)) <= most && qAbs(qGreen(a) - qGreen(b)) <= most && qAbs(qBlue(a) - qBlue(b)) <= most;
+  }
+  // This outline as a plate, with its front at z = 0.5. With coordinates, the front
+  // has those and all else has none.
+  static QByteArray plate(const QList<QPointF>& outline, const QList<QPointF>& coordinates = {}) {
+    const int n = int(outline.size());
+    QByteArray points, sides, front = "f", back = "f";
+    for ( double z : { 0.5, -0.5 } ) for ( const QPointF& p : outline ) points += QString("v %1 %2 %3\n").arg(p.x()).arg(p.y()).arg(z).toLatin1();
+    for ( const QPointF& c : coordinates ) points += QString("vt %1 %2\n").arg(c.x()).arg(c.y()).toLatin1();
+    for ( int i = 0; i < n; i++ ) {
+      const int next = (i + 1) % n;
+      front += ' ' + QByteArray::number(i + 1) + (coordinates.isEmpty() ? QByteArray() : '/' + QByteArray::number(i + 1));
+      back += ' ' + QByteArray::number(2*n - i);
+      sides += QString("f %1 %2 %3 %4\n").arg(i + 1).arg(n + i + 1).arg(n + next + 1).arg(next + 1).toLatin1();
+    }
+    return points + front + '\n' + back + '\n' + sides;
+  }
+  // Where a place of the model is in the picture of the view
+  QPoint pixelOf(const Vector3d& p, QSize size) {
+    GLdouble model[16], proj[16], x = 0, y = 0, z = 0; GLint area[4];
+    view->getView(model, proj, area);
+    gluProject(p[0], p[1], p[2], model, proj, area, &x, &y, &z);
+    const QPointF at = inPicture(x, y, size);
+    return QPoint(qFloor(at.x()), qFloor(at.y()));
+  }
+  // The old picture and the new one, of the texture alone on black
+  QList<std::pair<const char*, QImage>> bothPictures() {
+    useRenderer(3);
+    GeometryRenderer::instance()->drawWireframe = false;
+    view->setViewportColor(Qt::black);
+    QList<std::pair<const char*, QImage>> all = { { "old", picture(present) } };
+    if ( hasNew ) all << std::pair<const char*, QImage>{ "new", newPicture() };
+    view->setDrawing(NULL);
+    if ( qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(all.first().second, all.last().second);
+    return all;
+  }
+
+  // The front of a shape, in a rectangle from (-1.5, -1) to (1.5, 1)
+  static QList<QPointF> outlineOf(const QString& shape) {
+    if ( shape == "triangle" ) return { { -1.5, -1 }, { 1.5, -1 }, { 0.3, 1 } };
+    if ( shape == "square" ) return { { 1.5, -1 }, { 1.5, 1 }, { -1.5, 1 }, { -1.5, -1 } };
+    QList<QPointF> twelve;
+    for ( int i = 0; i < 12; i++ ) twelve << QPointF(1.5*std::cos(i*M_PI/6), std::sin(i*M_PI/6));
+    return twelve;
+  }
+
+private slots:
+  void showsPictures_data() {
+    QTest::addColumn<QString>("shape");
+    QTest::addColumn<QString>("tool");
+    for ( const char *shape : { "cube", "triangle", "twelve corners", "holes" } )
+      for ( const char *tool : { "none", "assignWholePictures", "assignPictureAround" } )
+        QTest::addRow("%s, %s", shape, tool) << shape << tool;
+    QTest::newRow("coordinates of a file") << "square" << "file";
+  }
+  void showsPictures() {
+    QFETCH(QString, shape);
+    QFETCH(QString, tool);
+    const auto again = qScopeGuard([this]() { loaded.clear(); window->loadTexture(dir.filePath("texture.png")); });
+    useTexture(quarters(64));
+    plain(shape == "holes" ? "joined" : "cube");
+    const bool cube = shape == "cube", holes = shape == "holes";
+    if ( !cube && !holes ) {
+      // In the file, the square begins at its bottom right
+      open("shape.obj", plate(outlineOf(shape), tool == "file" ? QList<QPointF>{ { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 } } : QList<QPointF>()));
+      view->recomputeNormals();
+    }
+    QCOMPARE(DLFL::hasTextureCoordinates(window->mesh()), tool == "file");
+    if ( tool.startsWith("assign") ) {
+      QVERIFY(QMetaObject::invokeMethod(window, qPrintable(tool), Qt::DirectConnection));
+      QVERIFY(DLFL::hasTextureCoordinates(window->mesh()));
+    }
+    // Drawing it doesn't change the model
+    std::ostringstream before, after, none;
+    window->mesh().writeObject(before, none);
+
+    // Places as parts of the face from its left and from its bottom
+    QList<QPointF> places = { { 0.2, 0.2 }, { 0.8, 0.2 }, { 0.2, 0.8 }, { 0.8, 0.8 } };
+    if ( shape == "triangle" ) places = { { 0.1, 0.05 }, { 0.9, 0.05 }, { 0.4, 0.6 }, { 0.6, 0.6 }, { 0.35, 0.4 } };
+    if ( holes ) places = { { 0.03, 0.05 }, { 0.97, 0.05 }, { 0.03, 0.95 }, { 0.97, 0.95 }, { 0.45, 0.8 }, { 0.6, 0.8 } };
+    for ( const Extra& from : std::as_const(directions).first(cube ? 6 : 1) ) {
+      from.show();
+      // The face in front, as it is on the screen
+      const Vector3d eye = normalized(camera().getEye() - camera().getCenter());
+      double nearest = -1e9;
+      for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) nearest = qMax(nearest, (*v)->coords*eye);
+      if ( holes ) nearest = 1; // the box stands on it
+      for ( const auto& [drawing, image] : bothPictures() ) {
+        QRect face;
+        for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v )
+          if ( std::fabs((*v)->coords*eye - nearest) < 1e-6 ) face |= QRect(pixelOf((*v)->coords, image.size()), QSize(1, 1));
+        QVERIFY(face.width() > 100 && image.rect().contains(face));
+        for ( const QPointF& p : places ) {
+          const QPoint at(face.left() + qRound(p.x()*face.width()), face.bottom() - qRound(p.y()*face.height()));
+          // The old drawing leaves it to OpenGL how a face with holes is filled. The
+          // corners are not always filled, but the picture is never at another place.
+          if ( holes && !qstrcmp(drawing, "old") && sameShade(image.pixel(at), qRgb(0, 0, 0)) ) continue;
+          QVERIFY2(sameShade(image.pixel(at), quarter(p.x(), p.y())), qPrintable(QString("%1 drawing, %2: %3 at %4, %5 instead of %6").arg(drawing, from.name,
+            QColor(image.pixel(at)).name()).arg(p.x()).arg(p.y()).arg(QColor(quarter(p.x(), p.y())).name())));
+        }
+      }
+    }
+    window->mesh().writeObject(after, none);
+    QVERIFY(before.str() == after.str());
+  }
+
+  // Its left half is red and its right half blue: no blue may show at the left border
+  // of a face and no red at the right one
+  void pictureBorders_data() {
+    QTest::addColumn<int>("size");
+    QTest::addColumn<double>("from"); // the texture coordinate at the left; one more at the right
+    for ( int size : { 16, 1024 } ) {
+      QTest::addRow("%d pixels", size) << size << 9.0;
+      for ( double from : { 0.0, -1.0, 3.0 } ) QTest::addRow("%d pixels, from %g", size, from) << size << from;
+    }
+  }
+  void pictureBorders() {
+    QFETCH(int, size);
+    QFETCH(double, from);
+    const auto again = qScopeGuard([this]() { loaded.clear(); window->loadTexture(dir.filePath("texture.png")); });
+    QImage image(size, size, QImage::Format_RGB32);
+    for ( int y = 0; y < size; y++ ) for ( int x = 0; x < size; x++ ) image.setPixel(x, y, x < size/2 ? qRgb(250, 0, 0) : qRgb(0, 0, 250));
+    useTexture(image);
+    plain("cube");
+    open("shape.obj", plate(outlineOf("square"), from == 9 ? QList<QPointF>() : QList<QPointF>{ { from + 1, 0 }, { from + 1, 1 }, { from, 1 }, { from, 0 } }));
+    view->recomputeNormals();
+    for ( double distance : { 6.0, 6.13, 9.7 } ) {
+      camera() = PerspCamera(Vector3d(0, 0, distance), Vector3d(0, 0, 0), Vector3d(0, 1, 0));
+      for ( const auto& [drawing, shown] : bothPictures() ) {
+        const int left = pixelOf(Vector3d(-1.5, 0, 0.5), shown.size()).x(), right = pixelOf(Vector3d(1.5, 0, 0.5), shown.size()).x();
+        const int top = pixelOf(Vector3d(0, 0.9, 0.5), shown.size()).y(), bottom = pixelOf(Vector3d(0, -0.9, 0.5), shown.size()).y();
+        QVERIFY(left > 2 && right < shown.width() - 3 && right - left > 60 && bottom - top > 40);
+        for ( int y = top; y < bottom; y++ ) {
+          for ( int x = -2; x < 8; x++ ) {
+            QVERIFY2(qBlue(shown.pixel(left + x, y)) < 6, qPrintable(QString("%1 drawing: blue at the left, %2, %3").arg(drawing).arg(x).arg(y)));
+            QVERIFY2(qRed(shown.pixel(right - x, y)) < 6, qPrintable(QString("%1 drawing: red at the right, %2, %3").arg(drawing).arg(x).arg(y)));
+          }
+          QVERIFY(qRed(shown.pixel(left + 4, y)) > 240 && qBlue(shown.pixel(right - 4, y)) > 240);
+        }
+      }
+    }
+  }
+
+  void pictureSizes() {
+    const auto again = qScopeGuard([this]() { loaded.clear(); window->loadTexture(dir.filePath("texture.png")); });
+    plain("cube");
+    open("shape.obj", plate(outlineOf("square")));
+    view->recomputeNormals();
+    const auto inside = [&](const QImage& shown) {
+      const QPoint a = pixelOf(Vector3d(-1.4, 0.9, 0.5), shown.size()), b = pixelOf(Vector3d(1.4, -0.9, 0.5), shown.size());
+      return QRect(a, b);
+    };
+    // Black and white pixels, much smaller than those of the screen, are gray
+    QImage fine(2048, 2048, QImage::Format_RGB32);
+    for ( int y = 0; y < 2048; y++ ) for ( int x = 0; x < 2048; x++ ) fine.setPixel(x, y, (x + y) % 2 ? qRgb(255, 255, 255) : qRgb(0, 0, 0));
+    useTexture(fine);
+    camera() = PerspCamera(Vector3d(0, 0, 7), Vector3d(0, 0, 0), Vector3d(0, 1, 0));
+    for ( const auto& [drawing, shown] : bothPictures() ) {
+      const QRect r = inside(shown);
+      QVERIFY(r.width() > 100 && r.width() < 1000);
+      for ( int y = r.top(); y <= r.bottom(); y++ )
+        for ( int x = r.left(); x <= r.right(); x++ )
+          QVERIFY2(sameShade(shown.pixel(x, y), qRgb(127, 127, 127), 12), qPrintable(QString("%1 drawing, smaller: %2").arg(drawing, QColor(shown.pixel(x, y)).name())));
+    }
+    // Shown larger, there are no colors between those of the picture
+    useTexture(quarters(8));
+    for ( const auto& [drawing, shown] : bothPictures() ) {
+      const QRect r = inside(shown);
+      int between = 0;
+      for ( int y = r.top(); y <= r.bottom(); y++ )
+        for ( int x = r.left(); x <= r.right(); x++ ) {
+          bool known = false;
+          for ( double u : { 0.2, 0.8 } ) for ( double v : { 0.2, 0.8 } ) known = known || sameShade(shown.pixel(x, y), quarter(u, v));
+          between += !known;
+        }
+      QVERIFY2(between == 0, qPrintable(QString("%1 drawing, larger: %2 pixels between two colors").arg(drawing).arg(between)));
     }
   }
 

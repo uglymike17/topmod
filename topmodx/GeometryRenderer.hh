@@ -54,7 +54,8 @@ public :
 
   void render( DLFLObjectPtr obj ) const;
   void renderFace( DLFLFacePtr dfp, bool useAttrs = true ) const;
-  void renderFaceVertex( DLFLFaceVertexPtr dfvp, bool useAttrs = true ) const;
+  //! With picturePlace, the texture is there at this corner
+  void renderFaceVertex( DLFLFaceVertexPtr dfvp, bool useAttrs = true, const Vector2d *picturePlace = NULL ) const;
   void renderEdge( DLFLEdgePtr dep ) const;
   void renderVertex( DLFLVertexPtr dvp ) const;
 
@@ -87,6 +88,12 @@ public :
 
 private :
   //DLFLObjectPtr mObj;
+
+  // For the texture of the model that render() draws
+  mutable bool mWholePictures = false;  //!< it has no texture coordinates: each face gets the whole picture
+  mutable int mWithin = -1;             //!< the PictureWithin that OpenGL has now, or -1
+  mutable Vector3dArray mCorners;
+  mutable std::vector<Vector2d> mPlaces;
 
   static GeometryRenderer *mInstance;
   GeometryRenderer( ) : useMaterial(false), useLighting(false), useColorable(false),

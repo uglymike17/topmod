@@ -33,6 +33,11 @@
 
 #include "GeometryRenderer.hh"
 #include "DLFLRenderer.hh"
+#include "PicturePlaces.hh"
+
+#ifndef GL_CLAMP_TO_EDGE // since OpenGL 1.2, which gl.h of Windows doesn't know
+#define GL_CLAMP_TO_EDGE 0x812F
+#endif
 
 /*!
 \ingroup gui
@@ -55,6 +60,8 @@ static void transform( DLFLObjectPtr obj ) {
 void GeometryRenderer::render( DLFLObjectPtr obj ) const {
 	DLFLMaterialPtrList::iterator mp_it;
 	DLFLFacePtrList::iterator fp_it;
+	mWholePictures = useTexture && !hasTextureCoordinates( *obj );
+	mWithin = -1;
 	glPushMatrix( ); {
 		transform( obj );
 		for( mp_it = obj->beginMaterial(); mp_it != obj->endMaterial(); mp_it++ ) {
@@ -67,6 +74,26 @@ void GeometryRenderer::render( DLFLObjectPtr obj ) const {
 }
 
 void GeometryRenderer::renderFace( DLFLFacePtr df, bool useAttrs ) const {
+	const bool textured = useAttrs && useTexture && df->front();
+	if( textured ) {
+		mCorners.clear(); mPlaces.clear();
+		DLFLFaceVertexPtr corner = df->front();
+		do {
+			if( corner->vertex ) {
+				mCorners.push_back( corner->vertex->coords );
+				mPlaces.push_back( corner->texcoord );
+			}
+			corner = corner->next();
+		} while( corner != df->front() );
+		if( mWholePictures ) wholePicture( mCorners, mPlaces );
+		const int within = picturePlaces( mPlaces );
+		if( within != mWithin ) {
+			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, within & WithinAcross ? GL_CLAMP_TO_EDGE : GL_REPEAT );
+			glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, within & WithinDown ? GL_CLAMP_TO_EDGE : GL_REPEAT );
+			mWithin = within;
+		}
+	}
+	const Vector2d *place = textured ? mPlaces.data() : NULL;
 	if( useAttrs ) {
 		glBeginFace( df->size(), useOutline );
 	} else {
@@ -74,16 +101,18 @@ void GeometryRenderer::renderFace( DLFLFacePtr df, bool useAttrs ) const {
 	}
 	DLFLFaceVertexPtr head, curr;
 	curr = head = df->front();
-	renderFaceVertex( curr, useAttrs );
+	renderFaceVertex( curr, useAttrs, place );
+	if( place && curr->vertex ) place++;
 	curr = curr->next();
 	while( curr != head ) {
-		renderFaceVertex( curr, useAttrs );
+		renderFaceVertex( curr, useAttrs, place );
+		if( place && curr->vertex ) place++;
 		curr = curr->next();
 	}
 	glEnd( );
 }
 
-void GeometryRenderer::renderFaceVertex( DLFLFaceVertexPtr dfv, bool useAttrs ) const {
+void GeometryRenderer::renderFaceVertex( DLFLFaceVertexPtr dfv, bool useAttrs, const Vector2d *picturePlace ) const {
 	if( dfv->vertex ) {
 		if( useAttrs ) {
 			if( useNormal ) { glNormal3dv( (dfv->normal).getCArray() ); }
@@ -102,14 +131,7 @@ void GeometryRenderer::renderFaceVertex( DLFLFaceVertexPtr dfv, bool useAttrs ) 
 					glColor4f( rgb.r, rgb.g, rgb.b, renderColor[3]);
 				}
 			}
-			if( useTexture ) { 
-				// std::cout <<"geomrend using texture!!!\n";
-				
-				if( isReversed )
-					glTexCoord2d(1.0-dfv->texcoord[0],1.0-dfv->texcoord[1]);
-				else
-					glTexCoord2d(1.0-dfv->texcoord[0],1.0-dfv->texcoord[1]);
-			}
+			if( picturePlace ) { glTexCoord2d( (*picturePlace)[0], (*picturePlace)[1] ); }
 		}
 		DLFLVertexPtr vp = dfv->vertex;
 		glVertex3dv( (vp->coords).getCArray() );

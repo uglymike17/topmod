@@ -36,6 +36,9 @@
  */
 
 #include "DLFLObject.hh"
+#include "DLFLPicture.hh"
+
+#include <algorithm>
 
 using namespace std;
 
@@ -141,32 +144,38 @@ namespace DLFL {
   }
 
   void DLFLObject::assignTileTexCoords(int n) {
-    // Compute the texture coordinates for each corner in each face
+    // Compute the texture coordinates for each corner in each face. The picture has
+    // n*n by n*n tiles: the flags of the edges choose one for each face.
+    n = std::max(n, 2);
 
     // Assign edge flags first
+    DLFLFaceVertexPtrArray corners;
+    for ( DLFLFacePtr face : face_list ) {
+      face->getCorners(corners);
+      for ( DLFLFaceVertexPtr corner : corners ) corner->texcoord.set(0, 0);
+    }
     assignTileTexEdgeFlags(n);
 
     // Compute texture coordinates using the edge flags
-    DLFLFaceVertexPtrArray corners;
-    int flag[10];
-    double u,v;
-	 
-    DLFLFacePtrList :: const_iterator first = face_list.begin(), last = face_list.end();
-    while ( first != last ) {
-      (*first)->getCorners(corners);
+    Vector3dArray points;
+    Vector2dArray places;
+    const int tiles = n*n;
+    for ( DLFLFacePtr face : face_list ) {
+      face->getCornersAndCoords(corners, points);
+      if ( corners.empty() ) continue;
+      int flag[4]; // a face with fewer corners uses its flags again
+      for ( size_t i = 0; i < 4; ++i ) flag[i] = int(corners[i % corners.size()]->texcoord[0]);
 
-      for (size_t i=0; i < corners.size(); ++i) {
-				flag[i] = int(corners[i]->texcoord[0]);
+      // From the right and from the top, as the picture isn't mirrored
+      const int column = tiles - 1 - (n*flag[0] + flag[1]), row = tiles - 1 - (n*flag[2] + flag[3]);
+      if ( corners.size() == 4 ) {
+        // From the first corner at the top right, counterclockwise
+        places.resize(4);
+        for ( int i = 0; i < 4; ++i ) places[i] = Vector2d(1 - ((i+1)%4)/2, 1 - i/2);
       }
-      for (size_t i=0; i < corners.size(); ++i) {
-				u = (float)( n*flag[0] + flag[1]  + (int)( ((i+1)%4) / 2 ) ) / (n*n);
-
-				// Subtract from 1.0 since image origin is at top-left, instead of bottom-left
-				v = 1.0 - (float)( n*flag[2] + flag[3]  + (int)(i/2) ) / (n*n); 
-		   
-				corners[i]->texcoord.set(u,v);
-      }
-      ++first;
+      else wholePicture(points, places);
+      for ( size_t i = 0; i < corners.size(); ++i )
+        corners[i]->texcoord.set((column + places[i][0])/tiles, (row + places[i][1])/tiles);
     }
   }
 

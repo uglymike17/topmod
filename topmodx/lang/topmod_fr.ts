@@ -1290,6 +1290,30 @@ Voulez-vous le créer ?</translation>
         <translation>Assigner Coordonnées de &amp;Textures</translation>
     </message>
     <message>
+        <source>&amp;Whole Picture on Each Face</source>
+        <translation>&amp;Image entière sur chaque face</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that show the whole texture upright on every face</source>
+        <translation>Coordonnées de texture qui montrent toute la texture à l&apos;endroit sur chaque face</translation>
+    </message>
+    <message>
+        <source>&amp;Around the Model</source>
+        <translation>&amp;Autour du modèle</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that lay the texture on the model from six sides</source>
+        <translation>Coordonnées de texture qui posent la texture sur le modèle depuis six côtés</translation>
+    </message>
+    <message>
+        <source>&amp;Random Tiles</source>
+        <translation>&amp;Carreaux aléatoires</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that show a random tile of the texture on every face</source>
+        <translation>Coordonnées de texture qui montrent un carreau aléatoire de la texture sur chaque face</translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="5149"/>
         <source>Select &amp;Vertex</source>
         <translation>Sélection Sommet&amp;V</translation>

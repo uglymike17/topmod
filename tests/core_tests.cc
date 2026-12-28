@@ -18,6 +18,7 @@
 #include <DLFLExtrude.hh>
 #include <DLFLMeshSmooth.hh>
 #include <DLFLMultiConnect.hh>
+#include <DLFLPicture.hh>
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
@@ -1234,6 +1235,126 @@ c\\\n"""},
       checkCounts(o, 4, 6, 4, input[0]);
       checkMesh(o, input[0]);
     }
+  };
+
+  // The same places whatever corner comes first, upright and not mirrored
+  TEST(whole_picture) {
+    const auto places = [](Vector3dArray corners, size_t first) {
+      std::rotate(corners.begin(), corners.begin() + first, corners.end());
+      Vector2dArray p;
+      wholePicture(corners, p);
+      check(p.size() == corners.size(), "a place for each corner");
+      std::rotate(p.begin(), p.end() - first, p.end());
+      return p;
+    };
+    const auto same = [](const Vector2d& a, double u, double v) { return std::fabs(a[0] - u) < 1e-9 && std::fabs(a[1] - v) < 1e-9; };
+    typedef Vector3d V;
+    // Seen from their front: bottom left, bottom right, top right, top left
+    const Vector3dArray quads[] = {
+      { V(-1,-1,1), V(1,-1,1), V(1,1,1), V(-1,1,1) }, { V(1,-1,-1), V(-1,-1,-1), V(-1,1,-1), V(1,1,-1) },
+      { V(1,-1,1), V(1,-1,-1), V(1,1,-1), V(1,1,1) }, { V(-1,-1,-1), V(-1,-1,1), V(-1,1,1), V(-1,1,-1) },
+      { V(-1,1,1), V(1,1,1), V(1,1,-1), V(-1,1,-1) }, { V(-1,-1,-1), V(1,-1,-1), V(1,-1,1), V(-1,-1,1) },
+      { V(-1,1 + 1e-7,1), V(1,1,1), V(1,1 + 1e-7,-1), V(-1,1,-1) }, // nearly level
+      { V(-3,-1,0), V(3,-1.5,0), V(2,1,0), V(-1,0.8,0) } };
+    for ( const Vector3dArray& quad : quads )
+      for ( size_t first = 0; first < 4; first++ ) {
+        const Vector2dArray p = places(quad, first);
+        check(same(p[0], 0, 0) && same(p[1], 1, 0) && same(p[2], 1, 1) && same(p[3], 0, 1), "the corners of the picture");
+      }
+    // On one corner, two ways are as good: always the same one, also with rounding
+    for ( double off : { 0.0, 1e-7, -1e-7 } ) {
+      const Vector3dArray diamond = { V(0,-1 + off,0), V(1,off,0), V(off,1,0), V(-1,0,0) };
+      const Vector2dArray p = places(diamond, 0);
+      check(same(p[0], 0, 0) || same(p[1], 0, 0) || same(p[3], 0, 0), "a corner of the picture at each corner");
+      for ( size_t first = 0; first < 4; first++ ) {
+        const Vector2dArray q = places(diamond, first), level = places({ V(0,-1,0), V(1,0,0), V(0,1,0), V(-1,0,0) }, 0);
+        for ( size_t i = 0; i < 4; i++ ) check(same(q[i], level[i][0], level[i][1]), "a square on its corner");
+      }
+    }
+    for ( size_t first = 0; first < 3; first++ ) {
+      const Vector2dArray p = places({ V(-2,0,5), V(2,0,5), V(1,3,5) }, first);
+      check(same(p[0], 0, 0) && same(p[1], 1, 0) && same(p[2], 0.75, 1), "a triangle");
+    }
+    // Nothing that isn't a number, however bad the face is
+    const Vector3dArray bad[] = { {}, { V(1,2,3) }, { V(1,2,3), V(1,2,3) }, { V(0,0,0), V(1,1,0) }, { V(0,0,0), V(1,0,0), V(2,0,0) },
+      { V(1,1,1), V(1,1,1), V(1,1,1), V(1,1,1) }, { V(0,0,0), V(1,1,0), V(1,0,0), V(0,1,0) },
+      { V(std::nan(""),0,0), V(1,0,0), V(0,1,0) }, { V(1e300,0,0), V(-1e300,0,0), V(0,1e300,0) } };
+    for ( const Vector3dArray& corners : bad ) {
+      const Vector2dArray p = places(corners, 0);
+      for ( const Vector2d& c : p ) check(c[0] >= 0 && c[0] <= 1 && c[1] >= 0 && c[1] <= 1, "a place in the picture");
+    }
+  };
+
+  TEST(texture_coordinates) {
+    Mesh m = load("cube.obj");
+    check(!hasTextureCoordinates(*m), "the cube has no texture coordinates");
+    for ( DLFLFacePtr f : m->getFaceList() ) { DLFLFaceVertexPtrArray c; f->getCorners(c); for ( DLFLFaceVertexPtr corner : c ) corner->texcoord.set(0.3, 0.7); }
+    catmullClarkSubdivide(m.get());
+    check(!hasTextureCoordinates(*m), "the same everywhere is as good as none");
+    // Around the model: on a cube, as the whole picture on each side
+    m = load("cube.obj");
+    Mesh other = load("cube.obj");
+    assignWholePictures(*m);
+    assignPictureAround(*other);
+    check(hasTextureCoordinates(*m) && hasTextureCoordinates(*other), "assigned");
+    auto g = other->getFaceList().begin();
+    for ( DLFLFacePtr f : m->getFaceList() ) {
+      DLFLFaceVertexPtrArray a, b;
+      f->getCorners(a); (*g++)->getCorners(b);
+      for ( size_t i = 0; i < a.size(); i++ ) check(norm(a[i]->texcoord - b[i]->texcoord) < 1e-9, "around the cube");
+    }
+    // Saved with the model
+    std::stringstream file, none;
+    m->writeObject(file, none);
+    DLFLObject again;
+    again.readObject(file, none);
+    check(again.num_faces() == m->num_faces(), "all faces are there again");
+    g = again.getFaceList().begin();
+    for ( DLFLFacePtr f : m->getFaceList() ) {
+      DLFLFaceVertexPtrArray a, b;
+      f->getCorners(a); (*g++)->getCorners(b);
+      for ( DLFLFaceVertexPtr c : a )
+        check(std::any_of(b.begin(), b.end(), [&](DLFLFaceVertexPtr d) { return norm(c->vertex->coords - d->vertex->coords) < 1e-6 && norm(c->texcoord - d->texcoord) < 1e-6; }), "saved");
+    }
+    DLFLObject empty;
+    assignWholePictures(empty); assignPictureAround(empty); empty.assignTileTexCoords(2);
+    check(!hasTextureCoordinates(empty), "an empty model");
+  };
+
+  // Each face has one tile of the picture, or a part of it, with any number of corners
+  TEST(random_tiles) {
+    for ( int n : { 0, 1, 2, 3, 5, 8 } )
+      for ( int corners : { 1, 2, 3, 4, 5, 9, 10, 11, 12, 40 } ) {
+        DLFLObject o;
+        if ( corners == 1 ) o.createPointSphere(Vector3d(1, 2, 3));
+        else {
+          Vector3dArray outline;
+          for ( int i = 0; i < corners; i++ ) outline.push_back(Vector3d(cos(6.283185307*i/corners), sin(6.283185307*i/corners), 0));
+          o.createFace(outline);
+        }
+        for ( DLFLFacePtr f : o.getFaceList() ) f->front()->texcoord.set(1e300, std::nan("")); // whatever was there
+        o.assignTileTexCoords(n);
+        const int tiles = std::max(n, 2)*std::max(n, 2);
+        for ( DLFLFacePtr f : o.getFaceList() ) {
+          DLFLFaceVertexPtrArray c;
+          f->getCorners(c);
+          check(int(c.size()) == corners, "the number of corners");
+          double low[2] = { 1e9, 1e9 }, high[2] = { -1e9, -1e9 };
+          for ( DLFLFaceVertexPtr corner : c )
+            for ( int k = 0; k < 2; k++ ) { low[k] = std::min(low[k], corner->texcoord[k]*tiles); high[k] = std::max(high[k], corner->texcoord[k]*tiles); }
+          for ( int k = 0; k < 2; k++ ) {
+            const double tile = std::floor((low[k] + high[k])/2);
+            check(low[k] > -1e-6 && high[k] < tiles + 1e-6 && low[k] > tile - 1e-6 && high[k] < tile + 1 + 1e-6, "inside one tile");
+            if ( corners > 2 ) check(high[k] - low[k] > 1 - 1e-6, "all of the tile");
+          }
+          if ( corners == 4 ) {
+            // From the top right, counterclockwise: not mirrored
+            const double u = c[0]->texcoord[0], v = c[0]->texcoord[1], one = 1.0/tiles;
+            const double at[4][2] = { { u, v }, { u - one, v }, { u - one, v - one }, { u, v - one } };
+            for ( int i = 0; i < 4; i++ ) check(norm(c[i]->texcoord - Vector2d(at[i][0], at[i][1])) < 1e-9, "a tile on four corners");
+          }
+        }
+      }
   };
 
   TEST(many_colors) {

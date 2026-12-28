@@ -6,6 +6,7 @@
 #include "ShaderDrawing.hh"
 #include "FaceTriangles.hh"
 #include "ModelReading.hh"
+#include "PicturePlaces.hh"
 #include "include/TexturedRenderer.hh"
 
 #include <QMatrix4x4>
@@ -28,7 +29,8 @@ struct Corner {
 	float place[3];
 	float light[3];       // the color from the lighting, which can be more than 1
 	float picture[2];     // the place in the texture
-	quint8 material[4];
+	quint8 material[3];
+	quint8 within;        // the PictureWithin of the face
 };
 struct Line { float from[3], to[3]; };
 struct ColoredLine { float from[3], to[3], fromColor[4], toColor[4], fromPicture[2], toPicture[2]; };
@@ -46,11 +48,11 @@ struct FaceData {
 
 template <class To> void put(To *to, const Vector3d& from) { for ( int k = 0; k < 3; k++ ) to[k] = To(from[k]); }
 
-Corner cornerData(DLFLFaceVertexPtr corner) {
+Corner cornerData(DLFLFaceVertexPtr corner, const Vector2d& picture) {
 	Corner c;
 	put(c.place, corner->vertex->coords);
 	put(c.light, corner->color.color);
-	for ( int k = 0; k < 2; k++ ) c.picture[k] = float(1.0 - corner->texcoord[k]);
+	for ( int k = 0; k < 2; k++ ) c.picture[k] = float(picture[k]);
 	return c;
 }
 
@@ -66,32 +68,42 @@ void cornersOf(DLFLFacePtr face, std::vector<DLFLFaceVertexPtr>& corners) {
 	} while ( corner != first );
 }
 
-void addFaces(DLFLFacePtr *faces, int n, FaceData& data) {
+// Without texture coordinates, each face gets the whole picture
+void addFaces(DLFLFacePtr *faces, int n, FaceData& data, bool wholePictures) {
 	std::vector<DLFLFaceVertexPtr> corners;
 	std::vector<Vector3d> places;
+	std::vector<Vector2d> pictures;
 	std::vector<int> triangles;
 	for ( int i = 0; i < n; i++ ) {
 		cornersOf(faces[i], corners);
 		if ( corners.empty() ) continue;
-		quint8 material[4] = { 0, 0, 0, 255 };
+		places.clear(); pictures.clear();
+		for ( DLFLFaceVertexPtr corner : corners ) {
+			places.push_back(corner->vertex->coords);
+			pictures.push_back(corner->texcoord);
+		}
+		if ( wholePictures ) wholePicture(places, pictures);
+		const quint8 within = quint8(picturePlaces(pictures));
+		quint8 material[3] = { 0, 0, 0 };
 		if ( const DLFLMaterialPtr m = faces[i]->material() )
 			for ( int k = 0; k < 3; k++ ) material[k] = quint8(std::floor(std::min(1.0, std::max(0.0, m->color.color[k]))*255 + 0.5));
 		if ( corners.size() < 3 ) {
 			SmallFace fewCorners;
 			fewCorners.size = int(corners.size());
 			for ( int k = 0; k < 2; k++ ) {
-				fewCorners.corners[k] = cornerData(corners[size_t(k) % corners.size()]);
-				std::copy(material, material + 4, fewCorners.corners[k].material);
+				const size_t i = size_t(k) % corners.size();
+				fewCorners.corners[k] = cornerData(corners[i], pictures[i]);
+				std::copy(material, material + 3, fewCorners.corners[k].material);
+				fewCorners.corners[k].within = within;
 			}
 			data.few.push_back(fewCorners);
 			continue;
 		}
 		const quint32 first = quint32(data.corners.size());
-		places.clear();
-		for ( DLFLFaceVertexPtr corner : corners ) {
-			data.corners.push_back(cornerData(corner));
-			std::copy(material, material + 4, data.corners.back().material);
-			places.push_back(corner->vertex->coords);
+		for ( size_t i = 0; i < corners.size(); i++ ) {
+			data.corners.push_back(cornerData(corners[i], pictures[i]));
+			std::copy(material, material + 3, data.corners.back().material);
+			data.corners.back().within = within;
 		}
 		splitFace(places, triangles);
 		for ( int t : triangles ) data.triangles.push_back(first + quint32(t));
@@ -222,6 +234,7 @@ layout(location = 2) in vec4 material;
 layout(location = 3) in vec2 picturePlace;
 out vec4 shade;
 out vec2 spot;
+flat out int within;
 void main() {
 	vec4 c = color;
 	if ( colors == 1 ) c.rgb *= light;
@@ -229,17 +242,34 @@ void main() {
 	else if ( colors == 3 ) c.rgb = material.rgb;
 	shade = clamp(c, 0.0, 1.0);
 	spot = picturePlace;
+	within = int(material.a*255.0 + 0.5);
 	gl_Position = matrix*vec4(place, 1.0);
+}
+)";
+
+// For a whole face or shape, in which directions it is PictureWithin
+const char withinOfFace[] = "flat in int within;\n";
+const char withinOfShape[] = "uniform int within;\n";
+
+// The picture four times: repeated in both directions, or not across, not down, or in
+// neither, where the pixels at its border don't mix with those of the other edge
+const char pictureAt[] = R"(
+uniform sampler2D repeated, onceAcross, onceDown, once;
+vec4 pictureAt(vec2 at) {
+	vec2 x = dFdx(at), y = dFdy(at);
+	if ( within == 3 ) return textureGrad(once, at, x, y);
+	if ( within == 2 ) return textureGrad(onceDown, at, x, y);
+	if ( within == 1 ) return textureGrad(onceAcross, at, x, y);
+	return textureGrad(repeated, at, x, y);
 }
 )";
 
 const char faceFragment[] = R"(
 uniform bool textured;
-uniform sampler2D picture;
 in vec4 shade;
 in vec2 spot;
 layout(location = 0) out vec4 result;
-void main() { result = textured ? shade*texture(picture, spot) : shade; }
+void main() { result = textured ? shade*pictureAt(spot) : shade; }
 )";
 
 // The curved patches of three degrees. The textures have 16 texels for each patch.
@@ -408,7 +438,6 @@ const char lineFragment[] = R"(
 uniform float width;
 uniform int kind;
 uniform bool textured;
-uniform sampler2D picture;
 in vec4 shade;
 in vec2 spot;
 noperspective in vec2 at;
@@ -417,7 +446,7 @@ layout(location = 0) out vec4 result;
 // How much of the pixel around x is from low to high
 float part(float x, float low, float high) { return clamp(min(x + 0.5, high) - max(x - 0.5, low), 0.0, 1.0); }
 void main() {
-	result = textured ? shade*texture(picture, spot) : shade;
+	result = textured ? shade*pictureAt(spot) : shade;
 	if ( kind == 2 ) {
 		float covered = floor(part(at.y, -0.5*width, 0.5*width)*part(at.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
 		if ( covered <= 0.0 ) discard;
@@ -518,6 +547,7 @@ struct ShaderDrawing::Graphics {
 	double leastWidth = 0.5, widthStep = 0.125; // of lines
 
 	GLuint picture = 0;
+	GLuint pictureSamplers[4] = { 0, 0, 0, 0 }; // for each PictureWithin
 	int pictureNumber = -1;
 
 	// Of the picture that is being drawn
@@ -525,12 +555,21 @@ struct ShaderDrawing::Graphics {
 	bool severalSamples = false;
 
 	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent) : context(c), gl(functions), count(sent) {
-		faceProgram = program({ faceVertex }, { faceFragment });
-		lineProgram = program({ lineEnds, lineVertex }, { lineFragment });
-		dotProgram = program({ dotPlace, dotVertex }, { faceFragment });
-		patchProgram = program({ patchPoints, patchVertex }, { faceFragment });
-		patchLineProgram = program({ patchPoints, patchLineEnds, lineVertex }, { lineFragment });
-		patchDotProgram = program({ patchPoints, patchDotPlace, dotVertex }, { faceFragment });
+		faceProgram = program({ faceVertex }, { withinOfFace, pictureAt, faceFragment });
+		lineProgram = program({ lineEnds, lineVertex }, { withinOfShape, pictureAt, lineFragment });
+		dotProgram = program({ dotPlace, dotVertex }, { withinOfShape, pictureAt, faceFragment });
+		patchProgram = program({ patchPoints, patchVertex }, { withinOfShape, pictureAt, faceFragment });
+		patchLineProgram = program({ patchPoints, patchLineEnds, lineVertex }, { withinOfShape, pictureAt, lineFragment });
+		patchDotProgram = program({ patchPoints, patchDotPlace, dotVertex }, { withinOfShape, pictureAt, faceFragment });
+
+		// Smooth where the picture is shown smaller, and sharp pixels where larger
+		gl->glGenSamplers(4, pictureSamplers);
+		for ( int within = 0; within < 4; within++ ) {
+			gl->glSamplerParameteri(pictureSamplers[within], GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			gl->glSamplerParameteri(pictureSamplers[within], GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			gl->glSamplerParameteri(pictureSamplers[within], GL_TEXTURE_WRAP_S, within & WithinAcross ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+			gl->glSamplerParameteri(pictureSamplers[within], GL_TEXTURE_WRAP_T, within & WithinDown ? GL_CLAMP_TO_EDGE : GL_REPEAT);
+		}
 
 		// A core profile can say that it only draws lines of width 1. That says nothing
 		// about those of FixedDrawing, so then they are as NVIDIA has them.
@@ -600,6 +639,7 @@ struct ShaderDrawing::Graphics {
 		for ( GLuint buffer : { faceCorners, faceTriangles, coloredLineBuffer, coloredDotBuffer, patchTriangles } ) gl->glDeleteBuffers(1, &buffer);
 		removePatches();
 		gl->glDeleteTextures(1, &picture);
+		gl->glDeleteSamplers(4, pictureSamplers);
 	}
 
 	Program program(std::initializer_list<const char*> vertex, std::initializer_list<const char*> fragment) {
@@ -687,7 +727,8 @@ struct ShaderDrawing::Graphics {
 		const Print now = printOf(faces, addFacePrints);
 		if ( facesSent && !(now != facePrint) ) return true;
 		if ( !send ) return false;
-		std::vector<FaceData> parts = readInParts<FaceData>(faces, addFaces);
+		const bool wholePictures = !hasTextureCoordinates(*scene.object);
+		std::vector<FaceData> parts = readInParts<FaceData>(faces, [wholePictures](DLFLFacePtr *some, int n, FaceData& data) { addFaces(some, n, data, wholePictures); });
 		size_t corners = 0, indices = 0;
 		smallFaces.clear();
 		for ( const FaceData& part : parts ) {
@@ -807,7 +848,7 @@ struct ShaderDrawing::Graphics {
 		std::vector<std::vector<Dot>> triangles, dots;
 		std::vector<Line> lines;
 		std::vector<Dot> single;
-		for ( const FaceData& part : readInParts<FaceData>(faces, addFaces) ) {
+		for ( const FaceData& part : readInParts<FaceData>(faces, [](DLFLFacePtr *some, int n, FaceData& data) { addFaces(some, n, data, false); }) ) {
 			std::vector<Dot> places;
 			for ( quint32 i : part.triangles ) {
 				Dot dot;
@@ -834,6 +875,22 @@ struct ShaderDrawing::Graphics {
 		return false;
 	}
 
+	// The units after those of the patches
+	static const int firstPictureUnit = 4;
+	void bindPicture(bool on) {
+		for ( int within = 0; within < 4; within++ ) {
+			gl->glActiveTexture(GLenum(GL_TEXTURE0 + firstPictureUnit + within));
+			gl->glBindTexture(GL_TEXTURE_2D, on ? picture : 0);
+			gl->glBindSampler(GLuint(firstPictureUnit + within), on ? pictureSamplers[within] : 0);
+		}
+		gl->glActiveTexture(GL_TEXTURE0);
+	}
+	void useTexture(const Program& p, bool textured) {
+		set(p, "textured", int(textured));
+		const char *const names[4] = { "repeated", "onceAcross", "onceDown", "once" };
+		for ( int within = 0; within < 4; within++ ) set(p, names[within], firstPictureUnit + within);
+	}
+
 	void updatePicture() {
 		const Texture& texture = TexturedRenderer::texture;
 		if ( !texture.isValid() || (picture && texture.number() == pictureNumber) ) return;
@@ -843,12 +900,9 @@ struct ShaderDrawing::Graphics {
 		if ( !picture ) gl->glGenTextures(1, &picture);
 		gl->glActiveTexture(GL_TEXTURE0);
 		gl->glBindTexture(GL_TEXTURE_2D, picture);
-		gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-		gl->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 		gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 		gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, image.constBits());
+		gl->glGenerateMipmap(GL_TEXTURE_2D);
 		pictureNumber = texture.number();
 	}
 
@@ -924,7 +978,7 @@ struct ShaderDrawing::Graphics {
 		gl->glUniform2f(place(p, "area"), GLfloat(view[2]), GLfloat(view[3]));
 		set(p, "width", width);
 		set(p, "kind", kind);
-		set(p, "textured", 0);
+		useTexture(p, false);
 	}
 	static int sidesFor(double width, int kind) { return kind == 0 ? std::min(64, std::max(32, int(std::ceil(3*width)))) : 4; }
 
@@ -935,10 +989,11 @@ struct ShaderDrawing::Graphics {
 		for ( GLuint i : { 2, 3 } ) context->functions()->glVertexAttrib4f(i, color.redF(), color.greenF(), color.blueF(), color.alphaF());
 		gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, lines.count);
 	}
-	void drawLines(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, double width, bool smooth, bool textured = false) {
+	void drawLines(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, double width, bool smooth, bool textured = false, int within = 0) {
 		if ( lines.empty() ) return;
 		useShape(lineProgram, matrix, lineWidth(width), kindOf(smooth));
-		set(lineProgram, "textured", int(textured));
+		useTexture(lineProgram, textured);
+		set(lineProgram, "within", within);
 		gl->glBindVertexArray(coloredLineArray);
 		gl->glBindBuffer(GL_ARRAY_BUFFER, coloredLineBuffer);
 		gl->glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(lines.size()*sizeof(ColoredLine)), lines.data(), GL_STREAM_DRAW);
@@ -953,12 +1008,13 @@ struct ShaderDrawing::Graphics {
 		context->functions()->glVertexAttrib4f(1, color.redF(), color.greenF(), color.blueF(), color.alphaF());
 		gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, sides, dots.count);
 	}
-	void drawDots(const std::vector<ColoredDot>& dots, const QMatrix4x4& matrix, double width, bool textured) {
+	void drawDots(const std::vector<ColoredDot>& dots, const QMatrix4x4& matrix, double width, bool textured, int within) {
 		if ( dots.empty() ) return;
 		const int kind = kindOf(false), sides = sidesFor(width, kind);
 		useShape(dotProgram, matrix, width, kind);
 		set(dotProgram, "sides", sides);
-		set(dotProgram, "textured", int(textured));
+		useTexture(dotProgram, textured);
+		set(dotProgram, "within", within);
 		gl->glBindVertexArray(coloredDotArray);
 		gl->glBindBuffer(GL_ARRAY_BUFFER, coloredDotBuffer);
 		gl->glBufferData(GL_ARRAY_BUFFER, GLsizeiptr(dots.size()*sizeof(ColoredDot)), dots.data(), GL_STREAM_DRAW);
@@ -1032,8 +1088,7 @@ struct ShaderDrawing::Graphics {
 		const int colors = gr.useLighting ? (gr.useMaterial ? 1 : 2) : gr.useColorable ? 3 : 0;
 		if ( gr.useTexture ) {
 			updatePicture();
-			gl->glActiveTexture(GL_TEXTURE0);
-			gl->glBindTexture(GL_TEXTURE_2D, picture);
+			bindPicture(true);
 		}
 		if ( triangleIndices ) {
 			cullBack();
@@ -1041,14 +1096,15 @@ struct ShaderDrawing::Graphics {
 			set(faceProgram, "matrix", matrix);
 			set(faceProgram, "color", color);
 			set(faceProgram, "colors", colors);
-			set(faceProgram, "textured", int(gr.useTexture));
+			useTexture(faceProgram, gr.useTexture);
 			gl->glBindVertexArray(faceArray);
 			gl->glDrawElements(GL_TRIANGLES, triangleIndices, GL_UNSIGNED_INT, NULL);
 			gl->glDisable(GL_CULL_FACE);
 		}
-		std::vector<ColoredLine> lines;
-		std::vector<ColoredDot> dots;
+		std::vector<ColoredLine> lines[4]; // for each PictureWithin
+		std::vector<ColoredDot> dots[4];
 		for ( const SmallFace& face : smallFaces ) {
+			const int within = face.corners[0].within;
 			float shades[2][4];
 			for ( int i = 0; i < 2; i++ ) {
 				const Corner& c = face.corners[i];
@@ -1061,7 +1117,7 @@ struct ShaderDrawing::Graphics {
 				std::copy(face.corners[0].place, face.corners[0].place + 3, dot.place);
 				std::copy(shades[0], shades[0] + 4, dot.color);
 				std::copy(face.corners[0].picture, face.corners[0].picture + 2, dot.picture);
-				dots.push_back(dot);
+				dots[within].push_back(dot);
 				continue;
 			}
 			ColoredLine l;
@@ -1071,11 +1127,12 @@ struct ShaderDrawing::Graphics {
 			std::copy(shades[1], shades[1] + 4, l.toColor);
 			std::copy(face.corners[0].picture, face.corners[0].picture + 2, l.fromPicture);
 			std::copy(face.corners[1].picture, face.corners[1].picture + 2, l.toPicture);
-			lines.push_back(l);
+			lines[within].push_back(l);
 		}
 		// Lines are as wide as those of the long axes, if these are drawn
-		drawLines(lines, matrix, scene.showAxes ? 3 : 1, smooth, gr.useTexture);
-		drawDots(dots, matrix, 1, gr.useTexture);
+		for ( int within = 0; within < 4; within++ ) drawLines(lines[within], matrix, scene.showAxes ? 3 : 1, smooth, gr.useTexture, within);
+		for ( int within = 0; within < 4; within++ ) drawDots(dots[within], matrix, 1, gr.useTexture, within);
+		if ( gr.useTexture ) bindPicture(false);
 	}
 
 	void bindPatches(const PatchPart& part) {
@@ -1094,7 +1151,7 @@ struct ShaderDrawing::Graphics {
 		gl->glUseProgram(patchProgram.name);
 		usePatches(patchProgram);
 		set(patchProgram, "matrix", matrix);
-		set(patchProgram, "textured", 0);
+		useTexture(patchProgram, false);
 		cullBack();
 		for ( const PatchPart& part : patchParts ) {
 			bindPatches(part);

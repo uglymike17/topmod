@@ -780,7 +780,10 @@ private:
 	QAction *mPerformCuttingAct;
 	QAction *computeLightingAct;
 	QAction *computeNormalsAndLightingAct;
-	QAction *assignTextureCoordinatesAct;
+	QMenu *mTextureCoordinatesMenu;
+	QAction *wholePictureAct;
+	QAction *pictureAroundAct;
+	QAction *randomTilesAct;
 
 	//Selection Menu Actions
 	QAction *selectVertexAct;
@@ -1273,6 +1276,8 @@ public slots:
 	// void makeSierpinskiTetrahedron(int level);
 	void randomAssignTexCoords();
 	void assignTileTexCoords();
+	void assignWholePictures();
+	void assignPictureAround();
 	void edgeCleanup();
 	void printSummary();
 	void printVertexList();

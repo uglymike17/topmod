@@ -81,12 +81,12 @@ if(TOPMOD_GUI)
   target_compile_definitions(drawing_tests PRIVATE TOPMOD_MODELS="${models}"
     TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
   set(drawing_env "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures")
-  set(sending_tests drawsFacesOfFewCorners shapes sendsOnce sendsChanges sendsAgainInAnotherWindow)
+  set(sending_tests drawsFacesOfFewCorners showsPictures pictureBorders pictureSizes shapes sendsOnce sendsChanges sendsAgainInAnotherWindow)
   add_test(NAME drawing COMMAND drawing_tests comparison draws ${sending_tests})
   add_test(NAME drawing.scaled COMMAND drawing_tests draws ${sending_tests})
   # With one sample for each pixel, lines and points are made in another way. Then
   # each pixel that is a tie shows, so old and new aren't compared there.
-  add_test(NAME drawing.onesample COMMAND drawing_tests shapes sendsOnce sendsAgainInAnotherWindow)
+  add_test(NAME drawing.onesample COMMAND drawing_tests showsPictures pictureBorders pictureSizes shapes sendsOnce sendsAgainInAnotherWindow)
   set(picking_tests splitsFaces splitsFacesWithHoles splitsFacesOfInsertEdge splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picks picksAxes clicks drags)
   add_test(NAME picking COMMAND drawing_tests ${picking_tests})
   add_test(NAME picking.scaled COMMAND drawing_tests ${picking_tests})
