@@ -1147,6 +1147,15 @@ class DrawingTests : public QObject {
       || (model == "joined" && extra.isEmpty() && renderer == 5));
   }
 
+  // Apple's old software OpenGL also leaves out a few lines and triangles that the
+  // border of the view cuts, and begins the dashes of the long axes a bit further.
+  // These are the scenes where it shows; the new drawing has all of them.
+  // Dashes only make a small difference: an axis that is wrong is still seen.
+  bool appleLeavesOut(const QString& model, const QString& extra, const Difference& d) const {
+    return softwareApple && ((model == "cube" && extra == "from nearby") || (model == "colored" && (extra == "from nearby" || (extra == "long axes" && d.pixels <= d.allowed)))
+      || (model == "holes" && extra == "normals"));
+  }
+
   // Another test beside this one can have the focus. These tests don't need it.
   void activate() {
     for ( int i = 0; i < 3; i++ ) {
@@ -1422,7 +1431,9 @@ private slots:
     if ( d.pixels || d.boxes ) qInfo("%s", qPrintable(d.text()));
     // Seen straight from a side, both borders of the small axes in the corner lie
     // exactly on samples. Apple's old lines have both, and triangles one of them.
-    if ( d.tooMuch() && softwareApple && QRect(0, b.height() - 70, 70, 70).contains(d.where) ) QEXPECT_FAIL("", "a line whose borders lie on samples", Continue);
+    const int corner = qCeil(70*view->devicePixelRatioF());
+    if ( d.tooMuch() && softwareApple && QRect(0, b.height() - corner, corner, corner).contains(d.where) ) QEXPECT_FAIL("", "a line whose borders lie on samples", Continue);
+    else if ( d.tooMuch() && appleLeavesOut(model, extra, d) ) QEXPECT_FAIL("", "what Apple's old OpenGL leaves out", Continue);
     if ( d.tooMuch() && mesaHidesLines(model, renderer, extra) ) QEXPECT_FAIL("", "the depth of Mesa's old lines", Continue);
     QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
   }
@@ -1581,13 +1592,17 @@ private slots:
     moved("zooming out"); modelStays("zooming out");
     // The mouse moves more often than the screen shows a picture. Those that Qt puts
     // off don't look at the model either, unless something else wants to be drawn.
+    // The view looks again a bit after the last move. Where drawing is slow, that would
+    // be between two of these moves: here it waits until they are done.
     QTest::qWait(400);
+    const int usualWait = newView->mLookAgain.interval();
+    const auto waitAsUsual = qScopeGuard([&]() { newView->mLookAgain.setInterval(usualWait); });
+    newView->mLookAgain.setInterval(600000);
     int looks = newDrawing().sent().looks;
     for ( int i = 0; i < 40; i++ ) { if ( i % 2 ) newView->zoomIn(); else newView->zoomOut(); if ( i % 7 == 0 ) QApplication::processEvents(); }
     QApplication::processEvents();
     QCOMPARE(newDrawing().sent().looks, looks);
     moved("moving fast"); modelStays("moving fast");
-    QTest::qWait(400);
     looks = newDrawing().sent().looks;
     newView->zoomIn(); newView->zoomIn();
     newView->redraw();
@@ -1596,7 +1611,10 @@ private slots:
     QCOMPARE(newDrawing().sent().looks, looks + 1);
     last = shown();
     // It looks again a bit later, and finds nothing new
-    QTest::qWait(400);
+    looks = newDrawing().sent().looks;
+    newView->mLookAgain.setInterval(usualWait);
+    newView->zoomOut();
+    QTRY_VERIFY(newDrawing().sent().looks > looks);
     modelStays("waiting");
     // Selecting only sends what is selected
     QCOMPARE(newDrawing().sent().selections, start.selections);

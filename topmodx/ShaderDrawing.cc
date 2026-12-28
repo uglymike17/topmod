@@ -364,6 +364,21 @@ void main() {
 		float t = inQ/(inQ - inP);
 		q = mix(q, p, t); bColor = mix(bColor, aColor, t); bSpot = mix(bSpot, aSpot, t);
 	}
+	// And only the part in the view, or a bit outside: some software OpenGL loses one
+	// of the two triangles of a line that goes on far outside, and it becomes a wedge
+	vec2 border = 1.0 + (width + 6.0)/(area*0.5);
+	vec4 insideP = vec4(border*p.w - p.xy, border*p.w + p.xy), insideQ = vec4(border*q.w - q.xy, border*q.w + q.xy);
+	float first = 0.0, last = 1.0;
+	for ( int i = 0; i < 4; i++ ) {
+		if ( insideP[i] < 0.0 && insideQ[i] < 0.0 ) return;
+		if ( insideP[i] < 0.0 ) first = max(first, insideP[i]/(insideP[i] - insideQ[i]));
+		else if ( insideQ[i] < 0.0 ) last = min(last, insideP[i]/(insideP[i] - insideQ[i]));
+	}
+	if ( first > last ) return;
+	vec4 wholeP = p, wholeColor = aColor;
+	vec2 wholeSpot = aSpot;
+	if ( first > 0.0 ) { p = mix(wholeP, q, first); aColor = mix(wholeColor, bColor, first); aSpot = mix(wholeSpot, bSpot, first); }
+	if ( last < 1.0 ) { q = mix(wholeP, q, last); bColor = mix(wholeColor, bColor, last); bSpot = mix(wholeSpot, bSpot, last); }
 	vec2 begin = p.xy/p.w*area*0.5, end = q.xy/q.w*area*0.5, along = end - begin;
 	size = length(along);
 	vec2 direction = size > 0.0 ? along/size : vec2(1.0, 0.0);
