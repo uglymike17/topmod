@@ -1162,6 +1162,12 @@ class DrawingTests : public QObject {
       || (model == "joined" && extra.isEmpty() && renderer == 5));
   }
 
+  // The same in sendsChanges(), where a bright part of the texture is beside an edge at
+  // the border of the model: two pixels of that line. More than that is wrong.
+  bool mesaHidesPartOfALine(const char *what, const Difference& d) const {
+    return softwareMesa && !qstrcmp(what, "the place in the texture") && d.sameSize && d.pixels <= d.allowed && d.boxes <= 1 && d.worstBox < 4;
+  }
+
   // Apple's old software OpenGL also leaves out a few lines and triangles that the
   // border of the view cuts, and begins the dashes of the long axes a bit further.
   // These are the scenes where it shows; the new drawing has all of them.
@@ -1772,6 +1778,10 @@ private slots:
     if ( d.tooMuch() && appleLosesNormal(d) ) {
       qInfo("%s: %s", what, qPrintable(d.text()));
       QEXPECT_FAIL("", "a normal that Apple's OpenGL loses", Continue);
+    }
+    else if ( d.tooMuch() && mesaHidesPartOfALine(what, d) ) {
+      qInfo("%s: %s", what, qPrintable(d.text()));
+      QEXPECT_FAIL("", "the depth of Mesa's old lines", Continue);
     }
     QVERIFY2(!d.tooMuch(), qPrintable(QString("%1: %2").arg(what, d.text())));
   }
