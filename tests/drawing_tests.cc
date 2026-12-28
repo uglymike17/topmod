@@ -1156,6 +1156,13 @@ class DrawingTests : public QObject {
       || (model == "holes" && extra == "normals"));
   }
 
+  // Of many normals that the border of the view cuts, Apple's software OpenGL can lose
+  // one in the old drawing, or one of its two triangles in the new one. More than that
+  // is wrong.
+  bool appleLosesNormal(const Difference& d) const {
+    return softwareApple && GeometryRenderer::instance()->drawFaceNormals && d.sameSize && d.pixels <= d.allowed && d.boxes <= 8;
+  }
+
   // Another test beside this one can have the focus. These tests don't need it.
   void activate() {
     for ( int i = 0; i < 3; i++ ) {
@@ -1434,6 +1441,7 @@ private slots:
     const int corner = qCeil(70*view->devicePixelRatioF());
     if ( d.tooMuch() && softwareApple && QRect(0, b.height() - corner, corner, corner).contains(d.where) ) QEXPECT_FAIL("", "a line whose borders lie on samples", Continue);
     else if ( d.tooMuch() && appleLeavesOut(model, extra, d) ) QEXPECT_FAIL("", "what Apple's old OpenGL leaves out", Continue);
+    else if ( d.tooMuch() && model == "generated" && extra == "normals" && appleLosesNormal(d) ) QEXPECT_FAIL("", "a normal that Apple's OpenGL loses", Continue);
     if ( d.tooMuch() && mesaHidesLines(model, renderer, extra) ) QEXPECT_FAIL("", "the depth of Mesa's old lines", Continue);
     QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
   }
@@ -1551,6 +1559,10 @@ private slots:
     view->setDrawing(NULL);
     const Difference d = compareDrawings(old, now);
     if ( d.tooMuch() ) keep(old, now);
+    if ( d.tooMuch() && appleLosesNormal(d) ) {
+      qInfo("%s: %s", what, qPrintable(d.text()));
+      QEXPECT_FAIL("", "a normal that Apple's OpenGL loses", Continue);
+    }
     QVERIFY2(!d.tooMuch(), qPrintable(QString("%1: %2").arg(what, d.text())));
   }
 
