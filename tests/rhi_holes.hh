@@ -1,0 +1,126 @@
+// Which difference between two pictures is a hole in the first one: for rhi_tests.cc, on
+// a Mac whose OpenGL is Apple's software. That leaves out pieces of faces that the near
+// plane or the border of the view cuts.
+//
+// It calculates from the model what is seen at a pixel, without any graphics API.
+
+#ifndef RHI_HOLES_HH
+#define RHI_HOLES_HH
+
+#include "drawing_compare.hh"
+#include "FaceTriangles.hh"
+#include "GeometryRenderer.hh"
+
+class SeenFaces {
+  struct Triangle { double p[3][3], color[3][3]; int face; };
+  std::vector<Triangle> triangles;   // as the camera has them: x to the right, y up, z to the back
+  double across, up, nearest;
+  int w, h;
+public:
+  struct Hit { double depth; int face; double color[3]; };
+
+  // The lighted renderer, of a model that isn't moved
+  SeenFaces(DLFLObject& model, const PerspCamera& camera, int viewWidth, int viewHeight, QSize picture) : w(picture.width()), h(picture.height()) {
+    double view[4][4], proj[4][4];
+    camera.getMatrices(viewWidth, viewHeight, view, proj);
+    across = proj[0][0]; up = proj[1][1];
+    nearest = proj[2][3]/(proj[2][2] - 1);
+    const GeometryRenderer& gr = *GeometryRenderer::instance();
+    DLFLFacePtrArray faces;
+    model.getFaces(faces);
+    int number = 0;
+    for ( DLFLFacePtr f : faces ) {
+      DLFLFaceVertexPtrArray corners;
+      f->getCorners(corners);
+      std::vector<Vector3d> places;
+      for ( DLFLFaceVertexPtr c : corners ) places.push_back(c->vertex->coords);
+      std::vector<int> split;
+      splitFace(places, split);
+      for ( size_t i = 0; i + 2 < split.size(); i += 3 ) {
+        Triangle t;
+        t.face = number;
+        for ( int k = 0; k < 3; k++ ) {
+          const DLFLFaceVertexPtr c = corners[split[i + k]];
+          const Vector3d p = c->vertex->coords;
+          for ( int r = 0; r < 3; r++ ) {
+            t.p[k][r] = view[r][0]*p[0] + view[r][1]*p[1] + view[r][2]*p[2] + view[r][3];
+            t.color[k][r] = 255*qBound(0.0, c->color.color[r]*(gr.useMaterial ? gr.renderColor[r] : 1.0), 1.0);
+          }
+        }
+        triangles.push_back(t);
+      }
+      number++;
+    }
+  }
+
+  // The front sides of the faces behind the middle of this pixel, the nearest one first
+  std::vector<Hit> at(int x, int y) const {
+    const double d[3] = { (2*(x + 0.5)/w - 1)/across, (1 - 2*(y + 0.5)/h)/up, -1 };
+    const auto cross = [](const double *a, const double *b, double *c) {
+      c[0] = a[1]*b[2] - a[2]*b[1]; c[1] = a[2]*b[0] - a[0]*b[2]; c[2] = a[0]*b[1] - a[1]*b[0];
+    };
+    const auto dot = [](const double *a, const double *b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; };
+    std::vector<Hit> hits;
+    for ( const Triangle& t : triangles ) {
+      double e1[3], e2[3], p[3], q[3], s[3];
+      for ( int r = 0; r < 3; r++ ) { e1[r] = t.p[1][r] - t.p[0][r]; e2[r] = t.p[2][r] - t.p[0][r]; s[r] = -t.p[0][r]; }
+      cross(d, e2, p);
+      const double det = dot(e1, p); // above 0 for the front side
+      if ( det <= 1e-14 ) continue;
+      const double u = dot(s, p)/det;
+      if ( u < 0 || u > 1 ) continue;
+      cross(s, e1, q);
+      const double v = dot(d, q)/det;
+      if ( v < 0 || u + v > 1 ) continue;
+      const double depth = dot(e2, q)/det;
+      if ( depth < nearest ) continue;
+      Hit hit = { depth, t.face, { 0, 0, 0 } };
+      for ( int c = 0; c < 3; c++ ) hit.color[c] = (1 - u - v)*t.color[0][c] + u*t.color[1][c] + v*t.color[2][c];
+      hits.push_back(hit);
+    }
+    std::sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) { return a.depth < b.depth; });
+    return hits;
+  }
+
+  static bool shows(QRgb pixel, const Hit& hit) {
+    return std::abs(qRed(pixel) - hit.color[0]) <= rounding && std::abs(qGreen(pixel) - hit.color[1]) <= rounding && std::abs(qBlue(pixel) - hit.color[2]) <= rounding;
+  }
+};
+
+// The first picture with its holes filled from the second one. A hole is where the second
+// shows the face that is nearest there, and the first shows the background or a face
+// behind it. Nothing else is changed: not where the second lacks a face.
+inline QImage withoutHoles(const QImage& a, const QImage& b, const SeenFaces& seen, QRgb background, int *filled) {
+  QImage result = a;
+  *filled = 0;
+  const int w = a.width(), h = a.height();
+  const auto same = [](QRgb p, QRgb q) {
+    return std::abs(qRed(p) - qRed(q)) <= rounding && std::abs(qGreen(p) - qGreen(q)) <= rounding && std::abs(qBlue(p) - qBlue(q)) <= rounding;
+  };
+  std::vector<char> hole(size_t(w)*h), right(size_t(w)*h);
+  for ( int y = 0; y < h; y++ )
+    for ( int x = 0; x < w; x++ ) {
+      const QRgb p = a.pixel(x, y), q = b.pixel(x, y);
+      if ( same(p, q) ) continue;
+      const std::vector<SeenFaces::Hit> hits = seen.at(x, y);
+      if ( hits.empty() || !SeenFaces::shows(q, hits[0]) ) continue;
+      const size_t i = size_t(y)*w + x;
+      right[i] = 1;
+      hole[i] = same(p, background);
+      for ( size_t k = 1; k < hits.size() && !hole[i]; k++ ) hole[i] = SeenFaces::shows(p, hits[k]);
+    }
+  for ( int y = 0; y < h; y++ )
+    for ( int x = 0; x < w; x++ ) {
+      const size_t i = size_t(y)*w + x;
+      bool fill = hole[i];
+      // An edge behind the face is seen through the hole too
+      if ( !fill && right[i] )
+        for ( int dy = -1; dy <= 1; dy++ )
+          for ( int dx = -1; dx <= 1; dx++ )
+            if ( x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && hole[size_t(y + dy)*w + x + dx] ) fill = true;
+      if ( fill ) { result.setPixel(x, y, b.pixel(x, y)); ++*filled; }
+    }
+  return result;
+}
+
+#endif

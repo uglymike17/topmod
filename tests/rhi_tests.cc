@@ -15,6 +15,7 @@
 #include "drawing_compare.hh"
 #include "MainWindow.hh"
 #include "RhiSurface.hh"
+#include "rhi_holes.hh"
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
@@ -261,18 +262,20 @@ class RhiTests : public QObject {
     return softwareApple && QByteArray(QTest::currentTestFunction()) == "draws"
       && (scenes.contains(row) || (row == "concave, lighted, from nearby" && view->devicePixelRatioF() == 1.5));
   }
+  SeenFaces seenFaces(QSize picture) { return SeenFaces(window->mesh(), *view->mCamera, view->width(), view->height(), picture); }
   void compare(const QImage& a, const QImage& b) {
     const Difference d = comparePictures(a, b);
     const double box = boxAllowed();
-    if ( d.tooMuch(box) && d.sameSize && appleHasHoles() && d.pixels > d.allowed ) {
-      // What can still be checked: QRhi's picture isn't empty where the usual one has something
-      const QRgb back = view->mViewportColor.rgb() & 0xffffff;
-      int missing = 0;
-      for ( int y = 0; y < a.height(); y++ )
-        for ( int x = 0; x < a.width(); x++ ) missing += (b.pixel(x, y) & 0xffffff) == back && (a.pixel(x, y) & 0xffffff) != back;
-      qInfo("HOLES %d pixels are empty only in the picture of QRhi (%d allowed)", missing, d.allowed);
-      QVERIFY2(missing <= d.allowed, qPrintable(QString("QRhi leaves out %1 pixels").arg(missing)));
-      QEXPECT_FAIL("", "faces that Apple's software OpenGL leaves out", Continue);
+    if ( softwareApple && d.tooMuch(box) && d.sameSize && d.pixels > d.allowed && QByteArray(QTest::currentTestFunction()) == "draws" ) {
+      // Only holes are expected: without them, both must be the same, as everywhere. A
+      // face that QRhi leaves out isn't one.
+      int filled = 0;
+      const Difference rest = comparePictures(withoutHoles(a, b, seenFaces(a.size()), view->mViewportColor.rgb(), &filled), b);
+      qInfo("HOLES %d pixels of the usual picture lack a face that QRhi has; without them: %s", filled, qPrintable(rest.text()));
+      if ( filled > d.allowed && !rest.tooMuch(box) ) {
+        if ( appleHasHoles() ) QEXPECT_FAIL("", "faces that Apple's software OpenGL leaves out", Continue);
+        else qInfo("HOLES this scene isn't one of those where they are expected");
+      }
     }
     if ( box != boxTolerance ) qInfo("a box may differ by up to %g here", box);
     if ( d.tooMuch(box) || qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(a, b);
@@ -305,10 +308,11 @@ private slots:
     if ( view->context() && drawingChoice().isEmpty() ) {
       // Apple's software OpenGL has its samples at other places in a pixel than Metal, so
       // the steps in a line differ. A single one is in the middle in both. The program
-      // itself keeps several; TOPMOD_SAMPLES=0 tries this elsewhere.
+      // itself keeps several, and edgesInTotal() is for those: with TOPMOD_SAMPLES=4.
+      // TOPMOD_SAMPLES=0 tries a single one elsewhere.
       view->makeCurrent();
       softwareApple = QByteArray(reinterpret_cast<const char*>(glGetString(GL_RENDERER))).contains("Apple Software");
-      if ( softwareApple || qgetenv("TOPMOD_SAMPLES") == "0" ) {
+      if ( qEnvironmentVariableIsSet("TOPMOD_SAMPLES") ? qEnvironmentVariableIntValue("TOPMOD_SAMPLES") == 0 : softwareApple ) {
         window->setModified(false);
         delete window;
         window = NULL;
@@ -462,6 +466,85 @@ private slots:
     const Difference plainly = comparePictures(a, b), inMirror = comparePictures(mirrored, b), itself = comparePictures(a, mirrored);
     qInfo("SAMPLES boxes that differ: %d as it is, %d mirrored; the usual drawing from itself mirrored: %d", plainly.boxes, inMirror.boxes, itself.boxes);
     compare(sameSamples ? a : mirrored, b);
+  }
+
+  // With several samples in each pixel, for a Mac whose OpenGL is Apple's software: the
+  // steps in a line differ there, but not how dark the edges of a model are in all.
+  // Measured there, at 100% and 150%: 0.04% to 0.78% apart.
+  void edgesInTotal_data() {
+    QTest::addColumn<QString>("model");
+    for ( const QString& model : models ) QTest::newRow(qPrintable(model)) << model;
+  }
+  void edgesInTotal() {
+    QFETCH(QString, model);
+    plain(model);
+    useRenderer(0);
+    const QImage a = usualPicture(), b = rhiPicture();
+    QCOMPARE(b.size(), a.size());
+    double dark[2] = { 0, 0 };
+    for ( int y = 0; y < a.height(); y++ )
+      for ( int x = 0; x < a.width(); x++ ) { dark[0] += 255 - qGray(a.pixel(x, y)); dark[1] += 255 - qGray(b.pixel(x, y)); }
+    QVERIFY(dark[0] > 255*100);
+    const double apart = 100*std::abs(dark[1] - dark[0])/dark[0];
+    qInfo("EDGES %d samples: with QRhi they are %.2f%% %s in all", surface().sampleCount(), apart, dark[1] < dark[0] ? "lighter" : "darker");
+    if ( !softwareApple ) return; // draws() compares them there, with the samples of the program
+    QCOMPARE(surface().sampleCount(), 4);
+    if ( apart > 1 ) keep(a, b);
+    QVERIFY2(apart <= 1, qPrintable(QString("%1% apart").arg(apart)));
+  }
+
+  // That withoutHoles() knows on which side a face is missing: in a real picture, with a
+  // face left out that is in front of others or of the background
+  void tellsHoles_data() {
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<QString>("extra");
+    QTest::newRow("background behind it") << "colored" << "from nearby";
+    QTest::newRow("faces behind it") << "joined" << "from inside";
+    QTest::newRow("smooth faces") << "generated" << "from inside";
+  }
+  void tellsHoles() {
+    QFETCH(QString, model);
+    QFETCH(QString, extra);
+    plain(model);
+    for ( const Extra& e : std::as_const(extras) ) if ( extra == e.name ) e.show();
+    const QImage whole = rhiPicture();
+    const QRgb back = view->mViewportColor.rgb();
+    const SeenFaces seen = seenFaces(whole.size());
+    std::vector<std::vector<SeenFaces::Hit>> hits(size_t(whole.width())*whole.height());
+    std::map<int, int> sizes;
+    int asCalculated = 0;
+    for ( int y = 0; y < whole.height(); y++ )
+      for ( int x = 0; x < whole.width(); x++ ) {
+        std::vector<SeenFaces::Hit>& here = hits[size_t(y)*whole.width() + x];
+        here = seen.at(x, y);
+        const bool right = here.empty() ? (whole.pixel(x, y) & 0xffffff) == (back & 0xffffff) : SeenFaces::shows(whole.pixel(x, y), here[0]);
+        asCalculated += right;
+        if ( right && !here.empty() ) sizes[here[0].face]++;
+      }
+    // The rest are the edges
+    QVERIFY2(asCalculated > whole.width()*whole.height()*0.9, qPrintable(QString("%1 pixels are as calculated").arg(asCalculated)));
+    int tried = 0;
+    for ( const auto& [face, size] : sizes ) {
+      if ( size < 1000 ) continue;
+      QImage lacking = whole;
+      for ( int y = 0; y < whole.height(); y++ )
+        for ( int x = 0; x < whole.width(); x++ ) {
+          const std::vector<SeenFaces::Hit>& here = hits[size_t(y)*whole.width() + x];
+          if ( here.empty() || here[0].face != face || !SeenFaces::shows(whole.pixel(x, y), here[0]) ) continue;
+          const auto next = std::find_if(here.begin(), here.end(), [f = face](const SeenFaces::Hit& hit) { return hit.face != f; });
+          lacking.setPixel(x, y, next == here.end() ? back : qRgb(qRound(next->color[0]), qRound(next->color[1]), qRound(next->color[2])));
+        }
+      if ( !comparePictures(lacking, whole).tooMuch() ) continue; // what is behind it looks the same
+      tried++;
+      int filled = 0;
+      const Difference hole = comparePictures(withoutHoles(lacking, whole, seen, back, &filled), whole);
+      QVERIFY2(filled > hole.allowed && !hole.tooMuch(), qPrintable(QString("face %1, missing in the usual picture: ").arg(face) + hole.text()));
+      const Difference missing = comparePictures(withoutHoles(whole, lacking, seen, back, &filled), lacking);
+      QVERIFY2(missing.tooMuch(), qPrintable(QString("face %1, missing in the one of QRhi, counts as a hole").arg(face)));
+      if ( tried == 6 ) break;
+    }
+    qInfo("%d faces left out", tried);
+    QVERIFY(tried > 0);
   }
 
   // The selection box and the numbers, which QPainter draws: in the picture that Save
