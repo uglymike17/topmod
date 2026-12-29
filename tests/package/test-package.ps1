@@ -430,6 +430,16 @@ function run(argv) {
       if ($extension -eq '.obj') {
         $others = @($handlers.apps | Where-Object { ($_ -replace '^/private', '') -ne $appPath })
         $isDefault = ($handlers.standard -replace '^/private', '') -eq $appPath
+        # What each of them asks for, to see why macOS chooses that one: Owner,
+        # Default or Alternate for this type, or only for any file
+        if ($isDefault) {
+          foreach ($other in $handlers.apps) {
+            $types = & plutil -extract CFBundleDocumentTypes json -o - (Join-Path $other 'Contents/Info.plist') 2>$null | ConvertFrom-Json
+            $claims = @($types | Where-Object { $_.LSItemContentTypes -contains 'public.geometry-definition-format' -or $_.CFBundleTypeExtensions -contains 'obj' } |
+              ForEach-Object { "$($_.CFBundleTypeRole), rank $(if ($_.LSHandlerRank) { $_.LSHandlerRank } else { 'Default, as none is given' })" })
+            Write-Host "  $other asks for .obj: $(if ($claims) { $claims -join '; ' } else { 'not by name' })"
+          }
+        }
         Check ($others.Count -eq 0 -or -not $isDefault) "TopMod27 is not their default when another program opens them ($($others.Count) others)"
       }
     }
