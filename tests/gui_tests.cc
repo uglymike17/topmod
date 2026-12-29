@@ -1964,6 +1964,17 @@ private slots:
     }
   }
 
+  // Whatever blending QPainter left, such as that of text with colored edges
+  void drawsWithItsOwnBlending() {
+    const QColor color(200, 60, 20);
+    QVERIFY(window->loadTexture(writePicture("blending.png", color)));
+    view->makeCurrent();
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_COLOR);
+    const QColor drawn = textured();
+    QVERIFY2(sameColor(drawn, color), qPrintable(drawn.name()));
+  }
+
   void makesTheTextureOnce() {
     QVERIFY(window->loadTexture(writePicture("first.png", Qt::red)));
     textured();

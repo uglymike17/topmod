@@ -67,6 +67,10 @@ void FixedDrawing::draw(const ViewScene& scene) {
   glMatrixMode(GL_MODELVIEW);
   glPushMatrix();
 
+  // QPainter can leave its own: for text with colored edges, Qt 6.12 does on Linux
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
   if( scene.renderer ){
     scene.renderer->initialize();	
   }
