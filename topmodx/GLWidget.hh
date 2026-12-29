@@ -909,11 +909,11 @@ DLFLFaceVertexPtrArray selectFaceVertices(DLFLFacePtr fp, int mx, int my, int w=
 
 	// Event handler for the viewport. handles only mouse events when glwidget has focus
 	// which relate to navigational controls (the middle button, or ALT + push/drag/release)
-void mouseMoveEvent(QMouseEvent *event);
-void mousePressEvent(QMouseEvent *event);
-void mouseReleaseEvent(QMouseEvent *event);
-void wheelEvent(QWheelEvent *event);
-bool eventFilter(QObject *watched, QEvent *event);
+void mouseMoveEvent(QMouseEvent *event) override;
+void mousePressEvent(QMouseEvent *event) override;
+void mouseReleaseEvent(QMouseEvent *event) override;
+void wheelEvent(QWheelEvent *event) override;
+bool eventFilter(QObject *watched, QEvent *event) override;
 
 // void keyPressEvent(QKeyEvent *event);
 // void keyReleaseEvent(QKeyEvent *event);
