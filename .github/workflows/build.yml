@@ -303,6 +303,14 @@ jobs:
           path: build/macos/packages/*.dmg
           if-no-files-found: error
           compression-level: 0
+      # The package test here too, for its drawing: the software OpenGL of the
+      # macOS 26 machine below is one that Qt refuses. The app must not find the
+      # plugins of the Qt that is installed here.
+      - name: .dmg, app copied out and run
+        run: >
+          env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH
+          pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
+          -Package build/macos/packages/*.dmg -Folder "$RUNNER_TEMP/dmg"
 
   # The .dmg on a newer macOS without Qt or a Python set up for it (the
   # runner's own Python stays, and must not be the one TopMod27 runs): the app
@@ -323,5 +331,5 @@ jobs:
       - run: ls -l packages
       - name: .dmg, app copied out and run
         run: >
-          pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
+          pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION" -OpenGLMayBeRefused
           -Package packages/*.dmg -Folder "$RUNNER_TEMP/dmg"

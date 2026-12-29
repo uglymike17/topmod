@@ -42,6 +42,11 @@
 # opengl32.dll while TopMod27 runs, and taken out again. TopMod27 must draw with
 # the new code. -NoCoreProfile: this Mesa then has no core profile, and TopMod27
 # must say that it draws with the old code.
+#
+# -OpenGLMayBeRefused: for GitHub's macOS 26, a virtual machine with software
+# OpenGL only, where Qt refuses QOpenGLWidget. If Qt says so, in exactly these
+# words, the drawing isn't tested, and the log says that. Any other message
+# about OpenGL is a failure, there too.
 
 param(
   [Parameter(Mandatory = $true)][string]$Package,
@@ -52,6 +57,7 @@ param(
   [switch]$TakenSince,
   [switch]$SoftwareOpenGL,
   [switch]$NoCoreProfile,
+  [switch]$OpenGLMayBeRefused,
   [int]$Timeout = 120
 )
 
@@ -344,9 +350,23 @@ try {
   Check (@($qrhi | Where-Object { $_ -match $drawn }).Count -eq 1) "and has drawn a picture (after $waited s)"
   Check ($qrhi.Count -eq 2) 'without a complaint'
   Remove-Item -Recurse $current
+
+  # Every message about OpenGL, of TopMod27 and of Qt
   $said = @($stderr | Where-Object { $_ -match 'OpenGL' -and $_ -notmatch '^dyld' })
   $saysOld = @($said | Where-Object { $_ -match 'the model is drawn with the old code' }).Count -gt 0
-  if ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }
+  # Qt's two messages, on one line or on two, and nothing else on it
+  $broken = 'Detected software OpenGL backend, which is known to be broken on macOS Tahoe( \([0-9.]+\))?'
+  $refused = 'QOpenGLWidget is not supported on this platform'
+  $isRefused = $OpenGLMayBeRefused -and @($said -match $broken).Count -gt 0 -and @($said -match $refused).Count -gt 0
+  if ($isRefused) { $said = @($said | Where-Object { $_ -cnotmatch "^($broken[;.]?|$refused\.?|$broken; $refused\.?)\s*$" }) }
+  if ($isRefused -and $said.Count -eq 0) {
+    Write-Host '**********************************************************************'
+    Write-Host 'NOT TESTED: the drawing. Qt refuses QOpenGLWidget on this computer,'
+    Write-Host 'which has only software OpenGL, so TopMod27 shows no picture here.'
+    Write-Host '**********************************************************************'
+    if ($env:GITHUB_ACTIONS) { Write-Host '::warning::The drawing of the packaged app was NOT tested here: Qt refuses QOpenGLWidget on this computer' }
+  }
+  elseif ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }
   else { Check ($said.Count -eq 0) "TopMod27 draws with the new code ($($said -join '; '))" }
 
   if ($isDmg) {
