@@ -262,6 +262,8 @@ jobs:
   macos:
     name: macOS (Apple Silicon, Clang)
     runs-on: macos-15
+    outputs:
+      dmg: ${{ steps.dmg.outcome }}
     steps:
       - uses: actions/checkout@v5
       - uses: jurplel/install-qt-action@v4
@@ -297,7 +299,8 @@ jobs:
           path: build/macos/pictures/*.png
           if-no-files-found: ignore
       - run: cmake --build --preset macos --target packages
-      - uses: actions/upload-artifact@v7
+      - id: dmg
+        uses: actions/upload-artifact@v7
         with:
           name: macos-dmg
           path: build/macos/packages/*.dmg
@@ -316,9 +319,11 @@ jobs:
   # runner's own Python stays, and must not be the one TopMod27 runs): the app
   # copied out of it, its signature, the libraries it loads, and opening
   # models as from the Finder
+  # Also when only the package test above failed: it is another macOS
   macos-package-test:
     name: macOS .dmg, installed and run
     needs: macos
+    if: ${{ !cancelled() && needs.macos.outputs.dmg == 'success' }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
