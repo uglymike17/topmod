@@ -322,10 +322,13 @@ try {
   Remove-Item -Recurse $current
   $stderr = @(Get-Content $loaded)
   Remove-Item $loaded
-  $said = @($stderr | Where-Object { $_ -match 'OpenGL' -and $_ -notmatch '^dyld' })
+  # Its own two warnings, see GLWidget.cc. Qt has others, such as the one below.
+  $said = @($stderr | Where-Object { $_ -match "There is no OpenGL 3.3 core profile|This OpenGL can't draw the model" })
   $saysOld = @($said | Where-Object { $_ -match 'the model is drawn with the old code' }).Count -gt 0
+  $noView = @($stderr | Where-Object { $_ -match 'QOpenGLWidget is not supported' })
+  if ($noView) { Write-Host "NOTE  the drawing isn't tested on this computer, Qt has no OpenGL view here: $($noView[0])" }
   if ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }
-  else { Check ($said.Count -eq 0) "TopMod27 draws with the new code ($($said -join '; '))" }
+  else { Check ($said.Count -eq 0) "TopMod27 chooses the new code to draw with ($($said -join '; '))" }
 
   if ($isDmg) {
     # Libraries from the app or from the system: /usr/lib and /System,
