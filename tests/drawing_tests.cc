@@ -1296,9 +1296,16 @@ class DrawingTests : public QObject {
     QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, to);
   }
 
+  // With TOPMOD_PICKING_PART=2/6, only the second of each six rows
+  static bool inPart(int row) {
+    const QStringList part = qEnvironmentVariable("TOPMOD_PICKING_PART", "1/1").split('/');
+    return row % part.value(1).toInt() == part[0].toInt() - 1;
+  }
+
   static void addModels() {
     QTest::addColumn<QString>("model");
-    for ( const QString& model : models ) QTest::newRow(qPrintable(model)) << model;
+    for ( int i = 0; i < models.size(); i++ )
+      if ( inPart(i) ) QTest::newRow(qPrintable(models[i])) << models[i];
   }
 
   void makeNewView() {
@@ -2213,11 +2220,9 @@ private slots:
   void finds_data() {
     QTest::addColumn<QString>("model");
     QTest::addColumn<QString>("direction");
-    // With TOPMOD_FINDS_PART=2/6, only the second sixth of the rows
-    const QStringList part = qEnvironmentVariable("TOPMOD_FINDS_PART", "1/1").split('/');
     int row = 0;
     const auto add = [&](const QString& model, const QString& direction) {
-      if ( row++ % part.value(1).toInt() == part[0].toInt() - 1 )
+      if ( inPart(row++) )
         QTest::newRow(qPrintable(direction.isEmpty() ? model : model + ", " + direction)) << model << direction;
     };
     for ( const QString& model : models ) {

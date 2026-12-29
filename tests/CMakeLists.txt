@@ -87,15 +87,21 @@ if(TOPMOD_GUI)
   # With one sample for each pixel, lines and points are made in another way. Then
   # each pixel that is a tie shows, so old and new aren't compared there.
   add_test(NAME drawing.onesample COMMAND drawing_tests showsPictures pictureBorders pictureSizes shapes sendsOnce sendsAgainInAnotherWindow)
-  set(picking_tests splitsFaces splitsFacesWithHoles splitsFacesOfInsertEdge splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picks picksAxes clicks drags)
+  set(picking_tests splitsFaces splitsFacesWithHoles splitsFacesOfInsertEdge splitsBadFaces matrices findsFacesOfFewCorners findsNothingWithoutAPlace clicksInNotches picksAxes)
   add_test(NAME picking COMMAND drawing_tests ${picking_tests})
   add_test(NAME picking.scaled COMMAND drawing_tests ${picking_tests})
-  # In parts, which run beside each other
-  set(finds)
+  # In parts, which run beside each other. Each part of picks, clicks and drags is
+  # one of the 6 models: as one test, picking.scaled took 12 of its 15 minutes on macOS.
+  set(picking_parts)
   foreach(part RANGE 1 6)
+    set(part_env "${drawing_env};TOPMOD_PICKING_PART=${part}/6")
     add_test(NAME picking.finds${part} COMMAND drawing_tests finds)
-    set_tests_properties(picking.finds${part} PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_FINDS_PART=${part}/6" TIMEOUT 900)
-    list(APPEND finds picking.finds${part})
+    add_test(NAME picking.model${part} COMMAND drawing_tests picks clicks drags)
+    add_test(NAME picking.scaled.model${part} COMMAND drawing_tests picks clicks drags)
+    set_tests_properties(picking.finds${part} picking.model${part} PROPERTIES ENVIRONMENT "${part_env}" TIMEOUT 900)
+    set_tests_properties(picking.scaled.model${part} PROPERTIES
+      ENVIRONMENT "${part_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
+    list(APPEND picking_parts picking.finds${part} picking.model${part} picking.scaled.model${part})
   endforeach()
   add_test(NAME drawing.times COMMAND drawing_tests times pickTimes)
   set_tests_properties(drawing picking drawing.times PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 900)
@@ -109,7 +115,7 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   set(window_tests gui gui.scaled gui.tools gui.mode
-    gui.new drawing drawing.scaled drawing.onesample picking picking.scaled ${finds} drawing.times)
+    gui.new drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
