@@ -52,6 +52,7 @@ class RhiTests : public QObject {
   std::unique_ptr<WithoutAxes> usual;
   QTemporaryDir dir;
   int samplesOfProgram = 0;
+  bool softwareApple = false;  // the usual drawing is on Apple's software OpenGL
   QString loaded, pictures;
   qint64 toFirstPicture = 0;   // from before the window was made, in ms
 
@@ -250,13 +251,44 @@ class RhiTests : public QObject {
       && view->devicePixelRatioF() == 1 && surface().rhi()->driverInfo().deviceName == "Microsoft Basic Render Driver";
     return here ? 4 : boxTolerance;
   }
+  // Apple's software OpenGL leaves out pieces of faces that the near plane or the border
+  // of the view cuts, as drawing_tests.cc knows too. In these scenes it shows, and Metal
+  // has all of them.
+  bool appleHasHoles() const {
+    static const QList<QByteArray> scenes = { "colored, lighted, from nearby", "concave, lighted, from inside",
+      "joined, lighted, from inside", "generated, lighted, from inside" };
+    const QByteArray row = QTest::currentDataTag();
+    return softwareApple && QByteArray(QTest::currentTestFunction()) == "draws"
+      && (scenes.contains(row) || (row == "concave, lighted, from nearby" && view->devicePixelRatioF() == 1.5));
+  }
   void compare(const QImage& a, const QImage& b) {
     const Difference d = comparePictures(a, b);
     const double box = boxAllowed();
+    if ( d.tooMuch(box) && d.sameSize && appleHasHoles() && d.pixels > d.allowed ) {
+      // What can still be checked: QRhi's picture isn't empty where the usual one has something
+      const QRgb back = view->mViewportColor.rgb() & 0xffffff;
+      int missing = 0;
+      for ( int y = 0; y < a.height(); y++ )
+        for ( int x = 0; x < a.width(); x++ ) missing += (b.pixel(x, y) & 0xffffff) == back && (a.pixel(x, y) & 0xffffff) != back;
+      qInfo("HOLES %d pixels are empty only in the picture of QRhi (%d allowed)", missing, d.allowed);
+      QVERIFY2(missing <= d.allowed, qPrintable(QString("QRhi leaves out %1 pixels").arg(missing)));
+      QEXPECT_FAIL("", "faces that Apple's software OpenGL leaves out", Continue);
+    }
     if ( box != boxTolerance ) qInfo("a box may differ by up to %g here", box);
     if ( d.tooMuch(box) || qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(a, b);
     if ( d.pixels || d.boxes ) qInfo("%s", qPrintable(d.text()));
     QVERIFY2(!d.tooMuch(box), qPrintable(d.text()));
+  }
+
+  void makeWindow() {
+    window = new Window;
+    view = window->getActive();
+    window->resize(760, 640);
+    window->move(20, 40);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    QTRY_VERIFY(view->isValid());
+    (void)view->grabFramebuffer();
   }
 
 private slots:
@@ -267,15 +299,26 @@ private slots:
     if ( !pictures.isEmpty() ) QVERIFY(QDir().mkpath(pictures));
     QElapsedTimer sinceStart;
     sinceStart.start();
-    window = new Window;
-    view = window->getActive();
-    window->resize(760, 640);
-    window->move(20, 40);
-    window->show();
-    QVERIFY(QTest::qWaitForWindowExposed(window));
-    QTRY_VERIFY(view->isValid());
-    (void)view->grabFramebuffer();
+    makeWindow();
+    if ( QTest::currentTestFailed() ) return;
     toFirstPicture = sinceStart.elapsed();
+    if ( view->context() && drawingChoice().isEmpty() ) {
+      // Apple's software OpenGL has its samples at other places in a pixel than Metal, so
+      // the steps in a line differ. A single one is in the middle in both. The program
+      // itself keeps several; TOPMOD_SAMPLES=0 tries this elsewhere.
+      view->makeCurrent();
+      softwareApple = QByteArray(reinterpret_cast<const char*>(glGetString(GL_RENDERER))).contains("Apple Software");
+      if ( softwareApple || qgetenv("TOPMOD_SAMPLES") == "0" ) {
+        window->setModified(false);
+        delete window;
+        window = NULL;
+        QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+        format.setSamples(0);
+        QSurfaceFormat::setDefaultFormat(format);
+        makeWindow();
+        if ( QTest::currentTestFailed() ) return;
+      }
+    }
     window->mToolOptionsDockWidget->hide();
     // At 150% too, a whole number of pixels: OpenGL's view leaves out the part of a pixel
     // at the top, and QRhiWidget draws a whole one there
