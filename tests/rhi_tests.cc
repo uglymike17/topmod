@@ -437,9 +437,11 @@ private slots:
     int darker = 0;
     for ( int x = 0; x < with.width(); x++ ) darker += qGray(with.pixel(x, y)) < qGray(without.pixel(x, y)) - 40;
     QVERIFY2(darker > with.width()*9/10, qPrintable(QString::number(darker)));
-    // What isn't under it is the same, the model included
-    const int below = with.height()/10;
-    QCOMPARE(with.copy(0, 0, with.width()/4, below), without.copy(0, 0, with.width()/4, below));
+    // What isn't under it is the same, the model included: at the top, on the side of the
+    // middle where the mouse is not, as the box is on the other one
+    const int below = with.height()/10, quarter = with.width()/4;
+    const int side = rhiView->mapFromGlobal(QCursor::pos()).x() < rhiView->width()/2 ? with.width() - quarter : 0;
+    QCOMPARE(with.copy(side, 0, quarter, below), without.copy(side, 0, quarter, below));
     QVERIFY(otherColors(with) > with.width()*with.height()/20);
     // As QPainter puts it on the picture itself
     QImage painted = without, onTop(without.size(), QImage::Format_ARGB32_Premultiplied);
@@ -495,6 +497,9 @@ private slots:
     if ( name.isEmpty() ) QSKIP("only for startsAsTheProgram");
     QCOMPARE(GLWidget::sUsesRhi, drawingChoice() == "qrhi");
     QCOMPARE(view->context() == NULL, GLWidget::sUsesRhi);
+    // Two windows may leave their views a different height, and the spots are compared
+    view->setFixedSize(600, 300);
+    QTRY_COMPARE(view->size(), QSize(600, 300));
     window->loadCube();
     QFile file(name + ".txt");
     QVERIFY(file.open(QIODevice::WriteOnly));
