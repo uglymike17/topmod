@@ -35,7 +35,7 @@ struct Difference {
   bool sameSize = true;
   int allowed = 0;       // pixels
 
-  bool tooMuch() const { return !sameSize || pixels > allowed || boxes > 0; }
+  bool tooMuch(double box = boxTolerance) const { return !sameSize || pixels > allowed || worstBox > box; }
   QString text() const {
     if ( !sameSize ) return "the pictures have different sizes";
     return QString("%1 wrong pixels (%2 allowed), by up to %3 of 255; %4 boxes with another mean color, by up to %5; "

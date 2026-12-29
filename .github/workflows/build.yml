@@ -45,22 +45,9 @@ jobs:
       # Compiler warnings fail the build here only, not on your own machine.
       - run: cmake --preset msvc -DTOPMOD_QRHI=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPython3_ROOT_DIR=$env:pythonLocation"
       - run: cmake --build --preset msvc-${{ matrix.config }} --parallel
-      # This machine has no graphics card, so the tests use the software OpenGL
-      # that comes with Qt. The program itself doesn't need this step. It has the
-      # core profile that the new drawing needs only with MESA_GL_VERSION_OVERRIDE,
-      # which tests/CMakeLists.txt sets.
-      - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
-      - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
-      - name: How long drawing takes
-        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "QRHI ", "PICKS ", "OpenGL [0-9]" | ForEach-Object Line
-      # What light and dark look like here, to look at
-      - if: always() && matrix.config == 'release'
-        uses: actions/upload-artifact@v7
-        with:
-          name: pictures-windows
-          path: build/msvc/pictures/*.png
-          if-no-files-found: ignore
-      # The installer and the zip, from the Release build
+      # The installer and the zip, from the Release build. Before the tests, so that
+      # there are packages to try by hand when a test fails; the job that tests them
+      # still waits for all of this one.
       - name: Install NSIS
         if: matrix.config == 'release'
         run: |
@@ -86,6 +73,21 @@ jobs:
           path: build/msvc/packages/older/*-setup.exe
           if-no-files-found: error
           compression-level: 0
+      # This machine has no graphics card, so the tests use the software OpenGL
+      # that comes with Qt. The program itself doesn't need this step. It has the
+      # core profile that the new drawing needs only with MESA_GL_VERSION_OVERRIDE,
+      # which tests/CMakeLists.txt sets.
+      - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
+      - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
+      - name: How long drawing takes
+        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "QRHI ", "PICKS ", "OpenGL [0-9]", "wide, in steps of", "CUBE " | ForEach-Object Line
+      # What light and dark look like here, to look at
+      - if: always() && matrix.config == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-windows
+          path: build/msvc/pictures/*.png
+          if-no-files-found: ignore
 
   # The packages on a Windows without Qt and without a Python set up for it
   # (the runner's own Python stays, and must not be the one TopMod27 runs)
@@ -175,7 +177,7 @@ jobs:
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
       - name: How long drawing takes
-        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]" build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE " build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
       - if: always() && matrix.preset == 'linux' && matrix.python == 'ON'
         uses: actions/upload-artifact@v7
@@ -263,7 +265,7 @@ jobs:
     name: macOS (Apple Silicon, Clang)
     runs-on: macos-15
     outputs:
-      dmg: ${{ steps.dmg.outcome }}
+      tests: ${{ steps.tests.outcome }}
     steps:
       - uses: actions/checkout@v5
       - uses: jurplel/install-qt-action@v4
@@ -286,9 +288,18 @@ jobs:
           cmake --preset macos -DTOPMOD_QRHI=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_BUNDLE_PYTHON=ON
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
-      - run: ctest --preset macos --parallel 4
+      # Before the tests, so that there is a .dmg to try by hand when a test fails
+      - run: cmake --build --preset macos --target packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-dmg
+          path: build/macos/packages/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+      - id: tests
+        run: ctest --preset macos --parallel 4
       - name: How long drawing takes
-        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]" build/macos/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE " build/macos/Testing/Temporary/LastTest.log
       # Whether this machine let the test change its light or dark setting
       - run: grep -A1 "followsTheRealSystem" build/macos/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
@@ -298,14 +309,6 @@ jobs:
           name: pictures-macos
           path: build/macos/pictures/*.png
           if-no-files-found: ignore
-      - run: cmake --build --preset macos --target packages
-      - id: dmg
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-dmg
-          path: build/macos/packages/*.dmg
-          if-no-files-found: error
-          compression-level: 0
       # The package test here too, for its drawing: the software OpenGL of the
       # macOS 26 machine below is one that Qt refuses. The app must not find the
       # plugins of the Qt that is installed here.
@@ -319,11 +322,12 @@ jobs:
   # runner's own Python stays, and must not be the one TopMod27 runs): the app
   # copied out of it, its signature, the libraries it loads, and opening
   # models as from the Finder
-  # Also when only the package test above failed: it is another macOS
+  # After the tests above, and also when only the package test there failed: it is
+  # another macOS
   macos-package-test:
     name: macOS .dmg, installed and run
     needs: macos
-    if: ${{ !cancelled() && needs.macos.outputs.dmg == 'success' }}
+    if: ${{ !cancelled() && needs.macos.outputs.tests == 'success' }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5

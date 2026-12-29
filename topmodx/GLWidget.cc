@@ -133,6 +133,13 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
   mSelectionWindowStartX = mSelectionWindowStartY = 0;
   setMouseTracking(true);
 
+  // The light: here and not in initializeGL(), which --qrhi doesn't have
+  plight.position.set(50,25,0);
+  plight.warmcolor.set(1,1,0.6);
+  plight.coolcolor.set(0.2,0.2,0.4);
+  plight.intensity = 2.0;
+  mGlobalAmbient = QColor(0,0,0);
+
 #ifdef TOPMOD_QRHI
   if ( sUsesRhi ) {
     RhiSurface *surface = new RhiSurface(*this, RhiSurface::usualApi());
@@ -342,14 +349,6 @@ void GLWidget::initializeGL( ) {
     qWarning("This OpenGL can't draw the model: it has neither what the new code needs nor what the old code needs");
   if ( wasUsual ) mDrawing = mUsualDrawing;
   mDrawing->initialize(scene());
-
-  //initialize light position and color
-  plight.position.set(50,25,0);
-  plight.warmcolor.set(1,1,0.6);
-  plight.coolcolor.set(0.2,0.2,0.4);
-  plight.intensity = 2.0;
-	
-  mGlobalAmbient = QColor(0,0,0);
 }
 
 

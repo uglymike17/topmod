@@ -277,8 +277,8 @@ void TopModPreferences::readSettings(){
 	//initialize the settings
 	((MainWindow*)mParent)->getActive()->setViewportColor(mViewportColor);
 	((MainWindow*)mParent)->getActive()->setRenderColor(mRenderColor);
-	((MainWindow*)mParent)->getActive()->setCoolLightColor(mCoolLightColor);
-	((MainWindow*)mParent)->getActive()->setWarmLightColor(mWarmLightColor);
+	// The light at start is the one that GLWidget makes, not the saved one: that is how
+	// TopMod27 has always looked, as initializeGL() came later and set it again
 	((MainWindow*)mParent)->getActive()->setWireframeColor(mWireframeColor);
 	((MainWindow*)mParent)->getActive()->setSilhouetteColor(mSilhouetteColor);
 	((MainWindow*)mParent)->getActive()->setSelectedVertexColor(mSelectedVertexColor);

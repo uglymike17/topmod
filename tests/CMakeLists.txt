@@ -145,7 +145,8 @@ if(TOPMOD_GUI)
     target_link_libraries(rhi_tests PRIVATE topmodgui Qt6::GuiPrivate Qt6::Test)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
-    set(rhi_pictures shaders saysWhatIsUsed noGraphics draws overlays overlayInEveryPicture picks)
+    set(rhi_pictures shaders saysWhatIsUsed noGraphics draws overlays overlayInEveryPicture picks
+      startsAsTheProgram)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
     set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
