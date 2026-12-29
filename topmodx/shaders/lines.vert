@@ -73,5 +73,7 @@ void main() {
 	vec4 nearest = atEnd ? q : p;
 	vec2 onScreen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
 	at = vec2(atEnd ? size + longer : -longer, side*half_);
-	gl_Position = vec4(onScreen/(area*0.5)*nearest.w, nearest.zw);
+	// Divided by w here, which changes nothing in a line of one color. Mesa's software
+	// OpenGL loses one of the two triangles of some lines whose ends differ in w.
+	gl_Position = vec4(onScreen/(area*0.5), nearest.z/nearest.w, 1.0);
 }

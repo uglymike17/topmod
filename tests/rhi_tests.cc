@@ -51,6 +51,7 @@ class RhiTests : public QObject {
   GLWidget *rhiView = NULL;
   std::unique_ptr<WithoutAxes> usual;
   QTemporaryDir dir;
+  int samplesOfProgram = 0;
   QString loaded, pictures;
   qint64 toFirstPicture = 0;   // from before the window was made, in ms
 
@@ -187,8 +188,11 @@ class RhiTests : public QObject {
   }
   QImage usualPicture() {
     view->setDrawing(usual.get());
-    const QImage image = view->grabFramebuffer().convertToFormat(QImage::Format_RGB32);
-    return image;
+    QImage image = view->grabFramebuffer();
+    // The colors as OpenGL drew them. Smooth lines leave its picture a bit transparent,
+    // and converting it would divide the colors by that; QRhi's picture stays opaque.
+    if ( image.format() == QImage::Format_ARGB32_Premultiplied ) image.reinterpretAsFormat(QImage::Format_RGB32);
+    return image.convertToFormat(QImage::Format_RGB32);
   }
   // The usual drawing of the scene as in a mirror, upside down, and turned back: the same
   // picture, but for the places in each pixel where OpenGL takes its samples, which are
@@ -279,6 +283,10 @@ private slots:
     QVERIFY2(view->context()->format().profile() == QSurfaceFormat::CoreProfile, "the usual drawing needs a core profile");
     usual.reset(new WithoutAxes(view->mShaderDrawing));
     GLfloat widths[2] = { 0, 0 }, step = 0;
+    GLint samples = 0;
+    view->grabFramebuffer(); // and its framebuffer is there
+    view->makeCurrent();
+    glGetIntegerv(GL_SAMPLES, &samples);
     glGetFloatv(GL_SMOOTH_LINE_WIDTH_RANGE, widths);
     glGetFloatv(GL_SMOOTH_LINE_WIDTH_GRANULARITY, &step);
 
@@ -289,6 +297,11 @@ private slots:
     rhiView = new GLWidget(500, 600, view->getRenderer(), QColor(255, 255, 255, 255), QColor(255, 255, 255, 255), &window->mesh(), rhiWindow);
     GLWidget::sUsesRhi = false;
     rhiView->setFixedSize(view->size());
+    // The Mesa of GitHub's Windows has one sample in each pixel, and Direct3D has four
+    // there. Jagged lines can't be compared with smooth ones, so both get the same.
+    samplesOfProgram = surface().sampleCount();
+    surface().setSampleCount(samples > 1 ? samples : 1);
+    qInfo("samples for each pixel: %d in the program with --qrhi, and %d in this comparison, as the usual view has", samplesOfProgram, surface().sampleCount());
     rhiWindow->move(qMin(window->frameGeometry().right() + 10, window->screen()->availableGeometry().right() - 100), window->frameGeometry().top());
     rhiWindow->show();
     rhiWindow->raise();
@@ -339,7 +352,8 @@ private slots:
 #else
     QCOMPARE(int(surface().rhi()->backend()), int(QRhi::OpenGLES2));
 #endif
-    QCOMPARE(surface().renderTarget()->sampleCount(), surface().rhi()->supportedSampleCounts().contains(4) ? 4 : 1);
+    QCOMPARE(samplesOfProgram, surface().rhi()->supportedSampleCounts().contains(4) ? 4 : 1);
+    QCOMPARE(surface().renderTarget()->sampleCount(), surface().sampleCount());
   }
 
   // Without a graphics API: said before there is a window, or else in the view
