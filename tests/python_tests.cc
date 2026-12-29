@@ -1885,7 +1885,10 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
   // After a run the view draws the model again, also when the script failed
   // halfway, even within one line
   void redrawsAfterAFailure() {
-    PaintCounter paints(window->getActive());
+    // The view's surface is what paints, see ViewSurface.hh
+    const auto surfaces = window->getActive()->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly);
+    QCOMPARE(surfaces.size(), 1);
+    PaintCounter paints(surfaces.first());
     QTest::qWait(100);
     paints.count = 0;
     const QString out = run("subdivide('catmull-clark'); faceInfo(999999)\n");
