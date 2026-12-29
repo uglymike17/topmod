@@ -90,6 +90,16 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
     TIMEOUT 600 RUN_SERIAL ON)
 
+  # The light that the program starts with, and that Preferences saves
+  add_executable(light_tests light_tests.cc)
+  set_target_properties(light_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(light_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(light_tests PRIVATE TOPMOD_MODELS="${models}")
+  add_test(NAME gui.light COMMAND light_tests)
+  set_tests_properties(gui.light PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 900 RUN_SERIAL ON)
+
   # Compares two ways of drawing and picking, also on a display that is scaled
   # to 150%, and measures how long drawing takes. Pictures that differ are kept.
   add_executable(drawing_tests drawing_tests.cc)
@@ -132,8 +142,8 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode)
-  set(window_tests gui gui.scaled gui.tools gui.mode
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light
     gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The script editor and the dlfl module

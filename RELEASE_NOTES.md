@@ -41,6 +41,17 @@ This version is being worked on and isn't released yet.
   and changes nothing.
 - `--help` lists the options of the command line.
 
+**The light**
+
+- The warm and the cool light color and the light intensity that you choose in
+  Preferences are used at the next start too. Before, TopMod27 saved the two colors but
+  started with its own, and didn't save the intensity.
+- If you never chose a light, nothing changes in the 3D view. Preferences shows the
+  light that TopMod27 really starts with now, and **Reset** goes back to it.
+- If you chose a light color in an older version, it was saved, and the 3D view starts
+  with it now. **Reset** gives you the usual light again, but it also resets the other
+  settings.
+
 **Textures**
 
 - A model without texture coordinates, such as the built-in shapes and what the

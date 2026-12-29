@@ -121,6 +121,7 @@ void TopModPreferences::saveSettings(){
 	mSettings->setValue("NormalColor",mNormalColor);
 	mSettings->setValue("FaceCentroidColor",mFaceCentroidColor);
 	mSettings->setValue("FaceIDBgColor",mFaceIDBgColor);
+	mLightIntensity = mLightIntensitySpinBox->value();
 	mSettings->setValue("LightIntensity",mLightIntensity);
 	mSettings->endGroup();
 	
@@ -167,6 +168,13 @@ void TopModPreferences::saveSettings(){
 	accept();
 }
 
+// A color of the light. The default of older versions, which never showed, was saved for
+// everybody: it counts as never chosen.
+static QColor savedLightColor(const QSettings *settings, const QString &key, const QColor &standard, const QColor &oldStandard){
+	const QColor saved = settings->value(key).value<QColor>();
+	return saved.isValid() && saved.rgb() != oldStandard.rgb() ? saved : standard;
+}
+
 void TopModPreferences::readSettings(){
 
 	//load the settings file and set defaults if values don't exist
@@ -175,10 +183,14 @@ void TopModPreferences::readSettings(){
 	mViewportColor = mSettings->value("ViewportColor", mViewportColorDefault).value<QColor>();
 	mRenderColorDefault = QColor(255,151,92);
 	mRenderColor = mSettings->value("RenderColor", mRenderColorDefault).value<QColor>();
-	mCoolLightColorDefault = QColor(27,26,23);
-	mCoolLightColor = mSettings->value("CoolLightColor",mCoolLightColorDefault).value<QColor>();
-	mWarmLightColorDefault = QColor(255,250,226);
-	mWarmLightColor = mSettings->value("WarmLightColor",mWarmLightColorDefault).value<QColor>();
+	mCoolLightColorDefault = GLWidget::startCoolLight();
+	mCoolLightColor = savedLightColor(mSettings, "CoolLightColor", mCoolLightColorDefault, QColor(27,26,23));
+	mWarmLightColorDefault = GLWidget::startWarmLight();
+	mWarmLightColor = savedLightColor(mSettings, "WarmLightColor", mWarmLightColorDefault, QColor(255,250,226));
+	mLightIntensityDefault = GLWidget::startLightIntensity;
+	bool isNumber = false;
+	mLightIntensity = mSettings->value("LightIntensity", mLightIntensityDefault).toDouble(&isNumber);
+	mLightIntensity = isNumber ? qBound(0.0, mLightIntensity, 10.0) : mLightIntensityDefault;
 	mWireframeColorDefault = QColor(0,0,0,255);
 	mWireframeColor = mSettings->value("WireframeColor", mWireframeColorDefault).value<QColor>();
 	mSilhouetteColorDefault = QColor(0,0,0,255);
@@ -204,8 +216,6 @@ void TopModPreferences::readSettings(){
 	mSettings->endGroup();
 	
 	mSettings->beginGroup("Display");
-	mLightIntensityDefault = 2.0;
-	mLightIntensity = mSettings->value("LightIntensity", mLightIntensityDefault).toDouble();
 	mWireframeThicknessDefault = 0.1;
 	mWireframeThickness = mSettings->value("WireframeThickness", mWireframeThicknessDefault).toDouble();
 	mSilhouetteThicknessDefault = 6.0;
@@ -279,6 +289,7 @@ void TopModPreferences::readSettings(){
 	((MainWindow*)mParent)->getActive()->setRenderColor(mRenderColor);
 	((MainWindow*)mParent)->getActive()->setCoolLightColor(mCoolLightColor);
 	((MainWindow*)mParent)->getActive()->setWarmLightColor(mWarmLightColor);
+	((MainWindow*)mParent)->getActive()->setLightIntensity(mLightIntensity);
 	((MainWindow*)mParent)->getActive()->setWireframeColor(mWireframeColor);
 	((MainWindow*)mParent)->getActive()->setSilhouetteColor(mSilhouetteColor);
 	((MainWindow*)mParent)->getActive()->setSelectedVertexColor(mSelectedVertexColor);
