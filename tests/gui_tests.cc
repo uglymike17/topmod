@@ -12,6 +12,7 @@
 #include "Camera3.hh"
 #include "MainWindow.hh"
 #include "DLFLPicture.hh"
+#include "drawing_choice.hh"
 #include "mesh_check.hh"
 
 #ifdef _MSC_VER
@@ -1934,6 +1935,35 @@ private slots:
     }
   }
 
+  // The view gets the kind of OpenGL that its drawing can use, also when the core
+  // profile that the new one needs isn't there
+  void choosesTheDrawing() {
+    const QByteArray choice = drawingChoice();
+    const bool isNew = choice.isEmpty();
+    view->makeCurrent();
+    const QSurfaceFormat format = view->context()->format();
+    qInfo("OpenGL %s, %s, %s drawing", reinterpret_cast<const char*>(glGetString(GL_VERSION)),
+      format.profile() == QSurfaceFormat::CoreProfile ? "core profile" : "no core profile",
+      dynamic_cast<ShaderDrawing*>(view->getDrawing()) ? "new" : "old");
+    QVERIFY2((format.profile() == QSurfaceFormat::CoreProfile) == isNew,
+      isNew ? "these tests need the core profile of OpenGL 3.3" : "a core profile doesn't have what the old drawing needs");
+    QCOMPARE(dynamic_cast<ShaderDrawing*>(view->getDrawing()) != NULL, isNew);
+    if ( !isNew ) {
+      // The functions are there: a core profile gives an error for each of them
+      while ( glGetError() != GL_NO_ERROR ) { }
+      glMatrixMode(GL_MODELVIEW);
+      glBegin(GL_TRIANGLES);
+      glEnd();
+      QCOMPARE(glGetError(), GLenum(GL_NO_ERROR));
+    }
+    // And the model is in the picture
+    window->loadCube();
+    for ( QColor c : { QColor(Qt::red), QColor(Qt::blue) } ) {
+      QVERIFY(window->loadTexture(writePicture("drawn.png", c)));
+      QVERIFY(sameColor(textured(), c));
+    }
+  }
+
   void makesTheTextureOnce() {
     QVERIFY(window->loadTexture(writePicture("first.png", Qt::red)));
     textured();
@@ -2041,8 +2071,8 @@ int main(int argc, char **argv) {
   _CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
   _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
-  // As in main.cc of the program, also with --new-drawing
-  QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(qEnvironmentVariableIntValue("TOPMOD_NEW_DRAWING")));
+  // As in main.cc of the program
+  wantDrawing();
 #ifdef Q_OS_WIN
   QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
 #endif
@@ -2056,6 +2086,7 @@ int main(int argc, char **argv) {
   QTemporaryDir work;
   QDir::setCurrent(work.path());
   QApplication app(argc, argv);
+  GLWidget::settleFormat();
   GuiTests tests;
   const int result = QTest::qExec(&tests, argc, argv);
   QDir::setCurrent(start);

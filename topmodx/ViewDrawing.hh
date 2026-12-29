@@ -21,10 +21,10 @@
 	\file ViewDrawing.hh
 	\brief How the 3D view is drawn, and how the mouse finds what it points at
 
-	GLWidget does both through this interface, so that another way of drawing can
-	stand beside the present one (FixedDrawing), and tests/drawing_tests.cc can
-	compare them. What is drawn with QPainter on top of the scene, such as the IDs,
-	stays in GLWidget.
+	GLWidget does both through this interface, so that the new drawing (ShaderDrawing)
+	and the old one (FixedDrawing) can stand beside each other, and
+	tests/drawing_tests.cc can compare them. What is drawn with QPainter on top of
+	the scene, such as the IDs, stays in GLWidget.
 */
 
 //! What the view shows, and from where. The selected elements are in the object.

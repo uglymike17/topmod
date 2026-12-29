@@ -34,6 +34,7 @@
 #include "GLWidget.hh"
 #include "include/TexturedRenderer.hh"
 
+#include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <algorithm>
 
@@ -258,14 +259,38 @@ QSurfaceFormat GLWidget::surfaceFormat(bool newDrawing) {
   return format;
 }
 
+void GLWidget::settleFormat() {
+  const QSurfaceFormat wanted = QSurfaceFormat::defaultFormat();
+  if ( wanted.profile() != QSurfaceFormat::CoreProfile ) return;
+  QOpenGLContext context;
+  context.setFormat(wanted);
+  bool possible = false;
+  if ( context.create() ) {
+    QOffscreenSurface surface;
+    surface.setFormat(context.format());
+    surface.create();
+    if ( context.makeCurrent(&surface) ) {
+      possible = context.format().profile() == QSurfaceFormat::CoreProfile
+        && context.format().version() >= wanted.version() && ShaderDrawing::isPossible();
+      context.doneCurrent();
+    }
+  }
+  if ( possible ) return;
+  qWarning("There is no OpenGL 3.3 core profile here: the model is drawn with the old code");
+  QSurfaceFormat old = surfaceFormat(false);
+  old.setSamples(wanted.samples());
+  QSurfaceFormat::setDefaultFormat(old);
+}
+
 void GLWidget::initializeGL( ) {
   connect(context(), &QOpenGLContext::aboutToBeDestroyed, this, &GLWidget::releaseGL);
-  // A core profile doesn't have the functions that FixedDrawing uses
+  // A core profile doesn't have the functions that FixedDrawing uses. Without a core
+  // profile, settleFormat() has asked for a context that has them.
   const bool wasUsual = mDrawing == mUsualDrawing;
   mUsualDrawing = &mFixedDrawing;
   if ( context()->format().profile() == QSurfaceFormat::CoreProfile && ShaderDrawing::isPossible() ) mUsualDrawing = &mShaderDrawing;
-  else if ( QSurfaceFormat::defaultFormat().profile() == QSurfaceFormat::CoreProfile )
-    qWarning("There is no OpenGL 3.3 core profile here: the model is drawn with the old code");
+  else if ( context()->format().profile() == QSurfaceFormat::CoreProfile )
+    qWarning("This OpenGL can't draw the model: it has neither what the new code needs nor what the old code needs");
   if ( wasUsual ) mDrawing = mUsualDrawing;
   mDrawing->initialize(scene());
 

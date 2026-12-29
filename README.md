@@ -119,13 +119,14 @@ desktop.
 
 ### The new drawing
 
-Version 1.2 gets new code that draws the model. It is much faster with large
-models, and isn't used yet unless you start TopMod27 with `--new-drawing`:
+Version 1.2 has new code that draws the model. It is much faster with large
+models, and needs OpenGL 3.3. Without that, TopMod27 uses the old code by itself.
 
-    topmod27 --new-drawing model.obj
+If the picture is wrong, start TopMod27 with the old code, and please report it:
 
-It needs OpenGL 3.3; without it, TopMod27 draws as before. The picture should look
-the same. Please report it if it doesn't.
+    topmod27 --old-drawing model.obj
+
+`topmod27 --help` shows all options.
 
 ### Light and dark
 
@@ -237,8 +238,9 @@ the [Qt online installer](https://www.qt.io/download-qt-installer-oss): the
     ctest --preset macos
 
 The program is `build/macos/topmodx/TopMod27.app`. The tests open its window, so
-run them while you are logged in. TopMod27 draws with OpenGL 2.1, which macOS
-still has, although Apple calls it deprecated.
+run them while you are logged in. TopMod27 draws with OpenGL 3.3, and with
+`--old-drawing` with OpenGL 2.1. macOS still has both, although Apple calls OpenGL
+deprecated.
 
 To choose a Python, add `-DPython3_ROOT_DIR=<its prefix>`; with
 `-DPython3_FIND_FRAMEWORK=NEVER`, CMake doesn't look for a Python.framework

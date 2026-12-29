@@ -839,6 +839,12 @@ ViewDrawing *getDrawing() const { return mDrawing; }
 // before the application object is made. The view then draws with whatever suits
 // the context that it got.
 static QSurfaceFormat surfaceFormat(bool newDrawing);
+// To call once, after the application object is made and before the first window:
+// if the default is a core profile that this computer doesn't have, it becomes the
+// format for FixedDrawing. What Qt gives instead of a core profile needn't have the
+// functions that FixedDrawing uses: on Linux it can be a core profile of an older
+// version, and on macOS only the legacy profile has them.
+static void settleFormat();
 // What is shown now, for the drawing and the picking
 ViewScene scene() const;
 

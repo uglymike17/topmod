@@ -72,10 +72,12 @@
 int main( int argc, char **argv ) {
 	// Which OpenGL the view gets decides which drawing it uses. This has to be set
 	// before the application object is made, so the option is looked for here.
-	bool newDrawing = false;
+	// It is the new drawing, but with --old-drawing the old one. TopMod turns to the
+	// old one too if this computer can't do the new one.
+	bool oldDrawing = false;
 	for ( int i = 1; i < argc; i++ )
-		if ( qstrcmp( argv[i], "--new-drawing" ) == 0 ) newDrawing = true;
-	QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(newDrawing));
+		if ( qstrcmp( argv[i], "--old-drawing" ) == 0 ) oldDrawing = true;
+	QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(!oldDrawing));
 
 #ifdef Q_OS_WIN
 	// Our own OpenGL calls always go to opengl32.dll, so Qt has to use that too,

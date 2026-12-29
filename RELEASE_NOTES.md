@@ -30,10 +30,16 @@ This version is being worked on and isn't released yet.
 
 - A face with holes, as Insert Edge between two faces makes it, can be clicked
   exactly where it is: not in its holes.
-- New code draws the model, to try out: start TopMod27 with `--new-drawing`. With
-  200,000 faces and their edges, a picture took 230 ms on our computer while the
-  view turns, and takes 3 ms now. It also draws concave faces and faces with holes
-  right. Without that option, TopMod27 draws as before, except for textures.
+- New code draws the model. With 200,000 faces and their edges, a picture took
+  230 ms on our computer while the view turns, and takes 3 ms now. It also draws
+  concave faces and faces with holes right.
+- **If the picture is wrong, start TopMod27 with `--old-drawing`**, which draws with
+  the old code, **and please report it**, with your system and graphics card.
+- The new code needs OpenGL 3.3. On a computer without it, TopMod27 uses the old code
+  by itself.
+- `--new-drawing`, which turned the new code on in test versions, is still accepted
+  and changes nothing.
+- `--help` lists the options of the command line.
 
 **Textures**
 

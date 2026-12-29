@@ -19,6 +19,7 @@
 #include "ColorMode.hh"
 #include "GeneratorOptions.hh"
 #include "MainWindow.hh"
+#include "drawing_choice.hh"
 #include "TopMod.hh"
 
 #ifdef _MSC_VER
@@ -736,11 +737,7 @@ int main(int argc, char **argv) {
   _CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 #endif
   // As in main.cc of the program
-  QSurfaceFormat format;
-  format.setVersion(2, 1);
-  format.setDepthBufferSize(24);
-  format.setSamples(4);
-  QSurfaceFormat::setDefaultFormat(format);
+  wantDrawing();
 #ifdef Q_OS_WIN
   QCoreApplication::setAttribute(Qt::AA_UseDesktopOpenGL);
 #endif
@@ -753,6 +750,7 @@ int main(int argc, char **argv) {
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   if ( !start.isEmpty() ) return startOnce(argc, argv);
   QApplication app(argc, argv);
+  GLWidget::settleFormat();
   ModeTests tests;
   return QTest::qExec(&tests, argc, argv);
 }

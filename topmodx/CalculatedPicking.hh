@@ -17,8 +17,9 @@
 	are, not in their notches. As before, it looks at the model where its points say
 	it is, without the transformation of the object.
 
-	It draws as FixedDrawing, until there is another way of drawing. TopMod27 uses it;
-	the picking of FixedDrawing is still there for tests/drawing_tests.cc to compare.
+	It draws as FixedDrawing. ShaderDrawing, which TopMod27 draws with unless it can't,
+	picks in the same way. The picking of FixedDrawing is still there for
+	tests/drawing_tests.cc to compare.
 */
 
 class CalculatedPicking : public FixedDrawing {

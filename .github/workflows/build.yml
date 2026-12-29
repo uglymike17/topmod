@@ -44,7 +44,9 @@ jobs:
       - run: cmake --preset msvc -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPython3_ROOT_DIR=$env:pythonLocation"
       - run: cmake --build --preset msvc-${{ matrix.config }} --parallel
       # This machine has no graphics card, so the tests use the software OpenGL
-      # that comes with Qt. The program itself doesn't need this step.
+      # that comes with Qt. The program itself doesn't need this step. It has the
+      # core profile that the new drawing needs only with MESA_GL_VERSION_OVERRIDE,
+      # which tests/CMakeLists.txt sets.
       - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
       - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
       - name: How long drawing takes
@@ -102,7 +104,8 @@ jobs:
           name: windows-older-installer
           path: older
       - run: Get-ChildItem packages, older | Format-Table Name, Length
-      # No graphics card here: TopMod27 draws with Qt's Mesa while it runs
+      # No graphics card here: TopMod27 draws with Qt's Mesa while it runs. The zip
+      # is tried both with and without the core profile that the new drawing needs.
       - name: Installer, silently installed, run, uninstalled
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
@@ -125,6 +128,10 @@ jobs:
         run: >
           ./tests/package/test-package.ps1 -SoftwareOpenGL -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod27 zip"
+      - name: Zip, without the core profile of OpenGL
+        run: >
+          ./tests/package/test-package.ps1 -SoftwareOpenGL -NoCoreProfile -PythonVersion $env:PYTHON_VERSION
+          -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod27 zip old"
 
   linux:
     name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }})
@@ -226,9 +233,10 @@ jobs:
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
 
   # Apple Silicon only, with Qt 6.12.1 from Qt, for macOS 14.4 or newer.
-  # TopMod27 draws with the fixed functions of OpenGL 2.1, which macOS still
-  # has, as the legacy profile of its OpenGL (on Apple Silicon, on top of
-  # Metal). The runner is a virtual machine; the tests that draw and pick
+  # TopMod27 draws with the core profile of OpenGL 3.3, and with --old-drawing
+  # with the fixed functions of OpenGL 2.1. macOS still has both, the second as
+  # the legacy profile of its OpenGL (on Apple Silicon, on top of Metal), but
+  # never in one context. The runner is a virtual machine; the tests that draw and pick
   # run in its window session. Then the .dmg, with Qt and a Python built
   # from python.org's source, signed ad hoc.
   macos:

@@ -47,6 +47,24 @@ TopMod::TopMod(int & argc, char ** argv )
 		
 	setApplicationName("TopMod27");
 
+	// TopMod27 [--old-drawing] [--script file.py] [model]: opens the model, as a
+	// double click on it does, and then runs the script. Arguments it doesn't
+	// know are left alone. main() has already looked for --old-drawing.
+	QCommandLineParser parser;
+	const QCommandLineOption help( { "h", "help" }, tr( "Shows this help." ) );
+	parser.addOption( help );
+	const QCommandLineOption script( "script", tr( "Runs a Python script, after opening the model." ), "file.py" );
+	parser.addOption( script );
+	parser.addOption( QCommandLineOption( "old-drawing", tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that." ) ) );
+	parser.addOption( QCommandLineOption( "new-drawing", tr( "Changes nothing: the new code draws the model unless you ask for the old one." ) ) );
+	parser.addPositionalArgument( "model", tr( "The model to open." ), "[model]" );
+	parser.parse( arguments() );
+	if ( parser.isSet( help ) )
+		parser.showHelp(); // and ends the program
+
+	// Before there is a window: all of them get the same kind of OpenGL
+	GLWidget::settleFormat();
+
 	mainWindow = new MainWindow();
 
 	processEvents( );
@@ -65,14 +83,6 @@ TopMod::TopMod(int & argc, char ** argv )
 	// On Linux the window gets its title bar and borders once it is up
 	QTimer::singleShot( 200, mainWindow, [this]() { mainWindow->placeAtStart(); } );
 
-	// TopMod27 [--new-drawing] [--script file.py] [model]: opens the model, as a
-	// double click on it does, and then runs the script. Arguments it doesn't
-	// know are left alone. main() has already looked for --new-drawing.
-	QCommandLineParser parser;
-	const QCommandLineOption script( "script", tr( "Runs a Python script, after opening the model." ), "file.py" );
-	parser.addOption( script );
-	parser.addOption( QCommandLineOption( "new-drawing", tr( "Draws the model with the new code, for OpenGL 3.3." ) ) );
-	parser.parse( arguments() );
 	const QStringList models = parser.positionalArguments();
 	const QString scriptFile = parser.value( script );
 	if ( models.isEmpty() && scriptFile.isEmpty() )

@@ -36,7 +36,9 @@
 #
 # -SoftwareOpenGL: for a computer without a graphics card, such as GitHub's.
 # TopMod27 calls opengl32.dll itself, so Qt's copy of Mesa is put in as
-# opengl32.dll while TopMod27 runs, and taken out again.
+# opengl32.dll while TopMod27 runs, and taken out again. TopMod27 must draw with
+# the new code. -NoCoreProfile: this Mesa then has no core profile, and TopMod27
+# must say that it draws with the old code.
 
 param(
   [Parameter(Mandatory = $true)][string]$Package,
@@ -46,6 +48,7 @@ param(
   [string]$Older,
   [switch]$TakenSince,
   [switch]$SoftwareOpenGL,
+  [switch]$NoCoreProfile,
   [int]$Timeout = 120
 )
 
@@ -73,6 +76,7 @@ $laterKey = "HKLM:\Software\Classes\$laterProgram"
 # Files that only the older version has, one of them in a folder of its own
 $olderFiles = @('scripts\only-in-older.py', 'retired\only-in-older.txt')
 if (($Associate -or $Older) -and -not $isInstaller) { throw '-Associate and -Older are for the installer' }
+if ($NoCoreProfile -and -not $SoftwareOpenGL) { throw '-NoCoreProfile needs -SoftwareOpenGL' }
 if ($Older -and -not $Folder) { throw '-Older needs -Folder' }
 if ($TakenSince -and -not ($Older -and $Associate)) { throw '-TakenSince needs -Older and -Associate' }
 # Who has .obj files at the end
@@ -278,16 +282,19 @@ try {
     $model = Join-Path $Folder 'share/topmod27/objs/cube.obj'
     $start = $Package
   }
-  # On macOS, dyld names every library it loads
-  $loaded = Join-Path ([IO.Path]::GetTempPath()) "topmod-dyld-$PID.txt"
+  # What TopMod27 says about its drawing. On macOS, dyld also names every library
+  # it loads there.
+  $loaded = Join-Path ([IO.Path]::GetTempPath()) "topmod-stderr-$PID.txt"
+  $env:QT_FORCE_STDERR_LOGGING = '1'
+  if ($SoftwareOpenGL -and -not $NoCoreProfile) { $env:MESA_GL_VERSION_OVERRIDE = '3.3' }
   if ($isDmg) {
     $model = Join-Path $Folder 'Resources/objs/cube.obj'
     $env:DYLD_PRINT_LIBRARIES = '1'
   }
   $script = Join-Path $PSScriptRoot 'check.py'
-  $arguments = @{ FilePath = $start; ArgumentList = "--script `"$script`" `"$model`""; WorkingDirectory = $current; PassThru = $true }
-  if ($isDmg) { $arguments.RedirectStandardError = $loaded }
+  $arguments = @{ FilePath = $start; ArgumentList = "--script `"$script`" `"$model`""; WorkingDirectory = $current; PassThru = $true; RedirectStandardError = $loaded }
   $topmod = Start-Process @arguments
+  Remove-Item Env:QT_FORCE_STDERR_LOGGING, Env:MESA_GL_VERSION_OVERRIDE -ErrorAction SilentlyContinue
   if ($isDmg) { Remove-Item Env:DYLD_PRINT_LIBRARIES }
   $waited = 0
   while (-not (Test-Path $result) -and -not $topmod.HasExited -and $waited -lt $Timeout) { Start-Sleep 1; $waited++ }
@@ -313,14 +320,18 @@ try {
   $topmod.WaitForExit()
   if ($SoftwareOpenGL) { Remove-Item $mesa }
   Remove-Item -Recurse $current
+  $stderr = @(Get-Content $loaded)
+  Remove-Item $loaded
+  $said = @($stderr | Where-Object { $_ -match 'OpenGL' -and $_ -notmatch '^dyld' })
+  $saysOld = @($said | Where-Object { $_ -match 'the model is drawn with the old code' }).Count -gt 0
+  if ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }
+  else { Check ($said.Count -eq 0) "TopMod27 draws with the new code ($($said -join '; '))" }
 
   if ($isDmg) {
     # Libraries from the app or from the system: /usr/lib and /System,
     # which the dyld cache has. dyld 4 puts the library's UUID before
     # its path: dyld[1234]: <UUID> /usr/lib/libSystem.B.dylib
-    $stderr = @(Get-Content $loaded)
     $libraries = @($stderr | ForEach-Object { if ($_ -match '^dyld\[[0-9]+\]: (?:<[^>]*> )?(/.*)$') { $Matches[1] } })
-    Remove-Item $loaded
     $appPath = $app -replace '^/private', ''
     $outsideLibraries = @($libraries | ForEach-Object { $_ -replace '^/private', '' } | Where-Object {
       -not $_.StartsWith("$appPath/") -and -not $_.StartsWith('/usr/lib/') -and -not $_.StartsWith('/System/') })

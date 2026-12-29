@@ -40,9 +40,26 @@ if(TOPMOD_GUI)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%
   add_test(NAME gui.scaled COMMAND gui_tests)
-  # The same with --new-drawing. Mesa's old version for Windows has a core profile
-  # only when it is told so.
-  add_test(NAME gui.new COMMAND gui_tests)
+  # The same with --old-drawing
+  add_test(NAME gui.old COMMAND gui_tests)
+  # Without the core profile that the new drawing needs, TopMod27 uses the old one
+  # and must get a kind of OpenGL that has what that needs: see drawing_choice.hh
+  set(nocore_tests gui.nocore)
+  add_test(NAME gui.nocore COMMAND gui_tests choosesTheDrawing makesTheTextureOnce)
+  set_tests_properties(gui.nocore PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_DRAWING=nocore")
+  # The same on a computer that really has no core profile. Mesa plays that if it is
+  # told so; its old version for Windows, which GitHub's tests use, is one.
+  if(UNIX AND NOT APPLE)
+    list(APPEND nocore_tests gui.mesa21)
+    add_test(NAME gui.mesa21 COMMAND gui_tests choosesTheDrawing makesTheTextureOnce)
+    set_tests_properties(gui.mesa21 PROPERTIES
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_DRAWING=mesa21;MESA_GL_VERSION_OVERRIDE=2.1")
+  endif()
+  # What --help says. On Windows it is a message box unless Qt is told otherwise.
+  add_test(NAME program.help COMMAND TopMod27 --help)
+  set_tests_properties(program.help PROPERTIES PASS_REGULAR_EXPRESSION "--old-drawing"
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
   # only, and CTest would show nothing when a test fails.
@@ -50,9 +67,9 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1")
   set_tests_properties(gui.scaled PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;QT_SCALE_FACTOR=1.5")
-  set_tests_properties(gui.new PROPERTIES
-    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_NEW_DRAWING=1$<$<BOOL:${WIN32}>:;MESA_GL_VERSION_OVERRIDE=3.3>")
-  set_tests_properties(gui gui.scaled gui.new PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
+  set_tests_properties(gui.old PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_DRAWING=old")
+  set_tests_properties(gui gui.scaled gui.old ${nocore_tests} PROPERTIES TIMEOUT 300 RUN_SERIAL ON)
 
   # Every tool, each on its own row. A row that hangs stops it after a minute.
   add_executable(gui_tools gui_tools.cc)
@@ -114,8 +131,10 @@ if(TOPMOD_GUI)
   # Alone, or the others would slow it down
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
+  # The tests with the new drawing
+  set(new_tests gui gui.scaled gui.tools gui.mode)
   set(window_tests gui gui.scaled gui.tools gui.mode
-    gui.new drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+    gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
@@ -132,6 +151,7 @@ if(TOPMOD_GUI)
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
       TIMEOUT 1200 RUN_SERIAL ON)
     list(APPEND window_tests python)
+    list(APPEND new_tests python)
     # The first eighth of the tests that run the generators goes with the other
     # script tests. The rest don't need the focus, so they run beside each other.
     set_property(TEST python APPEND PROPERTY ENVIRONMENT "TOPMOD_GENERATOR_PART=1/8")
@@ -141,6 +161,7 @@ if(TOPMOD_GUI)
         ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_GENERATOR_PART=${part}/8"
         TIMEOUT 600)
       list(APPEND window_tests python.generators${part})
+      list(APPEND new_tests python.generators${part})
     endforeach()
   endif()
 
@@ -149,6 +170,9 @@ if(TOPMOD_GUI)
   set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT "QTEST_FUNCTION_TIMEOUT=3600000")
 
   if(WIN32)
+    # The new drawing needs a core profile, which Mesa's old version for Windows has
+    # only when it is told so
+    set_property(TEST ${new_tests} APPEND PROPERTY ENVIRONMENT "MESA_GL_VERSION_OVERRIDE=3.3")
     # The Qt DLLs are next to topmod27.exe, and Qt6Test.dll is in the Qt folder
     set_property(TEST ${window_tests} APPEND PROPERTY ENVIRONMENT_MODIFICATION
       "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Test>")
@@ -164,7 +188,7 @@ if(TOPMOD_GUI)
   # On GitHub's macOS runners each row takes about a second, 10 to 20 times
   # as long as elsewhere: gui.tools took 541 seconds of its 600.
   if(APPLE)
-    set_tests_properties(gui gui.scaled gui.new PROPERTIES TIMEOUT 900)
+    set_tests_properties(gui gui.scaled gui.old PROPERTIES TIMEOUT 900)
     set_tests_properties(gui.tools PROPERTIES TIMEOUT 1800)
   endif()
 endif()
