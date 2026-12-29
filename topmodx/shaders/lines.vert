@@ -1,0 +1,77 @@
+#version 440
+// A line as a rectangle of two triangles: as lineVertex in ShaderDrawing.cc, in one color
+
+layout(std140, binding = 0) uniform Values {
+	mat4 matrix;
+	vec4 color;
+	vec2 area;          // the size of the view, in pixels
+	float width;
+	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
+	int kind;           // 0 for several samples in a pixel, 1 for one sample, 2 smooth
+	int colors;
+};
+layout(location = 0) in vec3 from;
+layout(location = 1) in vec3 to;
+layout(location = 0) out vec4 shade;
+layout(location = 1) noperspective out vec2 at; // in pixels: along the line, and beside its middle
+layout(location = 2) flat out float size;
+
+// The border of the first pixel that a line of whole pixels has there, or of the one
+// after its last: a pixel is drawn when the line leaves the diamond around its middle
+vec2 firstPixel(vec2 place, vec2 along, bool atBegin) {
+	bool level = abs(along.x) >= abs(along.y);
+	float length_ = level ? along.x : along.y;
+	if ( length_ == 0.0 ) return place;
+	vec2 off = place - (floor(place) + 0.5);
+	float past = (level ? off.x : off.y)*sign(length_);
+	bool inside = abs(off.x) + abs(off.y) < 0.5;
+	bool before = atBegin ? inside || past < 0.0 : inside || past <= 0.0;
+	return place + along*(((before ? -0.5 : 0.5) - past)/abs(length_));
+}
+
+void main() {
+	// Which corner this is: beside the begin (0 and 1) or the end (2 and 3). Every draw
+	// begins at vertex 0: Direct3D doesn't count from another one.
+	int corner = gl_VertexIndex;
+	vec4 p = matrix*vec4(from, 1.0), q = matrix*vec4(to, 1.0);
+	shade = clamp(color, 0.0, 1.0); at = vec2(0.0); size = 0.0;
+	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
+	// Only what is in front of the near plane has a place on the screen
+	float inP = p.z + nearPart*p.w, inQ = q.z + nearPart*q.w;
+	if ( !(inP > 0.0 || inQ > 0.0) ) return;
+	if ( inP < 0.0 ) p = mix(p, q, inP/(inP - inQ));
+	else if ( inQ < 0.0 ) q = mix(q, p, inQ/(inQ - inP));
+	// And only the part in the view, or a bit outside
+	vec2 border = 1.0 + (width + 6.0)/(area*0.5);
+	vec4 insideP = vec4(border*p.w - p.xy, border*p.w + p.xy), insideQ = vec4(border*q.w - q.xy, border*q.w + q.xy);
+	float first = 0.0, last = 1.0;
+	for ( int i = 0; i < 4; i++ ) {
+		if ( insideP[i] < 0.0 && insideQ[i] < 0.0 ) return;
+		if ( insideP[i] < 0.0 ) first = max(first, insideP[i]/(insideP[i] - insideQ[i]));
+		else if ( insideQ[i] < 0.0 ) last = min(last, insideP[i]/(insideP[i] - insideQ[i]));
+	}
+	if ( first > last ) return;
+	vec4 wholeP = p;
+	if ( first > 0.0 ) p = mix(wholeP, q, first);
+	if ( last < 1.0 ) q = mix(wholeP, q, last);
+	vec2 begin = p.xy/p.w*area*0.5, end = q.xy/q.w*area*0.5, along = end - begin;
+	size = length(along);
+	vec2 direction = size > 0.0 ? along/size : vec2(1.0, 0.0);
+	vec2 beside = vec2(-direction.y, direction.x);
+	float half_ = 0.5*width, longer = 0.0;
+	if ( kind == 1 ) {
+		// The same number of pixels in each column, or in each row if it is steep
+		beside = abs(along.x) >= abs(along.y) ? vec2(0.0, 1.0) : vec2(1.0, 0.0);
+		half_ = 0.5*max(1.0, floor(width + 0.5));
+		vec2 middle = area*0.5; // which can be half a pixel
+		begin = firstPixel(begin + middle, along, true) - middle;
+		end = firstPixel(end + middle, along, false) - middle;
+	}
+	else if ( kind == 2 ) { half_ += 1.0; longer = 1.0; }
+	bool atEnd = corner >= 2;
+	float side = corner % 2 == 0 ? -1.0 : 1.0;
+	vec4 nearest = atEnd ? q : p;
+	vec2 onScreen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
+	at = vec2(atEnd ? size + longer : -longer, side*half_);
+	gl_Position = vec4(onScreen/(area*0.5)*nearest.w, nearest.zw);
+}

@@ -750,7 +750,7 @@ int main(int argc, char **argv) {
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   if ( !start.isEmpty() ) return startOnce(argc, argv);
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   ModeTests tests;
   return QTest::qExec(&tests, argc, argv);
 }

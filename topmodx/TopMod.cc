@@ -36,6 +36,7 @@
 #include <QCommandLineParser>
 #include <QFileInfo>
 #include <QFileOpenEvent>
+#include <QMessageBox>
 #include <QTimer>
 
 TopMod::~TopMod(){
@@ -57,13 +58,19 @@ TopMod::TopMod(int & argc, char ** argv )
 	parser.addOption( script );
 	parser.addOption( QCommandLineOption( "old-drawing", tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that." ) ) );
 	parser.addOption( QCommandLineOption( "new-drawing", tr( "Changes nothing: the new code draws the model unless you ask for the old one." ) ) );
+	parser.addOption( QCommandLineOption( "qrhi", tr( "A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt." ) ) );
 	parser.addPositionalArgument( "model", tr( "The model to open." ), "[model]" );
 	parser.parse( arguments() );
 	if ( parser.isSet( help ) )
 		parser.showHelp(); // and ends the program
 
-	// Before there is a window: all of them get the same kind of OpenGL
-	GLWidget::settleFormat();
+	// Before there is a window: all of them get the same kind of OpenGL, or none
+	QString whyNot;
+	const bool noRhi = parser.isSet( "qrhi" ) && !GLWidget::useRhi( &whyNot );
+	if ( !parser.isSet( "qrhi" ) )
+		GLWidget::settleFormat();
+	if ( noRhi )
+		qWarning( "--qrhi isn't possible: %s. The model is drawn with OpenGL, as without it.", qPrintable( whyNot ) );
 
 	mainWindow = new MainWindow();
 
@@ -82,6 +89,15 @@ TopMod::TopMod(int & argc, char ** argv )
 	mainWindow->show();
 	// On Linux the window gets its title bar and borders once it is up
 	QTimer::singleShot( 200, mainWindow, [this]() { mainWindow->placeAtStart(); } );
+
+	if ( noRhi ) {
+		// It doesn't wait for an answer, so that a script runs all the same
+		QMessageBox *box = new QMessageBox( QMessageBox::Warning, tr( "TopMod27" ),
+			tr( "--qrhi isn't possible: %1.\n\nThe model is drawn with OpenGL, as without it." ).arg( whyNot ), QMessageBox::Ok, mainWindow );
+		box->setAttribute( Qt::WA_DeleteOnClose );
+		box->setModal( false );
+		box->show();
+	}
 
 	const QStringList models = parser.positionalArguments();
 	const QString scriptFile = parser.value( script );

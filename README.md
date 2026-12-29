@@ -246,6 +246,16 @@ To choose a Python, add `-DPython3_ROOT_DIR=<its prefix>`; with
 `-DPython3_FIND_FRAMEWORK=NEVER`, CMake doesn't look for a Python.framework
 first.
 
+### The trial of Metal and Direct3D
+
+    topmod27 --qrhi model.obj
+
+draws with QRhi of Qt: Metal on macOS, Direct3D 11 on Windows, OpenGL on Linux.
+It is a trial, and draws only the background, the faces with their colors and
+light, and the edges. It is built if Qt is 6.7 or newer and has the component "Qt
+Shader Tools"; CMake says whether it is. `-DTOPMOD_QRHI=ON` makes a missing part
+an error, and `-DTOPMOD_QRHI=OFF` leaves the trial out.
+
 ### Without Python
 
 Add `-DTOPMOD_PYTHON=OFF` to build the program without the script editor. It

@@ -1,0 +1,28 @@
+#version 440
+// As lineFragment in ShaderDrawing.cc, without textures
+
+layout(std140, binding = 0) uniform Values {
+	mat4 matrix;
+	vec4 color;
+	vec2 area;
+	float width;
+	float nearPart;
+	int kind;
+	int colors;
+};
+layout(location = 0) in vec4 shade;
+layout(location = 1) noperspective in vec2 at;
+layout(location = 2) flat in float size;
+layout(location = 0) out vec4 result;
+
+// How much of the pixel around x is from low to high
+float part(float x, float low, float high) { return clamp(min(x + 0.5, high) - max(x - 0.5, low), 0.0, 1.0); }
+
+void main() {
+	result = shade;
+	if ( kind == 2 ) {
+		float covered = floor(part(at.y, -0.5*width, 0.5*width)*part(at.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
+		if ( covered <= 0.0 ) discard;
+		result.a *= covered;
+	}
+}

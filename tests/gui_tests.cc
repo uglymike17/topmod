@@ -2086,7 +2086,7 @@ int main(int argc, char **argv) {
   QTemporaryDir work;
   QDir::setCurrent(work.path());
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   GuiTests tests;
   const int result = QTest::qExec(&tests, argc, argv);
   QDir::setCurrent(start);

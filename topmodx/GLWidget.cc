@@ -33,9 +33,13 @@
 
 #include "GLWidget.hh"
 #include "include/TexturedRenderer.hh"
+#ifdef TOPMOD_QRHI
+#include "RhiSurface.hh"
+#endif
 
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
+#include <QOpenGLWidget>
 #include <algorithm>
 
 /*!
@@ -80,8 +84,39 @@ DLFLLocatorPtrArray GLWidget::sel_lptr_array;
 // if (!cx->format().stereo())
 // exit(0); // could not create stereo context
 
+// The usual surface
+class GLSurface : public QOpenGLWidget, public ViewSurface {
+  GLWidget& view;
+protected:
+  void initializeGL() override { view.initializeGL(); }
+  void paintGL() override { view.paintGL(); }
+public:
+  explicit GLSurface(GLWidget& v) : QOpenGLWidget(&v), view(v) {}
+  QWidget *widget() override { return this; }
+  bool isValid() const override { return QOpenGLWidget::isValid(); }
+  void makeCurrent() override { QOpenGLWidget::makeCurrent(); }
+  void doneCurrent() override { QOpenGLWidget::doneCurrent(); }
+  QOpenGLContext *context() const override { return QOpenGLWidget::context(); }
+  QImage grab() override { return QOpenGLWidget::grabFramebuffer(); }
+};
+
+bool GLWidget::sUsesRhi = false;
+
+bool GLWidget::useRhi(QString *why) {
+#ifdef TOPMOD_QRHI
+  const bool withOpenGL = RhiSurface::usualApi() == QRhiWidget::Api::OpenGL;
+  if ( withOpenGL ) settleFormat();
+  sUsesRhi = RhiSurface::isPossible(RhiSurface::usualApi(), why);
+  if ( sUsesRhi || withOpenGL ) return sUsesRhi;
+#else
+  *why = "this TopMod27 was built without it: that takes Qt 6.7 or newer, with Qt Shader Tools";
+#endif
+  settleFormat();
+  return false;
+}
+
 GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent ) 
-  : 	QOpenGLWidget(parent), /*viewport(w,h,v),*/ mAntialiasing(true), renderObject(true), object(op), patchObject(NULL), renderer(rp),
+  : 	QWidget(parent), /*viewport(w,h,v),*/ mAntialiasing(true), renderObject(true), object(op), patchObject(NULL), renderer(rp),
 	/*grid(ZX,20.0,10),*/ showgrid(false), showaxes(false), mRenderColor(color), mViewportColor(vcolor) { 
   mParent = parent;
 
@@ -97,6 +132,17 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
   mShowSelectionWindow = false;
   mSelectionWindowStartX = mSelectionWindowStartY = 0;
   setMouseTracking(true);
+
+#ifdef TOPMOD_QRHI
+  if ( sUsesRhi ) {
+    RhiSurface *surface = new RhiSurface(*this, RhiSurface::usualApi());
+    mSurface.reset(surface);
+    mDrawing = mUsualDrawing = &surface->drawing();
+  }
+#endif
+  if ( !mSurface ) mSurface.reset(new GLSurface(*this));
+  // The mouse is for the view itself
+  mSurface->widget()->setAttribute(Qt::WA_TransparentForMouseEvents);
 
   // Whatever changed the model without drawing it shows up soon after the camera
   // has moved, as it did when each picture was made from the model
@@ -183,11 +229,14 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
 GLWidget::~GLWidget(){ 
   if ( context() ) disconnect(context(), nullptr, this, nullptr);
   releaseGL();
+  mSurface.reset(); // while there is a view that it can ask
 }
+
+void GLWidget::resizeEvent(QResizeEvent *) { mSurface->widget()->setGeometry(rect()); }
 
 // Frees what OpenGL keeps for the view, before its context goes away
 void GLWidget::releaseGL() {
-  if ( !isValid() ) return;
+  if ( !isValid() || !context() ) return;
   makeCurrent();
   mDrawing->release();
   if ( mUsualDrawing != mDrawing ) mUsualDrawing->release();
@@ -310,26 +359,30 @@ void GLWidget::paintGL(){
   mDrawing->draw(scene());
   mOnlyCameraMoved = mLookNeeded = false;
 
-  GLdouble model[16], proj[16];
-  GLint view[4];
-  getView(model, proj, view);
-
-  QPainter painter(this);
-  painter.setRenderHint(QPainter::Antialiasing);
-
-  drawSelectionWindow(&painter);
-  //drawBrush(&painter);
-  drawHUD(&painter);
-  drawSelectedIDs(&painter, model, proj, view);
-  drawIDs(&painter, model, proj, view); // draw vertex, edge and face ids
+  QPainter painter(mSurface->widget());
+  drawOverlays(&painter);
 
   painter.beginNativePainting();
   mDrawing->drawAxisIndicator(scene());
   painter.endNativePainting();
 }
 
-void GLWidget::resizeGL( int width, int height ){
-  // Nothing to do: Qt sets the viewport, and paintGL sets the projection
+void GLWidget::drawOverlays(QPainter *painter) {
+  GLdouble model[16], proj[16];
+  GLint view[4];
+  getView(model, proj, view);
+
+  painter->setRenderHint(QPainter::Antialiasing);
+
+  drawSelectionWindow(painter);
+  //drawBrush(painter);
+  drawHUD(painter);
+  drawSelectedIDs(painter, model, proj, view);
+  drawIDs(painter, model, proj, view); // draw vertex, edge and face ids
+}
+
+bool GLWidget::hasOverlays() const {
+  return mShowSelectionWindow || mShowHUD || mShowSelectedIDs || mShowVertexIDs || mShowEdgeIDs || mShowFaceIDs;
 }
 
 // As OpenGL has them: column after column
@@ -1039,7 +1092,7 @@ bool GLWidget::eventFilter(QObject *watched, QEvent *event) {
       qApp->removeEventFilter(this);
     }
   }
-  return QOpenGLWidget::eventFilter(watched, event);
+  return QWidget::eventFilter(watched, event);
 }
 
 // void GLWidget::switchTo(VPView view){

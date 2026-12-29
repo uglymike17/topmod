@@ -34,6 +34,9 @@
 # -TakenSince, with -Older and -Associate: a third program takes .obj files
 # after the older version was installed; the update must leave them to it.
 #
+# Then it is started once more with --qrhi, as a trial, where it must say which
+# graphics API it uses, and that it has drawn a picture.
+#
 # -SoftwareOpenGL: for a computer without a graphics card, such as GitHub's.
 # TopMod27 calls opengl32.dll itself, so Qt's copy of Mesa is put in as
 # opengl32.dll while TopMod27 runs, and taken out again. TopMod27 must draw with
@@ -319,9 +322,28 @@ try {
   if (-not $topmod.HasExited) { Stop-Process -Id $topmod.Id -Force }
   $topmod.WaitForExit()
   if ($SoftwareOpenGL) { Remove-Item $mesa }
-  Remove-Item -Recurse $current
   $stderr = @(Get-Content $loaded)
   Remove-Item $loaded
+
+  # With --qrhi: on Windows with Direct3D, so without Mesa
+  $env:QT_FORCE_STDERR_LOGGING = '1'
+  $trial = Start-Process -FilePath $start -ArgumentList "--qrhi `"$model`"" -WorkingDirectory $current -PassThru -RedirectStandardError $loaded
+  Remove-Item Env:QT_FORCE_STDERR_LOGGING
+  $waited = 0
+  $drawn = 'QRhi: the first picture is drawn'
+  while (-not $trial.HasExited -and $waited -lt 60 -and -not (Select-String -Quiet -SimpleMatch $drawn $loaded -ErrorAction SilentlyContinue)) { Start-Sleep 1; $waited++ }
+  Start-Sleep 2
+  Check (-not $trial.HasExited) 'with --qrhi, TopMod27 runs'
+  if (-not $trial.HasExited) { Stop-Process -Id $trial.Id -Force }
+  $trial.WaitForExit()
+  # What it says of QRhi, and of OpenGL: nothing there may still need OpenGL's view
+  $qrhi = @(Get-Content $loaded | Where-Object { $_ -match 'qrhi|OpenGL' -and $_ -notmatch '^dyld' })
+  Remove-Item $loaded
+  $api = if ($isDmg) { 'Metal' } elseif ($isAppImage) { 'OpenGL' } else { 'Direct3D 11' }
+  Check (@($qrhi | Where-Object { $_ -match "^QRhi: $api on " }).Count -eq 1) "it uses $api ($($qrhi -join '; '))"
+  Check (@($qrhi | Where-Object { $_ -match $drawn }).Count -eq 1) "and has drawn a picture (after $waited s)"
+  Check ($qrhi.Count -eq 2) 'without a complaint'
+  Remove-Item -Recurse $current
   $said = @($stderr | Where-Object { $_ -match 'OpenGL' -and $_ -notmatch '^dyld' })
   $saysOld = @($said | Where-Object { $_ -match 'the model is drawn with the old code' }).Count -gt 0
   if ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }

@@ -136,6 +136,36 @@ if(TOPMOD_GUI)
   set(window_tests gui gui.scaled gui.tools gui.mode
     gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
+  # The trial of QRhi: compares its pictures with those of the usual drawing, and
+  # measures all three. The tools are for the mouse on a view that isn't OpenGL's.
+  if(topmod_qrhi)
+    find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate) # a package of its own since Qt 6.10
+    add_executable(rhi_tests rhi_tests.cc)
+    set_target_properties(rhi_tests PROPERTIES AUTOMOC ON)
+    target_link_libraries(rhi_tests PRIVATE topmodgui Qt6::GuiPrivate Qt6::Test)
+    target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
+      TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+    set(rhi_pictures shaders saysWhatIsUsed noGraphics draws overlays overlayInEveryPicture picks)
+    add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
+    add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
+    set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
+    set_tests_properties(qrhi.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+    list(APPEND window_tests qrhi qrhi.scaled)
+    list(APPEND new_tests qrhi qrhi.scaled)
+    foreach(drawing old new qrhi)
+      add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
+      set_tests_properties(qrhi.times.${drawing} PROPERTIES
+        ENVIRONMENT "${drawing_env};TOPMOD_DRAWING=${drawing}" TIMEOUT 600 RUN_SERIAL ON)
+      list(APPEND window_tests qrhi.times.${drawing})
+    endforeach()
+    list(APPEND new_tests qrhi.times.new)
+    add_test(NAME qrhi.tools COMMAND gui_tools)
+    set_tests_properties(qrhi.tools PROPERTIES
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_DRAWING=qrhi"
+      TIMEOUT 1800 RUN_SERIAL ON)
+    list(APPEND window_tests qrhi.tools)
+  endif()
+
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
     add_executable(python_tests python_tests.cc)
@@ -190,5 +220,8 @@ if(TOPMOD_GUI)
   if(APPLE)
     set_tests_properties(gui gui.scaled gui.old PROPERTIES TIMEOUT 900)
     set_tests_properties(gui.tools PROPERTIES TIMEOUT 1800)
+    if(topmod_qrhi)
+      set_tests_properties(qrhi.tools PROPERTIES TIMEOUT 2700)
+    endif()
   endif()
 endif()

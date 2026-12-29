@@ -2186,7 +2186,7 @@ int main(int argc, char **argv) {
   // Dialogs that a test can answer
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   PythonTests tests;
   return QTest::qExec(&tests, argc, argv);
 }

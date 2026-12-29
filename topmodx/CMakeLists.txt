@@ -30,6 +30,7 @@ qt_add_library(topmodgui OBJECT
   DLFLUndo.cc
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
+  DrawingData.hh
   FaceTriangles.cc FaceTriangles.hh
   FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
@@ -52,6 +53,7 @@ qt_add_library(topmodgui OBJECT
   TopMod.cc TopMod.hh
   TopModPreferences.cc TopModPreferences.hh
   ViewDrawing.hh
+  ViewSurface.hh
   editor.cc editor.hh
   include/Camera3.cc include/Camera3.hh
   qshortcutdialog.cc qshortcutdialog.hh
@@ -68,6 +70,34 @@ target_compile_definitions(topmodgui PUBLIC QCOMPLETER
 if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
+
+# A trial: with --qrhi, the view draws with Metal, Direct3D 11 or OpenGL through Qt's
+# QRhi. It needs QRhiWidget, which is new in Qt 6.7, the private headers of Qt Gui, and
+# Qt Shader Tools: only its program qsb, which compiles the shaders while building.
+set(TOPMOD_QRHI "AUTO" CACHE STRING "Build the drawing with QRhi: ON, OFF, or AUTO if Qt has what it needs")
+set_property(CACHE TOPMOD_QRHI PROPERTY STRINGS AUTO ON OFF)
+set(topmod_qrhi OFF)
+if(TOPMOD_QRHI AND Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
+  find_package(Qt6 QUIET OPTIONAL_COMPONENTS ShaderTools GuiPrivate)
+  if(Qt6ShaderTools_FOUND AND TARGET Qt6::GuiPrivate)
+    set(topmod_qrhi ON)
+  endif()
+endif()
+if(topmod_qrhi)
+  target_sources(topmodgui PRIVATE RhiDrawing.cc RhiDrawing.hh RhiSurface.cc RhiSurface.hh)
+  target_link_libraries(topmodgui PRIVATE Qt6::GuiPrivate)
+  target_compile_definitions(topmodgui PUBLIC TOPMOD_QRHI)
+  # The first GLSL version that has all of them is 330. PRECOMPILE: Direct3D gets
+  # compiled shaders, as the packages have no Direct3D shader compiler.
+  qt_add_shaders(topmodgui rhi_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" FILES
+      shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag
+      shaders/overlay.vert shaders/overlay.frag)
+elseif(TOPMOD_QRHI STREQUAL "ON")
+  message(FATAL_ERROR "TOPMOD_QRHI needs Qt 6.7 or newer with Qt Shader Tools; this is Qt ${Qt6_VERSION}")
+endif()
+message(STATUS "Drawing with QRhi (--qrhi): ${topmod_qrhi}")
+set(topmod_qrhi ${topmod_qrhi} PARENT_SCOPE) # for the tests
 
 # The script editor, and the dlfl module that its scripts import
 if(TOPMOD_PYTHON)

@@ -862,7 +862,7 @@ int main(int argc, char **argv) {
   QSettings::setDefaultFormat(QSettings::IniFormat);
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settings.path());
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   ToolTests tests;
   return QTest::qExec(&tests, argc, argv);
 }
