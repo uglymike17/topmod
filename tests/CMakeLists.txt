@@ -145,14 +145,17 @@ if(TOPMOD_GUI)
     target_link_libraries(rhi_tests PRIVATE topmodgui Qt6::GuiPrivate Qt6::Test)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
-    set(rhi_pictures shaders saysWhatIsUsed noGraphics draws overlays overlayInEveryPicture picks
+    set(rhi_pictures shaders saysWhatIsUsed draws overlays overlayInEveryPicture picks
       startsAsTheProgram)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
     set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
     set_tests_properties(qrhi.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
-    list(APPEND window_tests qrhi qrhi.scaled)
-    list(APPEND new_tests qrhi qrhi.scaled)
+    # By itself: if Qt crashes without a graphics API, the pictures are still compared
+    add_test(NAME qrhi.nographics COMMAND rhi_tests noGraphics)
+    set_tests_properties(qrhi.nographics PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
+    list(APPEND window_tests qrhi qrhi.scaled qrhi.nographics)
+    list(APPEND new_tests qrhi qrhi.scaled qrhi.nographics)
     foreach(drawing old new qrhi)
       add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
       set_tests_properties(qrhi.times.${drawing} PROPERTIES

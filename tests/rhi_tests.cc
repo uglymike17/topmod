@@ -57,10 +57,11 @@ class RhiTests : public QObject {
 
   RhiSurface& surface() { return *static_cast<RhiSurface*>(rhiView->mSurface.get()); }
 
-  // One that this system never has
+  // One that this system never has. Not Direct3D on macOS: Qt gives a window for that
+  // nothing to paint on there, and then crashes.
   static QRhiWidget::Api otherApi() {
 #ifdef Q_OS_MACOS
-    return QRhiWidget::Api::Direct3D11;
+    return QRhiWidget::Api::Vulkan;
 #else
     return QRhiWidget::Api::Metal;
 #endif
