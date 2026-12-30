@@ -3,7 +3,8 @@
 // Compares its pictures with those of the usual drawing (ShaderDrawing), of the same scene
 // in another window: a window can only use one graphics API.
 //
-// "times" measures the drawing that TOPMOD_DRAWING says, in a window of its own.
+// "times" measures the drawing that TOPMOD_DRAWING says, in a window of its own: its time
+// and the memory of the program.
 
 #include <array>
 
@@ -21,6 +22,37 @@
 #ifdef _MSC_VER
 #include <crtdbg.h>
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <psapi.h>
+#elif defined(Q_OS_MACOS)
+#include <mach/mach.h>
+#endif
+
+// The memory that this program has, in MB, and the most that it had until now. That of a
+// graphics card isn't in it on Windows.
+struct Memory { double now = 0, most = 0; };
+static Memory memoryOfProgram() {
+  Memory m;
+#ifdef Q_OS_WIN
+  PROCESS_MEMORY_COUNTERS_EX all;
+  if ( GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&all), sizeof(all)) )
+    m = { double(all.PrivateUsage)/1048576, double(all.PeakPagefileUsage)/1048576 };
+#elif defined(Q_OS_MACOS)
+  task_vm_info_data_t all;
+  mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+  if ( task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&all), &count) == KERN_SUCCESS )
+    m = { double(all.phys_footprint)/1048576, double(all.ledger_phys_footprint_peak)/1048576 };
+#else
+  QFile file("/proc/self/status");
+  if ( file.open(QIODevice::ReadOnly) )
+    for ( const QByteArray& line : file.readAll().split('\n') ) {
+      if ( line.startsWith("VmRSS:") ) m.now = line.mid(6).simplified().split(' ')[0].toDouble()/1024;
+      if ( line.startsWith("VmHWM:") ) m.most = line.mid(6).simplified().split(' ')[0].toDouble()/1024;
+    }
+#endif
+  return m;
+}
 
 class Window : public MainWindow {
 public:
@@ -150,6 +182,7 @@ class RhiTests : public QObject {
     if ( DLFLRenderer::isReversed() ) view->toggleObjectOrientation();
     if ( gr->antialiasing ) view->toggleAntialiasing();
     view->mShowSelectionWindow = view->mShowHUD = view->showaxes = false;
+    view->mShowFaceIDs = view->mShowVertexIDs = view->mShowEdgeIDs = view->mShowSelectedIDs = false;
     view->setRenderingEnabled(true);
     view->setViewportColor(Qt::white);
     view->setWireframeThickness(1);
@@ -272,7 +305,11 @@ class RhiTests : public QObject {
     rhiView->mSelectedFaceColor = view->mSelectedFaceColor;
     rhiView->mSelectedVertexThickness = view->mSelectedVertexThickness;
     rhiView->mSelectedEdgeThickness = view->mSelectedEdgeThickness;
-    rhiView->mShowHUD = view->mShowHUD;
+    for ( auto flag : { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs } )
+      rhiView->*flag = view->*flag;
+    for ( auto color : { &GLWidget::mVertexIDBgColor, &GLWidget::mEdgeIDBgColor, &GLWidget::mFaceIDBgColor } ) rhiView->*color = view->*color;
+    for ( auto text : { &GLWidget::mModeString, &GLWidget::mRemeshingSchemeString, &GLWidget::mSelectionMaskString, &GLWidget::mExtrusionModeString } )
+      rhiView->*text = view->*text;
     rhiView->mShowSelectionWindow = view->mShowSelectionWindow;
     rhiView->mSelectionWindowStartX = view->mSelectionWindowStartX;
     rhiView->mSelectionWindowStartY = view->mSelectionWindowStartY;
@@ -304,6 +341,12 @@ class RhiTests : public QObject {
     const QRgb back = image.pixel(image.width() - 5, 5);
     for ( int y = 0; y < image.height(); y++ )
       for ( int x = 0; x < image.width(); x++ ) n += image.pixel(x, y) != back;
+    return n;
+  }
+  static int changedPixels(const QImage& a, const QImage& b) {
+    int n = 0;
+    for ( int y = 0; y < a.height(); y++ )
+      for ( int x = 0; x < a.width(); x++ ) n += a.pixel(x, y) != b.pixel(x, y);
     return n;
   }
   void keep(const QImage& a, const QImage& b) {
@@ -1148,6 +1191,128 @@ private slots:
     view->mShowSelectionWindow = view->mShowHUD = false;
   }
 
+  // The choices of the Display menu, as it has them: all but the renderers and the full
+  // screen, which is only another size
+  QList<QAction*> displayChoices() {
+    QList<QAction*> choices;
+    for ( QMenuBar *bar : window->findChildren<QMenuBar*>() )
+      for ( QAction *menu : bar->actions() ) {
+        if ( !menu->menu() || menu->text().remove('&') != "Display" ) continue;
+        for ( QAction *a : menu->menu()->actions() ) {
+          if ( a->isSeparator() || a->text().contains("Full Screen") || a->text().remove('&') == "Renderer" ) continue;
+          if ( a->menu() ) choices << a->menu()->actions();
+          else choices << a;
+        }
+      }
+    return choices;
+  }
+  // As drawsSame(), if QPainter draws something too: that is mirrored in no drawing. The
+  // small axes are over it, and smallAxes() compares those.
+  void drawsSamePainted() {
+    const QImage b = rhiPicture();
+    const std::initializer_list<bool GLWidget::*> flags = { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs };
+    QList<bool> shown;
+    for ( auto flag : flags ) { shown << view->*flag; view->*flag = false; }
+    QImage a = surface().rhi()->backend() == QRhi::OpenGLES2 ? usualPicture() : usualPictureMirrored();
+    int i = 0;
+    for ( auto flag : flags ) view->*flag = shown[i++];
+    QImage onTop(b.size(), QImage::Format_RGBA8888_Premultiplied), now = b;
+    a.setDevicePixelRatio(1);
+    now.setDevicePixelRatio(1);
+    onTop.fill(Qt::transparent);
+    QPainter painter(&onTop);
+    painter.scale(double(b.width())/view->width(), double(b.height())/view->height());
+    view->drawOverlays(&painter);
+    painter.end();
+    QPainter(&a).drawImage(0, 0, onTop);
+    const int size = int(70*view->devicePixelRatioF());
+    for ( QImage *image : { &a, &now } ) QPainter(image).fillRect(0, image->height() - size, size, size, Qt::white);
+    compare(a, now);
+  }
+
+  // Each renderer with each choice of the Display menu, one by one, and with all of them
+  void displayMenu_data() {
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<int>("renderer");
+    for ( const char *model : { "colored", "cube", "joined" } )
+      for ( int r = 0; r < 7; r++ ) QTest::newRow(qPrintable(QString("%1, %2").arg(model, rendererSlots[r][0]))) << model << r;
+  }
+  void displayMenu() {
+    QFETCH(QString, model);
+    QFETCH(int, renderer);
+    useTexture(texture());
+    const auto begin = [&]() {
+      plain(model);
+      useRenderer(renderer);
+      if ( renderer == 5 ) newPatches();
+      select(true, true, true, true); // for their numbers
+    };
+    const QList<QAction*> choices = displayChoices();
+    QVERIFY2(choices.size() >= 16, qPrintable(QString::number(choices.size())));
+    for ( const QAction *choice : choices ) {
+      begin();
+      const QImage usualBefore = usualPicture(), before = rhiPicture();
+      const_cast<QAction*>(choice)->trigger();
+      if ( renderer == 5 ) newPatches();
+      const QImage after = rhiPicture();
+      const QString name = choice->text().remove('&');
+      // It changes something in both drawings or in none. A graphics card can calculate a few
+      // pixels of the same scene in another way the next time.
+      const int none = 20;
+      const int usualChanges = changedPixels(usualBefore, usualPicture()), changes = changedPixels(before, after);
+      qInfo("CHOICE %s changes %d pixels, and %d with QRhi", qPrintable(name), usualChanges, changes);
+      // Antialiasing changes nothing in either if each pixel has several samples, and on
+      // the patches up to 227 pixels were calculated in another way then
+      if ( !name.contains("Antialiasing") ) QVERIFY2((changes > none) == (usualChanges > none), qPrintable(name));
+      if ( renderer == 2 && !name.contains("Antialiasing") ) QVERIFY2(changes > none, qPrintable(name));
+      drawsSamePainted();
+      QVERIFY2(!QTest::currentTestFailed(), qPrintable(name));
+    }
+    // All that can be on together, as a sum
+    begin();
+    for ( QAction *choice : choices ) if ( choice->isCheckable() && !choice->text().contains("Wireframe") ) choice->trigger();
+    if ( renderer == 5 ) newPatches();
+    qInfo("CHOICE all of them");
+    drawsSamePainted();
+    plain(model);
+  }
+
+  // The letters and boxes of QPainter alone. In the usual drawing OpenGL draws them, and
+  // with QRhi the computer, so their borders can be a bit different.
+  void painted_data() {
+    QTest::addColumn<int>("which");
+    int i = 0;
+    for ( const char *name : { "numbers of vertices", "numbers of edges", "numbers of faces", "numbers of what is selected", "the band" } ) QTest::newRow(name) << i++;
+  }
+  void painted() {
+    QFETCH(int, which);
+    plain("colored");
+    view->setRenderingEnabled(false);
+    if ( which == 3 ) select(true, true, true, false);
+    const std::array<bool GLWidget::*, 5> flags = { &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowFaceIDs, &GLWidget::mShowSelectedIDs, &GLWidget::mShowHUD };
+    view->*flags[size_t(which)] = true;
+    const QImage a = usualPicture(), b = rhiPicture();
+    const Difference d = comparePictures(a, b);
+    qInfo("PAINTED %s: %s", QTest::currentDataTag(), qPrintable(d.text()));
+    if ( d.tooMuch() ) keep(a, b);
+    QVERIFY(otherColors(b) > 1000);
+    view->*flags[size_t(which)] = false;
+  }
+
+  // Another size of the view, as in the full screen
+  void sizes() {
+    const QSize usual = view->size();
+    for ( const QSize& size : { QSize(900, 520), QSize(420, 700), QSize(200, 160), usual } ) {
+      view->setFixedSize(size);
+      QCoreApplication::processEvents();
+      QCOMPARE(view->size(), size);
+      plain("colored");
+      GeometryRenderer::instance()->drawVertices = true;
+      drawsSame();
+      if ( QTest::currentTestFailed() ) { view->setFixedSize(usual); return; }
+    }
+  }
+
   // While the view turns and the box is there, the box is in each picture
   void overlayInEveryPicture() {
     plain("colored");
@@ -1308,6 +1473,7 @@ private slots:
     CalculatedPicking fixed;
     Timed timed(drawingChoice() == "old" ? static_cast<ViewDrawing&>(fixed) : shaders);
     std::vector<double>& ms = rhi ? drawnOn->mMilliseconds : timed.milliseconds;
+    const Memory before = memoryOfProgram();
     // The first one: nothing of the model or of the shaders is there yet
     if ( rhi ) {
       drawnOn->mMeasures = true;
@@ -1320,6 +1486,7 @@ private slots:
     for ( int i = 0; i < 100 && ms.empty(); i++ ) { QTest::qWait(10); view->repaint(); }
     QVERIFY2(!ms.empty(), "the window isn't painted");
     const double first = ms.front();
+    const Memory after = memoryOfProgram();
     ms.clear();
     QElapsedTimer total;
     total.start();
@@ -1350,6 +1517,8 @@ private slots:
       : QByteArray("OpenGL on ") + (view->makeCurrent(), reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
     qInfo("TIME 200000 faces with edges, %s, %s: %.1f ms while it turns (median of %d pictures, %.1f to %.1f), %.1f ms in the window, %.1f ms for its first picture; %lld ms from the start to the picture of the cube",
       drawingChoice().constData(), device.constData(), ms[ms.size()/2], int(ms.size()), ms.front(), ms.back(), shown[shown.size()/2], first, (long long)toFirstPicture);
+    qInfo("TIME memory with 200000 faces, %s: %.0f MB before its first picture, %.0f MB after it, %.0f MB at most; %.0f MB when it has turned",
+      drawingChoice().constData(), before.now, after.now, after.most, memoryOfProgram().now);
     QVERIFY(otherColors(view->grabFramebuffer().convertToFormat(QImage::Format_RGB32)) > view->width()*view->height()/10);
     if ( !rhi ) { view->setDrawing(NULL); view->makeCurrent(); shaders.release(); }
   }

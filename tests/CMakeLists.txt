@@ -174,12 +174,17 @@ if(TOPMOD_GUI)
     target_link_libraries(rhi_tests PRIVATE topmodgui Qt6::GuiPrivate Qt6::Test)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
-    set(rhi_pictures shaders saysWhatIsUsed withoutTexture draws patchChanges showsPictures pictureBorders pictureSizes calculatesSmallerSizes smallerSizes textureChanges hugePicture fewCorners selectionChanges smallAxes overlays overlayInEveryPicture picks
+    set(rhi_pictures shaders saysWhatIsUsed withoutTexture draws patchChanges showsPictures pictureBorders pictureSizes calculatesSmallerSizes smallerSizes textureChanges hugePicture fewCorners selectionChanges smallAxes overlays painted sizes overlayInEveryPicture picks
       startsAsTheProgram tellsHoles tellsHiddenEdges)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
-    set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
-    set_tests_properties(qrhi.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+    set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 2700)
+    set_tests_properties(qrhi.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 2700)
+    # Each renderer with each choice of the Display menu
+    add_test(NAME qrhi.menu COMMAND rhi_tests displayMenu)
+    add_test(NAME qrhi.menu.scaled COMMAND rhi_tests displayMenu)
+    set_tests_properties(qrhi.menu PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
+    set_tests_properties(qrhi.menu.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
     # By itself: if Qt crashes without a graphics API, the pictures are still compared
     add_test(NAME qrhi.nographics COMMAND rhi_tests noGraphics)
     set_tests_properties(qrhi.nographics PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
@@ -188,8 +193,8 @@ if(TOPMOD_GUI)
     add_test(NAME qrhi.edges.scaled COMMAND rhi_tests edgesInTotal)
     set_tests_properties(qrhi.edges PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4" TIMEOUT 300)
     set_tests_properties(qrhi.edges.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4;QT_SCALE_FACTOR=1.5" TIMEOUT 300)
-    list(APPEND window_tests qrhi qrhi.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
-    list(APPEND new_tests qrhi qrhi.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
+    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
+    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
     foreach(drawing old new qrhi)
       add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
       set_tests_properties(qrhi.times.${drawing} PROPERTIES

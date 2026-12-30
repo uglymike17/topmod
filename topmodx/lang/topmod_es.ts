@@ -2853,8 +2853,8 @@ de textura</translation>
         <translation>No cambia nada: el código nuevo dibuja el modelo salvo que se pida el antiguo.</translation>
     </message>
     <message>
-        <source>A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
-        <translation>Una prueba: dibuja las caras y aristas con Metal, Direct3D 11 u OpenGL, mediante QRhi de Qt.</translation>
+        <source>A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
+        <translation>Una prueba: dibuja el modelo con Metal, Direct3D 11 u OpenGL, mediante QRhi de Qt.</translation>
     </message>
     <message>
         <source>The model to open.</source>

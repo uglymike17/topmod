@@ -2853,8 +2853,8 @@ zuweisen</translation>
         <translation>Ändert nichts: Der neue Code zeichnet das Modell, sofern Sie nicht den alten verlangen.</translation>
     </message>
     <message>
-        <source>A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
-        <translation>Ein Versuch: zeichnet die Flächen und Kanten mit Metal, Direct3D 11 oder OpenGL über QRhi von Qt.</translation>
+        <source>A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
+        <translation>Ein Versuch: zeichnet das Modell mit Metal, Direct3D 11 oder OpenGL über QRhi von Qt.</translation>
     </message>
     <message>
         <source>The model to open.</source>

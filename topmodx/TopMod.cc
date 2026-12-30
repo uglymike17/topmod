@@ -123,7 +123,7 @@ TopMod::TopMod(int & argc, char ** argv )
 	parser.addOption( script );
 	parser.addOption( QCommandLineOption( "old-drawing", tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that." ) ) );
 	parser.addOption( QCommandLineOption( "new-drawing", tr( "Changes nothing: the new code draws the model unless you ask for the old one." ) ) );
-	parser.addOption( QCommandLineOption( "qrhi", tr( "A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt." ) ) );
+	parser.addOption( QCommandLineOption( "qrhi", tr( "A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt." ) ) );
 	parser.addPositionalArgument( "model", tr( "The model to open." ), "[model]" );
 	parser.parse( arguments() );
 	for ( const QString &option : unknownOptions( parser, arguments() ) )

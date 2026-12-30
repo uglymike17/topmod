@@ -2853,8 +2853,8 @@ Coordinates</source>
         <translation>कुछ नहीं बदलता: जब तक आप पुराना कोड न माँगें, मॉडल नया कोड ही बनाता है।</translation>
     </message>
     <message>
-        <source>A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
-        <translation>एक परीक्षण: Qt के QRhi के ज़रिए फलक और कोर Metal, Direct3D 11 या OpenGL से बनाता है।</translation>
+        <source>A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
+        <translation>एक परीक्षण: Qt के QRhi के ज़रिए मॉडल को Metal, Direct3D 11 या OpenGL से बनाता है।</translation>
     </message>
     <message>
         <source>The model to open.</source>

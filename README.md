@@ -268,9 +268,8 @@ first.
     topmod27 --qrhi model.obj
 
 draws with QRhi of Qt: Metal on macOS, Direct3D 11 on Windows, OpenGL on Linux.
-It is a trial, and draws only the background, the faces with their colors and
-light, and the edges. It is built if Qt is 6.7 or newer and has the component "Qt
-Shader Tools"; CMake says whether it is. `-DTOPMOD_QRHI=ON` makes a missing part
+It is a trial, and draws all that TopMod27 draws without it. It is built if Qt is
+6.7 or newer and has the component "Qt Shader Tools"; CMake says whether it is. `-DTOPMOD_QRHI=ON` makes a missing part
 an error, and `-DTOPMOD_QRHI=OFF` leaves the trial out.
 
 ### Without Python
