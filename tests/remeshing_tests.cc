@@ -563,7 +563,10 @@ private slots:
     QTest::newRow("a larger Thickness cuts off more") << "Modified Corner Cutting" << "Modified Corner Cutting" << "Thickness:" << 0.1 << 0.4 << -1;
     QTest::newRow("Dual Loop Style has Twist") << "Dual Loop Style" << "Dual Loop Style" << "Twist:" << 0.0 << 0.3 << 0;
     QTest::newRow("Dual Loop Style has Weight") << "Dual Loop Style" << "Dual Loop Style" << "Weight:" << 0.2 << 0.8 << 0;
-    QTest::newRow("Loop Style with Twist takes that Twist") << "Loop Style with Twist" << "Dual Loop Style" << "Twist:" << 0.0 << 0.3 << 0;
+    QTest::newRow("Loop Style with Twist has Twist") << "Loop Style with Twist" << "Loop Style with Twist" << "Twist:" << 0.0 << 0.3 << 0;
+    QTest::newRow("Loop Style with Twist has Weight") << "Loop Style with Twist" << "Loop Style with Twist" << "Weight:" << 0.2 << 0.8 << 0;
+    QTest::newRow("12.6.4 has Offset") << "12.6.4" << "12.6.4" << "Offset:" << 0.3 << 0.9 << 0;
+    QTest::newRow("Dual 12.6.4 has Offset") << "Dual 12.6.4" << "Dual 12.6.4" << "Offset:" << 0.3 << 0.9 << 0;
   }
   // What the tips say of the options
   void options() {
@@ -590,6 +593,44 @@ private slots:
     }
     if ( more ) QVERIFY2((volume[1] - volume[0])*more > 0.1, qPrintable(QString("%1 %2").arg(volume[0]).arg(volume[1])));
     else QVERIFY(std::any_of(places[0].begin(), places[0].end(), [&](const Vector3d& p) { return !has(places[1], p); }));
+  }
+
+  void oneValueInTwoBoxes_data() {
+    QTest::addColumn<QString>("one");
+    QTest::addColumn<QString>("other");
+    QTest::addColumn<QString>("option");
+    QTest::newRow("Offset") << "12.6.4" << "Dual 12.6.4" << "Offset:";
+    QTest::newRow("Twist") << "Dual Loop Style" << "Loop Style with Twist" << "Twist:";
+    QTest::newRow("Weight") << "Dual Loop Style" << "Loop Style with Twist" << "Weight:";
+  }
+  // Two operations use the same value: both boxes show it, from the start
+  void oneValueInTwoBoxes() {
+    QFETCH(QString, one);
+    QFETCH(QString, other);
+    QFETCH(QString, option);
+    QDoubleSpinBox *a = this->option(one, option), *b = this->option(other, option);
+    QVERIFY(a != b);
+    const double usual = a->value();
+    QCOMPARE(b->value(), usual);
+    a->setValue(0.42);
+    QCOMPARE(b->value(), 0.42);
+    b->setValue(usual);
+    QCOMPARE(a->value(), usual);
+  }
+  // What the box shows at the start is what the operation uses
+  void offsetIsWhatIsUsed() {
+    QDoubleSpinBox *box = option("12.6.4", "Offset:");
+    QCOMPARE(box->value(), 0.7);
+    std::vector<Vector3d> places[2];
+    for ( int i = 0; i < 2; i++ ) {
+      open("cube.obj");
+      if ( QTest::currentTestFailed() ) return;
+      if ( i ) { box->setValue(0.5); box->setValue(0.7); }
+      perform("Dual 12.6.4");
+      if ( QTest::currentTestFailed() ) return;
+      places[i] = placesOf(window->mesh());
+    }
+    for ( const Vector3d& p : places[0] ) QVERIFY(has(places[1], p));
   }
 
   // --- The keys that a user gave to the entries, in the file of version 1.1

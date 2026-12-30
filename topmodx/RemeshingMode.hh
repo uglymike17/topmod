@@ -278,7 +278,8 @@ private:
 	QDoubleSpinBox *dualLoopStyleRemeshingTwistSpinBox;
 	QDoubleSpinBox *dualLoopStyleRemeshingWeightSpinBox;
 	QDoubleSpinBox *pentagonPreservingSpinBox;
-	QDoubleSpinBox *loopStyleRemeshingSixSpinBox;
+	QDoubleSpinBox *loopStyleRemeshingSixTwistSpinBox;
+	QDoubleSpinBox *loopStyleRemeshingSixWeightSpinBox;
 	QDoubleSpinBox *fractalMultiplierSpinBox;
 	QDoubleSpinBox *doubleStellateMiscHeightSpinBox;
 	QDoubleSpinBox *doubleStellateMiscCurveSpinBox;
@@ -300,7 +301,8 @@ private:
 	QLabel *dualLoopStyleRemeshingTwistLabel;
 	QLabel *dualLoopStyleRemeshingWeightLabel;
 	QLabel *pentagonPreservingLabel;
-	QLabel *loopStyleRemeshingSixLabel;
+	QLabel *loopStyleRemeshingSixTwistLabel;
+	QLabel *loopStyleRemeshingSixWeightLabel;
 	QLabel *fractalMultiplierLabel;
 	QLabel *doubleStellateMiscHeightLabel;
 	QLabel *doubleStellateMiscCurveLabel;

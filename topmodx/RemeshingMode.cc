@@ -116,7 +116,7 @@ const Entry entries[] = {
 		QT_TRANSLATE_NOOP("RemeshingMode", "A triangle at each corner of each face. What is left in the middle keeps its number of sides."),
 		ENTRY(LoopStyleRemeshing) },
 	{ refine, false, MainWindow::DualHexagonPreserving, QT_TRANSLATE_NOOP("RemeshingMode", "Loop Style with Twist"),
-		QT_TRANSLATE_NOOP("RemeshingMode", "The faces of Loop Style. The Twist of Dual Loop Style turns those in the middle."),
+		QT_TRANSLATE_NOOP("RemeshingMode", "The faces of Loop Style. Twist turns those in the middle."),
 		ENTRY(LoopStyleRemeshingSix) },
 	{ refine, true, MainWindow::CheckerBoard, QT_TRANSLATE_NOOP("RemeshingMode", "Checkerboard"),
 		QT_TRANSLATE_NOOP("RemeshingMode", "The old faces get smaller and keep their number of sides, with four quads for each old edge around them."),
@@ -169,6 +169,12 @@ const Entry entries[] = {
 };
 
 #undef ENTRY
+
+// Two boxes for one value of MainWindow, which two operations use
+void showTheSame(QDoubleSpinBox *a, QDoubleSpinBox *b) {
+	QObject::connect(a, &QDoubleSpinBox::valueChanged, b, &QDoubleSpinBox::setValue);
+	QObject::connect(b, &QDoubleSpinBox::valueChanged, a, &QDoubleSpinBox::setValue);
+}
 
 } // namespace
 
@@ -415,7 +421,7 @@ void RemeshingMode::setupThreeConversion(){
 	// mTwelveSixFourLayout->setMargin(0);
 	twelveSixFourLabel = new QLabel(this);
 	twelveSixFourSpinBox = createDoubleSpinBox(mTwelveSixFourLayout, twelveSixFourLabel, tr("Offset:"), 0.0, 1.0, 0.01, 0.7, 3, 0,0);
-	connect(twelveSixFourSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeSubStellateCurve(double)) );	
+	connect(twelveSixFourSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeDual1264Scale(double)) );	
 	//create button
 	twelveSixFourButton = new QPushButton(tr("Perform Remeshing"), this);
 	connect(twelveSixFourButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
@@ -462,8 +468,9 @@ void RemeshingMode::setupThreeConversion(){
 	// mDualTwelveSixFourLayout->setMargin(0);
 	//scale factor
 	dualTwelveSixFourLabel = new QLabel(this);
-	dualTwelveSixFourSpinBox = createDoubleSpinBox(mDualTwelveSixFourLayout, dualTwelveSixFourLabel, tr("Offset:"), 0.0, 1.0, 0.01, 0.06, 3, 0,0);
+	dualTwelveSixFourSpinBox = createDoubleSpinBox(mDualTwelveSixFourLayout, dualTwelveSixFourLabel, tr("Offset:"), 0.0, 1.0, 0.01, 0.7, 3, 0,0);
 	connect(dualTwelveSixFourSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeDual1264Scale(double)) );	
+	showTheSame(twelveSixFourSpinBox, dualTwelveSixFourSpinBox);
 	//create button
 	dualTwelveSixFourButton = new QPushButton(tr("Perform Remeshing"), this);
 	connect(dualTwelveSixFourButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
@@ -936,13 +943,18 @@ void RemeshingMode::setupSixPreservation(){
 	mLoopStyleRemeshingSixLayout->setVerticalSpacing(1);
 	mLoopStyleRemeshingSixLayout->setHorizontalSpacing(1);
 	// mLoopStyleRemeshingSixLayout->setMargin(0);
-	loopStyleRemeshingSixLabel = new QLabel(this);
-	loopStyleRemeshingSixSpinBox = createDoubleSpinBox(mLoopStyleRemeshingSixLayout, loopStyleRemeshingSixLabel, tr("Length:"), 0.0, 1.0, 0.01, 1.0, 3, 0,0);
-	connect(loopStyleRemeshingSixSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeLoopStyleSubdivisionLength(double)) );	
+	loopStyleRemeshingSixTwistLabel = new QLabel(this);
+	loopStyleRemeshingSixTwistSpinBox = createDoubleSpinBox(mLoopStyleRemeshingSixLayout, loopStyleRemeshingSixTwistLabel, tr("Twist:"), 0.0, 1.0, 0.01, 0.0, 3, 0,0);
+	connect(loopStyleRemeshingSixTwistSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeRoot4Twist(double)) );
+	loopStyleRemeshingSixWeightLabel = new QLabel(this);
+	loopStyleRemeshingSixWeightSpinBox = createDoubleSpinBox(mLoopStyleRemeshingSixLayout, loopStyleRemeshingSixWeightLabel, tr("Weight:"), 0.0, 1.0, 0.01, 0.0, 3, 1,0);
+	connect(loopStyleRemeshingSixWeightSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeRoot4Weight(double)) );
+	showTheSame(dualLoopStyleRemeshingTwistSpinBox, loopStyleRemeshingSixTwistSpinBox);
+	showTheSame(dualLoopStyleRemeshingWeightSpinBox, loopStyleRemeshingSixWeightSpinBox);
 	loopStyleRemeshingSixButton = new QPushButton(tr("Perform Remeshing"), this);
 	connect(loopStyleRemeshingSixButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
-	mLoopStyleRemeshingSixLayout->addWidget(loopStyleRemeshingSixButton,1,0,1,2);
-	mLoopStyleRemeshingSixLayout->setRowStretch(2,1);
+	mLoopStyleRemeshingSixLayout->addWidget(loopStyleRemeshingSixButton,2,0,1,2);
+	mLoopStyleRemeshingSixLayout->setRowStretch(3,1);
 	mLoopStyleRemeshingSixLayout->setColumnStretch(2,1);
 	mLoopStyleRemeshingSixWidget->setLayout(mLoopStyleRemeshingSixLayout);
 }
@@ -1143,7 +1155,8 @@ void RemeshingMode::retranslateUi(){
 	pentagonPreservingLabel->setText(tr("Scale Factor:"));
 	pentagonPreservingButton->setText(tr("Perform Remeshing"));
 	dualPentagonPreservingCreateButton->setText(tr("Perform Remeshing"));
-	loopStyleRemeshingSixLabel->setText(tr("Length:"));
+	loopStyleRemeshingSixTwistLabel->setText(tr("Twist:"));
+	loopStyleRemeshingSixWeightLabel->setText(tr("Weight:"));
 	loopStyleRemeshingSixButton->setText(tr("Perform Remeshing"));
 	fractalMultiplierLabel->setText(tr("Multiplier:"));
 	fractalButton->setText(tr("Perform Remeshing"));

@@ -3238,8 +3238,8 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Style Loop avec Twist</translation>
     </message>
     <message>
-        <source>The faces of Loop Style. The Twist of Dual Loop Style turns those in the middle.</source>
-        <translation>Les faces de Style Loop. Le Twist de Style Double Loop tourne celles du milieu.</translation>
+        <source>The faces of Loop Style. Twist turns those in the middle.</source>
+        <translation>Les faces de Style Loop. Twist tourne celles du milieu.</translation>
     </message>
     <message>
         <source>The old faces get smaller and keep their number of sides, with four quads for each old edge around them.</source>

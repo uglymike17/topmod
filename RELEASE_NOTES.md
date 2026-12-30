@@ -44,6 +44,10 @@ This version is being worked on and isn't released yet.
 
 - Keys that you gave to these entries go with them to the new names. The key of the two
   Double Stellate now belongs to the one that makes triangles.
+- **Offset** of 12.6.4 did nothing, and does now. It is the same value as that of Dual
+  12.6.4, whose box showed 0.06 at the start although 0.7 was used.
+- Loop Style with Twist has **Twist** and **Weight**, the same values as those of Dual
+  Loop Style. It had a **Length**, which did nothing.
 - If two entries have the same key at the start, neither worked before. Now one of them
   keeps it, and TopMod27 tells you which one.
 
