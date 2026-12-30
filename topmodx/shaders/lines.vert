@@ -21,7 +21,10 @@ layout(location = 1) out vec2 spot;
 layout(location = 2) flat out int inPicture;
 #endif
 layout(location = 0) out vec4 shade;
-layout(location = 3) noperspective out vec2 at; // in pixels: along the line, and beside its middle
+// In pixels: along the line, and beside its middle. Both times w, and then w itself: what
+// "noperspective" would do, but Mesa's old software OpenGL loses that where it clips a line
+// that is upright.
+layout(location = 3) out vec3 at;
 layout(location = 4) flat out float size;
 
 // The border of the first pixel that a line of whole pixels has there, or of the one
@@ -83,7 +86,7 @@ void main() {
 	vec2 aSpot = vec2(0.0), bSpot = vec2(0.0);
 	bool plain = true;
 #endif
-	shade = vec4(0.0); at = vec2(0.0); size = 0.0;
+	shade = vec4(0.0); at = vec3(0.0, 0.0, 1.0); size = 0.0;
 	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 	// Only what is in front of the near plane has a place on the screen
 	float inP = p.z + nearPart*p.w, inQ = q.z + nearPart*q.w;
@@ -128,7 +131,7 @@ void main() {
 	float side = corner % 2 == 0 ? -1.0 : 1.0;
 	vec4 nearest = atEnd ? q : p;
 	vec2 onScreen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
-	at = vec2(atEnd ? size + longer : -longer, side*half_);
+	at = vec3(atEnd ? size + longer : -longer, side*half_, 1.0)*(plain ? 1.0 : nearest.w);
 	shade = clamp(atEnd ? bColor : aColor, 0.0, 1.0);
 #ifdef TEXTURED
 	spot = atEnd ? bSpot : aSpot;

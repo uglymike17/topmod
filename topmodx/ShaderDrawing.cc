@@ -180,7 +180,10 @@ vec2 firstPixel(vec2 place, vec2 along, bool atBegin) {
 
 out vec4 shade;
 out vec2 spot;
-noperspective out vec2 at; // in pixels: along the line, and beside its middle
+// In pixels: along the line, and beside its middle. Both times w, and then w itself: what
+// "noperspective" would do, but Mesa's old software OpenGL loses that where it clips a line
+// that is upright.
+out vec3 at;
 flat out float size;
 void main() {
 	vec3 a, b;
@@ -188,7 +191,7 @@ void main() {
 	vec2 aSpot, bSpot;
 	int corner = ends(a, b, aColor, bColor, aSpot, bSpot);
 	vec4 p = matrix*vec4(a, 1.0), q = matrix*vec4(b, 1.0);
-	shade = vec4(0.0); spot = vec2(0.0); at = vec2(0.0); size = 0.0;
+	shade = vec4(0.0); spot = vec2(0.0); at = vec3(0.0, 0.0, 1.0); size = 0.0;
 	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 	// Only what is in front of the near plane has a place on the screen
 	float inP = p.z + p.w, inQ = q.z + q.w;
@@ -234,7 +237,7 @@ void main() {
 	float side = corner % 2 == 0 ? -1.0 : 1.0;
 	vec4 near = atEnd ? q : p;
 	vec2 screen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
-	at = vec2(atEnd ? size + longer : -longer, side*half_);
+	at = vec3(atEnd ? size + longer : -longer, side*half_, 1.0)*near.w;
 	shade = clamp(atEnd ? bColor : aColor, 0.0, 1.0);
 	spot = atEnd ? bSpot : aSpot;
 	gl_Position = vec4(screen/(area*0.5)*near.w, near.zw);
@@ -248,7 +251,7 @@ uniform int kind;
 uniform bool textured;
 in vec4 shade;
 in vec2 spot;
-noperspective in vec2 at;
+in vec3 at;
 flat in float size;
 layout(location = 0) out vec4 result;
 // How much of the pixel around x is from low to high
@@ -256,7 +259,8 @@ float part(float x, float low, float high) { return clamp(min(x + 0.5, high) - m
 void main() {
 	result = textured ? shade*pictureAt(spot) : shade;
 	if ( kind == 2 ) {
-		float covered = floor(part(at.y, -0.5*width, 0.5*width)*part(at.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
+		vec2 here = at.xy/at.z;
+		float covered = floor(part(here.y, -0.5*width, 0.5*width)*part(here.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
 		if ( covered <= 0.0 ) discard;
 		result.a *= covered;
 	}

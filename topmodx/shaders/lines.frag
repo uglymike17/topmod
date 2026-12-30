@@ -7,7 +7,7 @@
 #include "picture.glsl"
 #endif
 layout(location = 0) in vec4 shade;
-layout(location = 3) noperspective in vec2 at;
+layout(location = 3) in vec3 at; // times w, and w
 layout(location = 4) flat in float size;
 layout(location = 0) out vec4 result;
 
@@ -20,7 +20,8 @@ void main() {
 	if ( textured != 0 ) result *= pictureHere();
 #endif
 	if ( kind >= 2 ) {
-		float covered = floor(part(at.y, -0.5*width, 0.5*width)*part(at.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
+		vec2 here = at.xy/at.z;
+		float covered = floor(part(here.y, -0.5*width, 0.5*width)*part(here.x, -0.1, size + 0.1)*16.0 + 0.5)/16.0;
 		if ( covered <= 0.0 ) discard;
 		if ( kind == 2 ) result.a *= covered;
 	}
