@@ -559,6 +559,7 @@ public :
 	// before; it leaves a window that is maximized or was moved alone. Tests give
 	// the free area of a smaller screen.
 	void placeAtStart(const QRect& area = QRect());
+	void tellAboutShortcuts();
 	void runScript(const QString& fileName);						//!< run a Python script in the script editor
 #ifdef WITH_PYTHON
 	void setGeneratorsFolder(const QString& folder);		//!< the scripts for the Generators menu

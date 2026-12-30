@@ -35,6 +35,143 @@
 
 #include "RemeshingMode.hh"
 
+namespace {
+
+// The Remeshing menu, in its order: also that of the toolbar. The view shows the same names.
+// The tips say what each of them makes; tests/remeshing_tests.cc counts it. The quick
+// command list has the name and the tip, so that the name can be typed.
+struct Entry {
+	const char *group;                             // the submenu; NULL: in the menu itself
+	bool line;                                     // a separator above it
+	int scheme;                                    // -1: a mode, not a scheme
+	const char *name, *tip;
+	QAction *RemeshingMode::*action;
+	QWidget *RemeshingMode::*options;
+	void (RemeshingMode::*trigger)();
+};
+
+const char *const smooth = QT_TRANSLATE_NOOP("RemeshingMode", "Smooth");
+const char *const triangles = QT_TRANSLATE_NOOP("RemeshingMode", "Make All Triangles");
+const char *const quads = QT_TRANSLATE_NOOP("RemeshingMode", "Make All Quads");
+const char *const pentagons = QT_TRANSLATE_NOOP("RemeshingMode", "Make All Pentagons");
+const char *const refine = QT_TRANSLATE_NOOP("RemeshingMode", "Refine, Keep Face Type");
+const char *const sameEdges = QT_TRANSLATE_NOOP("RemeshingMode", "Same Edges at Every Vertex");
+const char *const special = QT_TRANSLATE_NOOP("RemeshingMode", "Special");
+
+#define ENTRY(member) &RemeshingMode::m##member##Action, &RemeshingMode::m##member##Widget, &RemeshingMode::trigger##member
+
+const Entry entries[] = {
+	{ NULL, false, MainWindow::Dual, QT_TRANSLATE_NOOP("RemeshingMode", "Dual"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "A corner in the middle of each face, and a face around each old corner."),
+		ENTRY(Dual) },
+	{ smooth, false, MainWindow::CatmullClark, QT_TRANSLATE_NOOP("RemeshingMode", "Catmull-Clark"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Rounds the model. It gets only quads: one at each corner of each face."),
+		ENTRY(CatmullClark) },
+	{ smooth, false, MainWindow::Loop, QT_TRANSLATE_NOOP("RemeshingMode", "Loop"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Rounds the model. Each face gets a triangle at each corner and keeps its number of sides in the middle."),
+		ENTRY(LoopSubdivision) },
+	{ smooth, false, MainWindow::DooSabin, QT_TRANSLATE_NOOP("RemeshingMode", "Doo-Sabin"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Rounds the model. The faces get smaller, with a quad at each old edge and a face at each old corner."),
+		ENTRY(DooSabin) },
+	{ smooth, false, MainWindow::CornerCutting, QT_TRANSLATE_NOOP("RemeshingMode", "Corner Cutting"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Rounds the model, with the faces of Doo-Sabin. A smaller Alpha cuts off more."),
+		ENTRY(CornerCutting) },
+	{ triangles, false, MainWindow::Root3, QT_TRANSLATE_NOOP("RemeshingMode", "Root-3"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: two across each old edge, between the middles of its two faces."),
+		ENTRY(RootThree) },
+	{ triangles, false, MainWindow::Triangulate, QT_TRANSLATE_NOOP("RemeshingMode", "Triangulate"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: joins the middle of each face to its corners. Triangles stay as they are."),
+		ENTRY(Triangulate) },
+	{ triangles, false, MainWindow::DualVertexTrunc, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Vertex Truncation"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: those of Root-3, with the old corners where they were."),
+		ENTRY(DualVertexTruncation) },
+	{ triangles, false, MainWindow::GlobalStellate, QT_TRANSLATE_NOOP("RemeshingMode", "Stellate"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: joins the middle of every face to its corners."),
+		ENTRY(Stellation) },
+	{ triangles, false, MainWindow::Star, QT_TRANSLATE_NOOP("RemeshingMode", "Double Stellate"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: Stellate done twice, which makes six for each old edge."),
+		ENTRY(DoubleStellation) },
+	{ triangles, false, MainWindow::Generic1264, QT_TRANSLATE_NOOP("RemeshingMode", "12.6.4"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: four around a point on each old edge."),
+		ENTRY(TwelveSixFour) },
+	{ triangles, false, MainWindow::Fractal, QT_TRANSLATE_NOOP("RemeshingMode", "Fractal"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only triangles: one at each corner of each face, and a pyramid on the rest of it."),
+		ENTRY(Fractal) },
+	{ quads, false, MainWindow::LinearVertexInsertion, QT_TRANSLATE_NOOP("RemeshingMode", "Linear Vertex Insertion"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only quads: one at each corner of each face, as Catmull-Clark, but without rounding."),
+		ENTRY(LinearVertex) },
+	{ quads, false, MainWindow::ModifiedStellate, QT_TRANSLATE_NOOP("RemeshingMode", "Stellate with Edge Removal"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only quads: one for each old edge, between its ends and the middles of its two faces."),
+		ENTRY(StellateEdgeRemoval) },
+	{ quads, false, MainWindow::ModifiedDoubleStellate, QT_TRANSLATE_NOOP("RemeshingMode", "Double Stellate (Quads)"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only quads: three for each old edge."),
+		ENTRY(DoubleStellateMisc) },
+	{ pentagons, false, MainWindow::Pentagonal, QT_TRANSLATE_NOOP("RemeshingMode", "Pentagonalization"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only pentagons: one at each corner of each face."),
+		ENTRY(Pentagonalization) },
+	{ pentagons, false, MainWindow::CubicPentagonal, QT_TRANSLATE_NOOP("RemeshingMode", "Cubic Pentagonalization"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Only pentagons: those of Pentagonalization, with the model rounded."),
+		ENTRY(CubicPentagonalization) },
+	{ refine, false, MainWindow::LoopStyle, QT_TRANSLATE_NOOP("RemeshingMode", "Loop Style"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "A triangle at each corner of each face. What is left in the middle keeps its number of sides."),
+		ENTRY(LoopStyleRemeshing) },
+	{ refine, false, MainWindow::DualHexagonPreserving, QT_TRANSLATE_NOOP("RemeshingMode", "Loop Style with Twist"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "The faces of Loop Style. The Twist of Dual Loop Style turns those in the middle."),
+		ENTRY(LoopStyleRemeshingSix) },
+	{ refine, true, MainWindow::CheckerBoard, QT_TRANSLATE_NOOP("RemeshingMode", "Checkerboard"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "The old faces get smaller and keep their number of sides, with four quads for each old edge around them."),
+		ENTRY(Checkerboard) },
+	{ refine, false, MainWindow::DualCheckerBoard, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Checkerboard"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "The faces of Checkerboard, made on the dual of the model."),
+		ENTRY(DualCheckerboard) },
+	{ refine, true, MainWindow::PentagonPreserving, QT_TRANSLATE_NOOP("RemeshingMode", "Pentagon Preserving"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "A pentagon at each corner of each face. What is left in the middle keeps its number of sides."),
+		ENTRY(PentagonPreserving) },
+	{ refine, true, MainWindow::Root4, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Loop Style"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "A hexagon at each old edge. The old faces keep their number of sides."),
+		ENTRY(DualLoopStyleRemeshing) },
+	{ refine, false, MainWindow::DualLoop, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Loop"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Rounds the model, with the faces of Dual Loop Style: a hexagon at each old edge."),
+		ENTRY(DualLoopSubdivision) },
+	{ sameEdges, false, MainWindow::Honeycomb, QT_TRANSLATE_NOOP("RemeshingMode", "Honeycomb"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "3 edges at every vertex. A new face at each old corner: a hexagon where 3 edges met. The old faces keep their number of sides."),
+		ENTRY(Honeycomb) },
+	{ sameEdges, false, MainWindow::VertexTrunc, QT_TRANSLATE_NOOP("RemeshingMode", "Vertex Truncation"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "3 edges at every vertex. Cuts off each corner, so the old faces get twice as many sides."),
+		ENTRY(VertexTruncation) },
+	{ sameEdges, false, MainWindow::DualGeneric1264, QT_TRANSLATE_NOOP("RemeshingMode", "Dual 12.6.4"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "3 edges at every vertex. A quad at each old edge, and the old faces get twice as many sides."),
+		ENTRY(DualTwelveSixFour) },
+	{ sameEdges, true, MainWindow::ModifiedCornerCutting, QT_TRANSLATE_NOOP("RemeshingMode", "Modified Corner Cutting"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "4 edges at every vertex. The faces of Doo-Sabin; a larger Thickness cuts off more."),
+		ENTRY(ModifiedCornerCutting) },
+	{ sameEdges, false, MainWindow::Simplest, QT_TRANSLATE_NOOP("RemeshingMode", "Simplest"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "4 edges at every vertex. Cuts off each corner at the middle of its edges; the old faces keep their number of sides."),
+		ENTRY(Simplest) },
+	{ sameEdges, true, MainWindow::DualPentagonal, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Pentagonalization"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "5 edges at every vertex. Two triangles at each old edge; the old faces keep their number of sides."),
+		ENTRY(DualPentagonalization) },
+	{ special, false, MainWindow::Dome, QT_TRANSLATE_NOOP("RemeshingMode", "Dome"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Raises a dome of quads on each face."),
+		ENTRY(Dome) },
+	{ special, false, MainWindow::DooSabinBC, QT_TRANSLATE_NOOP("RemeshingMode", "Doo-Sabin BC"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Two quads at each old edge and a face at each old corner; the old faces get twice as many sides."),
+		ENTRY(DooSabinBC) },
+	{ special, false, MainWindow::DooSabinBCNew, QT_TRANSLATE_NOOP("RemeshingMode", "Doo-Sabin BC New"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Two pentagons at each old edge; the old faces get twice as many sides."),
+		ENTRY(DooSabinBCNew) },
+	{ special, false, MainWindow::DualPentagonPreserving, QT_TRANSLATE_NOOP("RemeshingMode", "Dual Pentagon Preserving"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "A quad and two triangles at each old edge; the old faces keep their number of sides."),
+		ENTRY(DualPentagonPreserving) },
+	{ special, false, -1, QT_TRANSLATE_NOOP("RemeshingMode", "Subdivide Face"),
+		QT_TRANSLATE_NOOP("RemeshingMode", "Divides only the faces that you select, into quads or triangles."),
+		ENTRY(SubdivideFace) },
+};
+
+#undef ENTRY
+
+} // namespace
+
 /*!
 	\ingroup gui
 	@{
@@ -74,504 +211,76 @@ RemeshingMode::RemeshingMode(QWidget *parent, QShortcutManager *sm, QWidget *act
 	setupSixPreservation();
 	setupMiscellaneous();
 	
-	mDualAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual"),this);
-	mDualAction->setCheckable(true);
-	sm->registerAction(mDualAction, "Remeshing", "");
-	mDualAction->setStatusTip(tr("Enter Dual Remeshing Mode"));
-	mDualAction->setToolTip(tr("Dual Remeshing Mode"));
-	connect(mDualAction, SIGNAL(triggered()), this, SLOT(triggerDual()));
-	actionList->addAction(mDualAction);
-
-	mRootThreeAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Root-3"),this);
-	mRootThreeAction->setCheckable(true);
-	sm->registerAction(mRootThreeAction, "Remeshing", "");
-	mRootThreeAction->setStatusTip(tr("Enter Root-3 Remeshing Mode"));
-	mRootThreeAction->setToolTip(tr("Root-3 Remeshing Mode"));
-	connect(mRootThreeAction, SIGNAL(triggered()), this, SLOT(triggerRootThree()));
-	actionList->addAction(mRootThreeAction);
-
-	mTriangulateAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Triangulate"),this);
-	mTriangulateAction->setCheckable(true);
-	sm->registerAction(mTriangulateAction, "Remeshing", "");
-	mTriangulateAction->setStatusTip(tr("Enter Triangulate Remeshing Mode"));
-	mTriangulateAction->setToolTip(tr("Triangulate Remeshing Mode"));
-	connect(mTriangulateAction, SIGNAL(triggered()), this, SLOT(triggerTriangulate()));
-	actionList->addAction(mTriangulateAction);
-
-	mDualVertexTruncationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Vertex Truncation"),this);
-	mDualVertexTruncationAction->setCheckable(true);
-	sm->registerAction(mDualVertexTruncationAction, "Remeshing", "");
-	mDualVertexTruncationAction->setStatusTip(tr("Enter Dual Vertex Truncation Remeshing Mode"));
-	mDualVertexTruncationAction->setToolTip(tr("Dual Vertex Truncation Remeshing Mode"));
-	connect(mDualVertexTruncationAction, SIGNAL(triggered()), this, SLOT(triggerDualVertexTruncation()));
-	actionList->addAction(mDualVertexTruncationAction);
-
-	mStellationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Stellate"),this);
-	mStellationAction->setCheckable(true);
-	sm->registerAction(mStellationAction, "Remeshing", "");
-	mStellationAction->setStatusTip(tr("Enter Stellate Remeshing Mode"));
-	mStellationAction->setToolTip(tr("Stellate Remeshing Mode"));
-	connect(mStellationAction, SIGNAL(triggered()), this, SLOT(triggerStellation()));
-	actionList->addAction(mStellationAction);
-
-	mDoubleStellationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Double Stellate"),this);
-	mDoubleStellationAction->setCheckable(true);
-	sm->registerAction(mDoubleStellationAction, "Remeshing", "");
-	mDoubleStellationAction->setStatusTip(tr("Enter Double Stellate Remeshing Mode"));
-	mDoubleStellationAction->setToolTip(tr("Double Stellate Remeshing Mode"));
-	connect(mDoubleStellationAction, SIGNAL(triggered()), this, SLOT(triggerDoubleStellation()));
-	actionList->addAction(mDoubleStellationAction);
-
-	mTwelveSixFourAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("12.6.4"),this);
-	mTwelveSixFourAction->setCheckable(true);
-	sm->registerAction(mTwelveSixFourAction, "Remeshing", "");
-	mTwelveSixFourAction->setStatusTip(tr("Enter 12.6.4 Remeshing Mode"));
-	mTwelveSixFourAction->setToolTip(tr("12.6.4 Remeshing Mode"));
-	connect(mTwelveSixFourAction, SIGNAL(triggered()), this, SLOT(triggerTwelveSixFour()));	
-	actionList->addAction(mTwelveSixFourAction);
-
-	mHoneycombAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Honeycomb"),this);
-	mHoneycombAction->setCheckable(true);
-	sm->registerAction(mHoneycombAction, "Remeshing", "");
-	mHoneycombAction->setStatusTip(tr("Enter Honeycomb Remeshing Mode"));
-	mHoneycombAction->setToolTip(tr("Honeycomb Remeshing Mode"));
-	connect(mHoneycombAction, SIGNAL(triggered()), this, SLOT(triggerHoneycomb()));	
-	actionList->addAction(mHoneycombAction);
+	// The names of 1.1 and before
+	sm->takeOver("Remeshing", "remeshing1.2", {
+		{ "Catmull Clark", "Catmull-Clark" },
+		{ "Loop Subdivision", "Loop" },
+		{ "Doo Sabin", "Doo-Sabin" },
+		{ "Doo Sabin BC", "Doo-Sabin BC" },
+		{ "Doo Sabin BC New", "Doo-Sabin BC New" },
+		{ "Loop Style", "Loop Style with Twist" },
+		{ "Loop Style Remeshing", "Loop Style" },
+		{ "Dual Loop Style", "Dual Loop Style" },
+		{ "Dual Loop Style Remeshing", "Dual Loop Style" },
+		{ "Dual Loop Subdivision", "Dual Loop" } });
 	
-	mVertexTruncationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Vertex Truncation"),this);
-	mVertexTruncationAction->setCheckable(true);
-	sm->registerAction(mVertexTruncationAction, "Remeshing", "");
-	mVertexTruncationAction->setStatusTip(tr("Enter Vertex Truncation Remeshing Mode"));
-	mVertexTruncationAction->setToolTip(tr("Vertex Truncation Remeshing Mode"));
-	connect(mVertexTruncationAction, SIGNAL(triggered()), this, SLOT(triggerVertexTruncation()));	
-	actionList->addAction(mVertexTruncationAction);
-	
-	mDualTwelveSixFourAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual 12.6.4"),this);
-	mDualTwelveSixFourAction->setCheckable(true);
-	sm->registerAction(mDualTwelveSixFourAction, "Remeshing", "");
-	mDualTwelveSixFourAction->setStatusTip(tr("Enter Dual 12.6.4 Remeshing Mode"));
-	mDualTwelveSixFourAction->setToolTip(tr("Dual 12.6.4 Remeshing Mode"));
-	connect(mDualTwelveSixFourAction, SIGNAL(triggered()), this, SLOT(triggerDualTwelveSixFour()));	
-	actionList->addAction(mDualTwelveSixFourAction);
-	
-	mLinearVertexAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Linear Vertex Insertion"),this);
-	mLinearVertexAction->setCheckable(true);
-	sm->registerAction(mLinearVertexAction, "Remeshing", "");
-	mLinearVertexAction->setStatusTip(tr("Enter Linear Vertex Insertion Remeshing Mode"));
-	mLinearVertexAction->setToolTip(tr("Linear Vertex Insertion Remeshing Mode"));
-	connect(mLinearVertexAction, SIGNAL(triggered()), this, SLOT(triggerLinearVertex()));	
-	actionList->addAction(mLinearVertexAction);
-	
-	mCatmullClarkAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Catmull Clark"),this);
-	mCatmullClarkAction->setCheckable(true);
-	sm->registerAction(mCatmullClarkAction, "Remeshing", "");
-	mCatmullClarkAction->setStatusTip(tr("Enter Catmull Clark Remeshing Mode"));
-	mCatmullClarkAction->setToolTip(tr("Catmull Clark Remeshing Mode"));
-	connect(mCatmullClarkAction, SIGNAL(triggered()), this, SLOT(triggerCatmullClark()));	
-	actionList->addAction(mCatmullClarkAction);
-	
-	mStellateEdgeRemovalAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Stellate with Edge Removal"),this);
-	mStellateEdgeRemovalAction->setCheckable(true);
-	sm->registerAction(mStellateEdgeRemovalAction, "Remeshing", "");
-	mStellateEdgeRemovalAction->setStatusTip(tr("Enter Stellate with Edge Removal Remeshing Mode"));
-	mStellateEdgeRemovalAction->setToolTip(tr("Stellate with Edge Removal Remeshing Mode"));
-	connect(mStellateEdgeRemovalAction, SIGNAL(triggered()), this, SLOT(triggerStellateEdgeRemoval()));	
-	actionList->addAction(mStellateEdgeRemovalAction);
-	
-	mDooSabinAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin"),this);
-	mDooSabinAction->setCheckable(true);
-	sm->registerAction(mDooSabinAction, "Remeshing", "");
-	mDooSabinAction->setStatusTip(tr("Enter Doo Sabin Remeshing Mode"));
-	mDooSabinAction->setToolTip(tr("Doo Sabin Remeshing Mode"));
-	connect(mDooSabinAction, SIGNAL(triggered()), this, SLOT(triggerDooSabin()));	
-	actionList->addAction(mDooSabinAction);
-	
-	mCornerCuttingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Corner Cutting"),this);
-	mCornerCuttingAction->setCheckable(true);
-	sm->registerAction(mCornerCuttingAction, "Remeshing", "");
-	mCornerCuttingAction->setStatusTip(tr("Enter Corner Cutting Remeshing Mode"));
-	mCornerCuttingAction->setToolTip(tr("Corner Cutting Remeshing Mode"));
-	connect(mCornerCuttingAction, SIGNAL(triggered()), this, SLOT(triggerCornerCutting()));	
-	actionList->addAction(mCornerCuttingAction);
+	for ( const Entry& e : entries ) {
+		QAction *action = this->*e.action = new QAction(tr(e.name), this);
+		action->setCheckable(true);
+		sm->registerAction(action, "Remeshing", "");
+		connect(action, &QAction::triggered, this, e.trigger);
+		actionList->addAction(action);
+	}
+	translateEntries();
+}
 
-	mModifiedCornerCuttingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Modified Corner Cutting"),this);
-	mModifiedCornerCuttingAction->setCheckable(true);
-	sm->registerAction(mModifiedCornerCuttingAction, "Remeshing", "");
-	mModifiedCornerCuttingAction->setStatusTip(tr("Enter Modified Corner Cutting Remeshing Mode"));
-	mModifiedCornerCuttingAction->setToolTip(tr("Modified Corner Cutting Remeshing Mode"));
-	connect(mModifiedCornerCuttingAction, SIGNAL(triggered()), this, SLOT(triggerModifiedCornerCutting()));	
-	actionList->addAction(mModifiedCornerCuttingAction);
+/*!
+* \brief The name of a scheme in the menu, which the view shows too
+*/
+QString RemeshingMode::nameOf(int scheme){
+	// Another number for the same operation
+	if ( scheme == MainWindow::HexagonPreserving ) scheme = MainWindow::Root4;
+	for ( const Entry& e : entries )
+		if ( e.scheme == scheme && scheme >= 0 ) return tr(e.name);
+	return QString();
+}
 
-	mSimplestAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Simplest"),this);
-	mSimplestAction->setCheckable(true);
-	sm->registerAction(mSimplestAction, "Remeshing", "");
-	mSimplestAction->setStatusTip(tr("Enter Simplest Remeshing Mode"));
-	mSimplestAction->setToolTip(tr("Simplest Remeshing Mode"));
-	connect(mSimplestAction, SIGNAL(triggered()), this, SLOT(triggerSimplest()));	
-	actionList->addAction(mSimplestAction);
-
-	mPentagonalizationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Pentagonalization"),this);
-	mPentagonalizationAction->setCheckable(true);
-	sm->registerAction(mPentagonalizationAction, "Remeshing", "");
-	mPentagonalizationAction->setStatusTip(tr("Enter Pentagonalization Remeshing Mode"));
-	mPentagonalizationAction->setToolTip(tr("Pentagonalization Remeshing Mode"));
-	connect(mPentagonalizationAction, SIGNAL(triggered()), this, SLOT(triggerPentagonalization()));	
-	actionList->addAction(mPentagonalizationAction);
-
-	mCubicPentagonalizationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Cubic Pentagonalization"),this);
-	mCubicPentagonalizationAction->setCheckable(true);
-	sm->registerAction(mCubicPentagonalizationAction, "Remeshing", "");
-	mCubicPentagonalizationAction->setStatusTip(tr("Enter Cubic Pentagonalization Remeshing Mode"));
-	mCubicPentagonalizationAction->setToolTip(tr("Cubic Pentagonalization Remeshing Mode"));
-	connect(mCubicPentagonalizationAction, SIGNAL(triggered()), this, SLOT(triggerCubicPentagonalization()));	
-	actionList->addAction(mCubicPentagonalizationAction);
-
-	mDualPentagonalizationAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Pentagonalization"),this);
-	mDualPentagonalizationAction->setCheckable(true);
-	sm->registerAction(mDualPentagonalizationAction, "Remeshing", "");
-	mDualPentagonalizationAction->setStatusTip(tr("Enter Dual Pentagonalization Remeshing Mode"));
-	mDualPentagonalizationAction->setToolTip(tr("Dual Pentagonalization Remeshing Mode"));
-	connect(mDualPentagonalizationAction, SIGNAL(triggered()), this, SLOT(triggerDualPentagonalization()));	
-	actionList->addAction(mDualPentagonalizationAction);
-
-	mLoopStyleRemeshingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Style Remeshing"),this);
-	mLoopStyleRemeshingAction->setCheckable(true);
-	sm->registerAction(mLoopStyleRemeshingAction, "Remeshing", "");
-	mLoopStyleRemeshingAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mLoopStyleRemeshingAction->setToolTip(tr("Loop Style Remeshing Remeshing Mode"));
-	connect(mLoopStyleRemeshingAction, SIGNAL(triggered()), this, SLOT(triggerLoopStyleRemeshing()));		
-	actionList->addAction(mLoopStyleRemeshingAction);
-
-	mLoopSubdivisionAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Subdivision"),this);
-	mLoopSubdivisionAction->setCheckable(true);
-	sm->registerAction(mLoopSubdivisionAction, "Remeshing", "");
-	mLoopSubdivisionAction->setStatusTip(tr("Enter Loop Subdivision Remeshing Mode"));
-	mLoopSubdivisionAction->setToolTip(tr("Loop Subdivision Remeshing Mode"));
-	connect(mLoopSubdivisionAction, SIGNAL(triggered()), this, SLOT(triggerLoopSubdivision()));		
-	actionList->addAction(mLoopSubdivisionAction);
-	
-	mDualLoopStyleRemeshingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Style Remeshing"),this);
-	mDualLoopStyleRemeshingAction->setCheckable(true);
-	sm->registerAction(mDualLoopStyleRemeshingAction, "Remeshing", "");
-	mDualLoopStyleRemeshingAction->setStatusTip(tr("Enter Dual Loop Style Remeshing Remeshing Mode"));
-	mDualLoopStyleRemeshingAction->setToolTip(tr("Dual Loop Style Remeshing Remeshing Mode"));
-	connect(mDualLoopStyleRemeshingAction, SIGNAL(triggered()), this, SLOT(triggerDualLoopStyleRemeshing()));		
-	actionList->addAction(mDualLoopStyleRemeshingAction);
-	
-	mDualLoopSubdivisionAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Subdivision"),this);
-	mDualLoopSubdivisionAction->setCheckable(true);
-	sm->registerAction(mDualLoopSubdivisionAction, "Remeshing", "");
-	mDualLoopSubdivisionAction->setStatusTip(tr("Enter Dual Loop Subdivision Remeshing Mode"));
-	mDualLoopSubdivisionAction->setToolTip(tr("Dual Loop Subdivision Remeshing Mode"));
-	connect(mDualLoopSubdivisionAction, SIGNAL(triggered()), this, SLOT(triggerDualLoopSubdivision()));		
-	actionList->addAction(mDualLoopSubdivisionAction);
-	
-	mCheckerboardAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Checkerboard"),this);
-	mCheckerboardAction->setCheckable(true);
-	sm->registerAction(mCheckerboardAction, "Remeshing", "");
-	mCheckerboardAction->setStatusTip(tr("Enter Checkerboard Remeshing Mode"));
-	mCheckerboardAction->setToolTip(tr("Checkerboard Remeshing Mode"));
-	connect(mCheckerboardAction, SIGNAL(triggered()), this, SLOT(triggerCheckerboard()));
-	actionList->addAction(mCheckerboardAction);
-
-	mDualCheckerboardAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Checkerboard"),this);
-	mDualCheckerboardAction->setCheckable(true);
-	sm->registerAction(mDualCheckerboardAction, "Remeshing", "");
-	mDualCheckerboardAction->setStatusTip(tr("Enter Dual Checkerboard Remeshing Mode"));
-	mDualCheckerboardAction->setToolTip(tr("Dual Checkerboard Remeshing Mode"));
-	connect(mDualCheckerboardAction, SIGNAL(triggered()), this, SLOT(triggerDualCheckerboard()));
-	actionList->addAction(mDualCheckerboardAction);
-
-	mPentagonPreservingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Pentagon Preserving"),this);
-	mPentagonPreservingAction->setCheckable(true);
-	sm->registerAction(mPentagonPreservingAction, "Remeshing", "");
-	mPentagonPreservingAction->setStatusTip(tr("Enter Pentagon Preserving Remeshing Mode"));
-	mPentagonPreservingAction->setToolTip(tr("Pentagon Preserving Remeshing Mode"));
-	connect(mPentagonPreservingAction, SIGNAL(triggered()), this, SLOT(triggerPentagonPreserving()));
-	actionList->addAction(mPentagonPreservingAction);
-
-	mDualPentagonPreservingAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Pentagon Preserving"),this);
-	mDualPentagonPreservingAction->setCheckable(true);
-	sm->registerAction(mDualPentagonPreservingAction, "Remeshing", "");
-	mDualPentagonPreservingAction->setStatusTip(tr("Enter Dual Pentagon Preserving Remeshing Mode"));
-	mDualPentagonPreservingAction->setToolTip(tr("Dual Pentagon Preserving Remeshing Mode"));
-	connect(mDualPentagonPreservingAction, SIGNAL(triggered()), this, SLOT(triggerDualPentagonPreserving()));	
-	actionList->addAction(mDualPentagonPreservingAction);
-	
-	mDualLoopStyleRemeshingSixAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Style"),this);
-	mDualLoopStyleRemeshingSixAction->setCheckable(true);
-	sm->registerAction(mDualLoopStyleRemeshingSixAction, "Remeshing", "");
-	mDualLoopStyleRemeshingSixAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mDualLoopStyleRemeshingSixAction->setToolTip(tr("Dual Loop Style Remeshing Remeshing Mode"));
-	connect(mDualLoopStyleRemeshingSixAction, SIGNAL(triggered()), this, SLOT(triggerDualLoopStyleRemeshingSix()));	
-	actionList->addAction(mDualLoopStyleRemeshingSixAction);
-	
-	mLoopStyleRemeshingSixAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Style"),this);
-	mLoopStyleRemeshingSixAction->setCheckable(true);
-	sm->registerAction(mLoopStyleRemeshingSixAction, "Remeshing", "");
-	mLoopStyleRemeshingSixAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mLoopStyleRemeshingSixAction->setToolTip(tr("Loop Style Remeshing Remeshing Mode"));
-	connect(mLoopStyleRemeshingSixAction, SIGNAL(triggered()), this, SLOT(triggerLoopStyleRemeshingSix()));	
-	actionList->addAction(mLoopStyleRemeshingSixAction);
-	
-	mFractalAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Fractal"),this);
-	mFractalAction->setCheckable(true);
-	sm->registerAction(mFractalAction, "Remeshing", "");
-	mFractalAction->setStatusTip(tr("Enter Fractal Remeshing Mode"));
-	mFractalAction->setToolTip(tr("Fractal Remeshing Mode"));
-	connect(mFractalAction, SIGNAL(triggered()), this, SLOT(triggerFractal()));	
-	actionList->addAction(mFractalAction);
-	
-	mDoubleStellateMiscAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Double Stellate"),this);
-	mDoubleStellateMiscAction->setCheckable(true);
-	sm->registerAction(mDoubleStellateMiscAction, "Remeshing", "");
-	mDoubleStellateMiscAction->setStatusTip(tr("Enter Double Stellate Remeshing Mode"));
-	mDoubleStellateMiscAction->setToolTip(tr("Double Stellate Remeshing Mode"));
-	connect(mDoubleStellateMiscAction, SIGNAL(triggered()), this, SLOT(triggerDoubleStellateMisc()));	
-	actionList->addAction(mDoubleStellateMiscAction);
-
-	mDooSabinBCAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin BC"),this);
-	mDooSabinBCAction->setCheckable(true);
-	sm->registerAction(mDooSabinBCAction, "Remeshing", "");
-	mDooSabinBCAction->setStatusTip(tr("Enter Doo Sabin BC Remeshing Mode"));
-	mDooSabinBCAction->setToolTip(tr("Doo Sabin BC Remeshing Mode"));
-	connect(mDooSabinBCAction, SIGNAL(triggered()), this, SLOT(triggerDooSabinBC()));	
-	actionList->addAction(mDooSabinBCAction);
-	
-	mDooSabinBCNewAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin BC New"),this);
-	mDooSabinBCNewAction->setCheckable(true);
-	sm->registerAction(mDooSabinBCNewAction, "Remeshing", "");
-	mDooSabinBCNewAction->setStatusTip(tr("Enter Doo Sabin BC New Remeshing Mode"));
-	mDooSabinBCNewAction->setToolTip(tr("Doo Sabin BC New Remeshing Mode"));
-	connect(mDooSabinBCNewAction, SIGNAL(triggered()), this, SLOT(triggerDooSabinBCNew()));	
-	actionList->addAction(mDooSabinBCNewAction);
-
-	mDomeAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dome"),this);
-	mDomeAction->setCheckable(true);
-	sm->registerAction(mDomeAction, "Remeshing", "");
-	mDomeAction->setStatusTip(tr("Enter Dome Remeshing Mode"));
-	mDomeAction->setToolTip(tr("Dome Remeshing Mode"));
-	connect(mDomeAction, SIGNAL(triggered()), this, SLOT(triggerDome()));	
-	actionList->addAction(mDomeAction);
-	
-	mSubdivideFaceAction = new QAction(/*QIcon(":images/doosabin_extrude.png"),*/tr("Subdivide Face"),this);
-	mSubdivideFaceAction->setCheckable(true);
-	sm->registerAction(mSubdivideFaceAction, "Remeshing", "");
-	mSubdivideFaceAction->setStatusTip(tr("Enter Subdivide Face Remeshing Mode"));
-	mSubdivideFaceAction->setToolTip(tr("Subdivide Face Remeshing Mode"));
-	connect(mSubdivideFaceAction, SIGNAL(triggered()), this, SLOT(triggerSubdivideFace()));	
-	actionList->addAction(mSubdivideFaceAction);
-
+void RemeshingMode::translateEntries(){
+	for ( const Entry& e : entries ) {
+		QAction *action = this->*e.action;
+		action->setText(tr(e.name));
+		action->setStatusTip(tr(e.tip));
+		//: A command and what it makes, such as "Dual: A corner in the middle of each face"
+		action->setToolTip(tr("%1: %2").arg(tr(e.name), tr(e.tip)));
+		(this->*e.options)->setWindowTitle(tr(e.name));
+	}
 }
 
 QMenu* RemeshingMode::getMenu(){
 	
 	mRemeshingMenu = new QMenu(tr("Remeshing"));
 	
-	mRemeshingMenu->addAction(mDualAction);
-	
-	mThreeConversionMenu = new QMenu(tr("3-Conversion"));
-	mThreeConversionMenu->addAction(mRootThreeAction);
-	mThreeConversionMenu->addAction(mTriangulateAction);
-	mThreeConversionMenu->addAction(mDualVertexTruncationAction);
-	mThreeConversionMenu->addAction(mStellationAction);
-	mThreeConversionMenu->addAction(mDoubleStellationAction);
-	mThreeConversionMenu->addAction(mTwelveSixFourAction);
-	mThreeConversionMenu->addSeparator();
-	mThreeConversionMenu->addAction(mHoneycombAction);
-	mThreeConversionMenu->addAction(mVertexTruncationAction);
-	mThreeConversionMenu->addAction(mDualTwelveSixFourAction);
-	
-	mRemeshingMenu->addMenu(mThreeConversionMenu);
-	
-	mFourConversionMenu = new QMenu(tr("4-Conversion"));
-	mFourConversionMenu->addAction(mLinearVertexAction);
-	mFourConversionMenu->addAction(mCatmullClarkAction);
-	mFourConversionMenu->addAction(mStellateEdgeRemovalAction);
-	mFourConversionMenu->addSeparator();
-	mFourConversionMenu->addAction(mDooSabinAction);
-	mFourConversionMenu->addAction(mCornerCuttingAction);
-	mFourConversionMenu->addAction(mModifiedCornerCuttingAction);
-	mFourConversionMenu->addAction(mSimplestAction);
-	
-	mRemeshingMenu->addMenu(mFourConversionMenu);
-	
-	mFiveConversionMenu = new QMenu(tr("5-Conversion"));	
-	mFiveConversionMenu->addAction(mPentagonalizationAction);
-	mFiveConversionMenu->addAction(mCubicPentagonalizationAction);
-	mFiveConversionMenu->addSeparator();
-	mFiveConversionMenu->addAction(mDualPentagonalizationAction);
-	
-	mRemeshingMenu->addMenu(mFiveConversionMenu);
-	
-	mThreePreservationMenu = new QMenu(tr("3-Preservation"));
-	mThreePreservationMenu->addAction(mLoopStyleRemeshingAction);
-	mThreePreservationMenu->addAction(mLoopSubdivisionAction);
-	mThreePreservationMenu->addSeparator();
-	mThreePreservationMenu->addAction(mDualLoopStyleRemeshingAction);
-	mThreePreservationMenu->addAction(mDualLoopSubdivisionAction);
-	
-	mRemeshingMenu->addMenu(mThreePreservationMenu);
-	
-	mFourPreservationMenu = new QMenu(tr("4-Preservation"));
-	mFourPreservationMenu->addAction(mCheckerboardAction);
-	mFourPreservationMenu->addSeparator();
-	mFourPreservationMenu->addAction(mDualCheckerboardAction);
-	
-	mRemeshingMenu->addMenu(mFourPreservationMenu);
-	
-	mFivePreservationMenu = new QMenu(tr("5-Preservation"));
-	mFivePreservationMenu->addAction(mPentagonPreservingAction);
-	mFivePreservationMenu->addSeparator();
-	mFivePreservationMenu->addAction(mDualPentagonPreservingAction);
-	
-	mRemeshingMenu->addMenu(mFivePreservationMenu);
-	
-	mSixPreservationMenu = new QMenu(tr("6-Preservation"));
-	mSixPreservationMenu->addAction(mDualLoopStyleRemeshingSixAction);
-	mSixPreservationMenu->addSeparator();
-	mSixPreservationMenu->addAction(mLoopStyleRemeshingSixAction);	
-	
-	mRemeshingMenu->addMenu(mSixPreservationMenu);
-	
-	mMiscellaneousMenu = new QMenu(tr("Miscellaneous"));
-	mMiscellaneousMenu->addAction(mFractalAction);
-	mMiscellaneousMenu->addAction(mDoubleStellateMiscAction);
-	mMiscellaneousMenu->addAction(mDooSabinBCAction);
-	mMiscellaneousMenu->addAction(mDooSabinBCNewAction);
-	mMiscellaneousMenu->addAction(mDomeAction);
-	mMiscellaneousMenu->addAction(mSubdivideFaceAction);
-
-	mRemeshingMenu->addMenu(mMiscellaneousMenu);	
+	for ( const Entry& e : entries ) {
+		QMenu *menu = mRemeshingMenu;
+		if ( e.group ) {
+			if ( mGroupMenus.isEmpty() || mGroupMenus.last().second != e.group )
+				mGroupMenus << qMakePair(mRemeshingMenu->addMenu(tr(e.group)), e.group);
+			menu = mGroupMenus.last().first;
+		}
+		if ( e.line ) menu->addSeparator();
+		menu->addAction(this->*e.action);
+	}
 	
 	return mRemeshingMenu;
 }
 
 void RemeshingMode::addActions(QActionGroup *actionGroup, QToolBar *toolBar, QStackedWidget *stackedWidget){
 	
-	actionGroup->addAction(mDualAction);
-	actionGroup->addAction(mRootThreeAction);
-	actionGroup->addAction(mTriangulateAction);
-	actionGroup->addAction(mDualVertexTruncationAction);
-	actionGroup->addAction(mStellationAction);
-	actionGroup->addAction(mDoubleStellationAction);
-	actionGroup->addAction(mTwelveSixFourAction);
-	actionGroup->addAction(mHoneycombAction);
-	actionGroup->addAction(mVertexTruncationAction);
-	actionGroup->addAction(mDualTwelveSixFourAction);
-	actionGroup->addAction(mLinearVertexAction);
-	actionGroup->addAction(mCatmullClarkAction);
-	actionGroup->addAction(mStellateEdgeRemovalAction);
-	actionGroup->addAction(mDooSabinAction);
-	actionGroup->addAction(mCornerCuttingAction);
-	actionGroup->addAction(mModifiedCornerCuttingAction);
-	actionGroup->addAction(mSimplestAction);
-	actionGroup->addAction(mPentagonalizationAction);
-	actionGroup->addAction(mCubicPentagonalizationAction);
-	actionGroup->addAction(mDualPentagonalizationAction);
-	actionGroup->addAction(mLoopStyleRemeshingAction);
-	actionGroup->addAction(mLoopSubdivisionAction);
-	actionGroup->addAction(mDualLoopStyleRemeshingAction);
-	actionGroup->addAction(mDualLoopSubdivisionAction);
-	actionGroup->addAction(mCheckerboardAction);
-	actionGroup->addAction(mDualCheckerboardAction);
-	actionGroup->addAction(mPentagonPreservingAction);
-	actionGroup->addAction(mDualPentagonPreservingAction);
-	actionGroup->addAction(mDualLoopStyleRemeshingSixAction);
-	actionGroup->addAction(mLoopStyleRemeshingSixAction);	
-	actionGroup->addAction(mFractalAction);
-	actionGroup->addAction(mDoubleStellateMiscAction);
-	actionGroup->addAction(mDooSabinBCAction);
-	actionGroup->addAction(mDooSabinBCNewAction);
-	actionGroup->addAction(mDomeAction);
-	
-	actionGroup->addAction(mSubdivideFaceAction);
-	
-	// toolBar->setOrientation(Qt::Vertical);
-	// toolBar->setToolButtonStyle(Qt::ToolButtonTextOnly);
-	// toolBar->setFloatable(true);
-	
-	toolBar->addAction(mDualAction);
-	toolBar->addAction(mRootThreeAction);
-	toolBar->addAction(mTriangulateAction);
-	toolBar->addAction(mDualVertexTruncationAction);
-	toolBar->addAction(mStellationAction);
-	toolBar->addAction(mDoubleStellationAction);
-	toolBar->addAction(mTwelveSixFourAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mHoneycombAction);
-	toolBar->addAction(mVertexTruncationAction);
-	toolBar->addAction(mDualTwelveSixFourAction);
-	toolBar->addAction(mLinearVertexAction);
-	toolBar->addAction(mCatmullClarkAction);
-	toolBar->addAction(mStellateEdgeRemovalAction);
-	toolBar->addAction(mDooSabinAction);
-	toolBar->addAction(mCornerCuttingAction);
-	toolBar->addAction(mModifiedCornerCuttingAction);
-	toolBar->addAction(mSimplestAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mPentagonalizationAction);
-	toolBar->addAction(mCubicPentagonalizationAction);
-	toolBar->addAction(mDualPentagonalizationAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mLoopStyleRemeshingAction);
-	toolBar->addAction(mLoopSubdivisionAction);
-	toolBar->addAction(mDualLoopStyleRemeshingAction);
-	toolBar->addAction(mDualLoopSubdivisionAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mCheckerboardAction);
-	toolBar->addAction(mDualCheckerboardAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mPentagonPreservingAction);
-	toolBar->addAction(mDualPentagonPreservingAction);
-	// toolBar->addSeparator();
-	toolBar->addAction(mDualLoopStyleRemeshingSixAction);
-	toolBar->addAction(mLoopStyleRemeshingSixAction);	
-	// toolBar->addSeparator();
-	toolBar->addAction(mFractalAction);
-	toolBar->addAction(mDoubleStellateMiscAction);
-	toolBar->addAction(mDooSabinBCAction);
-	toolBar->addAction(mDooSabinBCNewAction);
-	toolBar->addAction(mDomeAction);
-	toolBar->addAction(mSubdivideFaceAction);
-	
-	stackedWidget->addWidget(mDualWidget);
-	stackedWidget->addWidget(mRootThreeWidget);
-	stackedWidget->addWidget(mTriangulateWidget);
-	stackedWidget->addWidget(mDualVertexTruncationWidget);
-	stackedWidget->addWidget(mStellationWidget);
-	stackedWidget->addWidget(mDoubleStellationWidget);
-	stackedWidget->addWidget(mTwelveSixFourWidget);
-	stackedWidget->addWidget(mHoneycombWidget);
-	stackedWidget->addWidget(mVertexTruncationWidget);
-	stackedWidget->addWidget(mDualTwelveSixFourWidget);
-	stackedWidget->addWidget(mLinearVertexWidget);
-	stackedWidget->addWidget(mCatmullClarkWidget);
-	stackedWidget->addWidget(mStellateEdgeRemovalWidget);
-	stackedWidget->addWidget(mDooSabinWidget);
-	stackedWidget->addWidget(mCornerCuttingWidget);
-	stackedWidget->addWidget(mModifiedCornerCuttingWidget);
-	stackedWidget->addWidget(mSimplestWidget);
-	stackedWidget->addWidget(mPentagonalizationWidget);
-	stackedWidget->addWidget(mCubicPentagonalizationWidget);
-	stackedWidget->addWidget(mDualPentagonalizationWidget);
-	stackedWidget->addWidget(mLoopStyleRemeshingWidget);
-	stackedWidget->addWidget(mLoopSubdivisionWidget);
-	stackedWidget->addWidget(mDualLoopStyleRemeshingWidget);
-	stackedWidget->addWidget(mDualLoopSubdivisionWidget);
-	stackedWidget->addWidget(mCheckerboardWidget);
-	stackedWidget->addWidget(mDualCheckerboardWidget);
-	stackedWidget->addWidget(mPentagonPreservingWidget);
-	stackedWidget->addWidget(mDualPentagonPreservingWidget);
-	stackedWidget->addWidget(mDualLoopStyleRemeshingSixWidget);
-	stackedWidget->addWidget(mLoopStyleRemeshingSixWidget);	
-	stackedWidget->addWidget(mFractalWidget);
-	stackedWidget->addWidget(mDoubleStellateMiscWidget);
-	stackedWidget->addWidget(mDooSabinBCWidget);
-	stackedWidget->addWidget(mDooSabinBCNewWidget);
-	stackedWidget->addWidget(mDomeWidget);
-	stackedWidget->addWidget(mSubdivideFaceWidget);											
-	
+	for ( const Entry& e : entries ) {
+		actionGroup->addAction(this->*e.action);
+		toolBar->addAction(this->*e.action);
+		stackedWidget->addWidget(this->*e.options);
+	}
 }
 
 QDoubleSpinBox *RemeshingMode::createDoubleSpinBox(QGridLayout *layout, QLabel *label, QString s, double low, double high, double step, double value, double decimals, int row, int col){
@@ -607,7 +316,6 @@ void RemeshingMode::setupDual(){
 	
 	mDualLayout->setRowStretch(2,1);
 	mDualLayout->setColumnStretch(2,1);
-	mDualWidget->setWindowTitle(tr("Dual Remeshing"));
 	mDualWidget->setLayout(mDualLayout);
 }
 
@@ -642,7 +350,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mRootThreeLayout->setRowStretch(1,1);
 	mRootThreeLayout->setColumnStretch(1,1);
-	mRootThreeWidget->setWindowTitle(tr("Root-3 Remeshing"));
 	mRootThreeWidget->setLayout(mRootThreeLayout);
 
 	//triangulate
@@ -655,7 +362,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mTriangulateLayout->setRowStretch(1,1);
 	mTriangulateLayout->setColumnStretch(1,1);
-	mTriangulateWidget->setWindowTitle(tr("Triangulate Remeshing"));
 	mTriangulateWidget->setLayout(mTriangulateLayout);
 	
 	//dual vertex truncation
@@ -669,7 +375,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mDualVertexTruncationLayout->setRowStretch(1,1);
 	mDualVertexTruncationLayout->setColumnStretch(1,1);
-	mDualVertexTruncationWidget->setWindowTitle(tr("Dual Vertex Truncation"));
 	mDualVertexTruncationWidget->setLayout(mDualVertexTruncationLayout);
 
 	//stellation
@@ -683,7 +388,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mStellationLayout->setRowStretch(1,1);
 	mStellationLayout->setColumnStretch(1,1);
-	mStellationWidget->setWindowTitle(tr("Stellation Remeshing"));
 	mStellationWidget->setLayout(mStellationLayout);
 
 	//double stellate
@@ -702,7 +406,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mDoubleStellationLayout->setRowStretch(2,1);
 	mDoubleStellationLayout->setColumnStretch(2,1);
-	mDoubleStellationWidget->setWindowTitle(tr("Double Stellation Remeshing"));
 	mDoubleStellationWidget->setLayout(mDoubleStellationLayout);
 	
 	//12.6.4
@@ -720,7 +423,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mTwelveSixFourLayout->setRowStretch(2,1);
 	mTwelveSixFourLayout->setColumnStretch(2,1);
-	mTwelveSixFourWidget->setWindowTitle(tr("12.6.4"));
 	mTwelveSixFourWidget->setLayout(mTwelveSixFourLayout);
 	
 	//honeycomb
@@ -735,7 +437,6 @@ void RemeshingMode::setupThreeConversion(){
 
 	mHoneycombLayout->setRowStretch(1,1);
 	mHoneycombLayout->setColumnStretch(2,1);
-	mHoneycombWidget->setWindowTitle(tr("Honeycomb Remeshing"));
 	mHoneycombWidget->setLayout(mHoneycombLayout);
 	
 	//vertexTruncation
@@ -752,7 +453,6 @@ void RemeshingMode::setupThreeConversion(){
 	mVertexTruncationLayout->addWidget(vertexTruncationButton,1,0);
 	mVertexTruncationLayout->setRowStretch(4,1);
 	mVertexTruncationLayout->setColumnStretch(2,1);
-	mVertexTruncationWidget->setWindowTitle(tr("Vertex Truncation Remeshing"));
 	mVertexTruncationWidget->setLayout(mVertexTruncationLayout);
 		
 	//dual 12.6.4
@@ -770,7 +470,6 @@ void RemeshingMode::setupThreeConversion(){
 	mDualTwelveSixFourLayout->addWidget(dualTwelveSixFourButton,1,0,1,2);
 	mDualTwelveSixFourLayout->setRowStretch(2,1);
 	mDualTwelveSixFourLayout->setColumnStretch(2,1);
-	mDualTwelveSixFourWidget->setWindowTitle(tr("Dual 12.6.4 Remeshing"));
 	mDualTwelveSixFourWidget->setLayout(mDualTwelveSixFourLayout);
 }
 
@@ -848,7 +547,6 @@ void RemeshingMode::setupFourConversion(){
 	mLinearVertexLayout->addWidget(linearVertexCreateButton,0,0);
 	mLinearVertexLayout->setRowStretch(1,1);
 	mLinearVertexLayout->setColumnStretch(2,1);
-	mLinearVertexWidget->setWindowTitle(tr("Linear Vertex Insertion Remeshing"));
 	mLinearVertexWidget->setLayout(mLinearVertexLayout);
 
 	//catmull clark
@@ -861,7 +559,6 @@ void RemeshingMode::setupFourConversion(){
 	mCatmullClarkLayout->addWidget(catmullClarkCreateButton,0,0);
 	mCatmullClarkLayout->setRowStretch(1,1);
 	mCatmullClarkLayout->setColumnStretch(2,1);
-	mCatmullClarkWidget->setWindowTitle(tr("Catmull-Clark Remeshing"));
 	mCatmullClarkWidget->setLayout(mCatmullClarkLayout);
 	
 	//stellate with edge removal
@@ -874,7 +571,6 @@ void RemeshingMode::setupFourConversion(){
 	mStellateEdgeRemovalLayout->addWidget(stellateEdgeRemovalCreateButton,0,0);
 	mStellateEdgeRemovalLayout->setRowStretch(1,1);
 	mStellateEdgeRemovalLayout->setColumnStretch(2,1);
-	mStellateEdgeRemovalWidget->setWindowTitle(tr("Stellate with Edge Removal Remeshing"));
 	mStellateEdgeRemovalWidget->setLayout(mStellateEdgeRemovalLayout);
 	
 	//doo sabin
@@ -891,7 +587,6 @@ void RemeshingMode::setupFourConversion(){
 	mDooSabinLayout->addWidget(dooSabinCreateButton,1,0);
 	mDooSabinLayout->setRowStretch(1,1);
 	mDooSabinLayout->setColumnStretch(2,1);
-	mDooSabinWidget->setWindowTitle(tr("Doo Sabin Remeshing"));
 	mDooSabinWidget->setLayout(mDooSabinLayout);
 	
 	//corner cutting
@@ -907,7 +602,6 @@ void RemeshingMode::setupFourConversion(){
 	mCornerCuttingLayout->addWidget(cornerCuttingCreateButton,1,0,1,2);
 	mCornerCuttingLayout->setRowStretch(2,1);
 	mCornerCuttingLayout->setColumnStretch(2,1);
-	mCornerCuttingWidget->setWindowTitle(tr("Corner Cutting Remeshing"));
 	mCornerCuttingWidget->setLayout(mCornerCuttingLayout);
 
 	//modified corner cutting
@@ -924,7 +618,6 @@ void RemeshingMode::setupFourConversion(){
 	mModifiedCornerCuttingLayout->addWidget(modifiedCornerCuttingCreateButton,1,0,1,2);
 	mModifiedCornerCuttingLayout->setRowStretch(2,1);
 	mModifiedCornerCuttingLayout->setColumnStretch(2,1);
-	mModifiedCornerCuttingWidget->setWindowTitle(tr("Modified Corner Cutting Remeshing"));
 	mModifiedCornerCuttingWidget->setLayout(mModifiedCornerCuttingLayout);
 	
 	//simplest
@@ -938,7 +631,6 @@ void RemeshingMode::setupFourConversion(){
 
 	mSimplestLayout->setRowStretch(1,1);
 	mSimplestLayout->setColumnStretch(2,1);
-	mSimplestWidget->setWindowTitle(tr("Simplest Remeshing Scheme"));
 	mSimplestWidget->setLayout(mSimplestLayout);	
 }
 
@@ -1006,7 +698,6 @@ void RemeshingMode::setupFiveConversion(){
 	mPentagonalizationLayout->addWidget(pentagonalizationCreateButton,1,0,1,2);
 	mPentagonalizationLayout->setRowStretch(2,1);
 	mPentagonalizationLayout->setColumnStretch(2,1);
-	mPentagonalizationWidget->setWindowTitle(tr("Pentagonalization Remeshing"));
 	mPentagonalizationWidget->setLayout(mPentagonalizationLayout);
 
 	//cubic Pentagonalization
@@ -1023,7 +714,6 @@ void RemeshingMode::setupFiveConversion(){
 	mCubicPentagonalizationLayout->addWidget(cubicPentagonalizationCreateButton,1,0,1,2);
 	mCubicPentagonalizationLayout->setRowStretch(2,1);
 	mCubicPentagonalizationLayout->setColumnStretch(2,1);
-	mCubicPentagonalizationWidget->setWindowTitle(tr("Cubic Pentagonalization Remeshing"));
 	mCubicPentagonalizationWidget->setLayout(mCubicPentagonalizationLayout);
 	
 	//dual pentagonalization
@@ -1036,7 +726,6 @@ void RemeshingMode::setupFiveConversion(){
 	mDualPentagonalizationLayout->addWidget(dualPentagonalizationCreateButton,0,0);
 	mDualPentagonalizationLayout->setRowStretch(1,1);
 	mDualPentagonalizationLayout->setColumnStretch(2,1);
-	mDualPentagonalizationWidget->setWindowTitle(tr("Dual Pentagonalization Remeshing"));
 	mDualPentagonalizationWidget->setLayout(mDualPentagonalizationLayout);
 }
 
@@ -1080,7 +769,6 @@ void RemeshingMode::setupThreePreservation(){
 	mLoopStyleRemeshingLayout->addWidget(loopStyleRemeshingButton,1,0,1,2);
 	mLoopStyleRemeshingLayout->setRowStretch(4,1);
 	mLoopStyleRemeshingLayout->setColumnStretch(2,1);
-	mLoopStyleRemeshingWidget->setWindowTitle(tr("Loop Style Remeshing"));
 	mLoopStyleRemeshingWidget->setLayout(mLoopStyleRemeshingLayout);
 
 	//loop subdivision
@@ -1093,7 +781,6 @@ void RemeshingMode::setupThreePreservation(){
 	mLoopSubdivisionLayout->addWidget(loopSubdivisionCreateButton,0,0);
 	mLoopSubdivisionLayout->setRowStretch(1,1);
 	mLoopSubdivisionLayout->setColumnStretch(2,1);
-	mLoopSubdivisionWidget->setWindowTitle(tr("Loop Subdivision Remeshing"));
 	mLoopSubdivisionWidget->setLayout(mLoopSubdivisionLayout);
 	
 	//dual of loop-style remeshing
@@ -1112,7 +799,6 @@ void RemeshingMode::setupThreePreservation(){
 	mDualLoopStyleRemeshingLayout->addWidget(dualLoopStyleRemeshingButton,2,0,1,2);
 	mDualLoopStyleRemeshingLayout->setRowStretch(3,1);
 	mDualLoopStyleRemeshingLayout->setColumnStretch(2,1);
-	mDualLoopStyleRemeshingWidget->setWindowTitle(tr("Dual Loop Style Remeshing"));
 	mDualLoopStyleRemeshingWidget->setLayout(mDualLoopStyleRemeshingLayout);
 	
 	//dual of loop subdivision
@@ -1125,7 +811,6 @@ void RemeshingMode::setupThreePreservation(){
 	mDualLoopSubdivisionLayout->addWidget(dualLoopSubdivisionCreateButton,0,0);
 	mDualLoopSubdivisionLayout->setRowStretch(1,1);
 	mDualLoopSubdivisionLayout->setColumnStretch(1,1);
-	mDualLoopSubdivisionWidget->setWindowTitle(tr("Dual Loop Subdivision Remeshing"));
 	mDualLoopSubdivisionWidget->setLayout(mDualLoopSubdivisionLayout);
 
 }
@@ -1169,7 +854,6 @@ void RemeshingMode::setupFourPreservation(){
 	mCheckerboardLayout->addWidget(checkerboardCreateButton,0,0);
 	mCheckerboardLayout->setRowStretch(1,1);
 	mCheckerboardLayout->setColumnStretch(1,1);
-	mCheckerboardWidget->setWindowTitle(tr("Checkerboard Remeshing"));
 	mCheckerboardWidget->setLayout(mCheckerboardLayout);
 	
 	//dual of checkerboard remeshing
@@ -1182,7 +866,6 @@ void RemeshingMode::setupFourPreservation(){
 	mDualCheckerboardLayout->addWidget(dualCheckerboardCreateButton,0,0);
 	mDualCheckerboardLayout->setRowStretch(1,1);
 	mDualCheckerboardLayout->setColumnStretch(2,1);
-	mDualCheckerboardWidget->setWindowTitle(tr("Dual Checkerboard Remeshing"));
 	mDualCheckerboardWidget->setLayout(mDualCheckerboardLayout);
 }
 
@@ -1217,7 +900,6 @@ void RemeshingMode::setupFivePreservation(){
 	mPentagonPreservingLayout->addWidget(pentagonPreservingButton,1,0,1,2);
 	mPentagonPreservingLayout->setRowStretch(2,1);
 	mPentagonPreservingLayout->setColumnStretch(2,1);
-	mPentagonPreservingWidget->setWindowTitle(tr("Pentagon Preserving Remeshing"));
 	mPentagonPreservingWidget->setLayout(mPentagonPreservingLayout);
 
 	//dual of Pentagon Preserving
@@ -1230,7 +912,6 @@ void RemeshingMode::setupFivePreservation(){
 	mDualPentagonPreservingLayout->addWidget(dualPentagonPreservingCreateButton,0,0);
 	mDualPentagonPreservingLayout->setRowStretch(1,1);
 	mDualPentagonPreservingLayout->setColumnStretch(2,1);
-	mDualPentagonPreservingWidget->setWindowTitle(tr("Dual Pentagon Preserving Remeshing"));
 	mDualPentagonPreservingWidget->setLayout(mDualPentagonPreservingLayout);
 }
 
@@ -1248,28 +929,8 @@ void RemeshingMode::triggerDualPentagonPreserving(){
 
 void RemeshingMode::setupSixPreservation(){
 	
-  mDualLoopStyleRemeshingSixWidget = new QWidget;
   mLoopStyleRemeshingSixWidget = new QWidget;
 
-	//dual of loop-style remeshing
-	mDualLoopStyleRemeshingSixLayout = new QGridLayout;
-	mDualLoopStyleRemeshingSixLayout->setVerticalSpacing(1);
-	mDualLoopStyleRemeshingSixLayout->setHorizontalSpacing(1);	
-	// mDualLoopStyleRemeshingSixLayout->setMargin(0);
-	dualLoopStyleRemeshingSixTwistLabel = new QLabel(this);
-	dualLoopStyleRemeshingSixTwistSpinBox = createDoubleSpinBox(mDualLoopStyleRemeshingSixLayout, dualLoopStyleRemeshingSixTwistLabel, tr("Twist:"), 0.0, 1.0, 0.01, 0.0, 3, 0,0);
-	connect(dualLoopStyleRemeshingSixTwistSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeRoot4Twist(double)) );	
-	dualLoopStyleRemeshingSixWeightLabel = new QLabel(this);
-	dualLoopStyleRemeshingSixWeightSpinBox = createDoubleSpinBox(mDualLoopStyleRemeshingLayout, dualLoopStyleRemeshingSixWeightLabel, tr("Weight:"), 0.0, 1.0, 0.01, 0.0, 3, 1,0);
-	connect(dualLoopStyleRemeshingSixWeightSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent),SLOT(changeRoot4Weight(double)) );	
-	dualLoopStyleRemeshingSixButton = new QPushButton(tr("Perform Remeshing"), this);
-	connect(dualLoopStyleRemeshingSixButton, SIGNAL(clicked()), ((MainWindow*)mParent),SLOT(performRemeshing()) );
-	mDualLoopStyleRemeshingSixLayout->addWidget(dualLoopStyleRemeshingSixButton,2,0,1,2);
-	mDualLoopStyleRemeshingSixLayout->setRowStretch(3,1);
-	mDualLoopStyleRemeshingSixLayout->setColumnStretch(2,1);
-	mDualLoopStyleRemeshingSixWidget->setWindowTitle(tr("Dual Loop Style Six Remeshing"));
-	mDualLoopStyleRemeshingSixWidget->setLayout(mDualLoopStyleRemeshingSixLayout);
-	
 	//loop-style remeshing
 	mLoopStyleRemeshingSixLayout = new QGridLayout;
 	mLoopStyleRemeshingSixLayout->setVerticalSpacing(1);
@@ -1283,13 +944,7 @@ void RemeshingMode::setupSixPreservation(){
 	mLoopStyleRemeshingSixLayout->addWidget(loopStyleRemeshingSixButton,1,0,1,2);
 	mLoopStyleRemeshingSixLayout->setRowStretch(2,1);
 	mLoopStyleRemeshingSixLayout->setColumnStretch(2,1);
-	mLoopStyleRemeshingSixWidget->setWindowTitle(tr("Loop Style Six Remeshing"));
 	mLoopStyleRemeshingSixWidget->setLayout(mLoopStyleRemeshingSixLayout);
-}
-
-void RemeshingMode::triggerDualLoopStyleRemeshingSix(){
-	((MainWindow*)mParent)->setToolOptions(mDualLoopStyleRemeshingSixWidget);
-	((MainWindow*)mParent)->setRemeshingScheme(MainWindow::HexagonPreserving);
 }
 
 void RemeshingMode::triggerLoopStyleRemeshingSix(){
@@ -1319,7 +974,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mFractalLayout->addWidget(fractalButton,1,0,1,2);
 	mFractalLayout->setRowStretch(2,1);
 	mFractalLayout->setColumnStretch(2,1);
-	mFractalWidget->setWindowTitle(tr("Fractal Remeshing"));
 	mFractalWidget->setLayout(mFractalLayout);
 	
 	//double stellate with Edge Removal
@@ -1338,7 +992,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mDoubleStellateMiscLayout->addWidget(doubleStellateMiscButton,2,0,1,2);
 	mDoubleStellateMiscLayout->setRowStretch(3,1);
 	mDoubleStellateMiscLayout->setColumnStretch(2,1);
-	mDoubleStellateMiscWidget->setWindowTitle(tr("Double Stellate (Misc.)"));
 	mDoubleStellateMiscWidget->setLayout(mDoubleStellateMiscLayout);
 	
 	//doo sabin bc
@@ -1351,7 +1004,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mDooSabinBCLayout->addWidget(dooSabinBCButton,0,0);
 	mDooSabinBCLayout->setRowStretch(1,1);
 	mDooSabinBCLayout->setColumnStretch(1,1);
-	mDooSabinBCWidget->setWindowTitle(tr("Doo Sabin BC Remeshing"));
 	mDooSabinBCWidget->setLayout(mDooSabinBCLayout);
 	
 	//doo sabin bc new
@@ -1370,7 +1022,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mDooSabinBCNewLayout->addWidget(dooSabinBCNewButton,2,0);
 	mDooSabinBCNewLayout->setRowStretch(3,1);
 	mDooSabinBCNewLayout->setColumnStretch(2,1);
-	mDooSabinBCNewWidget->setWindowTitle(tr("Doo Sabin BC New Remeshing"));
 	mDooSabinBCNewWidget->setLayout(mDooSabinBCNewLayout);
 	
 	//dome
@@ -1389,7 +1040,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mDomeLayout->addWidget(domeButton,2,0,1,2);
 	mDomeLayout->setRowStretch(3,1);
 	mDomeLayout->setColumnStretch(2,1);
-	mDomeWidget->setWindowTitle(tr("Dome Remeshing"));
 	mDomeWidget->setLayout(mDomeLayout);
 	
 	//subdivide face
@@ -1406,7 +1056,6 @@ void RemeshingMode::setupMiscellaneous(){
 	mSubdivideFaceLayout->addWidget(subdivideFaceButton,1,0);
 	mSubdivideFaceLayout->setRowStretch(2,1);
 	mSubdivideFaceLayout->setColumnStretch(1,1);
-	mSubdivideFaceWidget->setWindowTitle(tr("Subdivide Selected Faces"));
 	mSubdivideFaceWidget->setLayout(mSubdivideFaceLayout);
 }
 
@@ -1447,222 +1096,68 @@ void RemeshingMode::triggerSubdivideFace(){
 }
 
 void RemeshingMode::retranslateUi(){
-	//actions and menus
-	mDualAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual"));
-	mDualAction->setStatusTip(tr("Enter Dual Remeshing Mode"));
-	mDualAction->setToolTip(tr("Dual Remeshing Mode"));
-	mRootThreeAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Root-3"));
-	mRootThreeAction->setStatusTip(tr("Enter Root-3 Remeshing Mode"));
-	mRootThreeAction->setToolTip(tr("Root-3 Remeshing Mode"));
-	mTriangulateAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Triangulate"));
-	mTriangulateAction->setStatusTip(tr("Enter Triangulate Remeshing Mode"));
-	mTriangulateAction->setToolTip(tr("Triangulate Remeshing Mode"));
-	mDualVertexTruncationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Vertex Truncation"));
-	mDualVertexTruncationAction->setStatusTip(tr("Enter Dual Vertex Truncation Remeshing Mode"));
-	mDualVertexTruncationAction->setToolTip(tr("Dual Vertex Truncation Remeshing Mode"));
-	mStellationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Stellate"));
-	mStellationAction->setStatusTip(tr("Enter Stellate Remeshing Mode"));
-	mStellationAction->setToolTip(tr("Stellate Remeshing Mode"));
-	mDoubleStellationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Double Stellate"));
-	mDoubleStellationAction->setStatusTip(tr("Enter Double Stellate Remeshing Mode"));
-	mDoubleStellationAction->setToolTip(tr("Double Stellate Remeshing Mode"));
-	mTwelveSixFourAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("12.6.4"));
-	mTwelveSixFourAction->setStatusTip(tr("Enter 12.6.4 Remeshing Mode"));
-	mTwelveSixFourAction->setToolTip(tr("12.6.4 Remeshing Mode"));
-	mHoneycombAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Honeycomb"));
-	mHoneycombAction->setStatusTip(tr("Enter Honeycomb Remeshing Mode"));
-	mHoneycombAction->setToolTip(tr("Honeycomb Remeshing Mode"));
-	mVertexTruncationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Vertex Truncation"));
-	mVertexTruncationAction->setStatusTip(tr("Enter Vertex Truncation Remeshing Mode"));
-	mVertexTruncationAction->setToolTip(tr("Vertex Truncation Remeshing Mode"));
-	mDualTwelveSixFourAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual 12.6.4"));
-	mDualTwelveSixFourAction->setStatusTip(tr("Enter Dual 12.6.4 Remeshing Mode"));
-	mDualTwelveSixFourAction->setToolTip(tr("Dual 12.6.4 Remeshing Mode"));
-	mLinearVertexAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Linear Vertex Insertion"));
-	mLinearVertexAction->setStatusTip(tr("Enter Linear Vertex Insertion Remeshing Mode"));
-	mLinearVertexAction->setToolTip(tr("Linear Vertex Insertion Remeshing Mode"));
-	mCatmullClarkAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Catmull Clark"));
-	mCatmullClarkAction->setStatusTip(tr("Enter Catmull Clark Remeshing Mode"));
-	mCatmullClarkAction->setToolTip(tr("Catmull Clark Remeshing Mode"));
-	mStellateEdgeRemovalAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Stellate with Edge Removal"));
-	mStellateEdgeRemovalAction->setStatusTip(tr("Enter Stellate with Edge Removal Remeshing Mode"));
-	mStellateEdgeRemovalAction->setToolTip(tr("Stellate with Edge Removal Remeshing Mode"));
-	mDooSabinAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin"));
-	mDooSabinAction->setStatusTip(tr("Enter Doo Sabin Remeshing Mode"));
-	mDooSabinAction->setToolTip(tr("Doo Sabin Remeshing Mode"));
-	mCornerCuttingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Corner Cutting"));
-	mCornerCuttingAction->setStatusTip(tr("Enter Corner Cutting Remeshing Mode"));
-	mCornerCuttingAction->setToolTip(tr("Corner Cutting Remeshing Mode"));
-	mModifiedCornerCuttingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Modified Corner Cutting"));
-	mModifiedCornerCuttingAction->setStatusTip(tr("Enter Modified Corner Cutting Remeshing Mode"));
-	mModifiedCornerCuttingAction->setToolTip(tr("Modified Corner Cutting Remeshing Mode"));
-	mSimplestAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Simplest"));
-	mSimplestAction->setStatusTip(tr("Enter Simplest Remeshing Mode"));
-	mSimplestAction->setToolTip(tr("Simplest Remeshing Mode"));
-	mPentagonalizationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Pentagonalization"));
-	mPentagonalizationAction->setStatusTip(tr("Enter Pentagonalization Remeshing Mode"));
-	mPentagonalizationAction->setToolTip(tr("Pentagonalization Remeshing Mode"));
-	mCubicPentagonalizationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Cubic Pentagonalization"));
-	mCubicPentagonalizationAction->setStatusTip(tr("Enter Cubic Pentagonalization Remeshing Mode"));
-	mCubicPentagonalizationAction->setToolTip(tr("Cubic Pentagonalization Remeshing Mode"));
-	mDualPentagonalizationAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Pentagonalization"));
-	mDualPentagonalizationAction->setStatusTip(tr("Enter Dual Pentagonalization Remeshing Mode"));
-	mDualPentagonalizationAction->setToolTip(tr("Dual Pentagonalization Remeshing Mode"));
-	mLoopStyleRemeshingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Style Remeshing"));
-	mLoopStyleRemeshingAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mLoopStyleRemeshingAction->setToolTip(tr("Loop Style Remeshing Remeshing Mode"));
-	mLoopSubdivisionAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Subdivision"));
-	mLoopSubdivisionAction->setStatusTip(tr("Enter Loop Subdivision Remeshing Mode"));
-	mLoopSubdivisionAction->setToolTip(tr("Loop Subdivision Remeshing Mode"));
-	mDualLoopStyleRemeshingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Style Remeshing"));
-	mDualLoopStyleRemeshingAction->setStatusTip(tr("Enter Dual Loop Style Remeshing Remeshing Mode"));
-	mDualLoopStyleRemeshingAction->setToolTip(tr("Dual Loop Style Remeshing Remeshing Mode"));
-	mDualLoopSubdivisionAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Subdivision"));
-	mDualLoopSubdivisionAction->setStatusTip(tr("Enter Dual Loop Subdivision Remeshing Mode"));
-	mDualLoopSubdivisionAction->setToolTip(tr("Dual Loop Subdivision Remeshing Mode"));
-	mCheckerboardAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Checkerboard"));
-	mCheckerboardAction->setStatusTip(tr("Enter Checkerboard Remeshing Mode"));
-	mCheckerboardAction->setToolTip(tr("Checkerboard Remeshing Mode"));
-	mDualCheckerboardAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Checkerboard"));
-	mDualCheckerboardAction->setStatusTip(tr("Enter Dual Checkerboard Remeshing Mode"));
-	mDualCheckerboardAction->setToolTip(tr("Dual Checkerboard Remeshing Mode"));
-	mPentagonPreservingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Pentagon Preserving"));
-	mPentagonPreservingAction->setStatusTip(tr("Enter Pentagon Preserving Remeshing Mode"));
-	mPentagonPreservingAction->setToolTip(tr("Pentagon Preserving Remeshing Mode"));
-	mDualPentagonPreservingAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Pentagon Preserving"));
-	mDualPentagonPreservingAction->setStatusTip(tr("Enter Dual Pentagon Preserving Remeshing Mode"));
-	mDualPentagonPreservingAction->setToolTip(tr("Dual Pentagon Preserving Remeshing Mode"));
-	mDualLoopStyleRemeshingSixAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dual Loop Style"));
-	mDualLoopStyleRemeshingSixAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mDualLoopStyleRemeshingSixAction->setToolTip(tr("Dual Loop Style Remeshing Remeshing Mode"));
-	mLoopStyleRemeshingSixAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Loop Style"));
-	mLoopStyleRemeshingSixAction->setStatusTip(tr("Enter Loop Style Remeshing Remeshing Mode"));
-	mLoopStyleRemeshingSixAction->setToolTip(tr("Loop Style Remeshing Remeshing Mode"));
-	mFractalAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Fractal"));
-	mFractalAction->setStatusTip(tr("Enter Fractal Remeshing Mode"));
-	mFractalAction->setToolTip(tr("Fractal Remeshing Mode"));
-	mDoubleStellateMiscAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Double Stellate"));
-	mDoubleStellateMiscAction->setStatusTip(tr("Enter Double Stellate Remeshing Mode"));
-	mDoubleStellateMiscAction->setToolTip(tr("Double Stellate Remeshing Mode"));
-	mDooSabinBCAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin BC"));
-	mDooSabinBCAction->setStatusTip(tr("Enter Doo Sabin BC Remeshing Mode"));
-	mDooSabinBCAction->setToolTip(tr("Doo Sabin BC Remeshing Mode"));
-	mDooSabinBCNewAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Doo Sabin BC New"));
-	mDooSabinBCNewAction->setStatusTip(tr("Enter Doo Sabin BC New Remeshing Mode"));
-	mDooSabinBCNewAction->setToolTip(tr("Doo Sabin BC New Remeshing Mode"));
-	mDomeAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Dome"));
-	mDomeAction->setStatusTip(tr("Enter Dome Remeshing Mode"));
-	mDomeAction->setToolTip(tr("Dome Remeshing Mode"));
-	mSubdivideFaceAction->setText(/*QIcon(":images/doosabin_extrude.png"),*/tr("Subdivide Face"));
-	mSubdivideFaceAction->setStatusTip(tr("Enter Subdivide Face Remeshing Mode"));
-	mSubdivideFaceAction->setToolTip(tr("Subdivide Face Remeshing Mode"));
-	//qmenus titles
+	translateEntries();
 	mRemeshingMenu->setTitle(tr("Remeshing"));
-	mThreeConversionMenu->setTitle(tr("3-Conversion"));
-	mFourConversionMenu->setTitle(tr("4-Conversion"));
-	mFiveConversionMenu->setTitle(tr("5-Conversion"));	
-	mThreePreservationMenu->setTitle(tr("3-Preservation"));
-	mFourPreservationMenu->setTitle(tr("4-Preservation"));
-	mFivePreservationMenu->setTitle(tr("5-Preservation"));
-	mSixPreservationMenu->setTitle(tr("6-Preservation"));
-	mMiscellaneousMenu->setTitle(tr("Miscellaneous"));
+	for ( const auto& group : mGroupMenus ) group.first->setTitle(tr(group.second));
 	
 	// widgets and stuff
 	//!< \todo add buttons and spinbox labels to retranslate function for remeshingmode.cc .. .done i think... dave
 	dualFasterCheckBox->setText(tr("Use Faster Method"));					
 	dualCreateButton->setText(tr("Create Dual"));
-	mDualWidget->setWindowTitle(tr("Dual Remeshing"));
 	rootThreeCreateButton->setText(tr("Perform Remeshing"));
-	mRootThreeWidget->setWindowTitle(tr("Root-3 Remeshing"));
 	triangulateCreateButton->setText(tr("Perform Remeshing"));
-	mTriangulateWidget->setWindowTitle(tr("Triangulate Remeshing"));
 	dualVertexTruncationButton->setText(tr("Perform Remeshing"));
-	mDualVertexTruncationWidget->setWindowTitle(tr("Dual Vertex Truncation"));
 	stellationButton->setText(tr("Perform Remeshing"));
-	mStellationWidget->setWindowTitle(tr("Stellation Remeshing"));
 	starLabel->setText(tr("Offset:"));
 	starButton->setText(tr("Perform Remeshing"));
-	mDoubleStellationWidget->setWindowTitle(tr("Double Stellation Remeshing"));
 	twelveSixFourLabel->setText(tr("Offset:"));
 	twelveSixFourButton->setText(tr("Perform Remeshing"));
 	honeycombButton->setText(tr("Perform Remeshing"));
-	mHoneycombWidget->setWindowTitle(tr("Honeycomb Remeshing"));
 	vertexTruncationLabel->setText(tr("Offset:"));
 	vertexTruncationButton->setText(tr("Perform Remeshing"));
-	mVertexTruncationWidget->setWindowTitle(tr("Vertex Truncation Remeshing"));
 	dualTwelveSixFourLabel->setText(tr("Offset:"));
 	dualTwelveSixFourButton->setText(tr("Perform Remeshing"));
-	mDualTwelveSixFourWidget->setWindowTitle(tr("Dual 12.6.4 Remeshing"));
 	linearVertexCreateButton->setText(tr("Perform Remeshing"));
-	mLinearVertexWidget->setWindowTitle(tr("Linear Vertex Insertion Remeshing"));
 	catmullClarkCreateButton->setText(tr("Perform Remeshing"));
-	mCatmullClarkWidget->setWindowTitle(tr("Catmull-Clark Remeshing"));
 	stellateEdgeRemovalCreateButton->setText(tr("Perform Remeshing"));
-	mStellateEdgeRemovalWidget->setWindowTitle(tr("Stellate with Edge Removal Remeshing"));
 	dooSabinCheckBox->setText(tr("Check for multiple edges"));
 	dooSabinCreateButton->setText(tr("Perform Remeshing"));
-	mDooSabinWidget->setWindowTitle(tr("Doo Sabin Remeshing"));
 	cornerCuttingCreateButton->setText(tr("Perform Remeshing"));
-	mCornerCuttingWidget->setWindowTitle(tr("Corner Cutting Remeshing"));
 	modifiedCornerCuttingLabel->setText(tr("Thickness:"));
 	modifiedCornerCuttingCreateButton->setText(tr("Perform Remeshing"));
-	mModifiedCornerCuttingWidget->setWindowTitle(tr("Modified Corner Cutting Remeshing"));
 	simplestCreateButton->setText(tr("Perform Remeshing"));
-	mSimplestWidget->setWindowTitle(tr("Simplest Remeshing Scheme"));
 	pentagonalizationLabel->setText(tr("Offset:"));
 	pentagonalizationCreateButton->setText(tr("Perform Remeshing"));
-	mPentagonalizationWidget->setWindowTitle(tr("Pentagonalization Remeshing"));
 	cubicPentagonalizationLabel->setText(tr("Offset:"));
 	cubicPentagonalizationCreateButton->setText(tr("Perform Remeshing"));
-	mCubicPentagonalizationWidget->setWindowTitle(tr("Cubic Pentagonalization Remeshing"));
 	dualPentagonalizationCreateButton->setText(tr("Perform Remeshing"));
-	mDualPentagonalizationWidget->setWindowTitle(tr("Dual Pentagonalization Remeshing"));
 	loopStyleRemeshingLabel->setText(tr("Length:"));
 	loopStyleRemeshingButton->setText(tr("Perform Remeshing"));
-	mLoopStyleRemeshingWidget->setWindowTitle(tr("Loop Style Remeshing"));
 	loopSubdivisionCreateButton->setText(tr("Perform Remeshing"));
-	mLoopSubdivisionWidget->setWindowTitle(tr("Loop Subdivision Remeshing"));
 	dualLoopStyleRemeshingTwistLabel->setText(tr("Twist:"));
 	dualLoopStyleRemeshingWeightLabel->setText(tr("Weight:"));
 	dualLoopStyleRemeshingButton->setText(tr("Perform Remeshing"));
-	mDualLoopStyleRemeshingWidget->setWindowTitle(tr("Dual Loop Style Remeshing"));
 	dualLoopSubdivisionCreateButton->setText(tr("Perform Remeshing"));
-	mDualLoopSubdivisionWidget->setWindowTitle(tr("Dual Loop Subdivision Remeshing"));
 	checkerboardCreateButton->setText(tr("Perform Remeshing"));
-	mCheckerboardWidget->setWindowTitle(tr("Checkerboard Remeshing"));
 	dualCheckerboardCreateButton->setText(tr("Perform Remeshing"));
-	mDualCheckerboardWidget->setWindowTitle(tr("Dual Checkerboard Remeshing"));
 	pentagonPreservingLabel->setText(tr("Scale Factor:"));
 	pentagonPreservingButton->setText(tr("Perform Remeshing"));
-	mPentagonPreservingWidget->setWindowTitle(tr("Pentagon Preserving Remeshing"));
 	dualPentagonPreservingCreateButton->setText(tr("Perform Remeshing"));
-	mDualPentagonPreservingWidget->setWindowTitle(tr("Dual Pentagon Preserving Remeshing"));
-	dualLoopStyleRemeshingSixTwistLabel->setText(tr("Twist:"));
-	dualLoopStyleRemeshingSixWeightLabel->setText(tr("Weight:"));
-	dualLoopStyleRemeshingSixButton->setText(tr("Perform Remeshing"));
-	mDualLoopStyleRemeshingSixWidget->setWindowTitle(tr("Dual Loop Style Six Remeshing"));
 	loopStyleRemeshingSixLabel->setText(tr("Length:"));
 	loopStyleRemeshingSixButton->setText(tr("Perform Remeshing"));
-	mLoopStyleRemeshingSixWidget->setWindowTitle(tr("Loop Style Six Remeshing"));
 	fractalMultiplierLabel->setText(tr("Multiplier:"));
 	fractalButton->setText(tr("Perform Remeshing"));
-	mFractalWidget->setWindowTitle(tr("Fractal Remeshing"));
 	doubleStellateMiscHeightLabel->setText(tr("Height:"));
 	doubleStellateMiscCurveLabel->setText(tr("Curve:"));
 	doubleStellateMiscButton->setText(tr("Perform Remeshing"));
-	mDoubleStellateMiscWidget->setWindowTitle(tr("Double Stellate (Misc.)"));
 	dooSabinBCButton->setText(tr("Perform Remeshing"));
-	mDooSabinBCWidget->setWindowTitle(tr("Doo Sabin BC Remeshing"));
 	dooSabinBCNewScaleLabel->setText(tr("Scale:"));
 	dooSabinBCNewLengthLabel->setText(tr("Length:"));
 	dooSabinBCNewButton->setText(tr("Perform Remeshing"));
-	mDooSabinBCNewWidget->setWindowTitle(tr("Doo Sabin BC New Remeshing"));
 	domeHeightLabel->setText(tr("Height:"));
 	domeScaleLabel->setText(tr("Scale:"));
 	domeButton->setText(tr("Perform Remeshing"));
-	mDomeWidget->setWindowTitle(tr("Dome Remeshing"));
 	subdivideFaceCheckBox->setText(tr("Use Quads (off -> triangles)"));
 	subdivideFaceButton->setText(tr("Subdivide Selected Faces"));
-	mSubdivideFaceWidget->setWindowTitle(tr("Subdivide Selected Faces"));
 
 }

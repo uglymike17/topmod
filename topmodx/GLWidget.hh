@@ -443,6 +443,7 @@ public :
 		mExtrusionModeString = s;
 	}
 	
+	QString remeshingSchemeString() const { return mRemeshingSchemeString; }
 	void setRemeshingSchemeString(QString s){
 		mRemeshingSchemeString = s;
 	}

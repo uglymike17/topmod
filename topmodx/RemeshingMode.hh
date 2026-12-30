@@ -57,6 +57,7 @@ public:
 	RemeshingMode(QWidget *parent, QShortcutManager *sm, QWidget *actionList);
 	void addActions(QActionGroup *actionGroup, QToolBar *toolBar, QStackedWidget *stackedWidget);
 	QMenu *getMenu();
+	static QString nameOf(int scheme);
 	void retranslateUi();
 
 		//dual
@@ -171,13 +172,10 @@ public:
   QAction *mDualPentagonPreservingAction;
 
 	//six preservation
-	QWidget *mDualLoopStyleRemeshingSixWidget;
   QWidget *mLoopStyleRemeshingSixWidget;
 
-	QGridLayout *mDualLoopStyleRemeshingSixLayout;
   QGridLayout *mLoopStyleRemeshingSixLayout;
 
-	QAction *mDualLoopStyleRemeshingSixAction;
   QAction *mLoopStyleRemeshingSixAction;	
 	
 	//miscellaneous
@@ -203,6 +201,7 @@ public:
   QAction *mSubdivideFaceAction;
 	
 protected:
+	void translateEntries();
 	void setupDual();
 	void setupThreeConversion();
 	void setupFourConversion();
@@ -252,7 +251,6 @@ public slots:
 	void triggerPentagonPreserving();
 	void triggerDualPentagonPreserving();
 
-	void triggerDualLoopStyleRemeshingSix();
 	void triggerLoopStyleRemeshingSix();
 
 	void triggerFractal();
@@ -267,14 +265,7 @@ private:
 	QWidget *mParent;
 	
 	QMenu *mRemeshingMenu;
-	QMenu *mThreeConversionMenu;
-	QMenu *mFourConversionMenu;
-	QMenu *mFiveConversionMenu;	
-	QMenu *mThreePreservationMenu;
-	QMenu *mFourPreservationMenu;
-	QMenu *mFivePreservationMenu;
-	QMenu *mSixPreservationMenu;
-	QMenu *mMiscellaneousMenu;
+	QList<QPair<QMenu*, const char*>> mGroupMenus;	// with their names in English
 	
 	QDoubleSpinBox *starSpinBox;
 	QDoubleSpinBox *twelveSixFourSpinBox;
@@ -287,8 +278,6 @@ private:
 	QDoubleSpinBox *dualLoopStyleRemeshingTwistSpinBox;
 	QDoubleSpinBox *dualLoopStyleRemeshingWeightSpinBox;
 	QDoubleSpinBox *pentagonPreservingSpinBox;
-	QDoubleSpinBox *dualLoopStyleRemeshingSixTwistSpinBox;
-	QDoubleSpinBox *dualLoopStyleRemeshingSixWeightSpinBox;
 	QDoubleSpinBox *loopStyleRemeshingSixSpinBox;
 	QDoubleSpinBox *fractalMultiplierSpinBox;
 	QDoubleSpinBox *doubleStellateMiscHeightSpinBox;
@@ -311,8 +300,6 @@ private:
 	QLabel *dualLoopStyleRemeshingTwistLabel;
 	QLabel *dualLoopStyleRemeshingWeightLabel;
 	QLabel *pentagonPreservingLabel;
-	QLabel *dualLoopStyleRemeshingSixTwistLabel;
-	QLabel *dualLoopStyleRemeshingSixWeightLabel;
 	QLabel *loopStyleRemeshingSixLabel;
 	QLabel *fractalMultiplierLabel;
 	QLabel *doubleStellateMiscHeightLabel;
@@ -352,7 +339,6 @@ private:
 	QPushButton *dualCheckerboardCreateButton;
 	QPushButton *pentagonPreservingButton;
 	QPushButton *dualPentagonPreservingCreateButton;
-	QPushButton *dualLoopStyleRemeshingSixButton;
 	QPushButton *loopStyleRemeshingSixButton;
 	QPushButton *fractalButton;	
 	QPushButton *doubleStellateMiscButton;

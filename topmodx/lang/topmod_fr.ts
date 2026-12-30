@@ -2381,179 +2381,14 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Coins</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4102"/>
-        <source>Dual</source>
-        <translation>Double</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4104"/>
-        <source>Root-3</source>
-        <translation>Racine-3</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4106"/>
-        <source>Dual Vertex Truncation</source>
-        <translation>Double Troncature Sommet</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4108"/>
-        <source>Global Stellate</source>
-        <translation>Stellate Globale</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4110"/>
-        <source>Star</source>
-        <translation>Etoile</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4112"/>
-        <source>Generic 12.6.4</source>
-        <translation>Générique 12.6.4</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4114"/>
-        <source>Honeycomb</source>
-        <translation>Nid d&apos;abeille</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4116"/>
-        <source>Vertex Truncation</source>
-        <translation>Troncature Sommet</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4118"/>
-        <source>Dual Generic 12.6.4</source>
-        <translation>Générique 12.6.3 Double</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4120"/>
-        <source>Linear Vertex Truncation</source>
-        <translation>Troncature Linéaire Sommet</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4122"/>
-        <source>Catmull-Clark</source>
-        <translation>Catmull-Clark</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4124"/>
-        <source>Modified Stellate</source>
-        <translation>Stellate Modifiée</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4126"/>
-        <source>Doo Sabin</source>
-        <translation>Doo Sabin</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4128"/>
-        <source>Corner Cutting</source>
-        <translation>Coin Coupant</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4132"/>
-        <source>Simplest</source>
-        <translation>Simple</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4134"/>
-        <source>Pentagonal</source>
-        <translation>Pentagone</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4136"/>
-        <source>Cubic Pentagonal</source>
-        <translation>Pentagone Cubique</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4138"/>
-        <source>Dual Pentagonal</source>
-        <translation>Pentagone Double</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4140"/>
-        <source>Loop Style</source>
-        <translation>Style Loop</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4142"/>
-        <source>Loop</source>
-        <translation>Loop</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4144"/>
-        <source>Root4</source>
-        <translation>Racine4</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4146"/>
-        <source>Dual Loop</source>
-        <translation>Double Loop</translation>
-    </message>
-    <message>
         <location filename="../MainWindow.cc" line="4148"/>
         <source>Global Cubic Extrude</source>
         <translation>Extrusion Globale Cubique</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4150"/>
-        <source>Checkerboard</source>
-        <translation>Damier</translation>
-    </message>
-    <message>
         <location filename="../MainWindow.cc" line="4152"/>
         <source>Dual Global Cubic Extrude</source>
         <translation>Double Extrusion Globale Cubique</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4154"/>
-        <source>Dual Checkerboard</source>
-        <translation>Damier Double</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4156"/>
-        <source>Pentagon Preserving</source>
-        <translation>Préserver Pentagone</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4158"/>
-        <source>Dual Pentagon Preserving</source>
-        <translation>Préserver Double Pentagone</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4160"/>
-        <source>Hexagon Preserving</source>
-        <translation>Préserver Hexagone</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4162"/>
-        <source>Dual Hexagon Preserving</source>
-        <translation>Préserver Hexagone Double</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4164"/>
-        <source>Fractal</source>
-        <translation>Fractal</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4166"/>
-        <source>Modified Double Stellate</source>
-        <translation>Double Stellate Modifié</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4168"/>
-        <source>Dome</source>
-        <translation>Dôme</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4170"/>
-        <source>Doo Sabin BC</source>
-        <translation>Doo Sabin BC</translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4172"/>
-        <source>Doo Sabin BC New</source>
-        <translation>Nouvel Doo Sabin BC</translation>
     </message>
     <message>
         <location filename="../MainWindow.cc" line="4174"/>
@@ -2986,11 +2821,6 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4130"/>
-        <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../MainWindow.cc" line="4403"/>
         <source>Saving File...</source>
         <translation type="unfinished"></translation>
@@ -3025,6 +2855,14 @@ Voulez-vous enregistrer vos changements?</translation>
         <source>TopMod27 Error</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Shortcuts</source>
+        <translation>Raccourcis</translation>
+    </message>
+    <message>
+        <source>You can change the keys in the Preferences, on the page Shortcuts.</source>
+        <translation>Vous pouvez changer les raccourcis dans les Préférences, à la page Raccourcis.</translation>
+    </message>
 </context>
 <context>
     <name>QShortcut</name>
@@ -3050,6 +2888,17 @@ Voulez-vous enregistrer vos changements?</translation>
     </message>
 </context>
 <context>
+    <name>QShortcutManager</name>
+    <message>
+        <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
+        <translation>%1 était le raccourci de « %2 » et de « %3 ». « %2 » le garde, et « %3 » n&apos;en a plus.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; and &quot;%2&quot; are one entry now, &quot;%1&quot;. It keeps the key %3, and %4 is free.</source>
+        <translation>« %1 » et « %2 » ne sont plus qu&apos;une commande, « %1 ». Elle garde le raccourci %3, et %4 est libre.</translation>
+    </message>
+</context>
+<context>
     <name>RemeshingMode</name>
     <message>
         <location filename="../RemeshingMode.cc" line="1461"/>
@@ -3057,29 +2906,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Double</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1462"/>
-        <source>Enter Dual Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1463"/>
-        <source>Dual Remeshing Mode</source>
-        <translation>Mode Remaillage Double</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1464"/>
         <source>Root-3</source>
         <translation>Racine-3</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1465"/>
-        <source>Enter Root-3 Remeshing Mode</source>
-        <translation>Entrer Mode Reamaillage Racine-3</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1466"/>
-        <source>Root-3 Remeshing Mode</source>
-        <translation>Mode Remaillage Racine-3</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1470"/>
@@ -3087,29 +2916,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Troncature Sommet Double</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1471"/>
-        <source>Enter Dual Vertex Truncation Remeshing Mode</source>
-        <translation>Entrer Troncature Sommet  Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1472"/>
-        <source>Dual Vertex Truncation Remeshing Mode</source>
-        <translation>Mode Troncature Remaillage Sommet Double</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1473"/>
         <source>Stellate</source>
         <translation>Stellate</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1474"/>
-        <source>Enter Stellate Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Stellate</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1475"/>
-        <source>Stellate Remeshing Mode</source>
-        <translation>Mode Remaillage Stellate</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1560"/>
@@ -3117,29 +2926,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Pointe Double</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1561"/>
-        <source>Enter Double Stellate Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Stellate Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1562"/>
-        <source>Double Stellate Remeshing Mode</source>
-        <translation>Mode Remaillage Stellate Double</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1479"/>
         <source>12.6.4</source>
         <translation>12.6.4</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1480"/>
-        <source>Enter 12.6.4 Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage 12.6.4</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1481"/>
-        <source>12.6.4 Remeshing Mode</source>
-        <translation>Mode Remaillage 12.6.4</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1482"/>
@@ -3147,29 +2936,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Nid d&apos;abeille</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1483"/>
-        <source>Enter Honeycomb Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Nid d&apos;abeille</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1484"/>
-        <source>Honeycomb Remeshing Mode</source>
-        <translation>Mode Remaillage Nid d&apos;Abeille</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1485"/>
         <source>Vertex Truncation</source>
         <translation>Troncature Sommet</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1486"/>
-        <source>Enter Vertex Truncation Remeshing Mode</source>
-        <translation>Entrer Mode Troncature Sommet</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1487"/>
-        <source>Vertex Truncation Remeshing Mode</source>
-        <translation>Mode Remaillage Troncature Sommet</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1488"/>
@@ -3177,44 +2946,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Double 12.6.4</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1489"/>
-        <source>Enter Dual 12.6.4 Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Double 12.6.4</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1490"/>
-        <source>Dual 12.6.4 Remeshing Mode</source>
-        <translation>Mode Remaillage Double 12.6.4</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1491"/>
         <source>Linear Vertex Insertion</source>
         <translation>Insertion Linéaire Sommet</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1492"/>
-        <source>Enter Linear Vertex Insertion Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Insertion Linéaire Sommet</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1493"/>
-        <source>Linear Vertex Insertion Remeshing Mode</source>
-        <translation>Mode Remaillage Insertion Linéaire Sommet</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1494"/>
-        <source>Catmull Clark</source>
-        <translation>Catmull Clark</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1495"/>
-        <source>Enter Catmull Clark Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Catmull Clark</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1496"/>
-        <source>Catmull Clark Remeshing Mode</source>
-        <translation>Mode Remaillage Catmull Clark</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1497"/>
@@ -3222,44 +2956,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Stellate avec Effacement de Coté</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1498"/>
-        <source>Enter Stellate with Edge Removal Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Stellate avec Effacement de Coté</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1499"/>
-        <source>Stellate with Edge Removal Remeshing Mode</source>
-        <translation>Mode Remaillage avec Effacement de Coté</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1500"/>
-        <source>Doo Sabin</source>
-        <translation>Doo Sabin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1501"/>
-        <source>Enter Doo Sabin Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Doo Sabin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1502"/>
-        <source>Doo Sabin Remeshing Mode</source>
-        <translation>Mode Remaillage Doo Sabin</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1503"/>
         <source>Corner Cutting</source>
         <translation>Couper Coin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1504"/>
-        <source>Enter Corner Cutting Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Coin Coupé</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1505"/>
-        <source>Corner Cutting Remeshing Mode</source>
-        <translation>Mode Remaillage Coin Coupé</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1509"/>
@@ -3267,29 +2966,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Simple</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1510"/>
-        <source>Enter Simplest Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Simple</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1511"/>
-        <source>Simplest Remeshing Mode</source>
-        <translation>Mode Remaillage Simple</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1512"/>
         <source>Pentagonalization</source>
         <translation>Pentagonalisation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1513"/>
-        <source>Enter Pentagonalization Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Pentagonalisation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1514"/>
-        <source>Pentagonalization Remeshing Mode</source>
-        <translation>Mode RemaillagePentagonalisation</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1515"/>
@@ -3297,104 +2976,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Pentagonalisation Cubique</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1516"/>
-        <source>Enter Cubic Pentagonalization Remeshing Mode</source>
-        <translation>Entrer Mode remaillage Pentagonalisation Cubique</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1517"/>
-        <source>Cubic Pentagonalization Remeshing Mode</source>
-        <translation>Mode Remaillage Pentagonalisation Cubique</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1518"/>
         <source>Dual Pentagonalization</source>
         <translation>Double Pentagonalisation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1519"/>
-        <source>Enter Dual Pentagonalization Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Double Pentagonalisation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1520"/>
-        <source>Dual Pentagonalization Remeshing Mode</source>
-        <translation>Mode Remaillage Double pentagonalisation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1521"/>
-        <source>Loop Style Remeshing</source>
-        <translation>Remaillage Style loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1555"/>
-        <source>Enter Loop Style Remeshing Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Style loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1556"/>
-        <source>Loop Style Remeshing Remeshing Mode</source>
-        <translation>Mode Remaillage Style loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1524"/>
-        <source>Loop Subdivision</source>
-        <translation>Subdivision Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1525"/>
-        <source>Enter Loop Subdivision Remeshing Mode</source>
-        <translation>Enter Remaillage Subdivision Style Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1526"/>
-        <source>Loop Subdivision Remeshing Mode</source>
-        <translation>Remaillage Subdivision Style Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1527"/>
-        <source>Dual Loop Style Remeshing</source>
-        <translation>Remaillage Syle Double Loop </translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1528"/>
-        <source>Enter Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Syle Double Loop </translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1553"/>
-        <source>Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation>Mode Remaillage Syle Double Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1530"/>
-        <source>Dual Loop Subdivision</source>
-        <translation>Subdivision Double Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1531"/>
-        <source>Enter Dual Loop Subdivision Remeshing Mode</source>
-        <translation>Enter Mode Subdivision Double Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1532"/>
-        <source>Dual Loop Subdivision Remeshing Mode</source>
-        <translation>Mode Subdivision Double Loop</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1533"/>
-        <source>Global Extrude</source>
-        <translation>Extrusion Globale</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1534"/>
-        <source>Enter Global Extrude Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Extrusion Globale</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1535"/>
-        <source>Global Extrude Remeshing Mode</source>
-        <translation>Mode Remaillage Extrusion Globale</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1536"/>
@@ -3402,44 +2986,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Damier</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1537"/>
-        <source>Enter Checkerboard Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Damier</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1538"/>
-        <source>Checkerboard Remeshing Mode</source>
-        <translation>Mode Remaillage Damier</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1539"/>
-        <source>Dual Global Extrude</source>
-        <translation>Extrusion Globale Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1540"/>
-        <source>Enter Dual Global Extrude Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Extrusion Globale Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1541"/>
-        <source>Dual Global Extrude Remeshing Mode</source>
-        <translation>Mode Remaillage Extrusion Globale Double</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1542"/>
         <source>Dual Checkerboard</source>
         <translation>Damier Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1543"/>
-        <source>Enter Dual Checkerboard Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Damier Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1544"/>
-        <source>Dual Checkerboard Remeshing Mode</source>
-        <translation>Mode Remaillage Damier Double</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1545"/>
@@ -3447,29 +2996,9 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Préservation Pentagone</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1546"/>
-        <source>Enter Pentagon Preserving Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Préservation Pentagone</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1547"/>
-        <source>Pentagon Preserving Remeshing Mode</source>
-        <translation>Mode Remaillage Préservation Pentagone</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1548"/>
         <source>Dual Pentagon Preserving</source>
         <translation>Préservation Pentagone Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1549"/>
-        <source>Enter Dual Pentagon Preserving Remeshing Mode</source>
-        <translation>Enter Mode REmaillage Préservation Pentagone Double</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1550"/>
-        <source>Dual Pentagon Preserving Remeshing Mode</source>
-        <translation> Mode REmaillage Préservation Pentagone Double</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1551"/>
@@ -3487,119 +3016,18 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Fractal</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1558"/>
-        <source>Enter Fractal Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Fractal</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1559"/>
-        <source>Fractal Remeshing Mode</source>
-        <translation>Mode Remaillage Fractal</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1563"/>
-        <source>Doo Sabin BC</source>
-        <translation>Doo Sabin BC</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1564"/>
-        <source>Enter Doo Sabin BC Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Doo Sabin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1565"/>
-        <source>Doo Sabin BC Remeshing Mode</source>
-        <translation>Mode Remaillage Doo Sabin BC</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1566"/>
-        <source>Doo Sabin BC New</source>
-        <translation>Nouvel Doo SAbin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1567"/>
-        <source>Enter Doo Sabin BC New Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Nouvel Doo SAbin</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1568"/>
-        <source>Doo Sabin BC New Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Nouvel Doo SAbin</translation>
-    </message>
-    <message>
         <location filename="../RemeshingMode.cc" line="1569"/>
         <source>Dome</source>
         <translation>Dôme</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1570"/>
-        <source>Enter Dome Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Dôme</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1571"/>
-        <source>Dome Remeshing Mode</source>
-        <translation>Mode Remaillage Dôme</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1572"/>
         <source>Subdivide Face</source>
-        <translation>Subdivision Face</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1573"/>
-        <source>Enter Subdivide Face Remeshing Mode</source>
-        <translation>Enter Mode Remaillage Subdivision Face</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1574"/>
-        <source>Subdivide Face Remeshing Mode</source>
-        <translation>Mode Remaillage Subdivision Face</translation>
+        <translation>Subdiviser Face</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="1576"/>
         <source>Remeshing</source>
         <translation>Remaillage</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1577"/>
-        <source>3-Conversion</source>
-        <translation>3-Conversion</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1578"/>
-        <source>4-Conversion</source>
-        <translation>4-Conversion</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1579"/>
-        <source>5-Conversion</source>
-        <translation>5-Conversion</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1580"/>
-        <source>3-Preservation</source>
-        <translation>3-Preservation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1581"/>
-        <source>4-Preservation</source>
-        <translation>4-Preservation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1582"/>
-        <source>5-Preservation</source>
-        <translation>5-Preservation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1583"/>
-        <source>6-Preservation</source>
-        <translation>6-Preservation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1584"/>
-        <source>Miscellaneous</source>
-        <translation>Divers</translation>
     </message>
     <message>
         <location filename="../RemeshingMode.cc" line="594"/>
@@ -3682,34 +3110,220 @@ Voulez-vous enregistrer vos changements?</translation>
         <translation>Triangulation</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1468"/>
-        <source>Enter Triangulate Remeshing Mode</source>
-        <translation>Entrer Mode Remaillage Triangulation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1469"/>
-        <source>Triangulate Remeshing Mode</source>
-        <translation>Mode Remaillage Triangulation</translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1506"/>
         <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>Couper Coin Modifié</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1507"/>
-        <source>Enter Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1508"/>
-        <source>Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="906"/>
         <source>Thickness:</source>
-        <translation type="unfinished">Epaisseur:</translation>
+        <translation>Épaisseur:</translation>
+    </message>
+    <message>
+        <source>Smooth</source>
+        <translation>Lisser</translation>
+    </message>
+    <message>
+        <source>Make All Triangles</source>
+        <translation>Tout en triangles</translation>
+    </message>
+    <message>
+        <source>Make All Quads</source>
+        <translation>Tout en quads</translation>
+    </message>
+    <message>
+        <source>Make All Pentagons</source>
+        <translation>Tout en pentagones</translation>
+    </message>
+    <message>
+        <source>Refine, Keep Face Type</source>
+        <translation>Affiner en gardant le type de face</translation>
+    </message>
+    <message>
+        <source>Same Edges at Every Vertex</source>
+        <translation>Autant d&apos;arêtes à chaque sommet</translation>
+    </message>
+    <message>
+        <source>Special</source>
+        <translation>Spécial</translation>
+    </message>
+    <message>
+        <source>A corner in the middle of each face, and a face around each old corner.</source>
+        <translation>Un sommet au milieu de chaque face, et une face autour de chaque ancien sommet.</translation>
+    </message>
+    <message>
+        <source>Catmull-Clark</source>
+        <translation>Catmull-Clark</translation>
+    </message>
+    <message>
+        <source>Rounds the model. It gets only quads: one at each corner of each face.</source>
+        <translation>Arrondit le modèle. Il n&apos;a plus que des quads : un à chaque coin de chaque face.</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Loop</translation>
+    </message>
+    <message>
+        <source>Rounds the model. Each face gets a triangle at each corner and keeps its number of sides in the middle.</source>
+        <translation>Arrondit le modèle. Chaque face reçoit un triangle à chaque coin et garde son nombre de côtés au milieu.</translation>
+    </message>
+    <message>
+        <source>Doo-Sabin</source>
+        <translation>Doo-Sabin</translation>
+    </message>
+    <message>
+        <source>Rounds the model. The faces get smaller, with a quad at each old edge and a face at each old corner.</source>
+        <translation>Arrondit le modèle. Les faces rétrécissent, avec un quad à chaque ancienne arête et une face à chaque ancien sommet.</translation>
+    </message>
+    <message>
+        <source>Rounds the model, with the faces of Doo-Sabin. A smaller Alpha cuts off more.</source>
+        <translation>Arrondit le modèle, avec les faces de Doo-Sabin. Un Alpha plus petit coupe davantage.</translation>
+    </message>
+    <message>
+        <source>Only triangles: two across each old edge, between the middles of its two faces.</source>
+        <translation>Seulement des triangles : deux en travers de chaque ancienne arête, entre les milieux de ses deux faces.</translation>
+    </message>
+    <message>
+        <source>Only triangles: joins the middle of each face to its corners. Triangles stay as they are.</source>
+        <translation>Seulement des triangles : relie le milieu de chaque face à ses coins. Les triangles restent comme ils sont.</translation>
+    </message>
+    <message>
+        <source>Only triangles: those of Root-3, with the old corners where they were.</source>
+        <translation>Seulement des triangles : ceux de Racine-3, avec les anciens sommets à leur place.</translation>
+    </message>
+    <message>
+        <source>Only triangles: joins the middle of every face to its corners.</source>
+        <translation>Seulement des triangles : relie le milieu de toutes les faces à leurs coins.</translation>
+    </message>
+    <message>
+        <source>Only triangles: Stellate done twice, which makes six for each old edge.</source>
+        <translation>Seulement des triangles : Stellate faite deux fois, ce qui en donne six pour chaque ancienne arête.</translation>
+    </message>
+    <message>
+        <source>Only triangles: four around a point on each old edge.</source>
+        <translation>Seulement des triangles : quatre autour d&apos;un point sur chaque ancienne arête.</translation>
+    </message>
+    <message>
+        <source>Only triangles: one at each corner of each face, and a pyramid on the rest of it.</source>
+        <translation>Seulement des triangles : un à chaque coin de chaque face, et une pyramide sur le reste.</translation>
+    </message>
+    <message>
+        <source>Only quads: one at each corner of each face, as Catmull-Clark, but without rounding.</source>
+        <translation>Seulement des quads : un à chaque coin de chaque face, comme Catmull-Clark, mais sans arrondir.</translation>
+    </message>
+    <message>
+        <source>Only quads: one for each old edge, between its ends and the middles of its two faces.</source>
+        <translation>Seulement des quads : un pour chaque ancienne arête, entre ses bouts et les milieux de ses deux faces.</translation>
+    </message>
+    <message>
+        <source>Double Stellate (Quads)</source>
+        <translation>Pointe Double (Quads)</translation>
+    </message>
+    <message>
+        <source>Only quads: three for each old edge.</source>
+        <translation>Seulement des quads : trois pour chaque ancienne arête.</translation>
+    </message>
+    <message>
+        <source>Only pentagons: one at each corner of each face.</source>
+        <translation>Seulement des pentagones : un à chaque coin de chaque face.</translation>
+    </message>
+    <message>
+        <source>Only pentagons: those of Pentagonalization, with the model rounded.</source>
+        <translation>Seulement des pentagones : ceux de Pentagonalisation, avec le modèle arrondi.</translation>
+    </message>
+    <message>
+        <source>A triangle at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>Un triangle à chaque coin de chaque face. Ce qui reste au milieu garde son nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>Loop Style with Twist</source>
+        <translation>Style Loop avec Twist</translation>
+    </message>
+    <message>
+        <source>The faces of Loop Style. The Twist of Dual Loop Style turns those in the middle.</source>
+        <translation>Les faces de Style Loop. Le Twist de Style Double Loop tourne celles du milieu.</translation>
+    </message>
+    <message>
+        <source>The old faces get smaller and keep their number of sides, with four quads for each old edge around them.</source>
+        <translation>Les anciennes faces rétrécissent et gardent leur nombre de côtés, avec quatre quads autour d&apos;elles pour chaque ancienne arête.</translation>
+    </message>
+    <message>
+        <source>The faces of Checkerboard, made on the dual of the model.</source>
+        <translation>Les faces de Damier, faites sur le double du modèle.</translation>
+    </message>
+    <message>
+        <source>A pentagon at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>Un pentagone à chaque coin de chaque face. Ce qui reste au milieu garde son nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>A hexagon at each old edge. The old faces keep their number of sides.</source>
+        <translation>Un hexagone à chaque ancienne arête. Les anciennes faces gardent leur nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>Dual Loop</source>
+        <translation>Double Loop</translation>
+    </message>
+    <message>
+        <source>Rounds the model, with the faces of Dual Loop Style: a hexagon at each old edge.</source>
+        <translation>Arrondit le modèle, avec les faces de Style Double Loop : un hexagone à chaque ancienne arête.</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A new face at each old corner: a hexagon where 3 edges met. The old faces keep their number of sides.</source>
+        <translation>3 arêtes à chaque sommet. Une nouvelle face à chaque ancien sommet : un hexagone où 3 arêtes se rejoignaient. Les anciennes faces gardent leur nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. Cuts off each corner, so the old faces get twice as many sides.</source>
+        <translation>3 arêtes à chaque sommet. Coupe chaque coin : les anciennes faces ont deux fois plus de côtés.</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A quad at each old edge, and the old faces get twice as many sides.</source>
+        <translation>3 arêtes à chaque sommet. Un quad à chaque ancienne arête, et les anciennes faces ont deux fois plus de côtés.</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. The faces of Doo-Sabin; a larger Thickness cuts off more.</source>
+        <translation>4 arêtes à chaque sommet. Les faces de Doo-Sabin ; une Épaisseur plus grande coupe davantage.</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. Cuts off each corner at the middle of its edges; the old faces keep their number of sides.</source>
+        <translation>4 arêtes à chaque sommet. Coupe chaque coin au milieu de ses arêtes ; les anciennes faces gardent leur nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>5 edges at every vertex. Two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>5 arêtes à chaque sommet. Deux triangles à chaque ancienne arête ; les anciennes faces gardent leur nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>Raises a dome of quads on each face.</source>
+        <translation>Élève un dôme de quads sur chaque face.</translation>
+    </message>
+    <message>
+        <source>Doo-Sabin BC</source>
+        <translation>Doo-Sabin BC</translation>
+    </message>
+    <message>
+        <source>Two quads at each old edge and a face at each old corner; the old faces get twice as many sides.</source>
+        <translation>Deux quads à chaque ancienne arête et une face à chaque ancien sommet ; les anciennes faces ont deux fois plus de côtés.</translation>
+    </message>
+    <message>
+        <source>Doo-Sabin BC New</source>
+        <translation>Nouveau Doo-Sabin BC</translation>
+    </message>
+    <message>
+        <source>Two pentagons at each old edge; the old faces get twice as many sides.</source>
+        <translation>Deux pentagones à chaque ancienne arête ; les anciennes faces ont deux fois plus de côtés.</translation>
+    </message>
+    <message>
+        <source>A quad and two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>Un quad et deux triangles à chaque ancienne arête ; les anciennes faces gardent leur nombre de côtés.</translation>
+    </message>
+    <message>
+        <source>Divides only the faces that you select, into quads or triangles.</source>
+        <translation>Divise seulement les faces que vous sélectionnez, en quads ou en triangles.</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1 : %2</translation>
+    </message>
+    <message>
+        <source>Alpha:</source>
+        <translation>Alpha:</translation>
     </message>
 </context>
 <context>

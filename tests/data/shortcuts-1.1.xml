@@ -1,0 +1,199 @@
+<!DOCTYPE SHORTCUTS>
+<SHORTCUTS>
+	<action context="File Menu" default="CTRL+N" name="&amp;New File..." shortcut="CTRL+N"/>
+	<action context="File Menu" default="CTRL+O" name="&amp;Open..." shortcut="CTRL+O"/>
+	<action context="File Menu" default="CTRL+S" name="&amp;Save" shortcut="CTRL+S"/>
+	<action context="File Menu" default="CTRL+SHIFT+S" name="Save &amp;As..." shortcut="CTRL+SHIFT+S"/>
+	<action context="File Menu" default="" name="Save &amp;Patch OBJ..."/>
+	<action context="File Menu" default="CTRL+ALT+S" name="Export LiveGrahpics3D..." shortcut="CTRL+ALT+S"/>
+	<action context="File Menu" default="" name="Export LG3d (Sel. Faces)..."/>
+	<action context="File Menu" default="CTRL+ALT+SHIFT+S" name="Export STL..." shortcut="CTRL+ALT+SHIFT+S"/>
+	<action context="File Menu" default="" name="Export PLY..."/>
+	<action context="File Menu" default="" name="Export OFF..."/>
+	<action context="File Menu" default="0" name="Save Viewport Screenshot..." shortcut="0"/>
+	<action context="File Menu" default="9" name="Save App Screenshot..." shortcut="9"/>
+	<action context="File Menu" default="CTRL+L" name="Load &amp;Texture..." shortcut="CTRL+L"/>
+	<action context="File Menu" default="P" name="Print &amp;Information" shortcut="P"/>
+	<action context="File Menu" default="CTRL+ALT+P" name="Print &amp;Face List" shortcut="CTRL+ALT+P"/>
+	<action context="File Menu" default="CTRL+SHIFT+P" name="Print &amp;Vertex List" shortcut="CTRL+SHIFT+P"/>
+	<action context="File Menu" default="CTRL+ALT+SHIFT+P" name="Print &amp;Edge List" shortcut="CTRL+ALT+SHIFT+P"/>
+	<action context="File Menu" default="" name="Print &amp;CV List"/>
+	<action context="File Menu" default="CTRL+Q" name="E&amp;xit" shortcut="CTRL+Q"/>
+	<action context="Edit Menu" default="Del" name="&amp;Delete Selected" shortcut="Del"/>
+	<action context="Edit Menu" default="CTRL+Z" name="&amp;Undo" shortcut="CTRL+Z"/>
+	<action context="Edit Menu" default="CTRL+SHIFT+Z" name="&amp;Redo" shortcut="CTRL+SHIFT+Z"/>
+	<action context="Edit Menu" default="" name="&amp;Clear Undo List"/>
+	<action context="View Menu" default="F" name="&amp;Reset Camera" shortcut="F"/>
+	<action context="Display" default="ALT+=" name="Zoom In" shortcut="ALT+="/>
+	<action context="Display" default="ALT+-" name="Zoom Out" shortcut="ALT+-"/>
+	<action context="Display Menu" default="ALT+F" name="&amp;Full Screen" shortcut="ALT+F"/>
+	<action context="Display Menu" default="V" name="Show &amp;Vertices" shortcut="V"/>
+	<action context="Display Menu" default="CTRL+F" name="Show &amp;Face IDs" shortcut="CTRL+F"/>
+	<action context="Display Menu" default="CTRL+E" name="Show &amp;Edge IDs" shortcut="CTRL+E"/>
+	<action context="Display Menu" default="CTRL+V" name="Show &amp;Vertex IDs" shortcut="CTRL+V"/>
+	<action context="Display Menu" default="SHIFT+D" name="Show &amp;Selected IDs" shortcut="SHIFT+D"/>
+	<action context="Display Menu" default="S" name="Show &amp;Silhouette" shortcut="S"/>
+	<action context="Display Menu" default="W" name="Show &amp;Wireframe" shortcut="W"/>
+	<action context="Display Menu" default="X" name="Show &amp;Coordinate Axes" shortcut="X"/>
+	<action context="Display Menu" default="R" name="Reverse Object" shortcut="R"/>
+	<action context="Display Menu" default="N" name="Show &amp;Normals" shortcut="N"/>
+	<action context="Display Menu" default="C" name="Show &amp;Face Centroids" shortcut="C"/>
+	<action context="Display Menu" default="G" name="Show &amp;Grid" shortcut="G"/>
+	<action context="Display Menu" default="H" name="Show &amp;Heads Up Display" shortcut="H"/>
+	<action context="Display Menu" default="K" name="Toggle &amp;Antialiasing" shortcut="K"/>
+	<action context="Window Menu" default="CTRL+SHIFT+J" name="Script Editor" shortcut="CTRL+SHIFT+J"/>
+	<action context="Window Menu" default="O" name="Tool Options - Insert Edge" shortcut="O"/>
+	<action context="Window Menu" default="SHIFT+H" name="TopMod27 Animated Help" shortcut="SHIFT+H"/>
+	<action context="Renderer Menu" default="1" name="&amp;Wireframe Renderer" shortcut="1"/>
+	<action context="Renderer Menu" default="2" name="&amp;Normal Renderer" shortcut="2"/>
+	<action context="Renderer Menu" default="3" name="&amp;Lighted Renderer" shortcut="3"/>
+	<action context="Renderer Menu" default="4" name="&amp;Textured Renderer" shortcut="4"/>
+	<action context="Renderer Menu" default="5" name="Te&amp;xtured Lighted Renderer" shortcut="5"/>
+	<action context="Renderer Menu" default="6" name="&amp;Patch Renderer" shortcut="6"/>
+	<action context="Renderer Menu" default="7" name="&amp;Colorable Renderer" shortcut="7"/>
+	<action context="Primitives Menu" default="CTRL+1" name="&amp;Cube" shortcut="CTRL+1"/>
+	<action context="Primitives Menu" default="CTRL+2" name="&amp;Octahedron" shortcut="CTRL+2"/>
+	<action context="Primitives Menu" default="CTRL+3" name="&amp;Tetrahedron" shortcut="CTRL+3"/>
+	<action context="Primitives Menu" default="CTRL+4" name="&amp;Dodecahedron" shortcut="CTRL+4"/>
+	<action context="Primitives Menu" default="CTRL+5" name="&amp;Icosahedron" shortcut="CTRL+5"/>
+	<action context="Primitives Menu" default="CTRL+6" name="&amp;Soccer ball" shortcut="CTRL+6"/>
+	<action context="Primitives Menu" default="CTRL+7" name="&amp;Geodesic Dome" shortcut="CTRL+7"/>
+	<action context="Tools" default="CTRL+D" name="Subdivide All &amp;Edges" shortcut="CTRL+D"/>
+	<action context="Tools" default="CTRL+P" name="Planarize All &amp;Faces" shortcut="CTRL+P"/>
+	<action context="Tools" default="CTRL+H" name="Make &amp;Object Spherical" shortcut="CTRL+H"/>
+	<action context="Tools" default="" name="Cleanup 2-gons"/>
+	<action context="Tools" default="SHIFT+CTRL+V" name="Remove valence-2 vertices" shortcut="SHIFT+CTRL+V"/>
+	<action context="Tools" default="" name="Split valence-2 vertices"/>
+	<action context="Tools" default="CTRL+M" name="Make Object &amp;Smooth" shortcut="CTRL+M"/>
+	<action context="Tools" default="CTRL+T" name="Perform Cutting" shortcut="CTRL+T"/>
+	<action context="Tools" default="CTRL+ALT+C" name="&amp;Create Crust (Scaling)" shortcut="CTRL+ALT+C"/>
+	<action context="Tools" default="CTRL+C" name="Create Crust (&amp;Thickness)" shortcut="CTRL+C"/>
+	<action context="Tools" default="CTRL+W" name="Create Wireframe" shortcut="CTRL+W"/>
+	<action context="Tools" default="CTRL+ALT+W" name="Create Columns" shortcut="CTRL+ALT+W"/>
+	<action context="Tools" default="CTRL+K" name="Create Sierpinski" shortcut="CTRL+K"/>
+	<action context="Tools" default="" name="Compute &amp;Lighting"/>
+	<action context="Tools" default="" name="Compute &amp;Normals and Lighting"/>
+	<action context="Tools" default="" name="&amp;Whole Picture on Each Face"/>
+	<action context="Tools" default="" name="&amp;Around the Model"/>
+	<action context="Tools" default="" name="&amp;Random Tiles"/>
+	<action context="Selection" default="SHIFT+W" name="Selection Window" shortcut="SHIFT+W"/>
+	<action context="Selection" default="" name="Select &amp;Vertex"/>
+	<action context="Selection" default="" name="Select Multiple Vertices"/>
+	<action context="Selection" default="SHIFT+M" name="Select Multiple" shortcut="SHIFT+M"/>
+	<action context="Selection" default="" name="Edit Verte&amp;x"/>
+	<action context="Selection" default="" name="Select &amp;Face"/>
+	<action context="Selection" default="SHIFT+P" name="Select Face Loo&amp;p" shortcut="SHIFT+P"/>
+	<action context="Selection" default="" name="Select &amp;Multiple Faces"/>
+	<action context="Selection" default="SHIFT+G" name="Select &amp;Similar Faces" shortcut="SHIFT+G"/>
+	<action context="Selection" default="SHIFT+S" name="Select Similar" shortcut="SHIFT+S"/>
+	<action context="Selection" default="CTRL+SHIFT+A" name="Select Faces By Surf. Area" shortcut="CTRL+SHIFT+A"/>
+	<action context="Selection" default="CTRL+SHIFT+C" name="Select Faces By Color" shortcut="CTRL+SHIFT+C"/>
+	<action context="Selection" default="SHIFT+K" name="C&amp;heckerboard Select Faces" shortcut="SHIFT+K"/>
+	<action context="Selection" default="CTRL+A" name="Select &amp;All" shortcut="CTRL+A"/>
+	<action context="Selection" default="=" name="Grow Selection" shortcut="="/>
+	<action context="Selection" default="-" name="Shrink Selection" shortcut="-"/>
+	<action context="Selection" default="CTRL+I" name="Select &amp;Inverse" shortcut="CTRL+I"/>
+	<action context="Selection" default="" name="Select &amp;Edge"/>
+	<action context="Selection" default="" name="Select Multiple Edges"/>
+	<action context="Edit Menu" default="ALT+C" name="Collapse Selected Edges" shortcut="ALT+C"/>
+	<action context="Selection" default="SHIFT+L" name="Select Edge &amp;Loop" shortcut="SHIFT+L"/>
+	<action context="Selection" default="SHIFT+R" name="Select Edge &amp;Ring" shortcut="SHIFT+R"/>
+	<action context="Selection" default="SHIFT+C" name="Select &amp;Corner" shortcut="SHIFT+C"/>
+	<action context="Selection" default="SHIFT+X" name="E&amp;xit Selection Mode" shortcut="SHIFT+X"/>
+	<action context="Selection" default="Escape" name="&amp;Clear Selected" shortcut="Escape"/>
+	<action context="Selection" default="" name="Select Edges from Faces"/>
+	<action context="Selection" default="" name="Select Edges from Vertices"/>
+	<action context="Selection" default="" name="Select Faces from Edges"/>
+	<action context="Selection" default="" name="Select Faces from Vertices"/>
+	<action context="Selection" default="" name="Select Vertices from Edges"/>
+	<action context="Selection" default="" name="Select Vertices from Faces"/>
+	<action context="Selection" default="SHIFT+V" name="Select &amp;Vertices" shortcut="SHIFT+V"/>
+	<action context="Selection" default="SHIFT+E" name="Select &amp;Edges" shortcut="SHIFT+E"/>
+	<action context="Selection" default="SHIFT+F" name="Select &amp;Faces" shortcut="SHIFT+F"/>
+	<action context="Selection" default="" name="Select &amp;Corners"/>
+	<action context="Settings" default="CTRL+," name="&amp;Preferences" shortcut="CTRL+,"/>
+	<action context="Languages" default="CTRL+ALT+1" name="English" shortcut="CTRL+ALT+1"/>
+	<action context="Languages" default="CTRL+ALT+2" name="Spanish" shortcut="CTRL+ALT+2"/>
+	<action context="Languages" default="CTRL+ALT+3" name="German" shortcut="CTRL+ALT+3"/>
+	<action context="Languages" default="CTRL+ALT+4" name="French" shortcut="CTRL+ALT+4"/>
+	<action context="Languages" default="CTRL+ALT+5" name="Italian" shortcut="CTRL+ALT+5"/>
+	<action context="Languages" default="CTRL+ALT+6" name="Turkish" shortcut="CTRL+ALT+6"/>
+	<action context="Languages" default="CTRL+ALT+7" name="Catalan" shortcut="CTRL+ALT+7"/>
+	<action context="Languages" default="CTRL+ALT+8" name="Hindi" shortcut="CTRL+ALT+8"/>
+	<action context="Tools Menu" default="CTRL+SHIFT+B" name="Paint Selected Faces" shortcut="CTRL+SHIFT+B"/>
+	<action context="Tools Menu" default="CTRL+SHIFT+X" name="Clear Materials" shortcut="CTRL+SHIFT+X"/>
+	<action context="Tools Menu" default="CTRL+B" name="Subdivide Selected Faces" shortcut="CTRL+B"/>
+	<action context="Tools Menu" default="CTRL+SHIFT+E" name="Subdivide Selected Edges" shortcut="CTRL+SHIFT+E"/>
+	<action context="Remeshing Menu" default="CTRL+R" name="Perform Remeshing" shortcut="CTRL+R"/>
+	<action context="Tools Menu" default="CTRL+X" name="Perform Extrusion" shortcut="CTRL+X"/>
+	<action context="Tools Menu" default="M" name="Extrude Multiple Faces" shortcut="M"/>
+	<action context="Help Menu" default="F1" name="&amp;Online Help" shortcut="F1"/>
+	<action context="Help Menu" default="" name="&amp;TopMod27 on the Web"/>
+	<action context="Help Menu" default="" name="Topological Mesh Modeling (Texas A&amp;&amp;M)"/>
+	<action context="Help Menu" default="" name="TopMod 3D by AMAXIMAL (separate project)"/>
+	<action context="Help Menu" default="" name="&amp;Check for Updates"/>
+	<action context="Help Menu" default="" name="&amp;About TopMod27"/>
+	<action context="Help Menu" default="" name="About &amp;Qt"/>
+	<action context="Window Menu" default="T" name="Hide All ToolBars" shortcut="T"/>
+	<action context="Window Menu" default="SHIFT+T" name="Show All ToolBars" shortcut="SHIFT+T"/>
+	<action context="Extrusion Operations" default="" name="Doo Sabin"/>
+	<action context="Extrusion Operations" default="" name="Cubical"/>
+	<action context="Extrusion Operations" default="" name="Dodecahedral"/>
+	<action context="Extrusion Operations" default="" name="Icosahedral"/>
+	<action context="Extrusion Operations" default="" name="Octahedral"/>
+	<action context="Extrusion Operations" default="" name="Stellate"/>
+	<action context="Extrusion Operations" default="" name="Double Stellate"/>
+	<action context="Extrusion Operations" default="" name="Dome"/>
+	<action context="Conical Operations" default="" name="Cut by Edge"/>
+	<action context="Conical Operations" default="" name="Cut by Vertex"/>
+	<action context="Conical Operations" default="" name="Cut by Face"/>
+	<action context="Conical Operations" default="" name="Dual Convex Hull"/>
+	<action context="Remeshing" default="" name="Dual"/>
+	<action context="Remeshing" default="" name="Root-3"/>
+	<action context="Remeshing" default="" name="Triangulate"/>
+	<action context="Remeshing" default="" name="Dual Vertex Truncation"/>
+	<action context="Remeshing" default="" name="Stellate"/>
+	<action context="Remeshing" default="" name="Double Stellate"/>
+	<action context="Remeshing" default="" name="12.6.4"/>
+	<action context="Remeshing" default="" name="Honeycomb"/>
+	<action context="Remeshing" default="" name="Vertex Truncation"/>
+	<action context="Remeshing" default="" name="Dual 12.6.4"/>
+	<action context="Remeshing" default="" name="Linear Vertex Insertion"/>
+	<action context="Remeshing" default="" name="Catmull Clark"/>
+	<action context="Remeshing" default="" name="Stellate with Edge Removal"/>
+	<action context="Remeshing" default="" name="Doo Sabin"/>
+	<action context="Remeshing" default="" name="Corner Cutting"/>
+	<action context="Remeshing" default="" name="Modified Corner Cutting"/>
+	<action context="Remeshing" default="" name="Simplest"/>
+	<action context="Remeshing" default="" name="Pentagonalization"/>
+	<action context="Remeshing" default="" name="Cubic Pentagonalization"/>
+	<action context="Remeshing" default="" name="Dual Pentagonalization"/>
+	<action context="Remeshing" default="" name="Loop Style Remeshing"/>
+	<action context="Remeshing" default="" name="Loop Subdivision"/>
+	<action context="Remeshing" default="" name="Dual Loop Style Remeshing"/>
+	<action context="Remeshing" default="" name="Dual Loop Subdivision"/>
+	<action context="Remeshing" default="" name="Checkerboard"/>
+	<action context="Remeshing" default="" name="Dual Checkerboard"/>
+	<action context="Remeshing" default="" name="Pentagon Preserving"/>
+	<action context="Remeshing" default="" name="Dual Pentagon Preserving"/>
+	<action context="Remeshing" default="" name="Dual Loop Style"/>
+	<action context="Remeshing" default="" name="Loop Style"/>
+	<action context="Remeshing" default="" name="Fractal"/>
+	<action context="Remeshing" default="" name="Doo Sabin BC"/>
+	<action context="Remeshing" default="" name="Doo Sabin BC New"/>
+	<action context="Remeshing" default="" name="Dome"/>
+	<action context="Remeshing" default="" name="Subdivide Face"/>
+	<action context="High Genus Operations" default="" name="Add Hole/Handle"/>
+	<action context="High Genus Operations" default="" name="Add Hole/Handle CV"/>
+	<action context="High Genus Operations" default="" name="Add Handle SI"/>
+	<action context="High Genus Operations" default="" name="Rind Modeling Scaling"/>
+	<action context="High Genus Operations" default="" name="Rind Modeling Thickness"/>
+	<action context="High Genus Operations" default="" name="Wireframe Modeling"/>
+	<action context="High Genus Operations" default="" name="Wireframe Modeling 2"/>
+	<action context="High Genus Operations" default="" name="Column Modeling"/>
+	<action context="High Genus Operations" default="" name="Sierpinsky"/>
+	<action context="High Genus Operations" default="" name="Multi-face Handle"/>
+	<action context="High Genus Operations" default="" name="Menger Sponge"/>
+	<action context="Texturing Operations" default="" name="Tile Texturing"/>
+	<action context="Experimental" default="" name="Paint Bucket"/>
+</SHORTCUTS>

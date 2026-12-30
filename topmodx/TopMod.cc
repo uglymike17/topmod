@@ -82,6 +82,7 @@ TopMod::TopMod(int & argc, char ** argv )
 	mainWindow->show();
 	// On Linux the window gets its title bar and borders once it is up
 	QTimer::singleShot( 200, mainWindow, [this]() { mainWindow->placeAtStart(); } );
+	QTimer::singleShot( 0, mainWindow, [this]() { mainWindow->tellAboutShortcuts(); } );
 
 	const QStringList models = parser.positionalArguments();
 	const QString scriptFile = parser.value( script );

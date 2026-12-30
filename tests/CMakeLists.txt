@@ -100,6 +100,19 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 900 RUN_SERIAL ON)
 
+  # The Remeshing menu: its names, what its entries make, and the keys of the old names
+  add_executable(remeshing_tests remeshing_tests.cc)
+  set_target_properties(remeshing_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(remeshing_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(remeshing_tests PRIVATE TOPMOD_MODELS="${models}"
+    TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  qt_add_translations(remeshing_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
+    RESOURCE_PREFIX "/lang" LUPDATE_TARGET remeshing_tests_lupdate LRELEASE_TARGET remeshing_tests_lrelease)
+  add_test(NAME gui.remeshing COMMAND remeshing_tests)
+  set_tests_properties(gui.remeshing PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 1200 RUN_SERIAL ON)
+
   # Compares two ways of drawing and picking, also on a display that is scaled
   # to 150%, and measures how long drawing takes. Pictures that differ are kept.
   add_executable(drawing_tests drawing_tests.cc)
@@ -142,8 +155,8 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode gui.light)
-  set(window_tests gui gui.scaled gui.tools gui.mode gui.light
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing
     gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The script editor and the dlfl module

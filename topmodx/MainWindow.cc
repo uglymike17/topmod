@@ -4481,83 +4481,23 @@ void MainWindow::setSelectionMask(SelectionMask m){
 	}
 }
 
+// Keeps the keys that were given to entries with a new name, and says so if an entry
+// lost its key. The program doesn't wait for the answer.
+void MainWindow::tellAboutShortcuts() {
+	if ( !sm->hasNews() ) return;
+	sm->writeXml();
+	const QString news = sm->news();
+	if ( news.isEmpty() ) return;
+	QMessageBox *box = new QMessageBox( QMessageBox::Information, tr("Shortcuts"),
+		news + "\n\n" + tr("You can change the keys in the Preferences, on the page Shortcuts."), QMessageBox::Ok, this );
+	box->setAttribute( Qt::WA_DeleteOnClose );
+	box->setWindowModality( Qt::NonModal );
+	box->show();
+}
+
 void MainWindow::setRemeshingScheme(RemeshingScheme scheme) {
 	remeshingscheme = scheme;
-	QString s;
-	
-	switch (remeshingscheme){		
-		case Dual : s = tr("Dual");
-		break;
-		case Root3 : s = tr("Root-3");
-		break;
-		case DualVertexTrunc : s = tr("Dual Vertex Truncation");
-		break;
-		case GlobalStellate : s = tr("Global Stellate");
-		break;
-		case Star : s = tr("Star");
-		break;
-		case Generic1264 : s = tr("Generic 12.6.4");
-		break;
-		case Honeycomb : s = tr("Honeycomb");
-		break;
-		case VertexTrunc : s = tr("Vertex Truncation");
-		break;
-		case DualGeneric1264 : s = tr("Dual Generic 12.6.4");
-		break;
-		case LinearVertexInsertion : s = tr("Linear Vertex Truncation");
-		break;
-		case CatmullClark : s = tr("Catmull-Clark");
-		break;
-		case ModifiedStellate : s = tr("Modified Stellate");
-		break;
-		case DooSabin : s = tr("Doo Sabin");
-		break;
-		case CornerCutting : s = tr("Corner Cutting");
-		break;
-		case ModifiedCornerCutting : s = tr("Modified Corner Cutting");
-		break;
-		case Simplest : s = tr("Simplest");
-		break;
-		case Pentagonal : s = tr("Pentagonal");
-		break;
-		case CubicPentagonal : s = tr("Cubic Pentagonal");
-		break;
-		case DualPentagonal : s = tr("Dual Pentagonal");
-		break;
-		case LoopStyle : s = tr("Loop Style");
-		break;
-		case Loop : s = tr("Loop");
-		break;
-		case Root4 : s = tr("Root4");
-		break;
-		case DualLoop : s = tr("Dual Loop");
-		break;
-		case CheckerBoard : s = tr("Checkerboard");
-		break;
-		case DualCheckerBoard : s = tr("Dual Checkerboard");
-		break;
-		case PentagonPreserving : s = tr("Pentagon Preserving");
-		break;
-		case DualPentagonPreserving : s = tr("Dual Pentagon Preserving");
-		break;
-		case HexagonPreserving : s = tr("Hexagon Preserving");
-		break;
-		case DualHexagonPreserving : s = tr("Dual Hexagon Preserving");
-		break;
-		case Fractal : s = tr("Fractal");
-		break;
-		case ModifiedDoubleStellate : s = tr("Modified Double Stellate");
-		break;
-		case Dome : s = tr("Dome");
-		break;
-		case DooSabinBC : s = tr("Doo Sabin BC");
-		break;
-		case DooSabinBCNew :  s = tr("Doo Sabin BC New");
-		break;
-		default: s = tr("None");
-		break;
-	};
-	active->setRemeshingSchemeString(s);
+	active->setRemeshingSchemeString(RemeshingMode::nameOf(scheme));
 }
 
 // Read the DLFL object from a file
@@ -5289,6 +5229,7 @@ void MainWindow::retranslateUi() {
 	mBasicsMode->retranslateUi();
 	mExtrusionsMode->retranslateUi();
 	mRemeshingMode->retranslateUi();
+	setRemeshingScheme(remeshingscheme); // its name in the view
 	mTexturingMode->retranslateUi();
 	mHighgenusMode->retranslateUi();
 	mConicalMode->retranslateUi();

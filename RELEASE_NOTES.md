@@ -18,6 +18,35 @@ This version is being worked on and isn't released yet.
   for a style sheet. TopMod27 chooses the style itself.
 - The colors of the 3D view and of the script editor stay as they are.
 
+**The Remeshing menu**
+
+- The menu is ordered by what you get: **Smooth**, **Make All Triangles**, **Make All
+  Quads**, **Make All Pentagons**, **Refine, Keep Face Type**, **Same Edges at Every
+  Vertex** and **Special**. The toolbar has the same order. What the operations do hasn't
+  changed, and neither have their names in scripts, such as `subdivide("root4")`.
+- The status bar and the tool tips say what an entry makes. The list of quick commands
+  (Space) shows it too, after the name.
+- The view and the Tool Options window show the name that is in the menu. Before, the
+  view said "Star" for Double Stellate, "Global Stellate" for Stellate and "Linear Vertex
+  Truncation" for Linear Vertex Insertion.
+- No name is there twice any more. These have a new one:
+
+  | Before | Now |
+  | --- | --- |
+  | Loop Style Remeshing (3-Preservation) | Loop Style |
+  | Loop Style (6-Preservation) | **Loop Style with Twist** |
+  | Dual Loop Style Remeshing (3-Preservation) and Dual Loop Style (6-Preservation), which did the same | Dual Loop Style |
+  | Double Stellate (Miscellaneous) | Double Stellate (Quads) |
+  | Loop Subdivision | Loop |
+  | Dual Loop Subdivision | Dual Loop |
+  | Catmull Clark | Catmull-Clark |
+  | Doo Sabin, Doo Sabin BC, Doo Sabin BC New | Doo-Sabin, Doo-Sabin BC, Doo-Sabin BC New |
+
+- Keys that you gave to these entries go with them to the new names. The key of the two
+  Double Stellate now belongs to the one that makes triangles.
+- If two entries have the same key at the start, neither worked before. Now one of them
+  keeps it, and TopMod27 tells you which one.
+
 **Selecting with the mouse**
 
 - A click in the notch of a face, such as between the points of a star, no longer
