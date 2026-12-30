@@ -201,7 +201,7 @@ int startOnce(int argc, char **argv) {
   TopMod app(argc, argv);
   MainWindow *window = app.getMainWindow();
   int result = 1;
-  QTimer::singleShot(300, window, [&]() {
+  const auto look = [&]() {
     QList<QAction*> actions = remeshingMode()->findChildren<QAction*>();
     for ( QAction *a : window->findChildren<QAction*>(Qt::FindDirectChildrenOnly) )
       if ( a->text() == "Perform Remeshing" || a->text() == "Dome Extrusion" ) actions << a;
@@ -220,7 +220,10 @@ int startOnce(int argc, char **argv) {
     fflush(stdout);
     result = 0;
     app.quit();
-  });
+  };
+  // The program tells it with a timer of 0 ms. This one starts after that, or both would
+  // be due together when the first picture takes long, in any order.
+  QTimer::singleShot(0, window, [&]() { QTimer::singleShot(300, window, look); });
   app.exec();
   return result;
 }
@@ -295,7 +298,7 @@ private slots:
     QVERIFY(QTest::qWaitForWindowExposed(window));
     mode = remeshingMode();
   }
-  void cleanupTestCase() { window->setModified(false); delete window; }
+  void cleanupTestCase() { window->setModified(false); delete window; QDir(keysFolder()).removeRecursively(); }
 
   // --- The menu
 
@@ -644,9 +647,11 @@ private:
 
   static QString shortcutsFile() {
     // Where the started program has it, in test mode
-    QDir dir(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation));
-    return dir.absoluteFilePath("../TopMod27/shortcuts_en_us.xml");
+    return keysFolder() + "/TopMod27/shortcuts_en_us.xml";
   }
+  // A folder of this test program alone: the same tests of another build may run now
+  static QString keysOwner() { return QString("topmod27-keys-%1").arg(QCoreApplication::applicationPid()); }
+  static QString keysFolder() { return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/" + keysOwner(); }
   // As the Preferences of version 1.1 write it: shortcuts-1.1.xml is such a file, without own keys
   static void saveKeys(const Keys& keys, const QString& context = "Remeshing") {
     QFile old(QString(TOPMOD_TEST_DATA) + "/shortcuts-1.1.xml");
@@ -667,6 +672,7 @@ private:
     QProcess program;
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert("TOPMOD_KEYS_START", settings.path());
+    environment.insert("TOPMOD_KEYS_OWNER", keysOwner());
     program.setProcessEnvironment(environment);
     program.setProcessChannelMode(QProcess::MergedChannels);
     program.start(QCoreApplication::applicationFilePath(), QStringList());
@@ -792,7 +798,10 @@ int main(int argc, char **argv) {
   QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, start.isEmpty() ? settings.path() : start);
   QStandardPaths::setTestModeEnabled(true);
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
-  if ( !start.isEmpty() ) return startOnce(argc, argv);
+  if ( !start.isEmpty() ) {
+    QCoreApplication::setOrganizationName(qEnvironmentVariable("TOPMOD_KEYS_OWNER")); // a part of the folder of the keys
+    return startOnce(argc, argv);
+  }
   QApplication app(argc, argv);
   GLWidget::settleFormat();
   RemeshingTests tests;
