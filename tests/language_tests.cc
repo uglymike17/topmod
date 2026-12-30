@@ -16,6 +16,9 @@
 #include "TopMod.hh"
 #include "TopModPreferences.hh"
 #include "drawing_choice.hh"
+#ifdef TOPMOD_QRHI
+#include "RhiSurface.hh"
+#endif
 
 #ifdef _MSC_VER
 #include <crtdbg.h>
@@ -88,6 +91,8 @@ int startOnce(int argc, char **argv) {
     for ( const char *name : { "English", "Spanish", "German", "French", "Italian", "Hindi" } )
       if ( languageEntry(window, name)->isChecked() ) say("language", name);
     say("edit", editMenu(window));
+    for ( QMessageBox *box : window->findChildren<QMessageBox*>() )
+      if ( box->isVisible() ) { say("told", box->text()); box->button(QMessageBox::Ok)->click(); }
     inPreferences(window, [&](TopModPreferences *preferences) {
       for ( QTreeWidgetItemIterator i(keysOf(preferences)); *i; ++i )
         if ( const QString path = (*i)->data(0, Qt::UserRole).toString(); !path.isEmpty() ) {
@@ -159,7 +164,7 @@ class LanguageTests : public QObject {
 
   struct Start {
     QString language, edit, shown, typed;
-    QStringList has;
+    QStringList has, told;
     Texts keys;
   };
   static void start(Start& s, const QString& settings, const QString& choose = QString(), const QString& key = QString()) {
@@ -183,6 +188,7 @@ class LanguageTests : public QObject {
       else if ( name == "edit" ) s.edit = value;
       else if ( name == "shown" ) s.shown += value;
       else if ( name == "typed" ) s.typed = value;
+      else if ( name == "told" ) s.told << value;
       else if ( name == "has" ) { if ( !s.has.contains(value) ) s.has << value; }
       else if ( name.startsWith("key ") ) s.keys[name.mid(4)] = value;
     }
@@ -342,6 +348,210 @@ private slots:
       QCOMPARE(e.attribute("context") + "/" + e.attribute("name"), path);
     }
     QCOMPARE(times, 1);
+  }
+
+  // --- Keys that version 1.1 saved
+
+private:
+  using Entries = QList<QStringList>; // context, name and key
+  // The file of 1.1, with these keys
+  static void saveOld(const Entries& own) {
+    QFile old(QString(TOPMOD_TEST_DATA) + "/shortcuts-1.1.xml");
+    QDomDocument all;
+    QVERIFY(old.open(QIODevice::ReadOnly) && all.setContent(&old));
+    for ( const QStringList& o : own ) {
+      QDomElement found;
+      const QDomNodeList entries = all.elementsByTagName("action");
+      for ( int i = 0; i < entries.size(); i++ ) {
+        const QDomElement e = entries.at(i).toElement();
+        if ( e.attribute("context") == o[0] && e.attribute("name") == o[1] ) found = e;
+      }
+      // Of the entries that 1.1 has, only those with a / were saved in another way
+      QCOMPARE(found.isNull(), o[0].contains('/'));
+      if ( found.isNull() ) {
+        found = all.createElement("action");
+        found.setAttribute("context", o[0]);
+        found.setAttribute("name", o[1]);
+        all.documentElement().appendChild(found);
+      }
+      found.setAttribute("shortcut", o[2]);
+    }
+    QVERIFY(QDir().mkpath(QFileInfo(shortcutsFile()).path()));
+    QFile file(shortcutsFile());
+    QVERIFY(file.open(QIODevice::WriteOnly) && file.write(all.toByteArray(1)) > 0);
+  }
+  static void saveLanguage(const QTemporaryDir& settings, const char *language) {
+    QSettings(settings.path() + "/TopMod27.ini", QSettings::IniFormat).setValue("Language", language);
+  }
+
+private slots:
+  // The first start with them is in German, and the next one in English
+  void oldKeys() {
+    QTemporaryDir settings;
+    const auto away = qScopeGuard([]() { forgetKeys(); });
+    saveLanguage(settings, "de");
+    const QString r = "Remeshing";
+    // The renamed entries of the Remeshing menu, some of the others, and one without its usual key
+    const Entries own{ { r, "Catmull Clark", "Alt+F1" }, { r, "Loop Subdivision", "Alt+F2" }, { r, "Doo Sabin", "Alt+F3" },
+      { r, "Doo Sabin BC", "Alt+F5" }, { r, "Doo Sabin BC New", "Alt+F6" }, { r, "Loop Style", "Alt+F7" }, { r, "Loop Style Remeshing", "Alt+F8" },
+      { r, "Dual Loop Style Remeshing", "Alt+F9" }, { r, "Dual Loop Subdivision", "Alt+F10" }, { r, "Honeycomb", "Alt+F11" },
+      { "File Menu", "Save &As...", "Ctrl+Alt+F1" }, { "Edit Menu", "&Clear Undo List", "Ctrl+Alt+F2" },
+      { "High Genus Operations/Add Hole", "Handle", "Ctrl+Alt+F3" }, { "High Genus Operations/Add Hole", "Handle CV", "Ctrl+Alt+F5" } };
+    const Texts now{ { "Catmull Clark", "Catmull-Clark" }, { "Loop Subdivision", "Loop" }, { "Doo Sabin", "Doo-Sabin" }, { "Doo Sabin BC", "Doo-Sabin BC" },
+      { "Doo Sabin BC New", "Doo-Sabin BC New" }, { "Loop Style", "Loop Style with Twist" }, { "Loop Style Remeshing", "Loop Style" },
+      { "Dual Loop Style Remeshing", "Dual Loop Style" }, { "Dual Loop Subdivision", "Dual Loop" } };
+    saveOld(own);
+    if ( QTest::currentTestFailed() ) return;
+    // Every key of the file, by the name that its entry has now
+    Texts wanted;
+    QFile file(shortcutsFile());
+    QDomDocument all;
+    QVERIFY(file.open(QIODevice::ReadOnly) && all.setContent(&file));
+    file.close();
+    const QDomNodeList entries = all.elementsByTagName("action");
+    for ( int i = 0; i < entries.size(); i++ ) {
+      const QDomElement e = entries.at(i).toElement();
+      const QString context = e.attribute("context"), name = e.attribute("name"), key = e.attribute("shortcut");
+      if ( !key.isEmpty() ) wanted[context + "/" + (context == r ? now.value(name, name) : name)] = key;
+    }
+    // These two languages are no longer in the menu
+    for ( const char *gone : { "Languages/Catalan", "Languages/Turkish" } ) QCOMPARE(wanted.remove(gone), 1);
+    QVERIFY(wanted.size() > 70);
+    for ( const char *language : { "German", "English", "English" } ) {
+      Start s;
+      start(s, settings.path(), "English");
+      if ( QTest::currentTestFailed() ) return;
+      QCOMPARE(s.language, QString(language));
+      QCOMPARE(s.told, QStringList());
+      QStringList wrong;
+      for ( auto k = wanted.begin(); k != wanted.end(); ++k )
+        if ( QKeySequence(s.keys.value(k.key())) != QKeySequence(k.value()) ) wrong << k.key() + ": " + s.keys.value(k.key(), "no entry") + ", not " + k.value();
+      // No entry has one of the user's keys that isn't its own
+      for ( auto k = s.keys.begin(); k != s.keys.end(); ++k )
+        for ( const QStringList& o : own )
+          if ( QKeySequence(k.value()) == QKeySequence(o[2]) && !wanted.contains(k.key()) ) wrong << k.key() + " has " + k.value();
+      QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(" | ")));
+    }
+  }
+
+  // The key that an old version saved for Add Hole/Handle, when that key isn't free
+  void oldKeyOfAddHole_data() {
+    QTest::addColumn<Entries>("own");
+    QTest::addColumn<Texts>("wanted");
+    QTest::addColumn<QStringList>("told"); // the key, who keeps it and who has none, in German
+    const QString hole = "High Genus Operations/Add Hole", key = "Ctrl+Alt+F3";
+    const QString name = "Loch/Henkel hinzuf\u00fcgen";
+    QTest::newRow("usual key of another entry") << Entries{ { hole, "Handle", "Ctrl+S" } }
+      << Texts{ { hole + "/Handle", "" }, { "File Menu/&Save", "Ctrl+S" } } << QStringList{ "Ctrl+S", "Speichern", name };
+    QTest::newRow("own key of an entry before it") << Entries{ { hole, "Handle CV", key }, { "Edit Menu", "&Clear Undo List", key } }
+      << Texts{ { hole + "/Handle CV", "" }, { "Edit Menu/&Clear Undo List", key } } << QStringList{ key, QString(), name };
+    QTest::newRow("own key of an entry after it") << Entries{ { hole, "Handle", key }, { "Texturing Operations", "Tile Texturing", key } }
+      << Texts{ { hole + "/Handle", "" }, { "Texturing Operations/Tile Texturing", key } } << QStringList{ key, QString(), name };
+    QTest::newRow("own key of a renamed entry") << Entries{ { hole, "Handle", key }, { "Remeshing", "Catmull Clark", key } }
+      << Texts{ { hole + "/Handle", "" }, { "Remeshing/Catmull-Clark", key } } << QStringList{ key, "Catmull-Clark", name };
+    QTest::newRow("one key for both") << Entries{ { hole, "Handle", key }, { hole, "Handle CV", key } }
+      << Texts{ { hole + "/Handle", key }, { hole + "/Handle CV", "" } } << QStringList{ key, name, name };
+    QTest::newRow("no key any more") << Entries{ { hole, "Handle", "" } } << Texts{ { hole + "/Handle", "" } } << QStringList();
+    QTest::newRow("a new one since then") << Entries{ { hole, "Handle", key }, { "High Genus Operations", "Add Hole/Handle", "Ctrl+Alt+F6" } }
+      << Texts{ { hole + "/Handle", "Ctrl+Alt+F6" } } << QStringList();
+  }
+  void oldKeyOfAddHole() {
+    QFETCH(Entries, own);
+    QFETCH(Texts, wanted);
+    QFETCH(QStringList, told);
+    QTemporaryDir settings;
+    const auto away = qScopeGuard([]() { forgetKeys(); });
+    saveLanguage(settings, "de");
+    saveOld(own);
+    if ( QTest::currentTestFailed() ) return;
+    for ( int time = 1; time <= 2; time++ ) {
+      Start s;
+      start(s, settings.path(), "English");
+      if ( QTest::currentTestFailed() ) return;
+      for ( auto k = wanted.begin(); k != wanted.end(); ++k ) {
+        QVERIFY2(s.keys.contains(k.key()), qPrintable(k.key()));
+        QVERIFY2(QKeySequence(s.keys[k.key()]) == QKeySequence(k.value()), qPrintable(k.key() + ": " + s.keys[k.key()]));
+      }
+      // Once, in the language of the program
+      QCOMPARE(s.told.size(), time == 1 && !told.isEmpty() ? 1 : 0);
+      for ( const QString& text : s.told ) {
+        QVERIFY2(text.contains(QKeySequence(told[0]).toString(QKeySequence::NativeText)), qPrintable(text));
+        QVERIFY2(text.contains(told[1]) && text.contains(told[2]), qPrintable(text));
+        QVERIFY2(!text.contains("was the key of both"), qPrintable(text));
+      }
+    }
+  }
+
+  // --- The view
+
+  // The names of the modes in its corner change at once
+  void namesInTheView() {
+    const auto back = qScopeGuard([&]() { window->setMode(MainWindow::NormalMode); window->setLanguageEnglish(); QCoreApplication::processEvents(); });
+    GLWidget *view = window->getActive();
+    const auto names = [&]() {
+      QCoreApplication::processEvents();
+      return QStringList{ view->modeString(), view->extrusionModeString(), view->getSelectionMaskString(), view->remeshingSchemeString() };
+    };
+    window->setLanguageEnglish();
+    window->setMode(MainWindow::MultiSelectFace);
+    window->setExtrusionMode(MainWindow::OctahedralExtrude);
+    window->setRemeshingScheme(MainWindow::Honeycomb);
+    const QStringList english = names();
+    QCOMPARE(english, QStringList({ "Multi-Select Face", "Octahedral", "Faces", "Honeycomb" }));
+    for ( const char *language : languages ) {
+      languageEntry(window, language)->trigger();
+      const QStringList now = names();
+      const auto in = [](const char *context, const char *text) { return QCoreApplication::translate(context, text); };
+      QCOMPARE(now, QStringList({ in("MainWindow", "Multi-Select Face"), in("ExtrusionsMode", "Octahedral"), in("MainWindow", "Faces"), in("RemeshingMode", "Honeycomb") }));
+      QVERIFY2(now[0] != english[0] && now[1] != english[1] && now[3] != english[3], language);
+      // As when the mode is chosen in this language
+      window->setMode(MainWindow::NormalMode);
+      window->setMode(MainWindow::MultiSelectFace);
+      window->setExtrusionMode(MainWindow::OctahedralExtrude);
+      QCOMPARE(names(), now);
+    }
+    window->setLanguageEnglish();
+    QCOMPARE(names(), english);
+  }
+
+  // What the view says with --qrhi if it can't draw, here with the API of another system
+  void qrhiFailure() {
+#ifdef TOPMOD_QRHI
+    const auto back = qScopeGuard([&]() { window->setLanguageEnglish(); QCoreApplication::processEvents(); });
+#ifdef Q_OS_WIN
+    const auto api = QRhiWidget::Api::Metal;
+#else
+    const auto api = QRhiWidget::Api::Direct3D11;
+#endif
+    // German before it fails, then the others
+    languageEntry(window, "German")->trigger();
+    QCoreApplication::processEvents();
+    QWidget other;
+    other.setAttribute(Qt::WA_ShowWithoutActivating);
+    RhiSurface broken(*window->getActive(), api);
+    broken.setParent(&other);
+    broken.setGeometry(0, 0, 300, 200);
+    other.resize(300, 200);
+    broken.show();
+    other.show();
+    QTRY_VERIFY(broken.findChild<QLabel*>("rhiFailure"));
+    const QLabel *said = broken.findChild<QLabel*>("rhiFailure");
+    const char *const texts[] = { "TopMod27 can't show the model.", "Start it without --qrhi." };
+    QStringList all;
+    for ( const char *language : { "German", "Spanish", "French", "Italian", "Hindi", "English" } ) {
+      languageEntry(window, language)->trigger();
+      QCoreApplication::processEvents();
+      for ( const char *text : texts ) {
+        QVERIFY2(said->text().contains(QCoreApplication::translate("RhiSurface", text)), qPrintable(said->text()));
+        QCOMPARE(said->text().contains(text), language == QString("English"));
+      }
+      all << said->text();
+    }
+    all.removeDuplicates();
+    QCOMPARE(all.size(), 6);
+#else
+    QSKIP("built without QRhi");
+#endif
   }
 
   // The quick command finds what the user types by its text, so no two commands that

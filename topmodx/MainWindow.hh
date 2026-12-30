@@ -500,11 +500,16 @@ public :
 	void changeEvent ( QEvent * event ) {
 		if (event->type() == QEvent::LanguageChange) {
 		    retranslateUi();
+		    retranslateModeNames();
 		}
 		QMainWindow::changeEvent(event);
 	}
 	
 	void retranslateUi();
+	void retranslateModeNames();
+	QString modeName() const;
+	QString extrusionModeName() const;
+	QString selectionMaskName() const;
 
 	/**
 	* \brief clears all currently selected vertices, edges, faces, whatever is selected

@@ -410,6 +410,45 @@ void QShortcutManager::takeOver(const QString& cxt, const QString& mark, const Q
 }
 
 /*!
+	\brief gives an entry the key that was saved under a wrong context and name
+	
+	\param cxt the wrong context
+	\param name the wrong name
+	\param path context/name of the entry
+	
+	That key never worked after a new start. So an entry that has it now keeps it, also
+	if that is its usual key, and the user is told. After all actions are registered.
+*/
+void QShortcutManager::takeOverMisnamed(const QString& cxt, const QString& name, const QString& path)
+{
+	const QDomNodeList nodes = pDoc->elementsByTagName("action");
+	QDomElement old;
+	for ( int i = 0; i < nodes.size() && old.isNull(); i++ )
+	{
+		const QDomElement e = nodes.at(i).toElement();
+		if ( e.attribute("context") == cxt && e.attribute("name") == name )
+			old = e;
+	}
+	if ( old.isNull() )
+		return;
+	
+	const QString key = old.attribute("shortcut");
+	old.parentNode().removeChild(old);
+	m_takenOver = true;
+	
+	// It can have got one since then
+	const bool has = !node(nameOf(path), contextOf(path)).attribute("shortcut").isEmpty();
+	if ( has || QKeySequence(key).isEmpty() )
+		return;
+	
+	const QString other = holder(key, path);
+	if ( other.isEmpty() )
+		apply(key, path);
+	else
+		m_news << News{ other, key, path, QString() };
+}
+
+/*!
 	\brief true if the file has to be written, or the user has to be told something
 */
 bool QShortcutManager::hasNews() const

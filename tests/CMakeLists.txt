@@ -121,7 +121,8 @@ if(TOPMOD_GUI)
   add_executable(language_tests language_tests.cc)
   set_target_properties(language_tests PROPERTIES AUTOMOC ON)
   target_link_libraries(language_tests PRIVATE topmodgui Qt6::Test)
-  target_compile_definitions(language_tests PRIVATE TOPMOD_LANG="${lang}")
+  target_compile_definitions(language_tests PRIVATE TOPMOD_LANG="${lang}"
+    TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
   qt_add_translations(language_tests TS_FILES ${languages}
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET language_tests_lupdate LRELEASE_TARGET language_tests_lrelease)
   add_test(NAME gui.languages COMMAND language_tests)

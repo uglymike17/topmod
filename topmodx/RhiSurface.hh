@@ -8,6 +8,7 @@
 
 #include <vector>
 
+#include <QCoreApplication>
 #include <QRhiWidget>
 
 #include "RhiDrawing.hh"
@@ -28,6 +29,8 @@ class QRhiTexture;
 */
 
 class RhiSurface : public QRhiWidget, public ViewSurface {
+	// Not Q_OBJECT, so it needs this for its texts
+	Q_DECLARE_TR_FUNCTIONS(RhiSurface)
 	friend class ::RhiTests;
 public :
 	RhiSurface(GLWidget& view, Api api);
@@ -49,13 +52,16 @@ protected :
 	void render(QRhiCommandBuffer *commands) override;
 	void releaseResources() override;
 	void resizeEvent(QResizeEvent *event) override;
+	void changeEvent(QEvent *event) override;
 
 private :
 	GLWidget& mView;
 	RhiDrawing mDrawing;
 	QLabel *mFailure = nullptr; //!< over the view, if it can't be drawn
+	QString mWhy;
 	bool mDrawn = false;
 	void fail(const QString& why);
+	void retranslateFailure();
 
 	// For tests/rhi_tests.cc: how long each picture takes until the graphics device is
 	// done with it
