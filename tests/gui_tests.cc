@@ -11,6 +11,7 @@
 
 #include "Camera3.hh"
 #include "MainWindow.hh"
+#include "TopMod.hh"
 #include "DLFLPicture.hh"
 #include "drawing_choice.hh"
 #include "mesh_check.hh"
@@ -1437,6 +1438,32 @@ private slots:
       if ( it.value().size() > 1 ) shared << it.key() + ": " + it.value().join(", ");
     shared.sort();
     QVERIFY2(shared.isEmpty(), qPrintable(shared.join("\n   ")));
+  }
+
+  void unknownOptions_data() {
+    QTest::addColumn<QStringList>("line");
+    QTest::addColumn<QStringList>("unknown");
+    const QStringList none;
+    QTest::newRow("nothing") << QStringList{} << none;
+    QTest::newRow("a model") << QStringList{ "a-model.obj" } << none;
+    QTest::newRow("ours") << QStringList{ "--known", "--script", "--odd-name.py", "-h", "--help" } << none;
+    QTest::newRow("one") << QStringList{ "--qhri", "model.obj" } << QStringList{ "--qhri" };
+    QTest::newRow("two, with a value") << QStringList{ "--first=3", "--known", "-second" } << QStringList{ "--first", "-second" };
+    QTest::newRow("one dash too few") << QStringList{ "-known" } << QStringList{ "-known" };
+    QTest::newRow("after --") << QStringList{ "--", "--file" } << none;
+    QTest::newRow("Qt") << QStringList{ "-platform", "xcb", "-style=fusion", "--style", "fusion", "-qwindowtitle", "a", "-session", "1_2" } << none;
+    QTest::newRow("macOS") << QStringList{ "-psn_0_12345", "-NSDocumentRevisionsDebugMode", "YES", "-AppleLanguages", "(fr)", "-ApplePersistenceIgnoreState", "YES" } << none;
+  }
+  void unknownOptions() {
+    QFETCH(QStringList, line);
+    QFETCH(QStringList, unknown);
+    QCommandLineParser parser;
+    parser.addOption({ { "h", "help" }, "" });
+    parser.addOption({ "script", "", "file" });
+    parser.addOption({ "known", "" });
+    line.prepend("topmod27");
+    parser.parse(line);
+    QCOMPARE(TopMod::unknownOptions(parser, line), unknown);
   }
 
   void keepsTheShortcutsInTheSettingsFolder() {

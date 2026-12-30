@@ -60,6 +60,7 @@
 
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QObject>
 #include <QString>
 #include <QDomElement>
@@ -89,6 +90,12 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		void registerAction(QAction *a, const QString& cxt, const QString& def);
 		void unregisterAction(QAction *a);
 		
+		struct Renamed { const char *before, *now; };
+		void takeOver(const QString& cxt, const QString& mark, const QList<Renamed>& names);
+		
+		bool hasNews() const;
+		QString news() const;
+		
 	public slots:
 		void readXml();
 		void writeXml();
@@ -103,6 +110,18 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		QString file(const QString& lang);
 		QDomElement node(QAction *a, const QString& cxt);
 		QDomElement node(const QString& n, const QString& cxt);
+		
+		QString holder(const QString& key, const QString& except) const;
+		QString shownName(const QString& path) const;
+		
+		// What the user is told about a key that two entries had
+		struct News {
+			QString keeps, key;	// the entry, and the key it has now
+			QString loses, freed;	// the other one; the key that has no entry now, if it was another one
+		};
+		QList<News> m_news;
+		bool m_takenOver = false;
+		QSet<QString> m_saved;	// the entries that had a key in the file
 		
 		QString sLang;
 		

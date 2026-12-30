@@ -301,7 +301,8 @@ void QShortcutManager::registerAction(QAction *a, const QString& cxt, const QStr
 	connect(a	, SIGNAL( destroyed(QObject*) ),
 			this, SLOT  ( destroyed(QObject*) ) );
 	
-	m_actions[cxt + "/" + a->text()] << a;
+	const QString path = cxt + "/" + a->text();
+	m_actions[path] << a;
 	
 	QDomElement e = node(a, cxt);
 	
@@ -309,8 +310,35 @@ void QShortcutManager::registerAction(QAction *a, const QString& cxt, const QStr
 	
 	QString sh = e.attribute("shortcut");
 	
-	if ( sh.isEmpty() && !m_shortcuts.contains(def) )
+	if ( sh.size() )
+		m_saved << path;
+	else if ( !m_shortcuts.contains(def) && holder(def, path).isEmpty() )
 		sh = def;
+	
+	// With one key for two actions Qt runs neither. Only one keeps it: the one that the
+	// user gave it to, and not the one that has it by default. Otherwise the first one.
+	const QString other = holder(sh, path);
+	if ( !other.isEmpty() )
+	{
+		QDomElement o = node(other.section('/', -1), other.section('/', 0, -2));
+		const auto chosen = [](const QDomElement& of, const QString& key) {
+			return QKeySequence(key) != QKeySequence(of.attribute("default"));
+		};
+		if ( chosen(e, sh) && !chosen(o, sh) )
+		{
+			// If it only got its default key again, it had none at the last start either
+			if ( m_saved.contains(other) )
+				m_news << News{ path, sh, other, QString() };
+			m_shortcuts.remove(o.attribute("shortcut"));
+			o.setAttribute("shortcut", "");
+			foreach ( QAction *b, m_actions[other] )
+				b->setShortcut(QKeySequence());
+		} else {
+			m_news << News{ other, sh, path, QString() };
+			sh.clear();
+			e.setAttribute("shortcut", "");
+		}
+	}
 	
 	if ( sh.size() )
 	{
@@ -321,6 +349,101 @@ void QShortcutManager::registerAction(QAction *a, const QString& cxt, const QStr
 	}
 	
 	//apply(def, cxt + "/" + a->text());
+}
+
+/*!
+	\brief the registered action that has a key, as context/name; empty if there is none
+*/
+QString QShortcutManager::holder(const QString& key, const QString& except) const
+{
+	const QKeySequence keys(key);
+	if ( keys.isEmpty() )
+		return QString();
+	
+	for ( auto i = m_actions.begin(); i != m_actions.end(); ++i )
+		if ( i.key() != except )
+			for ( QAction *a : i.value() )
+				if ( a->shortcut() == keys )
+					return i.key();
+	
+	return QString();
+}
+
+/*!
+	\brief gives the keys that the user saved to entries with a new name
+	
+	\param cxt context of the entries
+	\param mark is kept in the file, so that this is done once: a name can have been that
+	of another entry before
+	\param names the names before and now. If two entries became one, the first pair of
+	them that had a key gives it.
+	
+	Before the actions are registered.
+*/
+void QShortcutManager::takeOver(const QString& cxt, const QString& mark, const QList<Renamed>& names)
+{
+	QDomElement root = pDoc->documentElement();
+	if ( root.hasAttribute(mark) )
+		return;
+	root.setAttribute(mark, "1");
+	
+	// All of the old ones first, then the new ones
+	QStringList keys;
+	for ( const Renamed& r : names )
+	{
+		QDomElement old = node(r.before, cxt);
+		keys << old.attribute("shortcut");
+		root.removeChild(old);
+	}
+	
+	for ( int i = 0; i < names.size(); i++ )
+	{
+		if ( QKeySequence(keys[i]).isEmpty() )
+			continue;
+		
+		QDomElement e = node(names[i].now, cxt);
+		const QString has = e.attribute("shortcut");
+		m_takenOver = true;
+		if ( has.isEmpty() )
+			e.setAttribute("shortcut", keys[i]);
+		else if ( QKeySequence(has) != QKeySequence(keys[i]) )
+			m_news << News{ cxt + "/" + names[i].now, has, cxt + "/" + names[i].before, keys[i] };
+	}
+}
+
+/*!
+	\brief true if the file has to be written, or the user has to be told something
+*/
+bool QShortcutManager::hasNews() const
+{
+	return m_takenOver || !m_news.isEmpty();
+}
+
+// The name in the language of the menus
+QString QShortcutManager::shownName(const QString& path) const
+{
+	const QList<QAction*> actions = m_actions.value(path);
+	QString name = actions.isEmpty() ? path.section('/', -1) : actions.first()->text();
+	return name.remove('&').remove("...");
+}
+
+/*!
+	\brief which entry kept a key that two had; empty if there was none
+*/
+QString QShortcutManager::news() const
+{
+	QStringList lines;
+	for ( const News& n : m_news )
+	{
+		const QString key = QKeySequence(n.key).toString(QKeySequence::NativeText);
+		if ( n.freed.isEmpty() )
+			lines << tr("%1 was the key of both \"%2\" and \"%3\". \"%2\" keeps it, and \"%3\" has no key now.")
+				.arg(key, shownName(n.keeps), shownName(n.loses));
+		else
+			lines << tr("\"%1\" and \"%2\" are one entry now, \"%1\". It keeps the key %3, and %4 is free.")
+				.arg(shownName(n.keeps), shownName(n.loses), key, QKeySequence(n.freed).toString(QKeySequence::NativeText));
+	}
+	return lines.join("\n\n");
 }
 
 /*!

@@ -133,11 +133,13 @@ GLWidget::GLWidget(int w, int h, DLFLRendererPtr rp, QColor color, QColor vcolor
   mSelectionWindowStartX = mSelectionWindowStartY = 0;
   setMouseTracking(true);
 
-  // The light: here and not in initializeGL(), which --qrhi doesn't have
+  // The light: here and not in initializeGL(), which comes after Preferences has set
+  // the light that the user chose
+  const QColor warm = startWarmLight(), cool = startCoolLight();
   plight.position.set(50,25,0);
-  plight.warmcolor.set(1,1,0.6);
-  plight.coolcolor.set(0.2,0.2,0.4);
-  plight.intensity = 2.0;
+  plight.warmcolor.set(warm.redF(),warm.greenF(),warm.blueF());
+  plight.coolcolor.set(cool.redF(),cool.greenF(),cool.blueF());
+  plight.intensity = startLightIntensity;
   mGlobalAmbient = QColor(0,0,0);
 
 #ifdef TOPMOD_QRHI

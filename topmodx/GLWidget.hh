@@ -96,6 +96,12 @@ public :
 
 	~GLWidget( );
 
+	// The light that the program starts with, which is the default in Preferences too:
+	// warm (1, 1, 0.6) and cool (0.2, 0.2, 0.4)
+	static QColor startWarmLight() { return QColor(255,255,153); }
+	static QColor startCoolLight() { return QColor(51,51,102); }
+	static constexpr double startLightIntensity = 2.0;
+
 	public slots :
 
 	// void toggleFullScreen( ); //not needed anymore... moved to main window
@@ -453,6 +459,7 @@ public :
 		mExtrusionModeString = s;
 	}
 	
+	QString remeshingSchemeString() const { return mRemeshingSchemeString; }
 	void setRemeshingSchemeString(QString s){
 		mRemeshingSchemeString = s;
 	}

@@ -60,6 +60,10 @@ if(TOPMOD_GUI)
   add_test(NAME program.help COMMAND TopMod27 --help)
   set_tests_properties(program.help PROPERTIES PASS_REGULAR_EXPRESSION "--old-drawing"
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
+  # An option that it doesn't know. With --help it ends by itself; gui.light starts it.
+  add_test(NAME program.option COMMAND TopMod27 --qhri --help)
+  set_tests_properties(program.option PROPERTIES PASS_REGULAR_EXPRESSION "doesn't know the option --qhri"
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
   # only, and CTest would show nothing when a test fails.
@@ -89,6 +93,29 @@ if(TOPMOD_GUI)
   set_tests_properties(gui.mode PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
     TIMEOUT 600 RUN_SERIAL ON)
+
+  # The light that the program starts with, and that Preferences saves
+  add_executable(light_tests light_tests.cc)
+  set_target_properties(light_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(light_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(light_tests PRIVATE TOPMOD_MODELS="${models}")
+  add_test(NAME gui.light COMMAND light_tests)
+  set_tests_properties(gui.light PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 900 RUN_SERIAL ON)
+
+  # The Remeshing menu: its names, what its entries make, and the keys of the old names
+  add_executable(remeshing_tests remeshing_tests.cc)
+  set_target_properties(remeshing_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(remeshing_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(remeshing_tests PRIVATE TOPMOD_MODELS="${models}"
+    TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  qt_add_translations(remeshing_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
+    RESOURCE_PREFIX "/lang" LUPDATE_TARGET remeshing_tests_lupdate LRELEASE_TARGET remeshing_tests_lrelease)
+  add_test(NAME gui.remeshing COMMAND remeshing_tests)
+  set_tests_properties(gui.remeshing PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 1200 RUN_SERIAL ON)
 
   # Compares two ways of drawing and picking, also on a display that is scaled
   # to 150%, and measures how long drawing takes. Pictures that differ are kept.
@@ -132,9 +159,9 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode)
-  set(window_tests gui gui.scaled gui.tools gui.mode
-    gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing
+    gui.old ${nocore_tests} program.help program.option drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The trial of QRhi: compares its pictures with those of the usual drawing, and
   # measures all three. The tools are for the mouse on a view that isn't OpenGL's.

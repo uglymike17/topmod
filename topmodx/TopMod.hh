@@ -32,6 +32,8 @@
 #include <QApplication>
 #include <QEvent>
 #include <QStringList>
+
+class QCommandLineParser;
 // 
 #include "MainWindow.hh"
 
@@ -49,6 +51,9 @@ public:
 	TopMod( int & argc, char ** argv );
 	~TopMod();
 	MainWindow *getMainWindow();
+	// The options in a command line that neither TopMod27 nor, as far as we know, Qt
+	// and macOS have
+	static QStringList unknownOptions( const QCommandLineParser &known, const QStringList &arguments );
 	
 	// #ifdef __APPLE__
 	// bool macEventFilter( EventHandlerCallRef caller, EventRef event );

@@ -117,6 +117,22 @@ Some Linux desktops use Alt + drag to move the window, and TopMod27 doesn't get
 it then. Use the middle button there, or change that key in the settings of the
 desktop.
 
+### Remeshing
+
+The Remeshing menu is ordered by what you get:
+
+| Menu | What it makes |
+| --- | --- |
+| Dual | A corner in the middle of each face, and a face around each corner |
+| Smooth | A rounder model |
+| Make All Triangles, Quads or Pentagons | Any model becomes only that |
+| Refine, Keep Face Type | A model with only triangles gets more triangles, and so for quads, pentagons and hexagons |
+| Same Edges at Every Vertex | 3, 4 or 5 edges at every vertex of any model |
+| Special | The other schemes, and Subdivide Face for the faces that you select |
+
+Choose an entry, set its options in the Tool Options window, and press Ctrl+R.
+Point at an entry, and the status bar says what it makes.
+
 ### The new drawing
 
 Version 1.2 has new code that draws the model. It is much faster with large
@@ -126,7 +142,8 @@ If the picture is wrong, start TopMod27 with the old code, and please report it:
 
     topmod27 --old-drawing model.obj
 
-`topmod27 --help` shows all options.
+`topmod27 --help` shows all options. If TopMod27 doesn't know an option, it says so in
+the terminal and starts without it.
 
 ### Light and dark
 

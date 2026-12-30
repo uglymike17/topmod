@@ -18,6 +18,39 @@ This version is being worked on and isn't released yet.
   for a style sheet. TopMod27 chooses the style itself.
 - The colors of the 3D view and of the script editor stay as they are.
 
+**The Remeshing menu**
+
+- The menu is ordered by what you get: **Smooth**, **Make All Triangles**, **Make All
+  Quads**, **Make All Pentagons**, **Refine, Keep Face Type**, **Same Edges at Every
+  Vertex** and **Special**. The toolbar has the same order. What the operations do hasn't
+  changed, and neither have their names in scripts, such as `subdivide("root4")`.
+- The status bar and the tool tips say what an entry makes. The list of quick commands
+  (Space) shows it too, after the name.
+- The view and the Tool Options window show the name that is in the menu. Before, the
+  view said "Star" for Double Stellate, "Global Stellate" for Stellate and "Linear Vertex
+  Truncation" for Linear Vertex Insertion.
+- No name is there twice any more. These have a new one:
+
+  | Before | Now |
+  | --- | --- |
+  | Loop Style Remeshing (3-Preservation) | Loop Style |
+  | Loop Style (6-Preservation) | **Loop Style with Twist** |
+  | Dual Loop Style Remeshing (3-Preservation) and Dual Loop Style (6-Preservation), which did the same | Dual Loop Style |
+  | Double Stellate (Miscellaneous) | Double Stellate (Quads) |
+  | Loop Subdivision | Loop |
+  | Dual Loop Subdivision | Dual Loop |
+  | Catmull Clark | Catmull-Clark |
+  | Doo Sabin, Doo Sabin BC, Doo Sabin BC New | Doo-Sabin, Doo-Sabin BC, Doo-Sabin BC New |
+
+- Keys that you gave to these entries go with them to the new names. The key of the two
+  Double Stellate now belongs to the one that makes triangles.
+- **Offset** of 12.6.4 did nothing, and does now. It is the same value as that of Dual
+  12.6.4, whose box showed 0.06 at the start although 0.7 was used.
+- Loop Style with Twist has **Twist** and **Weight**, the same values as those of Dual
+  Loop Style. It had a **Length**, which did nothing.
+- If two entries have the same key at the start, neither worked before. Now one of them
+  keeps it, and TopMod27 tells you which one.
+
 **Selecting with the mouse**
 
 - A click in the notch of a face, such as between the points of a star, no longer
@@ -39,7 +72,19 @@ This version is being worked on and isn't released yet.
   by itself.
 - `--new-drawing`, which turned the new code on in test versions, is still accepted
   and changes nothing.
-- `--help` lists the options of the command line.
+- `--help` lists the options of the command line. If TopMod27 doesn't know an option, it
+  says so in the terminal and starts without it.
+
+**The light**
+
+- The warm and the cool light color and the light intensity that you choose in
+  Preferences are used at the next start too. Before, TopMod27 saved the two colors but
+  started with its own, and didn't save the intensity.
+- If you never chose a light, nothing changes in the 3D view. Preferences shows the
+  light that TopMod27 really starts with now, and **Reset** goes back to it.
+- If you chose a light color in an older version, it was saved, and the 3D view starts
+  with it now. **Reset** gives you the usual light again, but it also resets the other
+  settings.
 
 **Textures**
 

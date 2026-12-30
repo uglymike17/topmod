@@ -268,6 +268,11 @@ jobs:
       tests: ${{ steps.tests.outcome }}
     steps:
       - uses: actions/checkout@v5
+      # When TopMod27 becomes the default program for .obj files, which it should not:
+      # here, after the build, after one start and after the tests. The package test says it later on.
+      - name: Default program for .obj files, at the start
+        continue-on-error: true
+        run: osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "at the start"
       - uses: jurplel/install-qt-action@v4
         with:
           version: 6.12.1
@@ -288,6 +293,16 @@ jobs:
           cmake --preset macos -DTOPMOD_QRHI=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_BUNDLE_PYTHON=ON
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
+      - name: Default program for .obj files, after the build
+        continue-on-error: true
+        run: osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after the build"
+      # Is one start of the program enough? macOS gets a few seconds to notice it.
+      - name: Default program for .obj files, after one start
+        continue-on-error: true
+        run: |
+          ctest --preset macos -R '^program\.help$'
+          sleep 5
+          osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after one start"
       # Before the tests, so that there is a .dmg to try by hand when a test fails
       - run: cmake --build --preset macos --target packages
       - uses: actions/upload-artifact@v7
@@ -298,6 +313,10 @@ jobs:
           compression-level: 0
       - id: tests
         run: ctest --preset macos --parallel 4
+      - name: Default program for .obj files, after the tests
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after the tests"
       - name: How long drawing takes
         run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE |EDGES |HOLES " build/macos/Testing/Temporary/LastTest.log
       # Whether this machine let the test change its light or dark setting
