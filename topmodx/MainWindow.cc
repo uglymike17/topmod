@@ -241,10 +241,8 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	translator_es = new QTranslator(this);
 	translator_fr = new QTranslator(this);
 	translator_de = new QTranslator(this);
-	translator_tr = new QTranslator(this);
 	translator_it = new QTranslator(this);
 	translator_hi = new QTranslator(this);
-	translator_ca = new QTranslator(this);
 
 	//for auto save
 	//auto save timer // and connect it to the saveFile slot
@@ -1180,18 +1178,6 @@ void MainWindow::createActions() {
 	sm->registerAction(italianAct, "Languages", "CTRL+ALT+5");
 	mActionListWidget->addAction(italianAct);
 
-	turkishAct = new QAction(tr("Turkish"),this);
-	turkishAct->setCheckable(true);
-	connect( turkishAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageTurkish() ) );
-	sm->registerAction(turkishAct, "Languages", "CTRL+ALT+6");
-	mActionListWidget->addAction(turkishAct);
-
-	catalanAct = new QAction(tr("Catalan"),this);
-	catalanAct->setCheckable(true);
-	connect( catalanAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageCatalan() ) );
-	sm->registerAction(catalanAct, "Languages", "CTRL+ALT+7");
-	mActionListWidget->addAction(catalanAct);
-
 	hindiAct = new QAction(tr("Hindi"),this);
 	hindiAct->setCheckable(true);
 	connect( hindiAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageHindi() ) );
@@ -1205,8 +1191,6 @@ void MainWindow::createActions() {
 	mLanguageActionGroup->addAction(germanAct);
 	mLanguageActionGroup->addAction(frenchAct);
 	mLanguageActionGroup->addAction(italianAct);
-	mLanguageActionGroup->addAction(turkishAct);
-	mLanguageActionGroup->addAction(catalanAct);
 	mLanguageActionGroup->addAction(hindiAct);
 	englishAct->setChecked(true);
 
@@ -1590,8 +1574,6 @@ void MainWindow::createMenus(){
 	mLanguageMenu->addAction(germanAct);
 	mLanguageMenu->addAction(frenchAct);
 	mLanguageMenu->addAction(italianAct);
-	mLanguageMenu->addAction(turkishAct);
-	mLanguageMenu->addAction(catalanAct);
 	mLanguageMenu->addAction(hindiAct);
 	mHelpMenu->addSeparator();
 	mHelpMenu->addAction(mAboutAct);
@@ -5153,10 +5135,6 @@ void MainWindow::setLanguageGerman(){
 	changeLanguage("de");
 }
 
-void MainWindow::setLanguageTurkish(){
-	changeLanguage("tr");
-}
-
 void MainWindow::setLanguageItalian(){
 	changeLanguage("it");
 }
@@ -5165,53 +5143,21 @@ void MainWindow::setLanguageHindi(){
 	changeLanguage("hi");
 }
 
-void MainWindow::setLanguageCatalan(){
-	changeLanguage("ca");
-}
-
 void MainWindow::setLanguageEnglish(){
 	changeLanguage("en");
 }
 
 void MainWindow::changeLanguage(const QString & string){
-	
-	if(string == QString("es")) {
-		if ( translator_es->load(QString(":/lang/topmod_es")) )
-			QCoreApplication::installTranslator(translator_es);
-	}
-	if(string == QString("fr")) {
-		if ( translator_fr->load(QString(":/lang/topmod_fr")) )
-			QCoreApplication::installTranslator(translator_fr);
-	}
-	if(string == QString("de")) {
-		if ( translator_de->load(QString(":/lang/topmod_de")) )
-			QCoreApplication::installTranslator(translator_de);
-	}
-	if(string == QString("tr")) {
-		if ( translator_tr->load(QString(":/lang/topmod_tr")) )
-			QCoreApplication::installTranslator(translator_tr);
-	}
-	if(string == QString("it")) {
-		if ( translator_it->load(QString(":/lang/topmod_it")) )
-			QCoreApplication::installTranslator(translator_it);
-	}
-	if(string == QString("hi")) {
-		if ( translator_hi->load(QString(":/lang/topmod_hi")) )
-			QCoreApplication::installTranslator(translator_hi);
-	}
-	if(string == QString("ca")) {
-		if ( translator_ca->load(QString(":/lang/topmod_ca")) )
-			QCoreApplication::installTranslator(translator_ca);
-	}
-	if(string == QString("en")){
-    QCoreApplication::removeTranslator(translator_es);
-    QCoreApplication::removeTranslator(translator_fr);
-    QCoreApplication::removeTranslator(translator_de);
-    QCoreApplication::removeTranslator(translator_tr);
-    QCoreApplication::removeTranslator(translator_it);
-    QCoreApplication::removeTranslator(translator_hi);
-    QCoreApplication::removeTranslator(translator_ca);
-	}
+
+	// Only one language at a time: a text that is missing in the new one is shown
+	// in English then, and not in the language before
+	const QMap<QString, QTranslator*> translators{ { "es", translator_es }, { "fr", translator_fr },
+		{ "de", translator_de }, { "it", translator_it }, { "hi", translator_hi } };
+	for ( QTranslator *translator : translators )
+		QCoreApplication::removeTranslator(translator);
+	QTranslator *translator = translators.value(string);
+	if ( translator && translator->load(":/lang/topmod_" + string) )
+		QCoreApplication::installTranslator(translator);
 }
 
 /**
@@ -5235,7 +5181,9 @@ void MainWindow::retranslateUi() {
 	mConicalMode->retranslateUi();
 	mExperimentalMode->retranslateUi();
 	
-	mToolOptionsDockWidget->setWindowTitle(mToolOptionsDockWidget->windowTitle());
+	if ( QWidget *options = mToolOptionsStackedWidget->currentWidget() )
+		mToolOptionsDockWidget->setWindowTitle(tr("Tool Options - ") + options->windowTitle());
+	mAnimatedHelpDockWidget->setWindowTitle(tr("TopMod27 Animated Help"));
 
 	#ifdef WITH_PYTHON
 	mScriptEditor->retranslateUi();
@@ -5250,6 +5198,7 @@ void MainWindow::retranslateUi() {
 	mRendererMenu->setTitle(tr("&Renderer"));
 	mShowIDsMenu->setTitle(tr("&Show IDs"));
 	mNewMenu->setTitle(tr("&New"));
+	mExportMenu->setTitle(tr("&Export"));
 	mPrimitivesMenu->setTitle(tr("&Primitives"));
 	if ( mGeneratorsMenu ) mGeneratorsMenu->setTitle(tr("&Generators"));
 	mSelectionMenu->setTitle(tr("&Selection"));
@@ -5464,8 +5413,6 @@ void MainWindow::retranslateUi() {
 	germanAct->setText(tr("German"));
 	frenchAct->setText(tr("French"));
 	italianAct->setText(tr("Italian"));
-	turkishAct->setText(tr("Turkish"));
-	catalanAct->setText(tr("Catalan"));
 	hindiAct->setText(tr("Hindi"));
 
 
@@ -5518,5 +5465,21 @@ void MainWindow::retranslateUi() {
 	mTexturingToolBar->setWindowTitle(tr("Texturing Tools"));
 	mRemeshingToolBar->setWindowTitle(tr("Remeshing Tools"));
 	mExperimentalToolBar->setWindowTitle(tr("Experimental Tools"));
+
+	mUndoAct->setStatusTip(tr("Undo the last operation"));
+	mRedoAct->setStatusTip(tr("Redo the last operation"));
+	mClearUndoListAct->setStatusTip(tr("Clear the Undo List to free up some memory"));
+	mPerspViewAct->setStatusTip(tr("Reset Camera Position to default"));
+	mZoomInAct->setStatusTip(tr("Zoom in on the Model"));
+	mZoomOutAct->setStatusTip(tr("Zoom in on the Model"));
+	mSelectMultipleAct->setText(tr("Select Multiple"));
+	mSelectMultipleAct->setStatusTip(tr("Select multiple"));
+	mSelectSimilarAct->setText(tr("Select Similar"));
+	selectEdgesFromFacesAct->setText(tr("Select Edges from Faces"));
+	selectEdgesFromVerticesAct->setText(tr("Select Edges from Vertices"));
+	selectFacesFromEdgesAct->setText(tr("Select Faces from Edges"));
+	selectFacesFromVerticesAct->setText(tr("Select Faces from Vertices"));
+	selectVerticesFromEdgesAct->setText(tr("Select Vertices from Edges"));
+	selectVerticesFromFacesAct->setText(tr("Select Vertices from Faces"));
 
 }//end retranslateUi

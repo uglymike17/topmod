@@ -110,6 +110,15 @@ This version is being worked on and isn't released yet.
 - A large texture on a small face is smooth instead of speckled. Shown larger than
   it is, a texture keeps its sharp pixels.
 
+**Languages**
+
+- TopMod27 speaks German, Spanish, Italian and Hindi now, besides English and
+  French: **Help > Language**. The Preferences window, and the names and
+  explanations of the generators, are still in English. If a text sounds wrong in
+  your language, please report it.
+- Turkish and Catalan are no longer in the menu: they had no translation, and
+  choosing them changed nothing.
+
 The notes of 1.1.0-beta2 follow.
 
 # TopMod27 1.1.0-beta2

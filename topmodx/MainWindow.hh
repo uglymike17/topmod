@@ -834,8 +834,6 @@ private:
 	QAction *frenchAct;
 	QAction *hindiAct;
 	QAction *italianAct;
-	QAction *turkishAct;
-	QAction *catalanAct;
 			
 	//help menu
 	QAction *mAboutQtAct;
@@ -914,8 +912,6 @@ private:
 	QTranslator *translator_es;							//!< \todo translation widget spanish
   QTranslator *translator_fr;							//!< \todo translation widget french
   QTranslator *translator_de;							//!< \todo translation widget german
-  QTranslator *translator_tr;							//!< \todo translation widget turkish
-	QTranslator *translator_ca;							//!< \todo translation widget catalan
   QTranslator *translator_it;							//!< \todo translation widget italian
   QTranslator *translator_hi;							//!< \todo translation widget hindi
 
@@ -947,9 +943,7 @@ public slots:
 	void setLanguageSpanish();
 	void setLanguageFrench();
 	void setLanguageGerman();
-	void setLanguageTurkish();
 	void setLanguageItalian();
-	void setLanguageCatalan();
 	void setLanguageHindi();
 	void setLanguageEnglish();	
 	

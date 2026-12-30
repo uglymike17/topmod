@@ -35,7 +35,9 @@ if(TOPMOD_GUI)
   set_target_properties(gui_tests PROPERTIES AUTOMOC ON)
   target_link_libraries(gui_tests PRIVATE topmodgui Qt6::Test)
   target_compile_definitions(gui_tests PRIVATE TOPMOD_MODELS="${models}")
-  qt_add_translations(gui_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
+  set(lang "${PROJECT_SOURCE_DIR}/topmodx/lang")
+  qt_add_translations(gui_tests TS_FILES "${lang}/topmod_de.ts" "${lang}/topmod_es.ts"
+    "${lang}/topmod_fr.ts" "${lang}/topmod_hi.ts" "${lang}/topmod_it.ts"
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET gui_tests_lupdate LRELEASE_TARGET gui_tests_lrelease)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%

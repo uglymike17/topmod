@@ -136,8 +136,9 @@ if(APPLE)
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist")
 endif()
 
-# Only French has been translated. The other .ts files hold no translations yet.
-qt_add_translations(TopMod27 TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
+# The languages of the menu Help > Language, besides English. topmod_en.ts holds no translations.
+qt_add_translations(TopMod27 TS_FILES lang/topmod_de.ts lang/topmod_es.ts lang/topmod_fr.ts
+  lang/topmod_hi.ts lang/topmod_it.ts RESOURCE_PREFIX "/lang")
 
 # Put the Qt DLLs next to topmod27.exe, so that it starts from the build folder
 if(WIN32 AND TARGET Qt6::windeployqt)

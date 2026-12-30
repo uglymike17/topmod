@@ -1,5067 +1,3071 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.0">
+<TS version="2.1" language="hi" sourcelanguage="en">
 <context>
     <name>BasicsMode</name>
     <message>
-        <location filename="../BasicsMode.cc" line="91"/>
-        <location filename="../BasicsMode.cc" line="285"/>
-        <location filename="../BasicsMode.cc" line="468"/>
-        <location filename="../BasicsMode.cc" line="496"/>
         <source>Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर डालें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="96"/>
-        <location filename="../BasicsMode.cc" line="469"/>
         <source>Enter Insert Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर डालें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="97"/>
-        <location filename="../BasicsMode.cc" line="470"/>
         <source>Insert Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर डालें” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="102"/>
-        <location filename="../BasicsMode.cc" line="471"/>
         <source>Delete Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर हटाएँ</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="106"/>
-        <location filename="../BasicsMode.cc" line="472"/>
         <source>Enter Delete Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर हटाएँ” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="107"/>
-        <location filename="../BasicsMode.cc" line="302"/>
-        <location filename="../BasicsMode.cc" line="473"/>
-        <location filename="../BasicsMode.cc" line="498"/>
         <source>Delete Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर हटाएँ” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="111"/>
-        <location filename="../BasicsMode.cc" line="315"/>
-        <location filename="../BasicsMode.cc" line="474"/>
-        <location filename="../BasicsMode.cc" line="500"/>
         <source>Collapse Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर संकुचित करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="115"/>
-        <location filename="../BasicsMode.cc" line="475"/>
         <source>Enter Collapse Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर संकुचित करें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="116"/>
-        <location filename="../BasicsMode.cc" line="476"/>
         <source>Collapse Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर संकुचित करें” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="120"/>
-        <location filename="../BasicsMode.cc" line="477"/>
         <source>Subdivide Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="124"/>
-        <location filename="../BasicsMode.cc" line="478"/>
         <source>Enter Subdivide Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर उपविभाजित करें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="125"/>
-        <location filename="../BasicsMode.cc" line="332"/>
-        <location filename="../BasicsMode.cc" line="479"/>
-        <location filename="../BasicsMode.cc" line="502"/>
         <source>Subdivide Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर उपविभाजित करें” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="129"/>
-        <location filename="../BasicsMode.cc" line="345"/>
-        <location filename="../BasicsMode.cc" line="480"/>
-        <location filename="../BasicsMode.cc" line="504"/>
         <source>Connect Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="133"/>
-        <location filename="../BasicsMode.cc" line="481"/>
         <source>Enter Connect Edges Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर जोड़ें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="134"/>
-        <location filename="../BasicsMode.cc" line="482"/>
         <source>Connect Edges Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर जोड़ें” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="138"/>
-        <location filename="../BasicsMode.cc" line="360"/>
-        <location filename="../BasicsMode.cc" line="483"/>
-        <location filename="../BasicsMode.cc" line="506"/>
         <source>Splice Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>कोने आपस में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="142"/>
-        <location filename="../BasicsMode.cc" line="484"/>
         <source>Enter Splice Corners Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोने आपस में जोड़ें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="143"/>
-        <location filename="../BasicsMode.cc" line="485"/>
         <source>Splice Corners Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोने आपस में जोड़ें” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="147"/>
-        <location filename="../BasicsMode.cc" line="486"/>
         <source>Transforms</source>
-        <translation type="unfinished"></translation>
+        <translation>रूपांतरण</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="151"/>
-        <location filename="../BasicsMode.cc" line="487"/>
         <source>Enter Transforms Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“रूपांतरण” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="152"/>
-        <location filename="../BasicsMode.cc" line="409"/>
-        <location filename="../BasicsMode.cc" line="488"/>
-        <location filename="../BasicsMode.cc" line="514"/>
         <source>Transforms Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“रूपांतरण” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="156"/>
-        <location filename="../BasicsMode.cc" line="489"/>
         <source>Selection Options</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन विकल्प</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="159"/>
-        <location filename="../BasicsMode.cc" line="490"/>
         <source>Enter Selection Options Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“चयन विकल्प” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="160"/>
-        <location filename="../BasicsMode.cc" line="463"/>
-        <location filename="../BasicsMode.cc" line="491"/>
         <source>Selection Options Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“चयन विकल्प” मोड</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="167"/>
-        <location filename="../BasicsMode.cc" line="492"/>
         <source>Basics</source>
-        <translation type="unfinished"></translation>
+        <translation>मूलभूत</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="280"/>
-        <location filename="../BasicsMode.cc" line="310"/>
-        <location filename="../BasicsMode.cc" line="340"/>
-        <location filename="../BasicsMode.cc" line="357"/>
-        <location filename="../BasicsMode.cc" line="495"/>
-        <location filename="../BasicsMode.cc" line="499"/>
-        <location filename="../BasicsMode.cc" line="503"/>
-        <location filename="../BasicsMode.cc" line="505"/>
         <source>No Options for this tool.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस टूल के लिए कोई विकल्प नहीं है।</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="295"/>
-        <location filename="../BasicsMode.cc" line="497"/>
         <source>Cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>सफ़ाई</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="326"/>
-        <location filename="../BasicsMode.cc" line="501"/>
         <source># Subdivisions</source>
-        <translation type="unfinished"></translation>
+        <translation>उपविभाजनों की संख्या</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="376"/>
-        <location filename="../BasicsMode.cc" line="507"/>
         <source>X-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>X-स्थानांतरण</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="380"/>
-        <location filename="../BasicsMode.cc" line="508"/>
         <source>Y-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Y-स्थानांतरण</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="384"/>
-        <location filename="../BasicsMode.cc" line="509"/>
         <source>Z-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Z-स्थानांतरण</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="392"/>
-        <location filename="../BasicsMode.cc" line="510"/>
         <source>X-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>X-स्केल</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="396"/>
-        <location filename="../BasicsMode.cc" line="511"/>
         <source>Y-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Y-स्केल</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="400"/>
-        <location filename="../BasicsMode.cc" line="512"/>
         <source>Z-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Z-स्केल</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="403"/>
-        <location filename="../BasicsMode.cc" line="513"/>
         <source>&amp;Freeze Transforms</source>
-        <translation type="unfinished"></translation>
+        <translation>रूपांतरण स्थिर करें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="431"/>
-        <location filename="../BasicsMode.cc" line="515"/>
         <source>Face Area Sel.
 Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक क्षेत्रफल चयन
+सहनशीलता</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="435"/>
-        <location filename="../BasicsMode.cc" line="516"/>
         <source>Valence-2 Split
 Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>संयोजकता-2 विभाजन
+ऑफ़सेट</translation>
     </message>
 </context>
 <context>
     <name>CommandCompleter</name>
     <message>
-        <location filename="../CommandCompleter.cc" line="64"/>
         <source>&lt;font color=&quot;white&quot;&gt;Type a command:&lt;/font&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;font color=&quot;white&quot;&gt;कमांड लिखें:&lt;/font&gt;</translation>
     </message>
 </context>
 <context>
     <name>ConicalMode</name>
     <message>
-        <location filename="../ConicalMode.cc" line="77"/>
-        <location filename="../ConicalMode.cc" line="685"/>
         <source>Cut by Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="80"/>
-        <location filename="../ConicalMode.cc" line="686"/>
         <source>Enter Cut by Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर से काटें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="81"/>
-        <location filename="../ConicalMode.cc" line="687"/>
         <source>Cut by Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“कोर से काटें” मोड</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="84"/>
-        <location filename="../ConicalMode.cc" line="689"/>
         <source>Cut by Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="87"/>
-        <location filename="../ConicalMode.cc" line="690"/>
         <source>Enter Cut by Vertex Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“शीर्ष से काटें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="88"/>
-        <location filename="../ConicalMode.cc" line="691"/>
         <source>Cut by Vertex Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“शीर्ष से काटें” मोड</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="98"/>
-        <location filename="../ConicalMode.cc" line="693"/>
         <source>Cut by Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="101"/>
-        <location filename="../ConicalMode.cc" line="694"/>
         <source>Enter Cut by Face Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“फलक से काटें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="102"/>
-        <location filename="../ConicalMode.cc" line="695"/>
         <source>Cut by Face Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“फलक से काटें” मोड</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="119"/>
-        <location filename="../ConicalMode.cc" line="700"/>
         <source>Dual Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वैत उत्तल आवरण</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="122"/>
-        <location filename="../ConicalMode.cc" line="701"/>
         <source>Enter Dual Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“द्वैत उत्तल आवरण” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="123"/>
-        <location filename="../ConicalMode.cc" line="702"/>
         <source>Dual Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“द्वैत उत्तल आवरण” मोड</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="130"/>
-        <location filename="../ConicalMode.cc" line="683"/>
         <source>Conical</source>
-        <translation type="unfinished"></translation>
+        <translation>शंक्वाकार</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="294"/>
-        <location filename="../ConicalMode.cc" line="363"/>
-        <location filename="../ConicalMode.cc" line="506"/>
-        <location filename="../ConicalMode.cc" line="671"/>
-        <location filename="../ConicalMode.cc" line="675"/>
-        <location filename="../ConicalMode.cc" line="679"/>
         <source>Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑफ़सेट:</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="297"/>
-        <location filename="../ConicalMode.cc" line="366"/>
-        <location filename="../ConicalMode.cc" line="509"/>
         <source>Global Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>समग्र कटाव</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="302"/>
-        <location filename="../ConicalMode.cc" line="371"/>
-        <location filename="../ConicalMode.cc" line="514"/>
-        <location filename="../ConicalMode.cc" line="672"/>
-        <location filename="../ConicalMode.cc" line="676"/>
-        <location filename="../ConicalMode.cc" line="680"/>
         <source>Perform Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="309"/>
-        <location filename="../ConicalMode.cc" line="681"/>
         <source>Cut By Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="377"/>
-        <location filename="../ConicalMode.cc" line="677"/>
         <source>Cut By Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="520"/>
-        <location filename="../ConicalMode.cc" line="673"/>
         <source>Cut By Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक से काटें</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="653"/>
-        <location filename="../ConicalMode.cc" line="698"/>
         <source>Create Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>उत्तल आवरण बनाएँ</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="657"/>
-        <location filename="../ConicalMode.cc" line="699"/>
         <source>Create Dual Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वैत उत्तल आवरण बनाएँ</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="664"/>
-        <location filename="../ConicalMode.cc" line="697"/>
         <source>Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>उत्तल आवरण</translation>
     </message>
 </context>
 <context>
     <name>DLFLScriptEditor</name>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="56"/>
         <source>&amp;Script</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रिप्ट(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="58"/>
         <source>&amp;Execute File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल चलाएँ(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="59"/>
         <source>Execute an existing Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा Python स्क्रिप्ट चलाएँ</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="63"/>
         <source>&amp;Open File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलें(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="64"/>
         <source>Open the input window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट विंडो में Python स्क्रिप्ट खोलें</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="68"/>
         <source>&amp;Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल सहेजें(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="69"/>
         <source>Save the input window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट विंडो को Python स्क्रिप्ट के रूप में सहेजें</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="73"/>
         <source>Save Out&amp;put</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट सहेजें(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="74"/>
         <source>Save the output window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट विंडो को Python स्क्रिप्ट के रूप में सहेजें</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="78"/>
         <source>Clear &amp;History</source>
-        <translation type="unfinished"></translation>
+        <translation>इतिहास साफ़ करें(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="79"/>
         <source>Clears both output window and history</source>
-        <translation type="unfinished"></translation>
+        <translation>आउटपुट विंडो और इतिहास दोनों साफ़ करता है</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="83"/>
         <source>&amp;Clear Input</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट साफ़ करें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="84"/>
         <source>Clears everythin in the input window</source>
-        <translation type="unfinished"></translation>
+        <translation>इनपुट विंडो की हर चीज़ साफ़ करता है</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="88"/>
         <source>&amp;Toggle Echoing</source>
-        <translation type="unfinished"></translation>
+        <translation>इको चालू/बंद करें(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="89"/>
         <source>Turn on/off command echoing</source>
-        <translation type="unfinished"></translation>
+        <translation>कमांड इको चालू या बंद करें</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="340"/>
-        <source>load(&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="340"/>
-        <source>&quot;)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="381"/>
-        <source>Exec File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="383"/>
-        <location filename="../DLFLScriptEditor.cc" line="415"/>
-        <location filename="../DLFLScriptEditor.cc" line="433"/>
-        <location filename="../DLFLScriptEditor.cc" line="448"/>
-        <source>Python Files (*.py);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="413"/>
-        <source>Open Python File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="431"/>
-        <location filename="../DLFLScriptEditor.cc" line="446"/>
-        <source>Save Python File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="93"/>
         <source>&amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मैट(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="95"/>
         <source>&amp;Convert Spaces To Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस को टैब में बदलें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="96"/>
         <source>Convert each set of spaces into a TAB character</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस के हर समूह को एक टैब वर्ण में बदलें</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="100"/>
         <source>&amp;Set Tab Width</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब की चौड़ाई तय करें(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="101"/>
         <source>Will affect conversion of spaces to Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेस को टैब में बदलने पर असर डालता है</translation>
+    </message>
+    <message>
+        <source>Python is not running</source>
+        <translation>Python नहीं चल रहा है</translation>
+    </message>
+    <message>
+        <source>This window can&apos;t load a file</source>
+        <translation>यह विंडो फ़ाइल लोड नहीं कर सकती</translation>
+    </message>
+    <message>
+        <source>The script could not run: %1</source>
+        <translation>स्क्रिप्ट नहीं चल सकी: %1</translation>
+    </message>
+    <message>
+        <source>load(&quot;</source>
+        <translation>load(&quot;</translation>
+    </message>
+    <message>
+        <source>&quot;)</source>
+        <translation>&quot;)</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1</source>
+        <translation>%1 को पढ़ा नहीं जा सकता</translation>
+    </message>
+    <message>
+        <source>Exec File</source>
+        <translation>फ़ाइल चलाएँ</translation>
+    </message>
+    <message>
+        <source>Python Files (*.py);;All Files (*)</source>
+        <translation>Python फ़ाइलें (*.py);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+        <source>Open Python File</source>
+        <translation>Python फ़ाइल खोलें</translation>
+    </message>
+    <message>
+        <source>Save Python File</source>
+        <translation>Python फ़ाइल सहेजें</translation>
     </message>
 </context>
 <context>
     <name>ExperimentalMode</name>
     <message>
-        <location filename="../ExperimentalModes.cc" line="70"/>
-        <location filename="../ExperimentalModes.cc" line="162"/>
-        <location filename="../ExperimentalModes.cc" line="188"/>
-        <location filename="../ExperimentalModes.cc" line="200"/>
         <source>Paint Bucket</source>
-        <translation type="unfinished"></translation>
+        <translation>पेंट बकेट</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="73"/>
-        <location filename="../ExperimentalModes.cc" line="189"/>
         <source>Enter Paint Bucket Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“पेंट बकेट” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="74"/>
-        <location filename="../ExperimentalModes.cc" line="190"/>
         <source>Paint Bucket Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“पेंट बकेट” मोड</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="81"/>
-        <location filename="../ExperimentalModes.cc" line="193"/>
         <source>Experimental</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रायोगिक</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="147"/>
         <source>Paint Bucket
 Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>पेंट बकेट
+रंग:</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="151"/>
-        <location filename="../ExperimentalModes.cc" line="198"/>
         <source>Paint Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलक रंगें</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="156"/>
         <source>Reset Materials</source>
-        <translation type="unfinished"></translation>
+        <translation>सामग्री रीसेट करें</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="199"/>
         <source>Paint Bucket
 Color</source>
-        <translation type="unfinished"></translation>
+        <translation>पेंट बकेट
+रंग</translation>
     </message>
 </context>
 <context>
     <name>ExtrusionsMode</name>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="85"/>
-        <location filename="../ExtrusionsMode.cc" line="635"/>
         <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
+        <translation>Doo Sabin</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="88"/>
-        <location filename="../ExtrusionsMode.cc" line="636"/>
         <source>Enter Doo Sabin Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“Doo Sabin” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="89"/>
-        <location filename="../ExtrusionsMode.cc" line="637"/>
         <source>Doo Sabin Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“Doo Sabin” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="93"/>
-        <location filename="../ExtrusionsMode.cc" line="639"/>
         <source>Cubical</source>
-        <translation type="unfinished"></translation>
+        <translation>घनीय</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="96"/>
-        <location filename="../ExtrusionsMode.cc" line="640"/>
         <source>Enter Cubical Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“घनीय” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="97"/>
-        <location filename="../ExtrusionsMode.cc" line="641"/>
         <source>Cubical Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“घनीय” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="101"/>
-        <location filename="../ExtrusionsMode.cc" line="643"/>
         <source>Dodecahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वादशफलकीय</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="105"/>
-        <location filename="../ExtrusionsMode.cc" line="644"/>
         <source>Enter Dodecahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“द्वादशफलकीय” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="106"/>
-        <location filename="../ExtrusionsMode.cc" line="645"/>
         <source>Dodecahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“द्वादशफलकीय” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="110"/>
-        <location filename="../ExtrusionsMode.cc" line="647"/>
         <source>Icosahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>विंशतिफलकीय</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="114"/>
-        <location filename="../ExtrusionsMode.cc" line="648"/>
         <source>Enter Icosahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“विंशतिफलकीय” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="115"/>
-        <location filename="../ExtrusionsMode.cc" line="649"/>
         <source>Icosahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“विंशतिफलकीय” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="119"/>
-        <location filename="../ExtrusionsMode.cc" line="651"/>
         <source>Octahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>अष्टफलकीय</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="123"/>
-        <location filename="../ExtrusionsMode.cc" line="652"/>
         <source>Enter Octahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“अष्टफलकीय” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="124"/>
-        <location filename="../ExtrusionsMode.cc" line="653"/>
         <source>Octahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“अष्टफलकीय” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="128"/>
-        <location filename="../ExtrusionsMode.cc" line="655"/>
         <source>Stellate</source>
-        <translation type="unfinished"></translation>
+        <translation>तारांकन</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="131"/>
-        <location filename="../ExtrusionsMode.cc" line="656"/>
         <source>Enter Stellate Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“तारांकन” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="132"/>
-        <location filename="../ExtrusionsMode.cc" line="657"/>
         <source>Stellate Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“तारांकन” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="136"/>
-        <location filename="../ExtrusionsMode.cc" line="659"/>
         <source>Double Stellate</source>
-        <translation type="unfinished"></translation>
+        <translation>दोहरा तारांकन</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="139"/>
-        <location filename="../ExtrusionsMode.cc" line="660"/>
         <source>Enter Double Stellate Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“दोहरा तारांकन” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="140"/>
-        <location filename="../ExtrusionsMode.cc" line="661"/>
         <source>Double Stellate Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“दोहरा तारांकन” मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="144"/>
-        <location filename="../ExtrusionsMode.cc" line="663"/>
         <source>Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>गुंबद</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="147"/>
-        <location filename="../ExtrusionsMode.cc" line="664"/>
         <source>Enter Dome Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“गुंबद” एक्सट्रूज़न मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="148"/>
-        <location filename="../ExtrusionsMode.cc" line="665"/>
         <source>Dome Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“गुंबद” एक्सट्रूज़न मोड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="155"/>
-        <location filename="../ExtrusionsMode.cc" line="667"/>
         <source>Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="386"/>
-        <location filename="../ExtrusionsMode.cc" line="418"/>
-        <location filename="../ExtrusionsMode.cc" line="540"/>
-        <location filename="../ExtrusionsMode.cc" line="577"/>
-        <location filename="../ExtrusionsMode.cc" line="597"/>
-        <location filename="../ExtrusionsMode.cc" line="670"/>
-        <location filename="../ExtrusionsMode.cc" line="676"/>
-        <location filename="../ExtrusionsMode.cc" line="697"/>
-        <location filename="../ExtrusionsMode.cc" line="704"/>
-        <location filename="../ExtrusionsMode.cc" line="707"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="390"/>
-        <location filename="../ExtrusionsMode.cc" line="672"/>
         <source>Twist</source>
-        <translation type="unfinished"></translation>
+        <translation>मरोड़</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="394"/>
-        <location filename="../ExtrusionsMode.cc" line="426"/>
-        <location filename="../ExtrusionsMode.cc" line="548"/>
-        <location filename="../ExtrusionsMode.cc" line="671"/>
-        <location filename="../ExtrusionsMode.cc" line="678"/>
-        <location filename="../ExtrusionsMode.cc" line="699"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>स्केल</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="398"/>
-        <location filename="../ExtrusionsMode.cc" line="430"/>
-        <location filename="../ExtrusionsMode.cc" line="472"/>
-        <location filename="../ExtrusionsMode.cc" line="520"/>
-        <location filename="../ExtrusionsMode.cc" line="552"/>
-        <location filename="../ExtrusionsMode.cc" line="673"/>
-        <location filename="../ExtrusionsMode.cc" line="679"/>
-        <location filename="../ExtrusionsMode.cc" line="686"/>
-        <location filename="../ExtrusionsMode.cc" line="694"/>
-        <location filename="../ExtrusionsMode.cc" line="700"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>खंड</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="401"/>
-        <location filename="../ExtrusionsMode.cc" line="433"/>
-        <location filename="../ExtrusionsMode.cc" line="480"/>
-        <location filename="../ExtrusionsMode.cc" line="523"/>
-        <location filename="../ExtrusionsMode.cc" line="560"/>
-        <location filename="../ExtrusionsMode.cc" line="580"/>
-        <location filename="../ExtrusionsMode.cc" line="600"/>
-        <location filename="../ExtrusionsMode.cc" line="674"/>
-        <location filename="../ExtrusionsMode.cc" line="680"/>
-        <location filename="../ExtrusionsMode.cc" line="688"/>
-        <location filename="../ExtrusionsMode.cc" line="695"/>
-        <location filename="../ExtrusionsMode.cc" line="702"/>
-        <location filename="../ExtrusionsMode.cc" line="705"/>
-        <location filename="../ExtrusionsMode.cc" line="708"/>
         <source>Extrude Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलक एक्सट्रूड करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="407"/>
-        <location filename="../ExtrusionsMode.cc" line="675"/>
         <source>Doo Sabin Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Doo Sabin एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="422"/>
-        <location filename="../ExtrusionsMode.cc" line="544"/>
-        <location filename="../ExtrusionsMode.cc" line="677"/>
-        <location filename="../ExtrusionsMode.cc" line="698"/>
         <source>Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation>घूर्णन</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="439"/>
-        <location filename="../ExtrusionsMode.cc" line="681"/>
         <source>Cubical Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>घनीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="453"/>
-        <location filename="../ExtrusionsMode.cc" line="504"/>
-        <location filename="../ExtrusionsMode.cc" line="682"/>
-        <location filename="../ExtrusionsMode.cc" line="690"/>
         <source>Length 1</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई 1</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="457"/>
-        <location filename="../ExtrusionsMode.cc" line="508"/>
-        <location filename="../ExtrusionsMode.cc" line="683"/>
-        <location filename="../ExtrusionsMode.cc" line="691"/>
         <source>Length 2</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई 2</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="461"/>
-        <location filename="../ExtrusionsMode.cc" line="512"/>
-        <location filename="../ExtrusionsMode.cc" line="684"/>
-        <location filename="../ExtrusionsMode.cc" line="692"/>
         <source>Length 3</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई 3</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="465"/>
-        <location filename="../ExtrusionsMode.cc" line="516"/>
-        <location filename="../ExtrusionsMode.cc" line="685"/>
-        <location filename="../ExtrusionsMode.cc" line="693"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>कोण</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="475"/>
-        <location filename="../ExtrusionsMode.cc" line="687"/>
         <source>Hexagonalize</source>
-        <translation type="unfinished"></translation>
+        <translation>षट्भुजीकरण</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="486"/>
-        <location filename="../ExtrusionsMode.cc" line="689"/>
         <source>Dodecahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वादशफलकीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="529"/>
-        <location filename="../ExtrusionsMode.cc" line="696"/>
         <source>Icosahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>विंशतिफलकीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="555"/>
-        <location filename="../ExtrusionsMode.cc" line="701"/>
         <source>Mesh Flat Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>समतल कोरों को मेश करें</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="566"/>
-        <location filename="../ExtrusionsMode.cc" line="703"/>
         <source>Octahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>अष्टफलकीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="586"/>
-        <location filename="../ExtrusionsMode.cc" line="706"/>
         <source>Stellate Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>तारांकित एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="606"/>
-        <location filename="../ExtrusionsMode.cc" line="709"/>
         <source>Double Stellate Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>दोहरा तारांकित एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="616"/>
-        <location filename="../ExtrusionsMode.cc" line="710"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊँचाई:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="619"/>
-        <location filename="../ExtrusionsMode.cc" line="711"/>
         <source>Twist:</source>
-        <translation type="unfinished"></translation>
+        <translation>मरोड़:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="622"/>
-        <location filename="../ExtrusionsMode.cc" line="712"/>
         <source>Scale:</source>
-        <translation type="unfinished"></translation>
+        <translation>स्केल:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="624"/>
-        <location filename="../ExtrusionsMode.cc" line="713"/>
         <source>Perform Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>एक्सट्रूज़न करें</translation>
+    </message>
+</context>
+<context>
+    <name>GeneratorOptions</name>
+    <message>
+        <source>Create</source>
+        <translation>बनाएँ</translation>
+    </message>
+    <message>
+        <source>Replace the model with one that has these values</source>
+        <translation>मॉडल को इन मानों वाले मॉडल से बदलें</translation>
+    </message>
+    <message>
+        <source>Defaults</source>
+        <translation>डिफ़ॉल्ट मान</translation>
+    </message>
+    <message>
+        <source>Set all values back; the model stays as it is</source>
+        <translation>सभी मान वापस डिफ़ॉल्ट करें; मॉडल जैसा है वैसा ही रहता है</translation>
     </message>
 </context>
 <context>
     <name>HighgenusMode</name>
     <message>
-        <location filename="../HighgenusMode.cc" line="89"/>
-        <location filename="../HighgenusMode.cc" line="364"/>
-        <location filename="../HighgenusMode.cc" line="800"/>
-        <location filename="../HighgenusMode.cc" line="839"/>
         <source>Add Hole/Handle</source>
-        <translation type="unfinished"></translation>
+        <translation>छेद/हैंडल जोड़ें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="92"/>
-        <location filename="../HighgenusMode.cc" line="801"/>
         <source>Enter Add Hole/Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छेद/हैंडल जोड़ें” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="93"/>
-        <location filename="../HighgenusMode.cc" line="802"/>
         <source>Add Hole/Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छेद/हैंडल जोड़ें” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="97"/>
-        <location filename="../HighgenusMode.cc" line="803"/>
         <source>Add Hole/Handle CV</source>
-        <translation type="unfinished"></translation>
+        <translation>छेद/हैंडल जोड़ें (CV)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="100"/>
-        <location filename="../HighgenusMode.cc" line="804"/>
         <source>Enter Add Hole/Handle CV Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छेद/हैंडल जोड़ें (CV)” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="101"/>
-        <location filename="../HighgenusMode.cc" line="805"/>
         <source>Add Hole/Handle CV Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छेद/हैंडल जोड़ें (CV)” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="105"/>
-        <location filename="../HighgenusMode.cc" line="806"/>
         <source>Add Handle SI</source>
-        <translation type="unfinished"></translation>
+        <translation>हैंडल जोड़ें (SI)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="108"/>
-        <location filename="../HighgenusMode.cc" line="807"/>
         <source>Enter Add Handle (Shape Interpolation) Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“हैंडल जोड़ें (आकृति अंतर्वेशन)” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="109"/>
-        <location filename="../HighgenusMode.cc" line="808"/>
         <source>Add Handle (Shape Interpolation) Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“हैंडल जोड़ें (आकृति अंतर्वेशन)” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="113"/>
-        <location filename="../HighgenusMode.cc" line="809"/>
         <source>Rind Modeling Scaling</source>
-        <translation type="unfinished"></translation>
+        <translation>छिलका मॉडलिंग (स्केल)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="116"/>
-        <location filename="../HighgenusMode.cc" line="810"/>
         <source>Enter Rind Modeling Scaling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छिलका मॉडलिंग (स्केल)” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="117"/>
-        <location filename="../HighgenusMode.cc" line="811"/>
         <source>Rind Modeling Scaling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छिलका मॉडलिंग (स्केल)” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="121"/>
-        <location filename="../HighgenusMode.cc" line="812"/>
         <source>Rind Modeling Thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>छिलका मॉडलिंग (मोटाई)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="124"/>
-        <location filename="../HighgenusMode.cc" line="813"/>
         <source>Enter Rind Modeling Thickness Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छिलका मॉडलिंग (मोटाई)” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="125"/>
-        <location filename="../HighgenusMode.cc" line="814"/>
         <source>Rind Modeling Thickness Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“छिलका मॉडलिंग (मोटाई)” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="129"/>
-        <location filename="../HighgenusMode.cc" line="584"/>
-        <location filename="../HighgenusMode.cc" line="815"/>
-        <location filename="../HighgenusMode.cc" line="860"/>
         <source>Wireframe Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम मॉडलिंग</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="132"/>
-        <location filename="../HighgenusMode.cc" line="816"/>
         <source>Enter Wireframe Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“वायरफ़्रेम मॉडलिंग” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="133"/>
-        <location filename="../HighgenusMode.cc" line="817"/>
         <source>Wireframe Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“वायरफ़्रेम मॉडलिंग” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="137"/>
-        <location filename="../HighgenusMode.cc" line="615"/>
-        <location filename="../HighgenusMode.cc" line="818"/>
-        <location filename="../HighgenusMode.cc" line="864"/>
         <source>Wireframe Modeling 2</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम मॉडलिंग 2</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="140"/>
-        <location filename="../HighgenusMode.cc" line="819"/>
         <source>Enter Wireframe Modeling 2 Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“वायरफ़्रेम मॉडलिंग 2” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="141"/>
-        <location filename="../HighgenusMode.cc" line="820"/>
         <source>Wireframe Modeling 2 Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“वायरफ़्रेम मॉडलिंग 2” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="145"/>
-        <location filename="../HighgenusMode.cc" line="641"/>
-        <location filename="../HighgenusMode.cc" line="821"/>
-        <location filename="../HighgenusMode.cc" line="868"/>
         <source>Column Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>स्तंभ मॉडलिंग</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="148"/>
-        <location filename="../HighgenusMode.cc" line="822"/>
         <source>Enter Column Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“स्तंभ मॉडलिंग” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="149"/>
-        <location filename="../HighgenusMode.cc" line="823"/>
         <source>Column Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“स्तंभ मॉडलिंग” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="153"/>
-        <location filename="../HighgenusMode.cc" line="824"/>
         <source>Sierpinsky</source>
-        <translation type="unfinished"></translation>
+        <translation>सिएरपिंस्की</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="156"/>
-        <location filename="../HighgenusMode.cc" line="825"/>
         <source>Enter Sierpinsky Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“सिएरपिंस्की” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="157"/>
-        <location filename="../HighgenusMode.cc" line="826"/>
         <source>Sierpinsky Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“सिएरपिंस्की” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="161"/>
-        <location filename="../HighgenusMode.cc" line="827"/>
         <source>Multi-face Handle</source>
-        <translation type="unfinished"></translation>
+        <translation>बहु-फलक हैंडल</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="164"/>
-        <location filename="../HighgenusMode.cc" line="828"/>
         <source>Enter Multi-face Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“बहु-फलक हैंडल” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="165"/>
-        <location filename="../HighgenusMode.cc" line="829"/>
         <source>Multi-face Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“बहु-फलक हैंडल” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="169"/>
-        <location filename="../HighgenusMode.cc" line="794"/>
-        <location filename="../HighgenusMode.cc" line="830"/>
-        <location filename="../HighgenusMode.cc" line="883"/>
         <source>Menger Sponge</source>
-        <translation type="unfinished"></translation>
+        <translation>मेंगर स्पंज</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="172"/>
-        <location filename="../HighgenusMode.cc" line="831"/>
         <source>Enter Menger Sponge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“मेंगर स्पंज” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="173"/>
-        <location filename="../HighgenusMode.cc" line="832"/>
         <source>Menger Sponge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“मेंगर स्पंज” मोड</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="179"/>
-        <location filename="../HighgenusMode.cc" line="834"/>
         <source>High Genus</source>
-        <translation type="unfinished"></translation>
+        <translation>उच्च जीनस</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="343"/>
-        <location filename="../HighgenusMode.cc" line="426"/>
-        <location filename="../HighgenusMode.cc" line="448"/>
-        <location filename="../HighgenusMode.cc" line="837"/>
-        <location filename="../HighgenusMode.cc" line="840"/>
-        <location filename="../HighgenusMode.cc" line="843"/>
         <source># Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>खंडों की संख्या</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="351"/>
-        <location filename="../HighgenusMode.cc" line="476"/>
-        <source>Pinching</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="355"/>
-        <location filename="../HighgenusMode.cc" line="481"/>
-        <source>Pinch Center</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="359"/>
-        <location filename="../HighgenusMode.cc" line="486"/>
-        <source>Pinch Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="435"/>
-        <location filename="../HighgenusMode.cc" line="842"/>
-        <source>Add Hole/Handle (Closest Vertex)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="456"/>
-        <location filename="../HighgenusMode.cc" line="845"/>
-        <source>Weight 1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="459"/>
-        <location filename="../HighgenusMode.cc" line="846"/>
-        <source>Symmetric Weights</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="465"/>
-        <location filename="../HighgenusMode.cc" line="847"/>
-        <source>Weight 2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="471"/>
-        <location filename="../HighgenusMode.cc" line="848"/>
-        <source>Extra Twists</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="492"/>
-        <location filename="../HighgenusMode.cc" line="849"/>
-        <source>Add Handle (Shape Interpolation)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="514"/>
-        <location filename="../HighgenusMode.cc" line="850"/>
-        <source>Scale</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="517"/>
-        <location filename="../HighgenusMode.cc" line="544"/>
-        <location filename="../HighgenusMode.cc" line="851"/>
-        <location filename="../HighgenusMode.cc" line="855"/>
-        <source>Cleanup when peeling</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="522"/>
-        <location filename="../HighgenusMode.cc" line="549"/>
-        <location filename="../HighgenusMode.cc" line="852"/>
-        <location filename="../HighgenusMode.cc" line="856"/>
-        <source>Create Crust</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="528"/>
-        <location filename="../HighgenusMode.cc" line="853"/>
-        <source>Rind Modeling (Scaling)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="541"/>
-        <location filename="../HighgenusMode.cc" line="568"/>
-        <location filename="../HighgenusMode.cc" line="596"/>
-        <location filename="../HighgenusMode.cc" line="628"/>
-        <location filename="../HighgenusMode.cc" line="777"/>
-        <location filename="../HighgenusMode.cc" line="854"/>
-        <location filename="../HighgenusMode.cc" line="858"/>
-        <location filename="../HighgenusMode.cc" line="861"/>
-        <location filename="../HighgenusMode.cc" line="865"/>
-        <location filename="../HighgenusMode.cc" line="878"/>
-        <source>Thickness:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="555"/>
-        <location filename="../HighgenusMode.cc" line="857"/>
-        <source>Rind Modeling (Thickness)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="572"/>
-        <location filename="../HighgenusMode.cc" line="603"/>
-        <source>Split Valence-2 Vertices</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="578"/>
-        <location filename="../HighgenusMode.cc" line="859"/>
-        <source>Create Wireframe</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="599"/>
-        <location filename="../HighgenusMode.cc" line="862"/>
-        <source>Width:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="609"/>
-        <location filename="../HighgenusMode.cc" line="863"/>
-        <source>Create Wireframe 2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="632"/>
-        <location filename="../HighgenusMode.cc" line="866"/>
-        <source># Segments:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="635"/>
-        <location filename="../HighgenusMode.cc" line="867"/>
-        <source>Create Columns</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="652"/>
-        <location filename="../HighgenusMode.cc" line="869"/>
-        <source>Create Sierpinsky
-Tetrahedra</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="658"/>
-        <location filename="../HighgenusMode.cc" line="870"/>
-        <source>Sierpinsky Tetrahedra</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="669"/>
-        <location filename="../HighgenusMode.cc" line="871"/>
-        <source>Use Convex Hull Algorithm</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="693"/>
-        <location filename="../HighgenusMode.cc" line="872"/>
-        <source>Scale Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="707"/>
-        <location filename="../HighgenusMode.cc" line="873"/>
-        <source>Extrude Dist.
-Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="711"/>
-        <location filename="../HighgenusMode.cc" line="874"/>
-        <source>Use max offsets</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="718"/>
-        <location filename="../HighgenusMode.cc" line="875"/>
-        <source>Connect Selected Faces</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="724"/>
-        <location filename="../HighgenusMode.cc" line="876"/>
-        <source>Multi-Face Handle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="781"/>
-        <location filename="../HighgenusMode.cc" line="879"/>
-        <source>Edge Collapse
-Threshold Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="784"/>
-        <location filename="../HighgenusMode.cc" line="881"/>
-        <source>Fractional Thickness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="788"/>
-        <location filename="../HighgenusMode.cc" line="882"/>
-        <source>Create Menger Sponge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="347"/>
-        <location filename="../HighgenusMode.cc" line="430"/>
-        <location filename="../HighgenusMode.cc" line="452"/>
-        <location filename="../HighgenusMode.cc" line="838"/>
-        <location filename="../HighgenusMode.cc" line="841"/>
-        <location filename="../HighgenusMode.cc" line="844"/>
         <source># Segments to
 Connect (-1=all)</source>
-        <translation type="unfinished"></translation>
+        <translation>जोड़ने के लिए खंडों
+की संख्या (-1=सभी)</translation>
+    </message>
+    <message>
+        <source>Pinching</source>
+        <translation>संकुचन</translation>
+    </message>
+    <message>
+        <source>Pinch Center</source>
+        <translation>संकुचन का केंद्र</translation>
+    </message>
+    <message>
+        <source>Pinch Width</source>
+        <translation>संकुचन की चौड़ाई</translation>
+    </message>
+    <message>
+        <source>Add Hole/Handle (Closest Vertex)</source>
+        <translation>छेद/हैंडल जोड़ें (निकटतम शीर्ष)</translation>
+    </message>
+    <message>
+        <source>Weight 1</source>
+        <translation>भार 1</translation>
+    </message>
+    <message>
+        <source>Symmetric Weights</source>
+        <translation>सममित भार</translation>
+    </message>
+    <message>
+        <source>Weight 2</source>
+        <translation>भार 2</translation>
+    </message>
+    <message>
+        <source>Extra Twists</source>
+        <translation>अतिरिक्त मरोड़</translation>
+    </message>
+    <message>
+        <source>Add Handle (Shape Interpolation)</source>
+        <translation>हैंडल जोड़ें (आकृति अंतर्वेशन)</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>स्केल</translation>
+    </message>
+    <message>
+        <source>Cleanup when peeling</source>
+        <translation>छीलते समय सफ़ाई करें</translation>
+    </message>
+    <message>
+        <source>Create Crust</source>
+        <translation>पपड़ी बनाएँ</translation>
+    </message>
+    <message>
+        <source>Rind Modeling (Scaling)</source>
+        <translation>छिलका मॉडलिंग (स्केल)</translation>
+    </message>
+    <message>
+        <source>Thickness:</source>
+        <translation>मोटाई:</translation>
+    </message>
+    <message>
+        <source>Rind Modeling (Thickness)</source>
+        <translation>छिलका मॉडलिंग (मोटाई)</translation>
+    </message>
+    <message>
+        <source>Split Valence-2 Vertices</source>
+        <translation>संयोजकता-2 शीर्ष विभाजित करें</translation>
+    </message>
+    <message>
+        <source>Create Wireframe</source>
+        <translation>वायरफ़्रेम बनाएँ</translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation>चौड़ाई:</translation>
+    </message>
+    <message>
+        <source>Create Wireframe 2</source>
+        <translation>वायरफ़्रेम 2 बनाएँ</translation>
+    </message>
+    <message>
+        <source># Segments:</source>
+        <translation>खंडों की संख्या:</translation>
+    </message>
+    <message>
+        <source>Create Columns</source>
+        <translation>स्तंभ बनाएँ</translation>
+    </message>
+    <message>
+        <source>Create Sierpinsky
+Tetrahedra</source>
+        <translation>सिएरपिंस्की चतुष्फलक
+बनाएँ</translation>
+    </message>
+    <message>
+        <source>Sierpinsky Tetrahedra</source>
+        <translation>सिएरपिंस्की चतुष्फलक</translation>
+    </message>
+    <message>
+        <source>Use Convex Hull Algorithm</source>
+        <translation>उत्तल आवरण एल्गोरिद्म इस्तेमाल करें</translation>
+    </message>
+    <message>
+        <source>Scale Factor:</source>
+        <translation>स्केल गुणक:</translation>
+    </message>
+    <message>
+        <source>Extrude Dist.
+Factor:</source>
+        <translation>एक्सट्रूड दूरी
+गुणक:</translation>
+    </message>
+    <message>
+        <source>Use max offsets</source>
+        <translation>अधिकतम ऑफ़सेट इस्तेमाल करें</translation>
+    </message>
+    <message>
+        <source>Connect Selected Faces</source>
+        <translation>चुने हुए फलक जोड़ें</translation>
+    </message>
+    <message>
+        <source>Multi-Face Handle</source>
+        <translation>बहु-फलक हैंडल</translation>
+    </message>
+    <message>
+        <source>Edge Collapse
+Threshold Factor:</source>
+        <translation>कोर संकुचन
+सीमा गुणक:</translation>
+    </message>
+    <message>
+        <source>Fractional Thickness</source>
+        <translation>आनुपातिक मोटाई</translation>
+    </message>
+    <message>
+        <source>Create Menger Sponge</source>
+        <translation>मेंगर स्पंज बनाएँ</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../MainWindow.cc" line="279"/>
+        <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
+        <translation>इस टूल को बंद मॉडल चाहिए, और इसमें खुले कोर हैं: %1। खुले कोर के केवल एक ओर फलक होता है।</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>नई फ़ाइल[*] - TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="303"/>
-        <location filename="../MainWindow.cc" line="5236"/>
         <source>Script Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रिप्ट संपादक</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="325"/>
-        <source>Verse-TopMod27</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="335"/>
         <source>Tool Options - Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल विकल्प - कोर डालें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="362"/>
-        <location filename="../MainWindow.cc" line="5231"/>
-        <source>Learning Movies</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="415"/>
-        <location filename="../MainWindow.cc" line="5261"/>
         <source>&amp;New File...</source>
-        <translation type="unfinished"></translation>
+        <translation>नई फ़ाइल(&amp;N)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="417"/>
-        <location filename="../MainWindow.cc" line="5262"/>
         <source>Open a blank file and clear the undo list</source>
-        <translation type="unfinished"></translation>
+        <translation>खाली फ़ाइल खोलें और पूर्ववत सूची साफ़ करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="421"/>
-        <location filename="../MainWindow.cc" line="5263"/>
         <source>&amp;Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>खोलें(&amp;O)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="423"/>
-        <location filename="../MainWindow.cc" line="5264"/>
         <source>Open an existing file</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा फ़ाइल खोलें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="427"/>
-        <location filename="../MainWindow.cc" line="5265"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>सहेजें(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="429"/>
-        <location filename="../MainWindow.cc" line="5266"/>
         <source>Save the document to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ को डिस्क पर सहेजें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="433"/>
-        <location filename="../MainWindow.cc" line="5267"/>
         <source>Save &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>इस रूप में सहेजें(&amp;A)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="435"/>
-        <location filename="../MainWindow.cc" line="495"/>
-        <location filename="../MainWindow.cc" line="5268"/>
-        <location filename="../MainWindow.cc" line="5288"/>
         <source>Save the document under a new name</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ को नए नाम से सहेजें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="439"/>
-        <location filename="../MainWindow.cc" line="5269"/>
         <source>Save &amp;Patch OBJ...</source>
-        <translation type="unfinished"></translation>
+        <translation>पैच OBJ सहेजें(&amp;P)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="441"/>
-        <location filename="../MainWindow.cc" line="5270"/>
         <source>Save a bezier patch .obj file</source>
-        <translation type="unfinished"></translation>
+        <translation>बेज़िए पैच वाली .obj फ़ाइल सहेजें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="445"/>
-        <location filename="../MainWindow.cc" line="5271"/>
         <source>Export LiveGrahpics3D...</source>
-        <translation type="unfinished"></translation>
+        <translation>LiveGraphics3D निर्यात करें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="447"/>
-        <location filename="../MainWindow.cc" line="5272"/>
         <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod विकी में लगाने के लिए LiveGraphics3D (*.m) फ़ाइल निर्यात करें। चेतावनी: यह फ़ाइल वापस TopMod27 में आयात नहीं की जा सकती</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="451"/>
-        <location filename="../MainWindow.cc" line="5273"/>
         <source>Export LG3d (Sel. Faces)...</source>
-        <translation type="unfinished"></translation>
+        <translation>LG3d निर्यात करें (चुने फलक)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="453"/>
-        <location filename="../MainWindow.cc" line="5274"/>
         <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod विकी में लगाने के लिए चुने हुए फलकों की LiveGraphics3D (*.m) फ़ाइल निर्यात करें। चेतावनी: यह फ़ाइल वापस TopMod27 में आयात नहीं की जा सकती</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="457"/>
-        <location filename="../MainWindow.cc" line="4777"/>
-        <location filename="../MainWindow.cc" line="5275"/>
         <source>Export STL...</source>
-        <translation type="unfinished"></translation>
+        <translation>STL निर्यात करें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="459"/>
-        <location filename="../MainWindow.cc" line="5276"/>
         <source>Export a stereolithography (*.stl) file for use with various rapid prototyping software and hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>रैपिड प्रोटोटाइपिंग सॉफ़्टवेयर और हार्डवेयर के लिए स्टीरियोलिथोग्राफ़ी (*.stl) फ़ाइल निर्यात करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="463"/>
-        <location filename="../MainWindow.cc" line="5279"/>
+        <source>Export PLY...</source>
+        <translation>PLY निर्यात करें...</translation>
+    </message>
+    <message>
+        <source>Export a polygon (*.ply) file, which keeps faces with more than 3 sides</source>
+        <translation>बहुभुज (*.ply) फ़ाइल निर्यात करें, जो 3 से अधिक भुजाओं वाले फलक बनाए रखती है</translation>
+    </message>
+    <message>
+        <source>Export OFF...</source>
+        <translation>OFF निर्यात करें...</translation>
+    </message>
+    <message>
+        <source>Export an object file format (*.off) file, which keeps faces with more than 3 sides</source>
+        <translation>ऑब्जेक्ट फ़ाइल फ़ॉर्मैट (*.off) फ़ाइल निर्यात करें, जो 3 से अधिक भुजाओं वाले फलक बनाए रखती है</translation>
+    </message>
+    <message>
         <source>Save Viewport Screenshot...</source>
-        <translation type="unfinished"></translation>
+        <translation>व्यूपोर्ट का स्क्रीनशॉट सहेजें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="465"/>
-        <location filename="../MainWindow.cc" line="5280"/>
         <source>Save a screenshot of the contents of the OpenGL viewport (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenGL व्यूपोर्ट की सामग्री का स्क्रीनशॉट सहेजें (*.png)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="469"/>
-        <location filename="../MainWindow.cc" line="5277"/>
         <source>Save App Screenshot...</source>
-        <translation type="unfinished"></translation>
+        <translation>ऐप का स्क्रीनशॉट सहेजें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="471"/>
-        <location filename="../MainWindow.cc" line="5278"/>
         <source>Save a screenshot of the entire main application window (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>पूरी मुख्य विंडो का स्क्रीनशॉट सहेजें (*.png)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="475"/>
-        <location filename="../MainWindow.cc" line="5281"/>
         <source>Load &amp;Texture...</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर लोड करें(&amp;T)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="477"/>
-        <location filename="../MainWindow.cc" line="5282"/>
         <source>Load Texture from file</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल से टेक्सचर लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="481"/>
-        <location filename="../MainWindow.cc" line="5283"/>
         <source>Print &amp;Information</source>
-        <translation type="unfinished"></translation>
+        <translation>जानकारी प्रिंट करें(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="483"/>
-        <location filename="../MainWindow.cc" line="5284"/>
         <source>Print Information to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>जानकारी कंसोल पर प्रिंट करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="487"/>
-        <location filename="../MainWindow.cc" line="5285"/>
         <source>Print &amp;Face List</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक सूची प्रिंट करें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="489"/>
-        <location filename="../MainWindow.cc" line="5286"/>
         <source>Print Face List to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक सूची कंसोल पर प्रिंट करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="493"/>
-        <location filename="../MainWindow.cc" line="5287"/>
         <source>Print &amp;Vertex List</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष सूची प्रिंट करें(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="499"/>
-        <location filename="../MainWindow.cc" line="5289"/>
         <source>Print &amp;Edge List</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर सूची प्रिंट करें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="501"/>
-        <location filename="../MainWindow.cc" line="5290"/>
         <source>Print Edge list to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर सूची कंसोल पर प्रिंट करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="505"/>
-        <location filename="../MainWindow.cc" line="5291"/>
         <source>Print &amp;CV List</source>
-        <translation type="unfinished"></translation>
+        <translation>CV सूची प्रिंट करें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="507"/>
-        <location filename="../MainWindow.cc" line="5292"/>
         <source>Print CV list to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>CV सूची कंसोल पर प्रिंट करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="511"/>
-        <location filename="../MainWindow.cc" line="5293"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>बाहर निकलें(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="513"/>
-        <location filename="../MainWindow.cc" line="5294"/>
         <source>Exit the application</source>
-        <translation type="unfinished"></translation>
+        <translation>ऐप्लिकेशन से बाहर निकलें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="519"/>
-        <location filename="../MainWindow.cc" line="5299"/>
         <source>Quick Command</source>
-        <translation type="unfinished"></translation>
+        <translation>त्वरित कमांड</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="522"/>
-        <location filename="../MainWindow.cc" line="5300"/>
         <source>Quick Command Access with Autocompletion</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वतः पूर्णता के साथ त्वरित कमांड एक्सेस</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="527"/>
-        <location filename="../MainWindow.cc" line="5303"/>
         <source>&amp;Delete Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए हटाएँ(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="529"/>
-        <location filename="../MainWindow.cc" line="5304"/>
         <source>Delete Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए हटाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="533"/>
-        <location filename="../MainWindow.cc" line="5305"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करें(&amp;U)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="535"/>
         <source>Undo the last operation</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछली कार्रवाई पूर्ववत करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="539"/>
-        <location filename="../MainWindow.cc" line="5306"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर से करें(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="541"/>
         <source>Redo the last operation</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछली कार्रवाई फिर से करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="545"/>
-        <location filename="../MainWindow.cc" line="5307"/>
         <source>&amp;Clear Undo List</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत सूची साफ़ करें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="547"/>
         <source>Clear the Undo List to free up some memory</source>
-        <translation type="unfinished"></translation>
+        <translation>कुछ मेमोरी खाली करने के लिए पूर्ववत सूची साफ़ करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="552"/>
-        <location filename="../MainWindow.cc" line="5309"/>
         <source>&amp;Reset Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>कैमरा रीसेट करें(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="554"/>
         <source>Reset Camera Position to default</source>
-        <translation type="unfinished"></translation>
+        <translation>कैमरे को डिफ़ॉल्ट स्थिति पर लौटाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="559"/>
-        <location filename="../MainWindow.cc" line="5311"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ूम इन</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="561"/>
-        <location filename="../MainWindow.cc" line="567"/>
         <source>Zoom in on the Model</source>
-        <translation type="unfinished"></translation>
+        <translation>मॉडल पर ज़ूम इन करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="565"/>
-        <location filename="../MainWindow.cc" line="5310"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ूम आउट</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="607"/>
-        <location filename="../MainWindow.cc" line="5320"/>
         <source>&amp;Full Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ण स्क्रीन(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="610"/>
-        <location filename="../MainWindow.cc" line="5321"/>
         <source>Toggle Full Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ण स्क्रीन चालू या बंद करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="614"/>
-        <location filename="../MainWindow.cc" line="5322"/>
         <source>Show &amp;Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष दिखाएँ(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="620"/>
-        <location filename="../MainWindow.cc" line="5323"/>
         <source>Show &amp;Face IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक ID दिखाएँ(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="626"/>
-        <location filename="../MainWindow.cc" line="5324"/>
         <source>Show &amp;Edge IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर ID दिखाएँ(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="632"/>
-        <location filename="../MainWindow.cc" line="5325"/>
         <source>Show &amp;Vertex IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष ID दिखाएँ(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="638"/>
-        <location filename="../MainWindow.cc" line="5326"/>
         <source>Show &amp;Selected IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए ID दिखाएँ(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="644"/>
-        <location filename="../MainWindow.cc" line="5327"/>
         <source>Show &amp;Silhouette</source>
-        <translation type="unfinished"></translation>
+        <translation>छायाकृति दिखाएँ(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="650"/>
-        <location filename="../MainWindow.cc" line="5328"/>
         <source>Show &amp;Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम दिखाएँ(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="657"/>
-        <location filename="../MainWindow.cc" line="5329"/>
         <source>Show &amp;Coordinate Axes</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्देशांक अक्ष दिखाएँ(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="663"/>
-        <location filename="../MainWindow.cc" line="5330"/>
         <source>Reverse Object</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट उलटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="669"/>
-        <location filename="../MainWindow.cc" line="5331"/>
         <source>Show &amp;Normals</source>
-        <translation type="unfinished"></translation>
+        <translation>अभिलंब दिखाएँ(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="675"/>
-        <location filename="../MainWindow.cc" line="5332"/>
         <source>Show &amp;Face Centroids</source>
-        <translation type="unfinished"></translation>
+        <translation>फलकों के केंद्रक दिखाएँ(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="682"/>
         <source>Show &amp;Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>ग्रिड दिखाएँ(&amp;G)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="690"/>
-        <location filename="../MainWindow.cc" line="5333"/>
         <source>Show &amp;Heads Up Display</source>
-        <translation type="unfinished"></translation>
+        <translation>हेड्स-अप डिस्प्ले दिखाएँ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="693"/>
-        <location filename="../MainWindow.cc" line="5334"/>
         <source>Show the Heads Up Display</source>
-        <translation type="unfinished"></translation>
+        <translation>हेड्स-अप डिस्प्ले दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="698"/>
-        <location filename="../MainWindow.cc" line="5336"/>
-        <source>&amp;Use GPU Shading</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="702"/>
-        <location filename="../MainWindow.cc" line="5337"/>
-        <source>Use GPU Shading</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="707"/>
-        <location filename="../MainWindow.cc" line="5339"/>
         <source>Toggle &amp;Antialiasing</source>
-        <translation type="unfinished"></translation>
+        <translation>एंटीएलियासिंग चालू/बंद करें(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="711"/>
-        <location filename="../MainWindow.cc" line="5340"/>
         <source>Toggle Antialiasing</source>
-        <translation type="unfinished"></translation>
+        <translation>एंटीएलियासिंग चालू/बंद करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="717"/>
-        <location filename="../MainWindow.cc" line="5237"/>
-        <location filename="../MainWindow.cc" line="5343"/>
         <source>Show the script editor to execute DLFL commands</source>
-        <translation type="unfinished"></translation>
+        <translation>DLFL कमांड चलाने के लिए स्क्रिप्ट संपादक दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="725"/>
-        <location filename="../MainWindow.cc" line="5346"/>
-        <source>Show the verse dialog to view verse server connection status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="732"/>
-        <location filename="../MainWindow.cc" line="5349"/>
         <source>Show the tool options window</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल विकल्प विंडो दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="737"/>
-        <location filename="../MainWindow.cc" line="5350"/>
-        <source>Show the startup screen with links to video tutorials</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="743"/>
-        <location filename="../MainWindow.cc" line="5351"/>
         <source>Show/Hide the animated help window</source>
-        <translation type="unfinished"></translation>
+        <translation>एनिमेटेड सहायता विंडो दिखाएँ/छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="749"/>
-        <location filename="../MainWindow.cc" line="5354"/>
         <source>&amp;Wireframe Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम रेंडरर(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="752"/>
-        <location filename="../MainWindow.cc" line="5355"/>
         <source>Switch the current renderer to Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="756"/>
-        <location filename="../MainWindow.cc" line="5356"/>
         <source>&amp;Normal Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य रेंडरर(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="759"/>
-        <location filename="../MainWindow.cc" line="5357"/>
         <source>Switch the current renderer to Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="763"/>
-        <location filename="../MainWindow.cc" line="5358"/>
         <source>&amp;Lighted Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रकाशित रेंडरर(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="766"/>
-        <location filename="../MainWindow.cc" line="5359"/>
         <source>Switch the current renderer to Lighted</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रकाशित रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="770"/>
-        <location filename="../MainWindow.cc" line="5360"/>
         <source>&amp;Textured Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर रेंडरर(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="773"/>
-        <location filename="../MainWindow.cc" line="5361"/>
         <source>Switch the current renderer to Textured</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="777"/>
-        <location filename="../MainWindow.cc" line="5362"/>
         <source>Te&amp;xtured Lighted Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर युक्त प्रकाशित रेंडरर(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="780"/>
-        <location filename="../MainWindow.cc" line="5363"/>
         <source>Switch the current renderer to Textured Lit</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर युक्त प्रकाशित रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="784"/>
-        <location filename="../MainWindow.cc" line="5364"/>
         <source>&amp;Patch Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>पैच रेंडरर(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="787"/>
-        <location filename="../MainWindow.cc" line="5365"/>
         <source>Switch the current renderer to Patch</source>
-        <translation type="unfinished"></translation>
+        <translation>पैच रेंडरर पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="810"/>
-        <location filename="../MainWindow.cc" line="5370"/>
+        <source>&amp;Colorable Renderer</source>
+        <translation>रंग रेंडरर(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Switch the current renderer to Colorable</source>
+        <translation>रंग रेंडरर पर जाएँ</translation>
+    </message>
+    <message>
         <source>&amp;Cube</source>
-        <translation type="unfinished"></translation>
+        <translation>घन(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="812"/>
-        <location filename="../MainWindow.cc" line="5371"/>
         <source>Load a Cube</source>
-        <translation type="unfinished"></translation>
+        <translation>घन लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="816"/>
-        <location filename="../MainWindow.cc" line="5372"/>
         <source>&amp;Octahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>अष्टफलक(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="818"/>
-        <location filename="../MainWindow.cc" line="5373"/>
         <source>Load an octahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>अष्टफलक लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="822"/>
-        <location filename="../MainWindow.cc" line="5374"/>
         <source>&amp;Tetrahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>चतुष्फलक(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="824"/>
-        <location filename="../MainWindow.cc" line="5375"/>
         <source>Load a tetrahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>चतुष्फलक लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="828"/>
-        <location filename="../MainWindow.cc" line="5376"/>
         <source>&amp;Dodecahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वादशफलक(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="830"/>
-        <location filename="../MainWindow.cc" line="5377"/>
         <source>Load a dodecahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वादशफलक लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="834"/>
-        <location filename="../MainWindow.cc" line="5378"/>
         <source>&amp;Icosahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>विंशतिफलक(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="836"/>
-        <location filename="../MainWindow.cc" line="5379"/>
         <source>Load an icosahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>विंशतिफलक लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="840"/>
-        <location filename="../MainWindow.cc" line="5380"/>
         <source>&amp;Soccer ball</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ुटबॉल(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="842"/>
-        <location filename="../MainWindow.cc" line="5381"/>
         <source>Load a soccer ball</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ुटबॉल लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="846"/>
-        <location filename="../MainWindow.cc" line="5382"/>
         <source>&amp;Geodesic Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>जियोडेसिक गुंबद(&amp;G)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="848"/>
-        <location filename="../MainWindow.cc" line="5383"/>
         <source>Load a geodesic dome</source>
-        <translation type="unfinished"></translation>
+        <translation>जियोडेसिक गुंबद लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="853"/>
-        <location filename="../MainWindow.cc" line="5385"/>
         <source>Subdivide All &amp;Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी कोर उपविभाजित करें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="859"/>
-        <location filename="../MainWindow.cc" line="5386"/>
         <source>Planarize All &amp;Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी फलक समतल करें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="865"/>
-        <location filename="../MainWindow.cc" line="5387"/>
         <source>Make &amp;Object Spherical</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट को गोलाकार बनाएँ(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="871"/>
-        <location filename="../MainWindow.cc" line="5388"/>
         <source>Cleanup 2-gons</source>
-        <translation type="unfinished"></translation>
+        <translation>द्विभुज साफ़ करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="877"/>
-        <location filename="../MainWindow.cc" line="5389"/>
         <source>Remove valence-2 vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>संयोजकता-2 शीर्ष हटाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="882"/>
-        <location filename="../MainWindow.cc" line="5390"/>
         <source>Split valence-2 vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>संयोजकता-2 शीर्ष विभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="887"/>
-        <location filename="../MainWindow.cc" line="5391"/>
         <source>Make Object &amp;Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट को चिकना बनाएँ(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="893"/>
-        <location filename="../MainWindow.cc" line="5392"/>
         <source>Perform Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="895"/>
-        <location filename="../MainWindow.cc" line="5393"/>
         <source>Cut selected faces, edges, or vertices based on the current selection mask</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा चयन मास्क के अनुसार चुने हुए फलक, कोर या शीर्ष काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="899"/>
-        <location filename="../MainWindow.cc" line="5394"/>
         <source>&amp;Create Crust (Scaling)</source>
-        <translation type="unfinished"></translation>
+        <translation>पपड़ी बनाएँ (स्केल)(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="901"/>
-        <location filename="../MainWindow.cc" line="5395"/>
         <source>Create a crust using the currently selected faces with scaling mode</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलकों से स्केल मोड में पपड़ी बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="905"/>
-        <location filename="../MainWindow.cc" line="5396"/>
         <source>Create Crust (&amp;Thickness)</source>
-        <translation type="unfinished"></translation>
+        <translation>पपड़ी बनाएँ (मोटाई)(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="907"/>
-        <location filename="../MainWindow.cc" line="5397"/>
         <source>Create a crust using the currently selected faces with thickness mode</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलकों से मोटाई मोड में पपड़ी बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="911"/>
-        <location filename="../MainWindow.cc" line="5398"/>
         <source>Create Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="913"/>
-        <location filename="../MainWindow.cc" line="5399"/>
         <source>Create a wireframe model using the current options</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा विकल्पों से वायरफ़्रेम मॉडल बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="917"/>
-        <location filename="../MainWindow.cc" line="5400"/>
         <source>Create Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>स्तंभ बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="919"/>
-        <location filename="../MainWindow.cc" line="5401"/>
         <source>Create a column model using the current options</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा विकल्पों से स्तंभ मॉडल बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="923"/>
-        <location filename="../MainWindow.cc" line="5402"/>
         <source>Create Sierpinski</source>
-        <translation type="unfinished"></translation>
+        <translation>सिएरपिंस्की बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="925"/>
-        <location filename="../MainWindow.cc" line="5403"/>
         <source>Create a sierpinski tetrahedra</source>
-        <translation type="unfinished"></translation>
+        <translation>सिएरपिंस्की चतुष्फलक बनाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="929"/>
-        <location filename="../MainWindow.cc" line="5404"/>
         <source>Compute &amp;Lighting</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रकाश की गणना करें(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="935"/>
-        <location filename="../MainWindow.cc" line="5405"/>
         <source>Compute &amp;Normals and Lighting</source>
-        <translation type="unfinished"></translation>
+        <translation>अभिलंब और प्रकाश की गणना करें(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="941"/>
-        <location filename="../MainWindow.cc" line="5406"/>
-        <source>Assign &amp;Texture Coordinates</source>
-        <translation type="unfinished"></translation>
+        <source>&amp;Whole Picture on Each Face</source>
+        <translation>हर फलक पर पूरी तस्वीर(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="948"/>
-        <location filename="../MainWindow.cc" line="4201"/>
-        <location filename="../MainWindow.cc" line="5424"/>
+        <source>Texture coordinates that show the whole texture upright on every face</source>
+        <translation>टेक्सचर निर्देशांक जो हर फलक पर पूरा टेक्सचर सीधा दिखाते हैं</translation>
+    </message>
+    <message>
+        <source>&amp;Around the Model</source>
+        <translation>मॉडल के चारों ओर(&amp;A)</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that lay the texture on the model from six sides</source>
+        <translation>टेक्सचर निर्देशांक जो मॉडल पर छह ओर से टेक्सचर लगाते हैं</translation>
+    </message>
+    <message>
+        <source>&amp;Random Tiles</source>
+        <translation>यादृच्छिक टाइलें(&amp;R)</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that show a random tile of the texture on every face</source>
+        <translation>टेक्सचर निर्देशांक जो हर फलक पर टेक्सचर की एक यादृच्छिक टाइल दिखाते हैं</translation>
+    </message>
+    <message>
         <source>Selection Window</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन विंडो</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="953"/>
-        <location filename="../MainWindow.cc" line="5408"/>
         <source>Select &amp;Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष चुनें(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="955"/>
-        <location filename="../MainWindow.cc" line="5409"/>
         <source>Select a Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>एक शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="959"/>
-        <location filename="../MainWindow.cc" line="5410"/>
         <source>Select Multiple Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>कई शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="961"/>
-        <location filename="../MainWindow.cc" line="5411"/>
         <source>Select multiple vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>कई शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="965"/>
         <source>Select Multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>एक से अधिक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="967"/>
         <source>Select multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>एक से अधिक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="971"/>
-        <location filename="../MainWindow.cc" line="5412"/>
         <source>Edit Verte&amp;x</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष संपादित करें(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="973"/>
         <source>Select and Move Vertices one at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक बार में एक शीर्ष चुनें और खिसकाएँ।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="977"/>
-        <location filename="../MainWindow.cc" line="5414"/>
         <source>Select &amp;Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक चुनें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="979"/>
-        <location filename="../MainWindow.cc" line="5415"/>
         <source>Select One Face. Just for practice. :)</source>
-        <translation type="unfinished"></translation>
+        <translation>एक फलक चुनें। केवल अभ्यास के लिए। :)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="983"/>
-        <location filename="../MainWindow.cc" line="5416"/>
         <source>Select Face Loo&amp;p</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक लूप चुनें(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="985"/>
-        <location filename="../MainWindow.cc" line="5417"/>
         <source>Select a Face Loop.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक फलक लूप चुनें।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="989"/>
-        <location filename="../MainWindow.cc" line="5420"/>
         <source>Select &amp;Multiple Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>कई फलक चुनें(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="994"/>
-        <location filename="../MainWindow.cc" line="5421"/>
         <source>Select &amp;Similar Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>समान फलक चुनें(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="999"/>
-        <location filename="../MainWindow.cc" line="4197"/>
         <source>Select Similar</source>
-        <translation type="unfinished"></translation>
+        <translation>समान चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1004"/>
-        <location filename="../MainWindow.cc" line="4199"/>
-        <location filename="../MainWindow.cc" line="5422"/>
         <source>Select Faces By Surf. Area</source>
-        <translation type="unfinished"></translation>
+        <translation>क्षेत्रफल के अनुसार फलक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1014"/>
-        <location filename="../MainWindow.cc" line="5425"/>
+        <source>Select Faces By Color</source>
+        <translation>रंग के अनुसार फलक चुनें</translation>
+    </message>
+    <message>
         <source>C&amp;heckerboard Select Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>बिसात पैटर्न में फलक चुनें(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1019"/>
-        <location filename="../MainWindow.cc" line="5426"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुनें(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1024"/>
-        <location filename="../MainWindow.cc" line="5427"/>
         <source>Grow Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन बढ़ाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1029"/>
-        <location filename="../MainWindow.cc" line="5428"/>
         <source>Shrink Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन घटाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1034"/>
-        <location filename="../MainWindow.cc" line="5429"/>
         <source>Select &amp;Inverse</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन उलटें(&amp;I)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1039"/>
-        <location filename="../MainWindow.cc" line="5430"/>
         <source>Select &amp;Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर चुनें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1041"/>
-        <location filename="../MainWindow.cc" line="5431"/>
         <source>Select one Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1045"/>
-        <location filename="../MainWindow.cc" line="5434"/>
         <source>Select Multiple Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कई कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1047"/>
-        <location filename="../MainWindow.cc" line="5435"/>
         <source>Select multiple edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कई कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1051"/>
-        <location filename="../MainWindow.cc" line="1053"/>
-        <location filename="../MainWindow.cc" line="5432"/>
-        <location filename="../MainWindow.cc" line="5433"/>
         <source>Collapse Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए कोर संकुचित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1057"/>
-        <location filename="../MainWindow.cc" line="5436"/>
         <source>Select Edge &amp;Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर लूप चुनें(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1059"/>
-        <location filename="../MainWindow.cc" line="5437"/>
         <source>Select an Edge Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कोर लूप चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1063"/>
-        <location filename="../MainWindow.cc" line="5418"/>
         <source>Select Edge &amp;Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर रिंग चुनें(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1065"/>
         <source>Select an edge ring.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कोर रिंग चुनें।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1069"/>
-        <location filename="../MainWindow.cc" line="1137"/>
-        <location filename="../MainWindow.cc" line="5438"/>
-        <location filename="../MainWindow.cc" line="5448"/>
         <source>Select &amp;Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>कोना चुनें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1071"/>
-        <location filename="../MainWindow.cc" line="5439"/>
         <source>Select a Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कोना चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1075"/>
-        <location filename="../MainWindow.cc" line="5440"/>
         <source>E&amp;xit Selection Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन मोड से बाहर निकलें(&amp;X)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1080"/>
-        <location filename="../MainWindow.cc" line="5441"/>
         <source>&amp;Clear Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन साफ़ करें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1085"/>
         <source>Select Edges from Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>फलकों से कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1090"/>
         <source>Select Edges from Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्षों से कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1095"/>
         <source>Select Faces from Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोरों से फलक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1100"/>
         <source>Select Faces from Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्षों से फलक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1105"/>
         <source>Select Vertices from Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोरों से शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1110"/>
         <source>Select Vertices from Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>फलकों से शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1116"/>
-        <location filename="../MainWindow.cc" line="5442"/>
         <source>Select &amp;Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष चुनें(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1119"/>
-        <location filename="../MainWindow.cc" line="5443"/>
         <source>Select by Component type: Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>घटक प्रकार से चुनें: शीर्ष</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1123"/>
-        <location filename="../MainWindow.cc" line="5444"/>
         <source>Select &amp;Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर चुनें(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1126"/>
-        <location filename="../MainWindow.cc" line="5445"/>
         <source>Select by Component type: Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>घटक प्रकार से चुनें: कोर</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1130"/>
-        <location filename="../MainWindow.cc" line="5446"/>
         <source>Select &amp;Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक चुनें(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1133"/>
-        <location filename="../MainWindow.cc" line="5447"/>
         <source>Select by Component type: Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>घटक प्रकार से चुनें: फलक</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1140"/>
-        <location filename="../MainWindow.cc" line="5449"/>
+        <source>Select &amp;Corners</source>
+        <translation>कोने चुनें(&amp;C)</translation>
+    </message>
+    <message>
         <source>Select by Component type: Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>घटक प्रकार से चुनें: कोने</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1153"/>
-        <location filename="../MainWindow.cc" line="5452"/>
         <source>&amp;Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>प्राथमिकताएँ(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1155"/>
-        <location filename="../MainWindow.cc" line="5453"/>
         <source>Open the Preferences Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>प्राथमिकताएँ डायलॉग खोलें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1160"/>
-        <location filename="../MainWindow.cc" line="5456"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>अंग्रेज़ी</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1166"/>
-        <location filename="../MainWindow.cc" line="5457"/>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>स्पेनिश</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1172"/>
-        <location filename="../MainWindow.cc" line="5458"/>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>जर्मन</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1178"/>
-        <location filename="../MainWindow.cc" line="5459"/>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़्रेंच</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1184"/>
-        <location filename="../MainWindow.cc" line="5460"/>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>इतालवी</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1190"/>
-        <location filename="../MainWindow.cc" line="5461"/>
-        <source>Turkish</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1196"/>
-        <location filename="../MainWindow.cc" line="5462"/>
-        <source>Catalan</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1202"/>
-        <location filename="../MainWindow.cc" line="5463"/>
         <source>Hindi</source>
-        <translation type="unfinished"></translation>
+        <translation>हिन्दी</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1222"/>
-        <location filename="../MainWindow.cc" line="5467"/>
-        <source>Connect to localhost...</source>
-        <translation type="unfinished"></translation>
+        <source>Paint Selected Faces</source>
+        <translation>चुने हुए फलक रंगें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1223"/>
-        <location filename="../MainWindow.cc" line="5468"/>
-        <source>Connect to localhost</source>
-        <translation type="unfinished"></translation>
+        <source>Paint all Selected Faces</source>
+        <translation>सभी चुने हुए फलक रंगें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1228"/>
-        <location filename="../MainWindow.cc" line="1229"/>
-        <location filename="../MainWindow.cc" line="5469"/>
-        <location filename="../MainWindow.cc" line="5470"/>
-        <source>Connect to host...</source>
-        <translation type="unfinished"></translation>
+        <source>Clear Materials</source>
+        <translation>सामग्री साफ़ करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1234"/>
-        <location filename="../MainWindow.cc" line="5471"/>
-        <source>Disconnect session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1235"/>
-        <location filename="../MainWindow.cc" line="5472"/>
-        <source>Disconnect Verse Session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1240"/>
-        <location filename="../MainWindow.cc" line="1241"/>
-        <location filename="../MainWindow.cc" line="5473"/>
-        <location filename="../MainWindow.cc" line="5474"/>
-        <source>Disconnect All Sessions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1246"/>
-        <location filename="../MainWindow.cc" line="5475"/>
-        <source>Start Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1247"/>
-        <location filename="../MainWindow.cc" line="5476"/>
-        <source>Disconnect All Nodes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1252"/>
-        <location filename="../MainWindow.cc" line="5477"/>
-        <source>Kill Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1253"/>
-        <location filename="../MainWindow.cc" line="5478"/>
-        <source>Kill the Local Verse server process</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1271"/>
-        <location filename="../MainWindow.cc" line="5481"/>
         <source>Subdivide Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलक उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1272"/>
-        <location filename="../MainWindow.cc" line="5482"/>
         <source>Subdivide all Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुने हुए फलक उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1277"/>
-        <location filename="../MainWindow.cc" line="5487"/>
         <source>Subdivide Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए कोर उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1278"/>
-        <location filename="../MainWindow.cc" line="5488"/>
         <source>Subdivide all Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी चुने हुए कोर उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1283"/>
-        <location filename="../MainWindow.cc" line="5489"/>
         <source>Perform Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>रीमेशिंग करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1284"/>
-        <location filename="../MainWindow.cc" line="5490"/>
         <source>Perform the current remeshing scheme</source>
-        <translation type="unfinished"></translation>
+        <translation>मौजूदा रीमेशिंग विधि लागू करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1289"/>
-        <location filename="../MainWindow.cc" line="5491"/>
         <source>Perform Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>एक्सट्रूज़न करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1290"/>
-        <location filename="../MainWindow.cc" line="5492"/>
         <source>Perform the current extrusion operator on the selected faces</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलकों पर मौजूदा एक्सट्रूज़न लागू करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1295"/>
-        <location filename="../MainWindow.cc" line="4151"/>
-        <location filename="../MainWindow.cc" line="5493"/>
         <source>Extrude Multiple Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>कई फलक एक्सट्रूड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1298"/>
-        <location filename="../MainWindow.cc" line="5494"/>
         <source>Check this if you want to be able to select multiple faces and then hit CTRL+X to extrude the selected faces</source>
-        <translation type="unfinished"></translation>
+        <translation>इसे चुनें यदि आप कई फलक चुनकर CTRL+X दबाकर उन्हें एक्सट्रूड करना चाहते हैं</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1304"/>
-        <location filename="../MainWindow.cc" line="5497"/>
-        <source>&amp;Online User Manual</source>
-        <translation type="unfinished"></translation>
+        <source>&amp;Online Help</source>
+        <translation>ऑनलाइन सहायता(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1305"/>
-        <location filename="../MainWindow.cc" line="5498"/>
-        <source>View the User Manual on the TopMod Wiki</source>
-        <translation type="unfinished"></translation>
+        <source>Read about TopMod27 and its keys on GitHub</source>
+        <translation>GitHub पर TopMod27 और उसकी कुंजियों के बारे में पढ़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1310"/>
-        <location filename="../MainWindow.cc" line="5501"/>
-        <source>&amp;TopMod27 Video Tutorials on blip.tv</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1311"/>
-        <location filename="../MainWindow.cc" line="5502"/>
-        <source>Go to http://topmod.blip.tv</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1316"/>
-        <location filename="../MainWindow.cc" line="5499"/>
         <source>&amp;TopMod27 on the Web</source>
-        <translation type="unfinished"></translation>
+        <translation>वेब पर TopMod27(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1317"/>
-        <location filename="../MainWindow.cc" line="5500"/>
-        <source>Go to the TopMod27 web page</source>
-        <translation type="unfinished"></translation>
+        <source>Go to the page of TopMod27 on GitHub</source>
+        <translation>GitHub पर TopMod27 के पेज पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1322"/>
-        <location filename="../MainWindow.cc" line="5503"/>
-        <source>&amp;TopMod27 Research Papers</source>
-        <translation type="unfinished"></translation>
+        <source>Topological Mesh Modeling (Texas A&amp;&amp;M)</source>
+        <translation>टोपोलॉजिकल मेश मॉडलिंग (Texas A&amp;&amp;M)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1323"/>
-        <location filename="../MainWindow.cc" line="5504"/>
-        <source>Go to the TopMod27 Research web page</source>
-        <translation type="unfinished"></translation>
+        <source>Go to the page of the research behind TopMod</source>
+        <translation>TopMod के पीछे के शोध के पेज पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1328"/>
-        <location filename="../MainWindow.cc" line="5505"/>
+        <source>TopMod 3D by AMAXIMAL (separate project)</source>
+        <translation>AMAXIMAL का TopMod 3D (अलग प्रोजेक्ट)</translation>
+    </message>
+    <message>
+        <source>Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod</source>
+        <translation>GitHub पर TopMod 3D के पेज पर जाएँ, जो TopMod से प्रेरित एक नया प्रोग्राम है</translation>
+    </message>
+    <message>
         <source>&amp;Check for Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>अपडेट जाँचें(&amp;C)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1329"/>
-        <location filename="../MainWindow.cc" line="5506"/>
-        <source>Check for updates to TopMod27 Online</source>
-        <translation type="unfinished"></translation>
+        <source>See the versions of TopMod27 on GitHub</source>
+        <translation>GitHub पर TopMod27 के संस्करण देखें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1334"/>
-        <location filename="../MainWindow.cc" line="5507"/>
         <source>&amp;About TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 के बारे में(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1335"/>
-        <location filename="../MainWindow.cc" line="2013"/>
-        <location filename="../MainWindow.cc" line="5508"/>
         <source>About TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 के बारे में</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1340"/>
-        <location filename="../MainWindow.cc" line="5509"/>
         <source>About &amp;Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt के बारे में(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1341"/>
-        <location filename="../MainWindow.cc" line="5510"/>
         <source>About Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Qt के बारे में</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1346"/>
-        <location filename="../MainWindow.cc" line="1347"/>
-        <location filename="../MainWindow.cc" line="5511"/>
-        <location filename="../MainWindow.cc" line="5512"/>
         <source>Hide All ToolBars</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी टूलबार छिपाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1352"/>
-        <location filename="../MainWindow.cc" line="1353"/>
-        <location filename="../MainWindow.cc" line="5513"/>
-        <location filename="../MainWindow.cc" line="5514"/>
         <source>Show All ToolBars</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी टूलबार दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1370"/>
-        <location filename="../MainWindow.cc" line="5241"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1374"/>
-        <location filename="../MainWindow.cc" line="5249"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>नया(&amp;N)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1387"/>
         <source>&amp;Export</source>
-        <translation type="unfinished"></translation>
+        <translation>निर्यात(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1402"/>
-        <location filename="../MainWindow.cc" line="5243"/>
-        <source>&amp;Verse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1424"/>
-        <location filename="../MainWindow.cc" line="5245"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन(&amp;E)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1447"/>
-        <location filename="../MainWindow.cc" line="5246"/>
         <source>&amp;Display</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रदर्शन(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1451"/>
-        <location filename="../MainWindow.cc" line="5247"/>
         <source>&amp;Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>रेंडरर(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1462"/>
         <source>Special Mode??</source>
-        <translation type="unfinished"></translation>
+        <translation>विशेष मोड??</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1469"/>
-        <location filename="../MainWindow.cc" line="5248"/>
         <source>&amp;Show IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>ID दिखाएँ(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1493"/>
-        <location filename="../MainWindow.cc" line="5250"/>
         <source>&amp;Primitives</source>
-        <translation type="unfinished"></translation>
+        <translation>मूल आकृतियाँ(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1504"/>
-        <location filename="../MainWindow.cc" line="5251"/>
+        <source>&amp;Generators</source>
+        <translation>जनरेटर(&amp;G)</translation>
+    </message>
+    <message>
         <source>&amp;Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन(&amp;S)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1543"/>
-        <location filename="../MainWindow.cc" line="5252"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1566"/>
-        <location filename="../MainWindow.cc" line="5253"/>
         <source>&amp;Object</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट(&amp;O)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1590"/>
-        <location filename="../MainWindow.cc" line="5254"/>
+        <source>Assign &amp;Texture Coordinates</source>
+        <translation>टेक्सचर निर्देशांक दें(&amp;T)</translation>
+    </message>
+    <message>
         <source>Selection &amp;Masks</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन मास्क(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1597"/>
-        <location filename="../MainWindow.cc" line="5255"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>विंडो(&amp;W)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1622"/>
-        <location filename="../MainWindow.cc" line="5256"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>सहायता(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1630"/>
-        <location filename="../MainWindow.cc" line="5257"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>भाषा(&amp;L)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1651"/>
-        <location filename="../MainWindow.cc" line="5520"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>संपादन</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1665"/>
-        <location filename="../MainWindow.cc" line="5521"/>
         <source>Selection Masks</source>
-        <translation type="unfinished"></translation>
+        <translation>चयन मास्क</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1675"/>
-        <location filename="../MainWindow.cc" line="5522"/>
         <source>Primitives</source>
-        <translation type="unfinished"></translation>
+        <translation>मूल आकृतियाँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1688"/>
-        <location filename="../MainWindow.cc" line="5523"/>
         <source>Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1695"/>
-        <location filename="../MainWindow.cc" line="5524"/>
         <source>Extrusion Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>एक्सट्रूज़न टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1700"/>
-        <location filename="../MainWindow.cc" line="5525"/>
         <source>Conical Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>शंक्वाकार टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1704"/>
-        <location filename="../MainWindow.cc" line="5526"/>
         <source>High Genus Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>उच्च जीनस टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1714"/>
-        <location filename="../MainWindow.cc" line="5527"/>
+        <source>Experimental Tools</source>
+        <translation>प्रायोगिक टूल</translation>
+    </message>
+    <message>
         <source>Texturing Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1719"/>
-        <location filename="../MainWindow.cc" line="5528"/>
         <source>Remeshing Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>रीमेशिंग टूल</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1770"/>
-        <location filename="../MainWindow.cc" line="5532"/>
-        <source>Navigation Basics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1779"/>
-        <location filename="../MainWindow.cc" line="5533"/>
-        <source>Interface Basics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1788"/>
-        <location filename="../MainWindow.cc" line="5534"/>
-        <source>Basic Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1797"/>
-        <location filename="../MainWindow.cc" line="5535"/>
-        <source>Extrusion Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1806"/>
-        <location filename="../MainWindow.cc" line="5536"/>
-        <source>Remeshing Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1815"/>
-        <location filename="../MainWindow.cc" line="5537"/>
-        <source>High genus Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1824"/>
-        <location filename="../MainWindow.cc" line="5538"/>
-        <source>Texturing Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1834"/>
-        <location filename="../MainWindow.cc" line="5539"/>
-        <source>Show this dialog at startup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1840"/>
-        <location filename="../MainWindow.cc" line="5540"/>
-        <source>Quicktime 7.2 or greater recommended.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1841"/>
-        <location filename="../MainWindow.cc" line="5541"/>
-        <source>&lt;h5&gt;Quicktime 7.2 or greater recommended.&lt;br /&gt;&lt;a href=&quot;http://apple.com/quicktime/&quot;&gt;Download now.&lt;/a&gt;&lt;/h5&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1920"/>
         <source>Tool Options - </source>
-        <translation type="unfinished"></translation>
+        <translation>टूल विकल्प - </translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1930"/>
         <source>Welcome to TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 में आपका स्वागत है</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1958"/>
-        <location filename="../MainWindow.cc" line="4715"/>
         <source>TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1959"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation type="unfinished"></translation>
+        <translation>दस्तावेज़ बदला गया है।
+क्या आप अपने बदलाव सहेजना चाहते हैं?</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1975"/>
         <source>File loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल लोड हुई</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1981"/>
-        <source>File saved</source>
-        <translation type="unfinished"></translation>
+        <source>This TopMod27 was built without Python: %1 can&apos;t run.</source>
+        <translation>यह TopMod27 बिना Python के बनाया गया है: %1 नहीं चल सकता।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4109"/>
+        <source>Mathematical</source>
+        <translation>गणितीय</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>वृद्धि</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>संरचनात्मक</translation>
+    </message>
+    <message>
+        <source>Replace the model with one that %1 makes</source>
+        <translation>मॉडल को %1 से बने मॉडल से बदलें</translation>
+    </message>
+    <message>
+        <source>No generators found</source>
+        <translation>कोई जनरेटर नहीं मिला</translation>
+    </message>
+    <message>
+        <source>The list of values in %1 is wrong.</source>
+        <translation>%1 में मानों की सूची ग़लत है।</translation>
+    </message>
+    <message>
+        <source>The model will have %1 faces. That many can make TopMod27 slow.
+Do you want to make it?</source>
+        <translation>मॉडल में %1 फलक होंगे। इतने फलक TopMod27 को धीमा कर सकते हैं।
+क्या आप इसे बनाना चाहते हैं?</translation>
+    </message>
+    <message>
+        <source>These values give no surface. Change them, for instance make the parts thicker or larger, or go back to the defaults.</source>
+        <translation>इन मानों से कोई सतह नहीं बनती। इन्हें बदलें, जैसे भागों को मोटा या बड़ा करें, या डिफ़ॉल्ट मानों पर लौटें।</translation>
+    </message>
+    <message>
+        <source>The model has %1 faces</source>
+        <translation>मॉडल में %1 फलक हैं</translation>
+    </message>
+    <message>
+        <source>. %1 hides the edges</source>
+        <translation>। %1 कोर छिपाता है</translation>
+    </message>
+    <message>
+        <source>. %1 shows the edges</source>
+        <translation>। %1 कोर दिखाता है</translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1</source>
+        <translation>%1 को खोला नहीं जा सकता</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1: %2</source>
+        <translation>%1 को पढ़ा नहीं जा सकता: %2</translation>
+    </message>
+    <message>
+        <source>TopMod27 opens only .obj, .dlfl, .stl, .ply and .off files, not %1</source>
+        <translation>TopMod27 केवल .obj, .dlfl, .stl, .ply और .off फ़ाइलें खोलता है, %1 नहीं</translation>
+    </message>
+    <message>
+        <source>%1 holds only curved surfaces, such as the patches TopMod27 exports. TopMod27 can open only models made of polygons.</source>
+        <translation>%1 में केवल वक्र सतहें हैं, जैसे TopMod27 द्वारा निर्यात किए गए पैच। TopMod27 केवल बहुभुजों से बने मॉडल खोल सकता है।</translation>
+    </message>
+    <message>
+        <source>This model has open edges (%1): some tools can&apos;t be used on it, and some give wrong results</source>
+        <translation>इस मॉडल में खुले कोर हैं (%1): कुछ टूल इस पर इस्तेमाल नहीं किए जा सकते, और कुछ ग़लत नतीजे देते हैं</translation>
+    </message>
+    <message>
+        <source>This model has open edges: %1. An open edge has a face on one side only.
+
+Some tools can&apos;t be used on such a model, for example the dual. Some others give wrong results: Catmull-Clark subdivision, for example, makes too many faces.</source>
+        <translation>इस मॉडल में खुले कोर हैं: %1। खुले कोर के केवल एक ओर फलक होता है।
+
+कुछ टूल ऐसे मॉडल पर इस्तेमाल नहीं किए जा सकते, जैसे द्वैत। कुछ अन्य ग़लत नतीजे देते हैं: जैसे Catmull-Clark उपविभाजन बहुत अधिक फलक बनाता है।</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;टोपोलॉजिकल मेश मॉडलर&lt;/p&gt;&lt;p&gt;मूल TopMod: Ergun Akleman, Vinod Srinivasan और Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;GNU जनरल पब्लिक लाइसेंस, संस्करण 2 के अंतर्गत मुक्त सॉफ़्टवेयर।&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>See also</source>
+        <translation>यह भी देखें</translation>
+    </message>
+    <message>
+        <source>Connect Faces: click a face, then hold Shift and click the second face</source>
+        <translation>फलक जोड़ें: एक फलक पर क्लिक करें, फिर Shift दबाए रखकर दूसरे फलक पर क्लिक करें</translation>
+    </message>
+    <message>
         <source>Normal Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>सामान्य मोड</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4111"/>
         <source>Select Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4113"/>
         <source>Select Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4115"/>
         <source>Select Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4117"/>
         <source>Select Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>कोना चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4119"/>
         <source>Multi-Select Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>बहु-चयन: शीर्ष</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4121"/>
         <source>Multi-Select Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>बहु-चयन: कोर</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4123"/>
         <source>Multi-Select Face</source>
-        <translation type="unfinished"></translation>
+        <translation>बहु-चयन: फलक</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4125"/>
         <source>Multi-Select Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>बहु-चयन: कोने</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4127"/>
         <source>Select Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>बिसात पैटर्न चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4129"/>
         <source>Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर डालें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4131"/>
         <source>Delete Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर हटाएँ</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4133"/>
         <source>Subdivide Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4135"/>
         <source>Collapse Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर संकुचित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4137"/>
         <source>Splice Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>कोने आपस में जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4139"/>
         <source>Connect Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4141"/>
         <source>Cubical Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>घनीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4143"/>
         <source>Doo Sabin Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Doo Sabin एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4145"/>
         <source>Dual Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वैत एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4147"/>
         <source>Dodecahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वादशफलकीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4149"/>
         <source>Icosahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>विंशतिफलकीय एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4153"/>
         <source>Stellate Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक तारांकित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4155"/>
         <source>Double Stellate Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक दोहरा तारांकित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4157"/>
         <source>Dome Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>गुंबद एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4159"/>
         <source>Connect Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>कोने जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4161"/>
         <source>Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4163"/>
         <source>Bezier Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>बेज़िए से फलक जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4165"/>
         <source>Hermite Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>हर्माइट से फलक जोड़ें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4167"/>
         <source>Reorder Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक का क्रम बदलें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4169"/>
         <source>Subdivide Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4171"/>
         <source>Crust Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>पपड़ी मॉडलिंग</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4173"/>
         <source>Cut Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4175"/>
         <source>Cut Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4177"/>
         <source>Cut Edge and Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर और शीर्ष काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4179"/>
         <source>Cut Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक काटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4181"/>
         <source>Truncate Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर छाँटें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4183"/>
         <source>Mark Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर चिह्नित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4185"/>
         <source>Mark Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष चिह्नित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4187"/>
         <source>Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“उत्तल आवरण” मोड</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4189"/>
         <source>Edit Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष संपादित करें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4191"/>
         <source>Select Edge Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर लूप चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4193"/>
         <source>Select Edge Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर रिंग चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4195"/>
         <source>Select Face Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक लूप चुनें</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4203"/>
         <source>-</source>
-        <translation type="unfinished"></translation>
+        <translation>-</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4255"/>
         <source>Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4266"/>
         <source>Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4277"/>
         <source>Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4288"/>
         <source>Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>कोने</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4299"/>
-        <location filename="../MainWindow.cc" line="4386"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई नहीं</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4314"/>
-        <source>Dual</source>
-        <translation type="unfinished"></translation>
+        <source>Shortcuts</source>
+        <translation>शॉर्टकट</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4316"/>
-        <source>Root-3</source>
-        <translation type="unfinished"></translation>
+        <source>You can change the keys in the Preferences, on the page Shortcuts.</source>
+        <translation>आप प्राथमिकताएँ में शॉर्टकट पेज पर कुंजियाँ बदल सकते हैं।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4318"/>
-        <source>Dual Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4320"/>
-        <source>Global Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4322"/>
-        <source>Star</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4324"/>
-        <source>Generic 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4326"/>
-        <source>Honeycomb</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4328"/>
-        <source>Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4330"/>
-        <source>Dual Generic 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4332"/>
-        <source>Linear Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4334"/>
-        <source>Catmull-Clark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4336"/>
-        <source>Modified Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4338"/>
-        <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4340"/>
-        <source>Corner Cutting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4342"/>
-        <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4344"/>
-        <source>Simplest</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4346"/>
-        <source>Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4348"/>
-        <source>Cubic Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4350"/>
-        <source>Dual Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4352"/>
-        <source>Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4354"/>
-        <source>Loop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4356"/>
-        <source>Root4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4358"/>
-        <source>Dual Loop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4360"/>
-        <source>Global Cubic Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4362"/>
-        <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4364"/>
-        <source>Dual Global Cubic Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4366"/>
-        <source>Dual Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4368"/>
-        <source>Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4370"/>
-        <source>Dual Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4372"/>
-        <source>Hexagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4374"/>
-        <source>Dual Hexagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4376"/>
-        <source>Fractal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4378"/>
-        <source>Modified Double Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4380"/>
-        <source>Dome</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4382"/>
-        <source>Doo Sabin BC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4384"/>
-        <source>Doo Sabin BC New</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4510"/>
-        <location filename="../MainWindowCallbacks.cc" line="43"/>
         <source>Open File...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल खोलें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4511"/>
-        <location filename="../MainWindow.cc" line="4599"/>
-        <location filename="../MainWindow.cc" line="4652"/>
-        <source>All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>All Supported Files (*.obj *.dlfl *.stl *.ply *.off);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;STL Files (*.stl);;PLY Files (*.ply);;OFF Files (*.off);;All Files (*)</source>
+        <translation>सभी समर्थित फ़ाइलें (*.obj *.dlfl *.stl *.ply *.off);;Wavefront OBJ फ़ाइलें (*.obj);;DLFL फ़ाइलें (*.dlfl);;STL फ़ाइलें (*.stl);;PLY फ़ाइलें (*.ply);;OFF फ़ाइलें (*.off);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4551"/>
-        <location filename="../MainWindow.cc" line="4647"/>
         <source>Saving File...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल सहेजी जा रही है...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4597"/>
-        <location filename="../MainWindow.cc" line="4650"/>
+        <source>Can&apos;t save %1</source>
+        <translation>%1 को सहेजा नहीं जा सकता</translation>
+    </message>
+    <message>
+        <source>File saved</source>
+        <translation>फ़ाइल सहेजी गई</translation>
+    </message>
+    <message>
         <source>Save File As...</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ाइल इस रूप में सहेजें...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4723"/>
-        <source>Save Bezier Patch (OBJ)...</source>
-        <translation type="unfinished"></translation>
+        <source>All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)</source>
+        <translation>सभी समर्थित फ़ाइलें (*.obj *.dlfl);;Wavefront OBJ फ़ाइलें (*.obj);;DLFL फ़ाइलें (*.dlfl);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4725"/>
-        <source>Wavefront OBJ Files (*.obj);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>%1 already exists. Do you want to replace it?</source>
+        <translation>%1 पहले से मौजूद है। क्या आप इसे बदलना चाहते हैं?</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4739"/>
-        <source>Export to LiveGraphics3D  (M)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4741"/>
-        <location filename="../MainWindow.cc" line="4757"/>
-        <source>Mathematica Graphics3D Files (*.m);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4755"/>
-        <source>Export Selected Faces to LiveGraphics3D  (M)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4779"/>
-        <source>STL Files (*.stl);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4797"/>
-        <location filename="../MainWindow.cc" line="4817"/>
-        <source>/untitled.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4799"/>
-        <source>Save Viewport Screenshot As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4801"/>
-        <location filename="../MainWindow.cc" line="4821"/>
-        <source>%1 Files (*.%2);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4819"/>
-        <source>Save App Screenshot As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4715"/>
         <source>%1[*] - %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4838"/>
-        <source>cube.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Save Bezier Patch (OBJ)...</source>
+        <translation>बेज़िए पैच सहेजें (OBJ)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4863"/>
-        <source>octahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Wavefront OBJ Files (*.obj);;All Files (*)</source>
+        <translation>Wavefront OBJ फ़ाइलें (*.obj);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4876"/>
-        <source>tetrahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Export to LiveGraphics3D  (M)...</source>
+        <translation>LiveGraphics3D में निर्यात करें (M)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4889"/>
-        <source>dodecahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Mathematica Graphics3D Files (*.m);;All Files (*)</source>
+        <translation>Mathematica Graphics3D फ़ाइलें (*.m);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4902"/>
-        <source>icosahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Export Selected Faces to LiveGraphics3D  (M)...</source>
+        <translation>चुने हुए फलक LiveGraphics3D में निर्यात करें (M)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4915"/>
-        <source>soccerball.obj</source>
-        <translation type="unfinished"></translation>
+        <source>STL Files (*.stl);;All Files (*)</source>
+        <translation>STL फ़ाइलें (*.stl);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4928"/>
-        <source>geodesic.obj</source>
-        <translation type="unfinished"></translation>
+        <source>PLY Files (*.ply);;All Files (*)</source>
+        <translation>PLY फ़ाइलें (*.ply);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="5413"/>
+        <source>OFF Files (*.off);;All Files (*)</source>
+        <translation>OFF फ़ाइलें (*.off);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+        <source>/untitled.</source>
+        <translation>/untitled.</translation>
+    </message>
+    <message>
+        <source>Save Viewport Screenshot As</source>
+        <translation>व्यूपोर्ट का स्क्रीनशॉट इस रूप में सहेजें</translation>
+    </message>
+    <message>
+        <source>%1 Files (*.%2);;All Files (*)</source>
+        <translation>%1 फ़ाइलें (*.%2);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+        <source>Save App Screenshot As</source>
+        <translation>ऐप का स्क्रीनशॉट इस रूप में सहेजें</translation>
+    </message>
+    <message>
         <source>Select and Move Vertices One at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक बार में एक शीर्ष चुनें और खिसकाएँ।</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="5419"/>
         <source>Select an Edge Ring.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कोर रिंग चुनें।</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="45"/>
-        <source>All Supported Files (*.jpg *.png);;JPEG Files (*.jpg);;PNG Files (*.png);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>Load Texture</source>
+        <translation>टेक्सचर लोड करें</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="154"/>
+        <source>Pictures (%1);;All Files (*)</source>
+        <translation>तस्वीरें (%1);;सभी फ़ाइलें (*)</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read the picture %1</source>
+        <translation>तस्वीर %1 को पढ़ा नहीं जा सकता</translation>
+    </message>
+    <message>
         <source>TopMod27 Error</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 त्रुटि</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="1686"/>
         <source>No movie loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>कोई फ़िल्म लोड नहीं है</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="1704"/>
         <source>TopMod27 Animated Help</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 एनिमेटेड सहायता</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="791"/>
-        <location filename="../MainWindow.cc" line="5366"/>
-        <source>&amp;Colorable Renderer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="794"/>
-        <location filename="../MainWindow.cc" line="5367"/>
-        <source>Switch the current renderer to Colorable</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1009"/>
-        <location filename="../MainWindow.cc" line="5423"/>
-        <source>Select Faces By Color</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1259"/>
-        <location filename="../MainWindow.cc" line="5483"/>
-        <source>Paint Selected Faces</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1260"/>
-        <location filename="../MainWindow.cc" line="5484"/>
-        <source>Paint all Selected Faces</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1265"/>
-        <location filename="../MainWindow.cc" line="1266"/>
-        <location filename="../MainWindow.cc" line="5485"/>
-        <location filename="../MainWindow.cc" line="5486"/>
-        <source>Clear Materials</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1709"/>
-        <location filename="../MainWindow.cc" line="5529"/>
-        <source>Experimental Tools</source>
-        <translation type="unfinished"></translation>
+        <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
+        <translation>किसी फलक को अकेले नहीं हटाया जा सकता: उसके बजाय उसके कोर या शीर्ष हटाएँ</translation>
     </message>
 </context>
 <context>
     <name>QShortcut</name>
     <message>
-        <location filename="../qshortcutdialog.cc" line="244"/>
-        <location filename="../qshortcutdialog.cc" line="382"/>
-        <location filename="../qshortcutdialog.cc" line="383"/>
-        <location filename="../qshortcutdialog.cc" line="395"/>
         <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="246"/>
-        <location filename="../qshortcutdialog.cc" line="385"/>
-        <location filename="../qshortcutdialog.cc" line="386"/>
-        <location filename="../qshortcutdialog.cc" line="395"/>
         <source>Ctrl</source>
-        <translation type="unfinished"></translation>
+        <translation>Ctrl</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="248"/>
-        <location filename="../qshortcutdialog.cc" line="388"/>
-        <location filename="../qshortcutdialog.cc" line="389"/>
-        <location filename="../qshortcutdialog.cc" line="396"/>
         <source>Alt</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="250"/>
-        <location filename="../qshortcutdialog.cc" line="391"/>
-        <location filename="../qshortcutdialog.cc" line="392"/>
-        <location filename="../qshortcutdialog.cc" line="396"/>
         <source>Meta</source>
-        <translation type="unfinished"></translation>
+        <translation>Meta</translation>
+    </message>
+</context>
+<context>
+    <name>QShortcutManager</name>
+    <message>
+        <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
+        <translation>%1 “%2” और “%3” दोनों की कुंजी थी। “%2” के पास यह रहेगी, और “%3” की अब कोई कुंजी नहीं है।</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; and &quot;%2&quot; are one entry now, &quot;%1&quot;. It keeps the key %3, and %4 is free.</source>
+        <translation>“%1” और “%2” अब एक ही प्रविष्टि हैं, “%1”। इसकी कुंजी %3 रहेगी, और %4 खाली है।</translation>
     </message>
 </context>
 <context>
     <name>RemeshingMode</name>
     <message>
-        <location filename="../RemeshingMode.cc" line="77"/>
-        <location filename="../RemeshingMode.cc" line="1515"/>
+        <source>Smooth</source>
+        <translation>चिकना करें</translation>
+    </message>
+    <message>
+        <source>Make All Triangles</source>
+        <translation>सब त्रिभुज बनाएँ</translation>
+    </message>
+    <message>
+        <source>Make All Quads</source>
+        <translation>सब चतुर्भुज बनाएँ</translation>
+    </message>
+    <message>
+        <source>Make All Pentagons</source>
+        <translation>सब पंचभुज बनाएँ</translation>
+    </message>
+    <message>
+        <source>Refine, Keep Face Type</source>
+        <translation>फलक प्रकार रखते हुए परिष्कृत करें</translation>
+    </message>
+    <message>
+        <source>Same Edges at Every Vertex</source>
+        <translation>हर शीर्ष पर समान कोर</translation>
+    </message>
+    <message>
+        <source>Special</source>
+        <translation>विशेष</translation>
+    </message>
+    <message>
         <source>Dual</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वैत</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="80"/>
-        <location filename="../RemeshingMode.cc" line="1516"/>
-        <source>Enter Dual Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>A corner in the middle of each face, and a face around each old corner.</source>
+        <translation>हर फलक के बीच में एक कोना, और हर पुराने कोने के चारों ओर एक फलक।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="81"/>
-        <location filename="../RemeshingMode.cc" line="1517"/>
-        <source>Dual Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Catmull-Clark</source>
+        <translation>Catmull-Clark</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="85"/>
-        <location filename="../RemeshingMode.cc" line="1518"/>
-        <source>Root-3</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. It gets only quads: one at each corner of each face.</source>
+        <translation>मॉडल को गोल करता है। इसमें केवल चतुर्भुज बनते हैं: हर फलक के हर कोने पर एक।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="88"/>
-        <location filename="../RemeshingMode.cc" line="1519"/>
-        <source>Enter Root-3 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Loop</source>
+        <translation>Loop</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="89"/>
-        <location filename="../RemeshingMode.cc" line="1520"/>
-        <source>Root-3 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. Each face gets a triangle at each corner and keeps its number of sides in the middle.</source>
+        <translation>मॉडल को गोल करता है। हर फलक के हर कोने पर एक त्रिभुज बनता है और बीच में उसकी भुजाओं की संख्या वही रहती है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="93"/>
-        <location filename="../RemeshingMode.cc" line="1521"/>
-        <source>Triangulate</source>
-        <translation type="unfinished"></translation>
+        <source>Doo-Sabin</source>
+        <translation>Doo-Sabin</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="96"/>
-        <location filename="../RemeshingMode.cc" line="1522"/>
-        <source>Enter Triangulate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. The faces get smaller, with a quad at each old edge and a face at each old corner.</source>
+        <translation>मॉडल को गोल करता है। फलक छोटे हो जाते हैं, हर पुराने कोर पर एक चतुर्भुज और हर पुराने कोने पर एक फलक बनता है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="97"/>
-        <location filename="../RemeshingMode.cc" line="1523"/>
-        <source>Triangulate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="101"/>
-        <location filename="../RemeshingMode.cc" line="696"/>
-        <location filename="../RemeshingMode.cc" line="1524"/>
-        <location filename="../RemeshingMode.cc" line="1650"/>
-        <source>Dual Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="104"/>
-        <location filename="../RemeshingMode.cc" line="1525"/>
-        <source>Enter Dual Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="105"/>
-        <location filename="../RemeshingMode.cc" line="1526"/>
-        <source>Dual Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="109"/>
-        <location filename="../RemeshingMode.cc" line="1527"/>
-        <source>Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="112"/>
-        <location filename="../RemeshingMode.cc" line="1528"/>
-        <source>Enter Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="113"/>
-        <location filename="../RemeshingMode.cc" line="1529"/>
-        <source>Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="117"/>
-        <location filename="../RemeshingMode.cc" line="341"/>
-        <location filename="../RemeshingMode.cc" line="1530"/>
-        <location filename="../RemeshingMode.cc" line="1614"/>
-        <source>Double Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="120"/>
-        <location filename="../RemeshingMode.cc" line="344"/>
-        <location filename="../RemeshingMode.cc" line="1531"/>
-        <location filename="../RemeshingMode.cc" line="1615"/>
-        <source>Enter Double Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="121"/>
-        <location filename="../RemeshingMode.cc" line="345"/>
-        <location filename="../RemeshingMode.cc" line="1532"/>
-        <location filename="../RemeshingMode.cc" line="1616"/>
-        <source>Double Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="125"/>
-        <location filename="../RemeshingMode.cc" line="747"/>
-        <location filename="../RemeshingMode.cc" line="1533"/>
-        <source>12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="128"/>
-        <location filename="../RemeshingMode.cc" line="1534"/>
-        <source>Enter 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="129"/>
-        <location filename="../RemeshingMode.cc" line="1535"/>
-        <source>12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="133"/>
-        <location filename="../RemeshingMode.cc" line="1536"/>
-        <source>Honeycomb</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="136"/>
-        <location filename="../RemeshingMode.cc" line="1537"/>
-        <source>Enter Honeycomb Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="137"/>
-        <location filename="../RemeshingMode.cc" line="1538"/>
-        <source>Honeycomb Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="141"/>
-        <location filename="../RemeshingMode.cc" line="1539"/>
-        <source>Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="144"/>
-        <location filename="../RemeshingMode.cc" line="1540"/>
-        <source>Enter Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="145"/>
-        <location filename="../RemeshingMode.cc" line="1541"/>
-        <source>Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="149"/>
-        <location filename="../RemeshingMode.cc" line="1542"/>
-        <source>Dual 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="152"/>
-        <location filename="../RemeshingMode.cc" line="1543"/>
-        <source>Enter Dual 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="153"/>
-        <location filename="../RemeshingMode.cc" line="1544"/>
-        <source>Dual 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="157"/>
-        <location filename="../RemeshingMode.cc" line="1545"/>
-        <source>Linear Vertex Insertion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="160"/>
-        <location filename="../RemeshingMode.cc" line="1546"/>
-        <source>Enter Linear Vertex Insertion Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="161"/>
-        <location filename="../RemeshingMode.cc" line="1547"/>
-        <source>Linear Vertex Insertion Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="165"/>
-        <location filename="../RemeshingMode.cc" line="1548"/>
-        <source>Catmull Clark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="168"/>
-        <location filename="../RemeshingMode.cc" line="1549"/>
-        <source>Enter Catmull Clark Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="169"/>
-        <location filename="../RemeshingMode.cc" line="1550"/>
-        <source>Catmull Clark Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="173"/>
-        <location filename="../RemeshingMode.cc" line="1551"/>
-        <source>Stellate with Edge Removal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="176"/>
-        <location filename="../RemeshingMode.cc" line="1552"/>
-        <source>Enter Stellate with Edge Removal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="177"/>
-        <location filename="../RemeshingMode.cc" line="1553"/>
-        <source>Stellate with Edge Removal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="181"/>
-        <location filename="../RemeshingMode.cc" line="1554"/>
-        <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="184"/>
-        <location filename="../RemeshingMode.cc" line="1555"/>
-        <source>Enter Doo Sabin Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="185"/>
-        <location filename="../RemeshingMode.cc" line="1556"/>
-        <source>Doo Sabin Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="189"/>
-        <location filename="../RemeshingMode.cc" line="1557"/>
         <source>Corner Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>कोना कटाव</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="192"/>
-        <location filename="../RemeshingMode.cc" line="1558"/>
-        <source>Enter Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model, with the faces of Doo-Sabin. A smaller Alpha cuts off more.</source>
+        <translation>Doo-Sabin के फलकों के साथ मॉडल को गोल करता है। छोटा अल्फ़ा ज़्यादा काटता है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="193"/>
-        <location filename="../RemeshingMode.cc" line="1559"/>
-        <source>Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Root-3</source>
+        <translation>मूल-3</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="197"/>
-        <location filename="../RemeshingMode.cc" line="1560"/>
-        <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: two across each old edge, between the middles of its two faces.</source>
+        <translation>केवल त्रिभुज: हर पुराने कोर के आर-पार दो, उसके दोनों फलकों के केंद्रों के बीच।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="200"/>
-        <location filename="../RemeshingMode.cc" line="1561"/>
-        <source>Enter Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Triangulate</source>
+        <translation>त्रिभुजीकरण</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="201"/>
-        <location filename="../RemeshingMode.cc" line="1562"/>
-        <source>Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: joins the middle of each face to its corners. Triangles stay as they are.</source>
+        <translation>केवल त्रिभुज: हर फलक के केंद्र को उसके कोनों से जोड़ता है। त्रिभुज जैसे हैं वैसे ही रहते हैं।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="205"/>
-        <location filename="../RemeshingMode.cc" line="1563"/>
-        <source>Simplest</source>
-        <translation type="unfinished"></translation>
+        <source>Dual Vertex Truncation</source>
+        <translation>द्वैत शीर्ष छँटाई</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="208"/>
-        <location filename="../RemeshingMode.cc" line="1564"/>
-        <source>Enter Simplest Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: those of Root-3, with the old corners where they were.</source>
+        <translation>केवल त्रिभुज: मूल-3 वाले, पुराने कोने अपनी जगह पर रहते हैं।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="209"/>
-        <location filename="../RemeshingMode.cc" line="1565"/>
-        <source>Simplest Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Stellate</source>
+        <translation>तारांकन</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="213"/>
-        <location filename="../RemeshingMode.cc" line="1566"/>
-        <source>Pentagonalization</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: joins the middle of every face to its corners.</source>
+        <translation>केवल त्रिभुज: सभी फलकों के केंद्र को उनके कोनों से जोड़ता है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="216"/>
-        <location filename="../RemeshingMode.cc" line="1567"/>
-        <source>Enter Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Double Stellate</source>
+        <translation>दोहरा तारांकन</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="217"/>
-        <location filename="../RemeshingMode.cc" line="1568"/>
-        <source>Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: Stellate done twice, which makes six for each old edge.</source>
+        <translation>केवल त्रिभुज: तारांकन दो बार, जिससे हर पुराने कोर के लिए छह बनते हैं।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="221"/>
-        <location filename="../RemeshingMode.cc" line="1569"/>
-        <source>Cubic Pentagonalization</source>
-        <translation type="unfinished"></translation>
+        <source>12.6.4</source>
+        <translation>12.6.4</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="224"/>
-        <location filename="../RemeshingMode.cc" line="1570"/>
-        <source>Enter Cubic Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: four around a point on each old edge.</source>
+        <translation>केवल त्रिभुज: हर पुराने कोर पर एक बिंदु के चारों ओर चार।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="225"/>
-        <location filename="../RemeshingMode.cc" line="1571"/>
-        <source>Cubic Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="229"/>
-        <location filename="../RemeshingMode.cc" line="1572"/>
-        <source>Dual Pentagonalization</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="232"/>
-        <location filename="../RemeshingMode.cc" line="1573"/>
-        <source>Enter Dual Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="233"/>
-        <location filename="../RemeshingMode.cc" line="1574"/>
-        <source>Dual Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="237"/>
-        <location filename="../RemeshingMode.cc" line="1107"/>
-        <location filename="../RemeshingMode.cc" line="1575"/>
-        <location filename="../RemeshingMode.cc" line="1692"/>
-        <source>Loop Style Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="240"/>
-        <location filename="../RemeshingMode.cc" line="320"/>
-        <location filename="../RemeshingMode.cc" line="328"/>
-        <location filename="../RemeshingMode.cc" line="1576"/>
-        <location filename="../RemeshingMode.cc" line="1606"/>
-        <location filename="../RemeshingMode.cc" line="1609"/>
-        <source>Enter Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="241"/>
-        <location filename="../RemeshingMode.cc" line="329"/>
-        <location filename="../RemeshingMode.cc" line="1577"/>
-        <location filename="../RemeshingMode.cc" line="1610"/>
-        <source>Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="245"/>
-        <location filename="../RemeshingMode.cc" line="1578"/>
-        <source>Loop Subdivision</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="248"/>
-        <location filename="../RemeshingMode.cc" line="1579"/>
-        <source>Enter Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="249"/>
-        <location filename="../RemeshingMode.cc" line="1580"/>
-        <source>Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="253"/>
-        <location filename="../RemeshingMode.cc" line="1139"/>
-        <location filename="../RemeshingMode.cc" line="1581"/>
-        <location filename="../RemeshingMode.cc" line="1698"/>
-        <source>Dual Loop Style Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="256"/>
-        <location filename="../RemeshingMode.cc" line="1582"/>
-        <source>Enter Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="257"/>
-        <location filename="../RemeshingMode.cc" line="321"/>
-        <location filename="../RemeshingMode.cc" line="1583"/>
-        <location filename="../RemeshingMode.cc" line="1607"/>
-        <source>Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="261"/>
-        <location filename="../RemeshingMode.cc" line="1584"/>
-        <source>Dual Loop Subdivision</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="264"/>
-        <location filename="../RemeshingMode.cc" line="1585"/>
-        <source>Enter Dual Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="265"/>
-        <location filename="../RemeshingMode.cc" line="1586"/>
-        <source>Dual Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="269"/>
-        <location filename="../RemeshingMode.cc" line="1587"/>
-        <source>Global Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="272"/>
-        <location filename="../RemeshingMode.cc" line="1588"/>
-        <source>Enter Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="273"/>
-        <location filename="../RemeshingMode.cc" line="1589"/>
-        <source>Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="277"/>
-        <location filename="../RemeshingMode.cc" line="1590"/>
-        <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="280"/>
-        <location filename="../RemeshingMode.cc" line="1591"/>
-        <source>Enter Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="281"/>
-        <location filename="../RemeshingMode.cc" line="1592"/>
-        <source>Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="285"/>
-        <location filename="../RemeshingMode.cc" line="1593"/>
-        <source>Dual Global Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="288"/>
-        <location filename="../RemeshingMode.cc" line="1594"/>
-        <source>Enter Dual Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="289"/>
-        <location filename="../RemeshingMode.cc" line="1595"/>
-        <source>Dual Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="293"/>
-        <location filename="../RemeshingMode.cc" line="1596"/>
-        <source>Dual Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="296"/>
-        <location filename="../RemeshingMode.cc" line="1597"/>
-        <source>Enter Dual Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="297"/>
-        <location filename="../RemeshingMode.cc" line="1598"/>
-        <source>Dual Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="301"/>
-        <location filename="../RemeshingMode.cc" line="1599"/>
-        <source>Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="304"/>
-        <location filename="../RemeshingMode.cc" line="1600"/>
-        <source>Enter Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="305"/>
-        <location filename="../RemeshingMode.cc" line="1601"/>
-        <source>Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="309"/>
-        <location filename="../RemeshingMode.cc" line="1602"/>
-        <source>Dual Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="312"/>
-        <location filename="../RemeshingMode.cc" line="1603"/>
-        <source>Enter Dual Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="313"/>
-        <location filename="../RemeshingMode.cc" line="1604"/>
-        <source>Dual Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="317"/>
-        <location filename="../RemeshingMode.cc" line="1605"/>
-        <source>Dual Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="325"/>
-        <location filename="../RemeshingMode.cc" line="1608"/>
-        <source>Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="333"/>
-        <location filename="../RemeshingMode.cc" line="1611"/>
         <source>Fractal</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़्रैक्टल</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="336"/>
-        <location filename="../RemeshingMode.cc" line="1612"/>
-        <source>Enter Fractal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: one at each corner of each face, and a pyramid on the rest of it.</source>
+        <translation>केवल त्रिभुज: हर फलक के हर कोने पर एक, और बाकी हिस्से पर एक पिरामिड।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="337"/>
-        <location filename="../RemeshingMode.cc" line="1613"/>
-        <source>Fractal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Linear Vertex Insertion</source>
+        <translation>रैखिक शीर्ष निवेशन</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="349"/>
-        <location filename="../RemeshingMode.cc" line="1617"/>
-        <source>Doo Sabin BC</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: one at each corner of each face, as Catmull-Clark, but without rounding.</source>
+        <translation>केवल चतुर्भुज: हर फलक के हर कोने पर एक, Catmull-Clark की तरह, पर बिना गोल किए।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="352"/>
-        <location filename="../RemeshingMode.cc" line="1618"/>
-        <source>Enter Doo Sabin BC Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Stellate with Edge Removal</source>
+        <translation>कोर हटाकर तारांकन</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="353"/>
-        <location filename="../RemeshingMode.cc" line="1619"/>
-        <source>Doo Sabin BC Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: one for each old edge, between its ends and the middles of its two faces.</source>
+        <translation>केवल चतुर्भुज: हर पुराने कोर के लिए एक, उसके सिरों और उसके दोनों फलकों के केंद्रों के बीच।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="357"/>
-        <location filename="../RemeshingMode.cc" line="1620"/>
-        <source>Doo Sabin BC New</source>
-        <translation type="unfinished"></translation>
+        <source>Double Stellate (Quads)</source>
+        <translation>दोहरा तारांकन (चतुर्भुज)</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="360"/>
-        <location filename="../RemeshingMode.cc" line="1621"/>
-        <source>Enter Doo Sabin BC New Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: three for each old edge.</source>
+        <translation>केवल चतुर्भुज: हर पुराने कोर के लिए तीन।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="361"/>
-        <location filename="../RemeshingMode.cc" line="1622"/>
-        <source>Doo Sabin BC New Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Pentagonalization</source>
+        <translation>पंचभुजीकरण</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="365"/>
-        <location filename="../RemeshingMode.cc" line="1623"/>
+        <source>Only pentagons: one at each corner of each face.</source>
+        <translation>केवल पंचभुज: हर फलक के हर कोने पर एक।</translation>
+    </message>
+    <message>
+        <source>Cubic Pentagonalization</source>
+        <translation>घनीय पंचभुजीकरण</translation>
+    </message>
+    <message>
+        <source>Only pentagons: those of Pentagonalization, with the model rounded.</source>
+        <translation>केवल पंचभुज: पंचभुजीकरण वाले, मॉडल गोल किया हुआ।</translation>
+    </message>
+    <message>
+        <source>Loop Style</source>
+        <translation>Loop शैली</translation>
+    </message>
+    <message>
+        <source>A triangle at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>हर फलक के हर कोने पर एक त्रिभुज। बीच में जो बचता है उसकी भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
+        <source>Loop Style with Twist</source>
+        <translation>मरोड़ के साथ Loop शैली</translation>
+    </message>
+    <message>
+        <source>The faces of Loop Style. Twist turns those in the middle.</source>
+        <translation>Loop शैली के फलक। मरोड़ बीच वाले फलकों को घुमाता है।</translation>
+    </message>
+    <message>
+        <source>Checkerboard</source>
+        <translation>बिसात</translation>
+    </message>
+    <message>
+        <source>The old faces get smaller and keep their number of sides, with four quads for each old edge around them.</source>
+        <translation>पुराने फलक छोटे हो जाते हैं और उनकी भुजाओं की संख्या वही रहती है, उनके चारों ओर हर पुराने कोर के लिए चार चतुर्भुज बनते हैं।</translation>
+    </message>
+    <message>
+        <source>Dual Checkerboard</source>
+        <translation>द्वैत बिसात</translation>
+    </message>
+    <message>
+        <source>The faces of Checkerboard, made on the dual of the model.</source>
+        <translation>बिसात वाले फलक, मॉडल के द्वैत पर बनाए गए।</translation>
+    </message>
+    <message>
+        <source>Pentagon Preserving</source>
+        <translation>पंचभुज-संरक्षी</translation>
+    </message>
+    <message>
+        <source>A pentagon at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>हर फलक के हर कोने पर एक पंचभुज। बीच में जो बचता है उसकी भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
+        <source>Dual Loop Style</source>
+        <translation>द्वैत Loop शैली</translation>
+    </message>
+    <message>
+        <source>A hexagon at each old edge. The old faces keep their number of sides.</source>
+        <translation>हर पुराने कोर पर एक षट्भुज। पुराने फलकों की भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
+        <source>Dual Loop</source>
+        <translation>द्वैत Loop</translation>
+    </message>
+    <message>
+        <source>Rounds the model, with the faces of Dual Loop Style: a hexagon at each old edge.</source>
+        <translation>द्वैत Loop शैली के फलकों के साथ मॉडल को गोल करता है: हर पुराने कोर पर एक षट्भुज।</translation>
+    </message>
+    <message>
+        <source>Honeycomb</source>
+        <translation>मधुकोश</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A new face at each old corner: a hexagon where 3 edges met. The old faces keep their number of sides.</source>
+        <translation>हर शीर्ष पर 3 कोर। हर पुराने कोने पर एक नया फलक: जहाँ 3 कोर मिलते थे वहाँ षट्भुज। पुराने फलकों की भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
+        <source>Vertex Truncation</source>
+        <translation>शीर्ष छँटाई</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. Cuts off each corner, so the old faces get twice as many sides.</source>
+        <translation>हर शीर्ष पर 3 कोर। हर कोना काट देता है, इसलिए पुराने फलकों की भुजाएँ दोगुनी हो जाती हैं।</translation>
+    </message>
+    <message>
+        <source>Dual 12.6.4</source>
+        <translation>द्वैत 12.6.4</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A quad at each old edge, and the old faces get twice as many sides.</source>
+        <translation>हर शीर्ष पर 3 कोर। हर पुराने कोर पर एक चतुर्भुज, और पुराने फलकों की भुजाएँ दोगुनी हो जाती हैं।</translation>
+    </message>
+    <message>
+        <source>Modified Corner Cutting</source>
+        <translation>संशोधित कोना कटाव</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. The faces of Doo-Sabin; a larger Thickness cuts off more.</source>
+        <translation>हर शीर्ष पर 4 कोर। Doo-Sabin के फलक; ज़्यादा मोटाई ज़्यादा काटती है।</translation>
+    </message>
+    <message>
+        <source>Simplest</source>
+        <translation>सरलतम</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. Cuts off each corner at the middle of its edges; the old faces keep their number of sides.</source>
+        <translation>हर शीर्ष पर 4 कोर। हर कोने को उसके कोरों के मध्य से काटता है; पुराने फलकों की भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
+        <source>Dual Pentagonalization</source>
+        <translation>द्वैत पंचभुजीकरण</translation>
+    </message>
+    <message>
+        <source>5 edges at every vertex. Two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>हर शीर्ष पर 5 कोर। हर पुराने कोर पर दो त्रिभुज; पुराने फलकों की भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
         <source>Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>गुंबद</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="368"/>
-        <location filename="../RemeshingMode.cc" line="1624"/>
-        <source>Enter Dome Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Raises a dome of quads on each face.</source>
+        <translation>हर फलक पर चतुर्भुजों का गुंबद उठाता है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="369"/>
-        <location filename="../RemeshingMode.cc" line="1625"/>
-        <source>Dome Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Doo-Sabin BC</source>
+        <translation>Doo-Sabin BC</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="373"/>
-        <location filename="../RemeshingMode.cc" line="1626"/>
+        <source>Two quads at each old edge and a face at each old corner; the old faces get twice as many sides.</source>
+        <translation>हर पुराने कोर पर दो चतुर्भुज और हर पुराने कोने पर एक फलक; पुराने फलकों की भुजाएँ दोगुनी हो जाती हैं।</translation>
+    </message>
+    <message>
+        <source>Doo-Sabin BC New</source>
+        <translation>Doo-Sabin BC नया</translation>
+    </message>
+    <message>
+        <source>Two pentagons at each old edge; the old faces get twice as many sides.</source>
+        <translation>हर पुराने कोर पर दो पंचभुज; पुराने फलकों की भुजाएँ दोगुनी हो जाती हैं।</translation>
+    </message>
+    <message>
+        <source>Dual Pentagon Preserving</source>
+        <translation>द्वैत पंचभुज-संरक्षी</translation>
+    </message>
+    <message>
+        <source>A quad and two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>हर पुराने कोर पर एक चतुर्भुज और दो त्रिभुज; पुराने फलकों की भुजाओं की संख्या वही रहती है।</translation>
+    </message>
+    <message>
         <source>Subdivide Face</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक उपविभाजित करें</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="376"/>
-        <location filename="../RemeshingMode.cc" line="1627"/>
-        <source>Enter Subdivide Face Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Divides only the faces that you select, into quads or triangles.</source>
+        <translation>केवल आपके चुने हुए फलकों को चतुर्भुजों या त्रिभुजों में बाँटता है।</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="377"/>
-        <location filename="../RemeshingMode.cc" line="1628"/>
-        <source>Subdivide Face Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>%1: %2</source>
+        <extracomment>A command and what it makes, such as &quot;Dual: A corner in the middle of each face&quot;</extracomment>
+        <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="385"/>
-        <location filename="../RemeshingMode.cc" line="1630"/>
         <source>Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>रीमेशिंग</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="389"/>
-        <location filename="../RemeshingMode.cc" line="1631"/>
-        <source>3-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="403"/>
-        <location filename="../RemeshingMode.cc" line="1632"/>
-        <source>4-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="415"/>
-        <location filename="../RemeshingMode.cc" line="1633"/>
-        <source>5-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="423"/>
-        <location filename="../RemeshingMode.cc" line="1634"/>
-        <source>3-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="432"/>
-        <location filename="../RemeshingMode.cc" line="1635"/>
-        <source>4-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="441"/>
-        <location filename="../RemeshingMode.cc" line="1636"/>
-        <source>5-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="448"/>
-        <location filename="../RemeshingMode.cc" line="1637"/>
-        <source>6-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="455"/>
-        <location filename="../RemeshingMode.cc" line="1638"/>
-        <source>Miscellaneous</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="624"/>
-        <location filename="../RemeshingMode.cc" line="1642"/>
         <source>Use Faster Method</source>
-        <translation type="unfinished"></translation>
+        <translation>तेज़ विधि इस्तेमाल करें</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="628"/>
-        <location filename="../RemeshingMode.cc" line="1643"/>
         <source>Create Dual</source>
-        <translation type="unfinished"></translation>
+        <translation>द्वैत बनाएँ</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="634"/>
-        <location filename="../RemeshingMode.cc" line="1644"/>
-        <source>Dual Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="663"/>
-        <location filename="../RemeshingMode.cc" line="676"/>
-        <location filename="../RemeshingMode.cc" line="690"/>
-        <location filename="../RemeshingMode.cc" line="704"/>
-        <location filename="../RemeshingMode.cc" line="723"/>
-        <location filename="../RemeshingMode.cc" line="741"/>
-        <location filename="../RemeshingMode.cc" line="756"/>
-        <location filename="../RemeshingMode.cc" line="774"/>
-        <location filename="../RemeshingMode.cc" line="792"/>
-        <location filename="../RemeshingMode.cc" line="870"/>
-        <location filename="../RemeshingMode.cc" line="883"/>
-        <location filename="../RemeshingMode.cc" line="896"/>
-        <location filename="../RemeshingMode.cc" line="913"/>
-        <location filename="../RemeshingMode.cc" line="929"/>
-        <location filename="../RemeshingMode.cc" line="946"/>
-        <location filename="../RemeshingMode.cc" line="959"/>
-        <location filename="../RemeshingMode.cc" line="1028"/>
-        <location filename="../RemeshingMode.cc" line="1045"/>
-        <location filename="../RemeshingMode.cc" line="1058"/>
-        <location filename="../RemeshingMode.cc" line="1102"/>
-        <location filename="../RemeshingMode.cc" line="1115"/>
-        <location filename="../RemeshingMode.cc" line="1134"/>
-        <location filename="../RemeshingMode.cc" line="1147"/>
-        <location filename="../RemeshingMode.cc" line="1193"/>
-        <location filename="../RemeshingMode.cc" line="1206"/>
-        <location filename="../RemeshingMode.cc" line="1219"/>
-        <location filename="../RemeshingMode.cc" line="1232"/>
-        <location filename="../RemeshingMode.cc" line="1279"/>
-        <location filename="../RemeshingMode.cc" line="1292"/>
-        <location filename="../RemeshingMode.cc" line="1329"/>
-        <location filename="../RemeshingMode.cc" line="1345"/>
-        <location filename="../RemeshingMode.cc" line="1381"/>
-        <location filename="../RemeshingMode.cc" line="1400"/>
-        <location filename="../RemeshingMode.cc" line="1413"/>
-        <location filename="../RemeshingMode.cc" line="1432"/>
-        <location filename="../RemeshingMode.cc" line="1451"/>
-        <location filename="../RemeshingMode.cc" line="1645"/>
-        <location filename="../RemeshingMode.cc" line="1647"/>
-        <location filename="../RemeshingMode.cc" line="1649"/>
-        <location filename="../RemeshingMode.cc" line="1651"/>
-        <location filename="../RemeshingMode.cc" line="1654"/>
-        <location filename="../RemeshingMode.cc" line="1657"/>
-        <location filename="../RemeshingMode.cc" line="1658"/>
-        <location filename="../RemeshingMode.cc" line="1661"/>
-        <location filename="../RemeshingMode.cc" line="1664"/>
-        <location filename="../RemeshingMode.cc" line="1666"/>
-        <location filename="../RemeshingMode.cc" line="1668"/>
-        <location filename="../RemeshingMode.cc" line="1670"/>
-        <location filename="../RemeshingMode.cc" line="1673"/>
-        <location filename="../RemeshingMode.cc" line="1675"/>
-        <location filename="../RemeshingMode.cc" line="1678"/>
-        <location filename="../RemeshingMode.cc" line="1680"/>
-        <location filename="../RemeshingMode.cc" line="1683"/>
-        <location filename="../RemeshingMode.cc" line="1686"/>
-        <location filename="../RemeshingMode.cc" line="1688"/>
-        <location filename="../RemeshingMode.cc" line="1691"/>
-        <location filename="../RemeshingMode.cc" line="1693"/>
-        <location filename="../RemeshingMode.cc" line="1697"/>
-        <location filename="../RemeshingMode.cc" line="1699"/>
-        <location filename="../RemeshingMode.cc" line="1701"/>
-        <location filename="../RemeshingMode.cc" line="1703"/>
-        <location filename="../RemeshingMode.cc" line="1705"/>
-        <location filename="../RemeshingMode.cc" line="1707"/>
-        <location filename="../RemeshingMode.cc" line="1710"/>
-        <location filename="../RemeshingMode.cc" line="1712"/>
-        <location filename="../RemeshingMode.cc" line="1716"/>
-        <location filename="../RemeshingMode.cc" line="1719"/>
-        <location filename="../RemeshingMode.cc" line="1722"/>
-        <location filename="../RemeshingMode.cc" line="1726"/>
-        <location filename="../RemeshingMode.cc" line="1728"/>
-        <location filename="../RemeshingMode.cc" line="1732"/>
-        <location filename="../RemeshingMode.cc" line="1736"/>
         <source>Perform Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>रीमेशिंग करें</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="669"/>
-        <location filename="../RemeshingMode.cc" line="1646"/>
-        <source>Root-3 Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="682"/>
-        <location filename="../RemeshingMode.cc" line="1648"/>
-        <source>Triangulate Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="710"/>
-        <location filename="../RemeshingMode.cc" line="1652"/>
-        <source>Stellation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="720"/>
-        <location filename="../RemeshingMode.cc" line="738"/>
-        <location filename="../RemeshingMode.cc" line="772"/>
-        <location filename="../RemeshingMode.cc" line="789"/>
-        <location filename="../RemeshingMode.cc" line="1025"/>
-        <location filename="../RemeshingMode.cc" line="1043"/>
-        <location filename="../RemeshingMode.cc" line="1653"/>
-        <location filename="../RemeshingMode.cc" line="1656"/>
-        <location filename="../RemeshingMode.cc" line="1660"/>
-        <location filename="../RemeshingMode.cc" line="1663"/>
-        <location filename="../RemeshingMode.cc" line="1682"/>
-        <location filename="../RemeshingMode.cc" line="1685"/>
         <source>Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑफ़सेट:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="729"/>
-        <location filename="../RemeshingMode.cc" line="1655"/>
-        <source>Double Stellation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="762"/>
-        <location filename="../RemeshingMode.cc" line="1659"/>
-        <source>Honeycomb Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="779"/>
-        <location filename="../RemeshingMode.cc" line="1662"/>
-        <source>Vertex Truncation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="797"/>
-        <location filename="../RemeshingMode.cc" line="1665"/>
-        <source>Dual 12.6.4 Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="875"/>
-        <location filename="../RemeshingMode.cc" line="1667"/>
-        <source>Linear Vertex Insertion Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="888"/>
-        <location filename="../RemeshingMode.cc" line="1669"/>
-        <source>Catmull-Clark Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="901"/>
-        <location filename="../RemeshingMode.cc" line="1671"/>
-        <source>Stellate with Edge Removal Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="909"/>
-        <location filename="../RemeshingMode.cc" line="1672"/>
         <source>Check for multiple edges</source>
-        <translation type="unfinished"></translation>
+        <translation>एकाधिक कोरों की जाँच करें</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="918"/>
-        <location filename="../RemeshingMode.cc" line="1674"/>
-        <source>Doo Sabin Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="927"/>
         <source>Alpha:</source>
-        <translation type="unfinished"></translation>
+        <translation>अल्फ़ा:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="934"/>
-        <location filename="../RemeshingMode.cc" line="1676"/>
-        <source>Corner Cutting Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="944"/>
-        <location filename="../RemeshingMode.cc" line="1677"/>
         <source>Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>मोटाई:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="951"/>
-        <location filename="../RemeshingMode.cc" line="1679"/>
-        <source>Modified Corner Cutting Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="965"/>
-        <location filename="../RemeshingMode.cc" line="1681"/>
-        <source>Simplest Remeshing Scheme</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1033"/>
-        <location filename="../RemeshingMode.cc" line="1684"/>
-        <source>Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1050"/>
-        <location filename="../RemeshingMode.cc" line="1687"/>
-        <source>Cubic Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1063"/>
-        <location filename="../RemeshingMode.cc" line="1689"/>
-        <source>Dual Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1100"/>
-        <location filename="../RemeshingMode.cc" line="1343"/>
-        <location filename="../RemeshingMode.cc" line="1430"/>
-        <location filename="../RemeshingMode.cc" line="1690"/>
-        <location filename="../RemeshingMode.cc" line="1718"/>
-        <location filename="../RemeshingMode.cc" line="1731"/>
         <source>Length:</source>
-        <translation type="unfinished"></translation>
+        <translation>लंबाई:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1120"/>
-        <location filename="../RemeshingMode.cc" line="1694"/>
-        <source>Loop Subdivision Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1129"/>
-        <location filename="../RemeshingMode.cc" line="1324"/>
-        <location filename="../RemeshingMode.cc" line="1695"/>
-        <location filename="../RemeshingMode.cc" line="1714"/>
         <source>Twist:</source>
-        <translation type="unfinished"></translation>
+        <translation>मरोड़:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1132"/>
-        <location filename="../RemeshingMode.cc" line="1327"/>
-        <location filename="../RemeshingMode.cc" line="1696"/>
-        <location filename="../RemeshingMode.cc" line="1715"/>
         <source>Weight:</source>
-        <translation type="unfinished"></translation>
+        <translation>भार:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1152"/>
-        <location filename="../RemeshingMode.cc" line="1700"/>
-        <source>Dual Loop Subdivision Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1198"/>
-        <location filename="../RemeshingMode.cc" line="1702"/>
-        <source>Global Extrude Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1211"/>
-        <location filename="../RemeshingMode.cc" line="1704"/>
-        <source>Checkerboard Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1224"/>
-        <location filename="../RemeshingMode.cc" line="1706"/>
-        <source>Dual Global Extrude Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1237"/>
-        <location filename="../RemeshingMode.cc" line="1708"/>
-        <source>Dual Checkerboard Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1277"/>
-        <location filename="../RemeshingMode.cc" line="1709"/>
         <source>Scale Factor:</source>
-        <translation type="unfinished"></translation>
+        <translation>स्केल गुणक:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1284"/>
-        <location filename="../RemeshingMode.cc" line="1711"/>
-        <source>Pentagon Preserving Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1297"/>
-        <location filename="../RemeshingMode.cc" line="1713"/>
-        <source>Dual Pentagon Preserving Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1334"/>
-        <location filename="../RemeshingMode.cc" line="1717"/>
-        <source>Dual Loop Style Six Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1350"/>
-        <location filename="../RemeshingMode.cc" line="1720"/>
-        <source>Loop Style Six Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1379"/>
-        <location filename="../RemeshingMode.cc" line="1721"/>
         <source>Multiplier:</source>
-        <translation type="unfinished"></translation>
+        <translation>गुणक:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1386"/>
-        <location filename="../RemeshingMode.cc" line="1723"/>
-        <source>Fractal Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1395"/>
-        <location filename="../RemeshingMode.cc" line="1446"/>
-        <location filename="../RemeshingMode.cc" line="1724"/>
-        <location filename="../RemeshingMode.cc" line="1734"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>ऊँचाई:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1398"/>
-        <location filename="../RemeshingMode.cc" line="1725"/>
         <source>Curve:</source>
-        <translation type="unfinished"></translation>
+        <translation>वक्र:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1405"/>
-        <location filename="../RemeshingMode.cc" line="1727"/>
-        <source>Double Stellate (Misc.)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1418"/>
-        <location filename="../RemeshingMode.cc" line="1729"/>
-        <source>Doo Sabin BC Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1427"/>
-        <location filename="../RemeshingMode.cc" line="1449"/>
-        <location filename="../RemeshingMode.cc" line="1730"/>
-        <location filename="../RemeshingMode.cc" line="1735"/>
         <source>Scale:</source>
-        <translation type="unfinished"></translation>
+        <translation>स्केल:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1437"/>
-        <location filename="../RemeshingMode.cc" line="1733"/>
-        <source>Doo Sabin BC New Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1456"/>
-        <location filename="../RemeshingMode.cc" line="1737"/>
-        <source>Dome Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1464"/>
-        <location filename="../RemeshingMode.cc" line="1738"/>
         <source>Use Quads (off -&gt; triangles)</source>
-        <translation type="unfinished"></translation>
+        <translation>चतुर्भुज इस्तेमाल करें (बंद -&gt; त्रिभुज)</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1468"/>
-        <location filename="../RemeshingMode.cc" line="1473"/>
-        <location filename="../RemeshingMode.cc" line="1739"/>
-        <location filename="../RemeshingMode.cc" line="1740"/>
         <source>Subdivide Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलक उपविभाजित करें</translation>
+    </message>
+</context>
+<context>
+    <name>RhiSurface</name>
+    <message>
+        <source>TopMod27 can&apos;t show the model.</source>
+        <translation>TopMod27 मॉडल नहीं दिखा सकता।</translation>
+    </message>
+    <message>
+        <source>Start it without --qrhi.</source>
+        <translation>इसे --qrhi के बिना शुरू करें।</translation>
     </message>
 </context>
 <context>
     <name>ShortcutDialog</name>
     <message>
-        <location filename="../shortcutdialog.ui" line="13"/>
-        <location filename="../ui_shortcutdialog.h" line="51"/>
         <source>Set shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>शॉर्टकट तय करें</translation>
     </message>
     <message>
-        <location filename="../shortcutdialog.ui" line="23"/>
-        <location filename="../ui_shortcutdialog.h" line="54"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>कार्रवाई</translation>
     </message>
     <message>
-        <location filename="../shortcutdialog.ui" line="28"/>
-        <location filename="../ui_shortcutdialog.h" line="53"/>
         <source>Shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>शॉर्टकट</translation>
     </message>
 </context>
 <context>
     <name>ShortcutGetter</name>
     <message>
-        <location filename="../qshortcutdialog.cc" line="263"/>
         <source>Shortcut getter</source>
-        <translation type="unfinished"></translation>
+        <translation>शॉर्टकट दर्ज करें</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="270"/>
         <source>Press the key combination
 you want to assign.</source>
-        <translation type="unfinished"></translation>
+        <translation>वह कुंजी संयोजन दबाएँ
+जो आप देना चाहते हैं।</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="284"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक है</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="289"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
 </context>
 <context>
     <name>TexturingMode</name>
     <message>
-        <location filename="../TexturingMode.cc" line="71"/>
-        <location filename="../TexturingMode.cc" line="139"/>
-        <location filename="../TexturingMode.cc" line="147"/>
-        <location filename="../TexturingMode.cc" line="152"/>
         <source>Tile Texturing</source>
-        <translation type="unfinished"></translation>
+        <translation>टाइल टेक्सचरिंग</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="75"/>
-        <location filename="../TexturingMode.cc" line="148"/>
         <source>Enter Tile Texturing Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“टाइल टेक्सचरिंग” मोड चालू करें</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="76"/>
-        <location filename="../TexturingMode.cc" line="149"/>
         <source>Tile Texturing Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>“टाइल टेक्सचरिंग” मोड</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="84"/>
-        <location filename="../TexturingMode.cc" line="146"/>
         <source>Texturing</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचरिंग</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="130"/>
         <source>Tiling Number</source>
-        <translation type="unfinished"></translation>
+        <translation>टाइलों की संख्या</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="133"/>
-        <location filename="../TexturingMode.cc" line="151"/>
         <source>Assign Texture
 Coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>टेक्सचर निर्देशांक
+दें</translation>
+    </message>
+</context>
+<context>
+    <name>TopMod</name>
+    <message>
+        <source>Shows this help.</source>
+        <translation>यह सहायता दिखाता है।</translation>
+    </message>
+    <message>
+        <source>Runs a Python script, after opening the model.</source>
+        <translation>मॉडल खोलने के बाद Python स्क्रिप्ट चलाता है।</translation>
+    </message>
+    <message>
+        <source>Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that.</source>
+        <translation>मॉडल को OpenGL 2.1 वाले पुराने कोड से बनाता है। तस्वीर ग़लत हो तो इसका इस्तेमाल करें, और कृपया इसकी सूचना दें।</translation>
+    </message>
+    <message>
+        <source>Changes nothing: the new code draws the model unless you ask for the old one.</source>
+        <translation>कुछ नहीं बदलता: जब तक आप पुराना कोड न माँगें, मॉडल नया कोड ही बनाता है।</translation>
+    </message>
+    <message>
+        <source>A trial: draws the faces and edges with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
+        <translation>एक परीक्षण: Qt के QRhi के ज़रिए फलक और कोर Metal, Direct3D 11 या OpenGL से बनाता है।</translation>
+    </message>
+    <message>
+        <source>The model to open.</source>
+        <translation>खोला जाने वाला मॉडल।</translation>
+    </message>
+    <message>
+        <source>TopMod27 doesn&apos;t know the option %1 and starts without it. --help shows all options.</source>
+        <translation>TopMod27 विकल्प %1 को नहीं जानता और उसके बिना शुरू होता है। --help सभी विकल्प दिखाता है।</translation>
+    </message>
+    <message>
+        <source>TopMod27</source>
+        <translation>TopMod27</translation>
+    </message>
+    <message>
+        <source>--qrhi isn&apos;t possible: %1.
+
+The model is drawn with OpenGL, as without it.</source>
+        <translation>--qrhi संभव नहीं है: %1।
+
+मॉडल OpenGL से बनाया जाता है, जैसे इस विकल्प के बिना।</translation>
     </message>
 </context>
 <context>
     <name>TopModPreferences</name>
     <message>
-        <location filename="../TopModPreferences.cc" line="44"/>
         <source>TopMod27 Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27 प्राथमिकताएँ</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="60"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक है</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="63"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="91"/>
         <source>Main</source>
-        <translation type="unfinished"></translation>
+        <translation>मुख्य</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="92"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>रंग</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="93"/>
         <source>Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>शॉर्टकट</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="99"/>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>मोड</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="552"/>
-        <source>Default (follows the system)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="553"/>
-        <source>Light</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="554"/>
-        <source>Dark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="97"/>
         <source>Script Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>स्क्रिप्ट संपादक</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="465"/>
         <source>Near Plane:</source>
-        <translation type="unfinished"></translation>
+        <translation>निकट तल:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="469"/>
         <source>Far Plane:</source>
-        <translation type="unfinished"></translation>
+        <translation>दूर तल:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="473"/>
         <source>Field of View:</source>
-        <translation type="unfinished"></translation>
+        <translation>दृश्य क्षेत्र:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="477"/>
         <source>Auto Save:</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वतः सहेजें:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="483"/>
         <source>Auto Save Delay
 (in minutes):</source>
-        <translation type="unfinished"></translation>
+        <translation>स्वतः सहेजने का अंतराल
+(मिनटों में):</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="487"/>
         <source>Incremental Save:</source>
-        <translation type="unfinished"></translation>
+        <translation>क्रमिक सहेजना:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="493"/>
         <source>Max Incremental Saves:</source>
-        <translation type="unfinished"></translation>
+        <translation>अधिकतम क्रमिक सहेजना:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="497"/>
         <source>Default Save Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>सहेजने का डिफ़ॉल्ट फ़ोल्डर</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="507"/>
         <source>Command Completer
 Single Word Completion</source>
-        <translation type="unfinished"></translation>
+        <translation>कमांड पूर्णता
+एकल शब्द पूर्णता</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="513"/>
         <source>Single Click Extrusions</source>
-        <translation type="unfinished"></translation>
+        <translation>एक क्लिक में एक्सट्रूज़न</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="564"/>
+        <source>Default (follows the system)</source>
+        <translation>डिफ़ॉल्ट (सिस्टम के अनुसार)</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>हल्का</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>गहरा</translation>
+    </message>
+    <message>
         <source>Viewport Background:</source>
-        <translation type="unfinished"></translation>
+        <translation>व्यूपोर्ट पृष्ठभूमि:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="567"/>
         <source>Object Render Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>ऑब्जेक्ट का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="570"/>
         <source>Cool Light Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>ठंडे प्रकाश का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="573"/>
         <source>Warm Light Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>गर्म प्रकाश का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="576"/>
         <source>Wireframe Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="579"/>
         <source>Silhouette Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>छायाकृति का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="582"/>
         <source>Patch Boundary Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>पैच सीमा का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="585"/>
         <source>Selected Vertex Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए शीर्ष का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="588"/>
         <source>Selected Edge Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए कोर का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="591"/>
         <source>Selected Face Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए फलक का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="594"/>
         <source>Vertex ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष ID पृष्ठभूमि का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="597"/>
         <source>Face ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक ID पृष्ठभूमि का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="600"/>
         <source>Edge ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>कोर ID पृष्ठभूमि का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="603"/>
         <source>Normal Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>अभिलंब का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="606"/>
         <source>Face Centroid Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक केंद्रक का रंग:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="612"/>
         <source>Light Intensity:</source>
-        <translation type="unfinished"></translation>
+        <translation>प्रकाश की तीव्रता:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="615"/>
         <source>Wireframe Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>वायरफ़्रेम की मोटाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="618"/>
         <source>Vertex Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>शीर्ष का आकार:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="621"/>
         <source>Silhouette Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>छायाकृति की मोटाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="624"/>
         <source>Selected Vertex Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए शीर्ष का आकार:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="627"/>
         <source>Selected Edge Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>चुने हुए कोर की मोटाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="630"/>
         <source>Normal Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>अभिलंब की मोटाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="633"/>
         <source>Normal Length:</source>
-        <translation type="unfinished"></translation>
+        <translation>अभिलंब की लंबाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="636"/>
         <source>Face Centroid Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>फलक केंद्रक की मोटाई:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="640"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>VerseTopMod</name>
-    <message>
-        <location filename="../VerseTopMod.cc" line="141"/>
-        <source>Connecting to localhost!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="159"/>
-        <source>Connect to Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="160"/>
-        <source>Server Address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="161"/>
-        <source>localhost</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="163"/>
-        <source>Connecting to %1!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="176"/>
-        <source>Disconnecting session %1!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="185"/>
-        <source>Disconnecting all sessions!</source>
-        <translation type="unfinished"></translation>
+        <translation>रीसेट करें</translation>
     </message>
 </context>
 </TS>
