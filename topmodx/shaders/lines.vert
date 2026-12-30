@@ -1,5 +1,6 @@
 #version 440
-// A line as a rectangle of two triangles: as lineVertex in ShaderDrawing.cc, in one color
+// A line as a rectangle of two triangles: as lineVertex in ShaderDrawing.cc. With COLORED
+// each end has its own color.
 
 layout(std140, binding = 0) uniform Values {
 	mat4 matrix;
@@ -7,11 +8,16 @@ layout(std140, binding = 0) uniform Values {
 	vec2 area;          // the size of the view, in pixels
 	float width;
 	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
-	int kind;           // 0 for several samples in a pixel, 1 for one sample, 2 smooth
-	int colors;
+	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth
+	int colors;         // of the faces: 0 for color, 1 for color and light, 2 for light, 3 for that of the material
+	int sides;          // of a point
 };
 layout(location = 0) in vec3 from;
 layout(location = 1) in vec3 to;
+#ifdef COLORED
+layout(location = 2) in vec4 fromColor;
+layout(location = 3) in vec4 toColor;
+#endif
 layout(location = 0) out vec4 shade;
 layout(location = 1) noperspective out vec2 at; // in pixels: along the line, and beside its middle
 layout(location = 2) flat out float size;
@@ -34,13 +40,25 @@ void main() {
 	// begins at vertex 0: Direct3D doesn't count from another one.
 	int corner = gl_VertexIndex;
 	vec4 p = matrix*vec4(from, 1.0), q = matrix*vec4(to, 1.0);
-	shade = clamp(color, 0.0, 1.0); at = vec2(0.0); size = 0.0;
+#ifdef COLORED
+	vec4 aColor = fromColor, bColor = toColor;
+#else
+	vec4 aColor = color, bColor = color;
+#endif
+	bool plain = aColor == bColor;
+	shade = vec4(0.0); at = vec2(0.0); size = 0.0;
 	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 	// Only what is in front of the near plane has a place on the screen
 	float inP = p.z + nearPart*p.w, inQ = q.z + nearPart*q.w;
 	if ( !(inP > 0.0 || inQ > 0.0) ) return;
-	if ( inP < 0.0 ) p = mix(p, q, inP/(inP - inQ));
-	else if ( inQ < 0.0 ) q = mix(q, p, inQ/(inQ - inP));
+	if ( inP < 0.0 ) {
+		float t = inP/(inP - inQ);
+		p = mix(p, q, t); aColor = mix(aColor, bColor, t);
+	}
+	else if ( inQ < 0.0 ) {
+		float t = inQ/(inQ - inP);
+		q = mix(q, p, t); bColor = mix(bColor, aColor, t);
+	}
 	// And only the part in the view, or a bit outside
 	vec2 border = 1.0 + (width + 6.0)/(area*0.5);
 	vec4 insideP = vec4(border*p.w - p.xy, border*p.w + p.xy), insideQ = vec4(border*q.w - q.xy, border*q.w + q.xy);
@@ -51,9 +69,9 @@ void main() {
 		else if ( insideQ[i] < 0.0 ) last = min(last, insideP[i]/(insideP[i] - insideQ[i]));
 	}
 	if ( first > last ) return;
-	vec4 wholeP = p;
-	if ( first > 0.0 ) p = mix(wholeP, q, first);
-	if ( last < 1.0 ) q = mix(wholeP, q, last);
+	vec4 wholeP = p, wholeColor = aColor;
+	if ( first > 0.0 ) { p = mix(wholeP, q, first); aColor = mix(wholeColor, bColor, first); }
+	if ( last < 1.0 ) { q = mix(wholeP, q, last); bColor = mix(wholeColor, bColor, last); }
 	vec2 begin = p.xy/p.w*area*0.5, end = q.xy/q.w*area*0.5, along = end - begin;
 	size = length(along);
 	vec2 direction = size > 0.0 ? along/size : vec2(1.0, 0.0);
@@ -73,7 +91,8 @@ void main() {
 	vec4 nearest = atEnd ? q : p;
 	vec2 onScreen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
 	at = vec2(atEnd ? size + longer : -longer, side*half_);
-	// Divided by w here, which changes nothing in a line of one color. Mesa's software
-	// OpenGL loses one of the two triangles of some lines whose ends differ in w.
-	gl_Position = vec4(onScreen/(area*0.5), nearest.z/nearest.w, 1.0);
+	shade = clamp(atEnd ? bColor : aColor, 0.0, 1.0);
+	// Divided by w, which changes nothing in a line of one color. Mesa's software OpenGL
+	// loses one of the two triangles of some lines whose ends differ in w.
+	gl_Position = plain ? vec4(onScreen/(area*0.5), nearest.z/nearest.w, 1.0) : vec4(onScreen/(area*0.5)*nearest.w, nearest.zw);
 }

@@ -51,11 +51,16 @@ public :
 	//! OpenGL has another one. 0: as initialize() finds it. Set it before the first picture.
 	void setLeastWidth(double width) { leastWidth = width; }
 
+	//! Draws upside down, for a comparison with a graphics API that counts y downwards: the
+	//! places in each pixel where it takes its samples are mirrored
+	void setUpsideDown(bool on) { upsideDown = on; }
+
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g; //!< NULL without a context
 	Sent count;
 	double leastWidth = 0;
+	bool upsideDown = false;
 };
 
 #endif /* _SHADER_DRAWING_HH_ */

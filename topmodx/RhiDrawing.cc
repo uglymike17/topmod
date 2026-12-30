@@ -4,14 +4,14 @@
  */
 
 #include "RhiDrawing.hh"
-#include "DrawingData.hh"
+#include "DrawingShapes.hh"
 
 #include <QFile>
-#include <QMatrix4x4>
 #include <rhi/qrhi.h>
 
 #include <cmath>
 #include <cstddef>
+#include <map>
 
 using namespace drawing_data;
 
@@ -23,26 +23,65 @@ struct Values {
 	float color[4];
 	float area[2];
 	float width, nearPart;
-	qint32 kind, colors;
-	float unused[2];
+	qint32 kind, colors, sides, unused;
 };
 static_assert(sizeof(Values) == 112, "the shaders have another size");
+
+// The shaders, and what they get
+enum Pipe { Faces, Lines, ColoredLines, Dots, ColoredDots, Overlay };
+struct PipeKind { const char *vertex, *fragment; QRhiGraphicsPipeline::Topology topology; };
+const PipeKind pipeKinds[] = {
+	{ "faces.vert", "faces.frag", QRhiGraphicsPipeline::Triangles },
+	{ "lines.vert", "lines.frag", QRhiGraphicsPipeline::TriangleStrip },
+	{ "lines_colored.vert", "lines.frag", QRhiGraphicsPipeline::TriangleStrip },
+	{ "dots.vert", "faces.frag", QRhiGraphicsPipeline::TriangleStrip },
+	{ "dots_colored.vert", "faces.frag", QRhiGraphicsPipeline::TriangleStrip },
+	{ "overlay.vert", "overlay.frag", QRhiGraphicsPipeline::TriangleStrip } };
 
 QShader shader(const char *name) {
 	QFile file(QString(":/shaders/%1.qsb").arg(name));
 	return file.open(QIODevice::ReadOnly) ? QShader::fromSerialized(file.readAll()) : QShader();
 }
 
-QMatrix4x4 product(const double projection[4][4], const double view[4][4], const double object[16]) {
-	QMatrix4x4 all;
-	for ( int row = 0; row < 4; row++ )
-		for ( int c = 0; c < 4; c++ ) {
-			double sum = 0;
-			for ( int k = 0; k < 4; k++ ) for ( int m = 0; m < 4; m++ ) sum += projection[row][k]*view[k][m]*object[4*c + m];
-			all(row, c) = float(sum);
-		}
-	return all;
+QRhiVertexInputLayout inputOf(Pipe pipe) {
+	using A = QRhiVertexInputAttribute;
+	QRhiVertexInputLayout layout;
+	const auto set = [&layout](size_t size, bool each, std::initializer_list<A> attributes) {
+		layout.setBindings({ QRhiVertexInputBinding(quint32(size), each ? QRhiVertexInputBinding::PerInstance : QRhiVertexInputBinding::PerVertex) });
+		layout.setAttributes(attributes);
+	};
+	switch ( pipe ) {
+	case Faces: set(sizeof(Corner), false, { { 0, 0, A::Float3, offsetof(Corner, place) }, { 0, 1, A::Float3, offsetof(Corner, light) }, { 0, 2, A::UNormByte4, offsetof(Corner, material) } }); break;
+	case Lines: set(sizeof(Line), true, { { 0, 0, A::Float3, offsetof(Line, from) }, { 0, 1, A::Float3, offsetof(Line, to) } }); break;
+	case ColoredLines: set(sizeof(ColoredLine), true, { { 0, 0, A::Float3, offsetof(ColoredLine, from) }, { 0, 1, A::Float3, offsetof(ColoredLine, to) },
+		{ 0, 2, A::Float4, offsetof(ColoredLine, fromColor) }, { 0, 3, A::Float4, offsetof(ColoredLine, toColor) } }); break;
+	case Dots: set(sizeof(Dot), true, { { 0, 0, A::Float3, 0 } }); break;
+	case ColoredDots: set(sizeof(ColoredDot), true, { { 0, 0, A::Float3, offsetof(ColoredDot, place) }, { 0, 1, A::Float4, offsetof(ColoredDot, color) } }); break;
+	case Overlay: break;
+	}
+	return layout;
 }
+
+// Lines or points on the graphics device
+struct Shapes {
+	std::unique_ptr<QRhiBuffer> buffer;
+	quint32 count = 0;
+	Print print;
+	bool sent = false;
+};
+
+// Something to draw, and how. The values go to the graphics device first, those of the
+// whole picture together.
+struct Call {
+	QRhiGraphicsPipeline *pipeline;
+	QRhiShaderResourceBindings *resources;
+	QRhiBuffer *vertices;      // or NULL
+	quint32 from;              // where they begin, in bytes
+	QRhiBuffer *indices;       // or NULL
+	quint32 count, instances;
+	float depths[2];           // the part of the depth that it is drawn into
+	Values values;
+};
 
 }
 
@@ -51,97 +90,108 @@ struct RhiDrawing::Graphics {
 	QVector<quint32> targetFormat;
 	int samples;
 	bool works = false;
+	double leastWidth = 0.5, widthStep = 0.125; // of lines
 
-	// What one call that draws needs: its values, and how the shaders find them
-	struct Part {
-		std::unique_ptr<QRhiBuffer> values;
-		std::unique_ptr<QRhiShaderResourceBindings> resources;
-	};
-	Part faces, wireframe, silhouette, overlay;
-	std::unique_ptr<QRhiGraphicsPipeline> facePipelines[2], linePipeline, overlayPipeline; // faces: without the back or front ones
+	std::map<int, std::unique_ptr<QRhiGraphicsPipeline>> pipelines; // made when they are needed first
+	std::unique_ptr<QRhiBuffer> values;
+	quint32 valuesStep;        // the values of the next call begin so many bytes later
+	std::unique_ptr<QRhiShaderResourceBindings> plain, overlay;
 
-	std::unique_ptr<QRhiBuffer> corners, triangles, edges;
-	quint32 triangleIndices = 0, edgeCount = 0;
-	Print facePrint, edgePrint;
-	bool facesSent = false, edgesSent = false;
+	std::unique_ptr<QRhiBuffer> corners, triangles;
+	quint32 triangleIndices = 0;
+	std::vector<SmallFace> smallFaces;
+	Print facePrint;
+	bool facesSent = false;
+	Shapes edges, vertices, middles, normals;
 
-	std::unique_ptr<QRhiTexture> picture;
+	std::unique_ptr<QRhiTexture> overlayPicture;
 	std::unique_ptr<QRhiSampler> sampler;
 
-	Graphics(QRhi *r, QRhiRenderTarget *target) : rhi(r), targetFormat(target->renderPassDescriptor()->serializedFormat()), samples(target->sampleCount()) {
-		works = makePart(faces) && makePart(wireframe) && makePart(silhouette);
+	// The picture that is being drawn. Its lines and points that have their own colors are
+	// other ones each time.
+	QRhiRenderTarget *target = nullptr;
+	std::vector<Call> calls;
+	std::vector<ColoredLine> coloredLines;
+	std::vector<ColoredDot> coloredDots;
+	std::unique_ptr<QRhiBuffer> coloredLineBuffer, coloredDotBuffer;
+	double depthFrom = 0, depthTo = 1;
+	bool failed = false;
+
+	Graphics(QRhi *r, QRhiRenderTarget *t) : rhi(r), targetFormat(t->renderPassDescriptor()->serializedFormat()), samples(t->sampleCount()) {
+		valuesStep = quint32(rhi->ubufAligned(sizeof(Values)));
+		values.reset(rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::UniformBuffer, 16*valuesStep));
+		plain.reset(rhi->newShaderResourceBindings());
+		plain->setBindings({ valuesBinding() });
+		coloredLineBuffer.reset(rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::VertexBuffer, 16*sizeof(ColoredLine)));
+		coloredDotBuffer.reset(rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::VertexBuffer, 16*sizeof(ColoredDot)));
 
 		sampler.reset(rhi->newSampler(QRhiSampler::Nearest, QRhiSampler::Nearest, QRhiSampler::None, QRhiSampler::ClampToEdge, QRhiSampler::ClampToEdge));
-		picture.reset(rhi->newTexture(QRhiTexture::RGBA8, QSize(1, 1)));
-		works = works && sampler->create() && picture->create() && bindPicture();
-
-		QRhiVertexInputLayout ofFaces, ofLines;
-		ofFaces.setBindings({ QRhiVertexInputBinding(sizeof(Corner)) });
-		ofFaces.setAttributes({ { 0, 0, QRhiVertexInputAttribute::Float3, offsetof(Corner, place) }, { 0, 1, QRhiVertexInputAttribute::Float3, offsetof(Corner, light) },
-			{ 0, 2, QRhiVertexInputAttribute::UNormByte4, offsetof(Corner, material) } });
-		ofLines.setBindings({ QRhiVertexInputBinding(sizeof(Line), QRhiVertexInputBinding::PerInstance) });
-		ofLines.setAttributes({ { 0, 0, QRhiVertexInputAttribute::Float3, offsetof(Line, from) }, { 0, 1, QRhiVertexInputAttribute::Float3, offsetof(Line, to) } });
-
-		// The colors are blended as ShaderDrawing does it. The picture itself stays opaque,
-		// or the window would show what is behind it.
-		QRhiGraphicsPipeline::TargetBlend blend;
-		blend.enable = true;
-		blend.srcColor = QRhiGraphicsPipeline::SrcAlpha;
-		blend.dstColor = QRhiGraphicsPipeline::OneMinusSrcAlpha;
-		blend.srcAlpha = QRhiGraphicsPipeline::One;
-		blend.dstAlpha = QRhiGraphicsPipeline::OneMinusSrcAlpha;
-		for ( int i = 0; i < 2; i++ )
-			works = works && make(facePipelines[i], target, "faces", ofFaces, QRhiGraphicsPipeline::Triangles, i ? QRhiGraphicsPipeline::Front : QRhiGraphicsPipeline::Back, true, blend, faces);
-		works = works && make(linePipeline, target, "lines", ofLines, QRhiGraphicsPipeline::TriangleStrip, QRhiGraphicsPipeline::None, true, blend, wireframe);
-		blend.srcColor = QRhiGraphicsPipeline::One;
-		works = works && make(overlayPipeline, target, "overlay", QRhiVertexInputLayout(), QRhiGraphicsPipeline::TriangleStrip, QRhiGraphicsPipeline::None, false, blend, overlay);
+		overlayPicture.reset(rhi->newTexture(QRhiTexture::RGBA8, QSize(1, 1)));
+		works = values->create() && plain->create() && coloredLineBuffer->create() && coloredDotBuffer->create() && sampler->create() && overlayPicture->create() && bindOverlay();
 		if ( !works ) qWarning("QRhi can't make what the drawing needs");
 	}
 
-	bool makePart(Part& part) {
-		part.values.reset(rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::UniformBuffer, sizeof(Values)));
-		part.resources.reset(rhi->newShaderResourceBindings());
-		part.resources->setBindings({ QRhiShaderResourceBinding::uniformBuffer(0, QRhiShaderResourceBinding::VertexStage | QRhiShaderResourceBinding::FragmentStage, part.values.get()) });
-		return part.values->create() && part.resources->create();
+	QRhiShaderResourceBinding valuesBinding() const {
+		return QRhiShaderResourceBinding::uniformBufferWithDynamicOffset(0, QRhiShaderResourceBinding::VertexStage | QRhiShaderResourceBinding::FragmentStage, values.get(), sizeof(Values));
 	}
-	bool bindPicture() {
-		overlay.resources.reset(rhi->newShaderResourceBindings());
-		overlay.resources->setBindings({ QRhiShaderResourceBinding::sampledTexture(1, QRhiShaderResourceBinding::FragmentStage, picture.get(), sampler.get()) });
-		return overlay.resources->create();
+	bool bindOverlay() {
+		overlay.reset(rhi->newShaderResourceBindings());
+		overlay->setBindings({ QRhiShaderResourceBinding::sampledTexture(1, QRhiShaderResourceBinding::FragmentStage, overlayPicture.get(), sampler.get()) });
+		return overlay->create();
 	}
 
-	bool make(std::unique_ptr<QRhiGraphicsPipeline>& pipeline, QRhiRenderTarget *target, const char *name, const QRhiVertexInputLayout& input,
-			QRhiGraphicsPipeline::Topology topology, QRhiGraphicsPipeline::CullMode cull, bool depth, const QRhiGraphicsPipeline::TargetBlend& blend, const Part& part) {
-		const QShader vertex = shader(qPrintable(QString("%1.vert").arg(name))), fragment = shader(qPrintable(QString("%1.frag").arg(name)));
-		if ( !vertex.isValid() || !fragment.isValid() ) { qWarning("The shaders %s are missing", name); return false; }
-		pipeline.reset(rhi->newGraphicsPipeline());
+	QRhiGraphicsPipeline *pipeline(Pipe pipe, QRhiShaderResourceBindings *resources, QRhiGraphicsPipeline::CullMode cull, bool depth) {
+		std::unique_ptr<QRhiGraphicsPipeline>& made = pipelines[(int(pipe)*3 + int(cull))*2 + int(depth)];
+		if ( made ) return made.get();
+		const PipeKind& kind = pipeKinds[pipe];
+		const QShader vertex = shader(kind.vertex), fragment = shader(kind.fragment);
+		if ( !vertex.isValid() || !fragment.isValid() ) { qWarning("The shaders %s and %s are missing", kind.vertex, kind.fragment); return nullptr; }
+		std::unique_ptr<QRhiGraphicsPipeline> pipeline(rhi->newGraphicsPipeline());
 		pipeline->setShaderStages({ { QRhiShaderStage::Vertex, vertex }, { QRhiShaderStage::Fragment, fragment } });
-		pipeline->setVertexInputLayout(input);
-		pipeline->setTopology(topology);
+		pipeline->setVertexInputLayout(inputOf(pipe));
+		pipeline->setTopology(kind.topology);
 		pipeline->setCullMode(cull);
 		pipeline->setFrontFace(QRhiGraphicsPipeline::CCW);
 		pipeline->setDepthTest(depth);
 		pipeline->setDepthWrite(depth);
 		pipeline->setDepthOp(QRhiGraphicsPipeline::Less);
+		// The colors are blended as ShaderDrawing does it. The picture itself stays opaque,
+		// or the window would show what is behind it.
+		QRhiGraphicsPipeline::TargetBlend blend;
+		blend.enable = true;
+		blend.srcColor = pipe == Overlay ? QRhiGraphicsPipeline::One : QRhiGraphicsPipeline::SrcAlpha;
+		blend.dstColor = QRhiGraphicsPipeline::OneMinusSrcAlpha;
+		blend.srcAlpha = QRhiGraphicsPipeline::One;
+		blend.dstAlpha = QRhiGraphicsPipeline::OneMinusSrcAlpha;
 		pipeline->setTargetBlends({ blend });
 		pipeline->setSampleCount(samples);
-		pipeline->setShaderResourceBindings(part.resources.get());
+		pipeline->setShaderResourceBindings(resources);
 		pipeline->setRenderPassDescriptor(target->renderPassDescriptor());
-		return pipeline->create();
+		if ( !pipeline->create() ) { qWarning("QRhi can't draw with the shaders %s and %s", kind.vertex, kind.fragment); return nullptr; }
+		made = std::move(pipeline);
+		return made.get();
 	}
 
-	bool suits(QRhi *r, QRhiRenderTarget *target) const {
-		return r == rhi && target->sampleCount() == samples && target->renderPassDescriptor()->serializedFormat() == targetFormat;
+	bool suits(QRhi *r, QRhiRenderTarget *t) const {
+		return r == rhi && t->sampleCount() == samples && t->renderPassDescriptor()->serializedFormat() == targetFormat;
 	}
 
 	// ---- Sending. Without updates it only looks, and returns whether all is there.
 
 	// A buffer of this size, if there is something to put in it
 	bool resize(std::unique_ptr<QRhiBuffer>& buffer, QRhiBuffer::UsageFlag usage, size_t bytes) {
-		if ( !bytes ) return true;
-		if ( buffer && buffer->size() == bytes ) return true;
+		if ( !bytes || (buffer && buffer->size() == bytes) ) return true;
 		buffer.reset(rhi->newBuffer(QRhiBuffer::Immutable, usage, quint32(bytes)));
-		return buffer->create();
+		if ( buffer->create() ) return true;
+		buffer.reset();
+		return false;
+	}
+	template <class T> bool send(Shapes& shapes, const std::vector<T>& data, QRhiResourceUpdateBatch *updates) {
+		shapes.count = 0;
+		if ( !resize(shapes.buffer, QRhiBuffer::VertexBuffer, data.size()*sizeof(T)) ) return false;
+		if ( !data.empty() ) updates->uploadStaticBuffer(shapes.buffer.get(), data.data());
+		shapes.count = quint32(data.size());
+		return true;
 	}
 
 	bool updateFaces(const ViewScene& scene, QRhiResourceUpdateBatch *updates) {
@@ -151,7 +201,12 @@ struct RhiDrawing::Graphics {
 		if ( !updates ) return false;
 		std::vector<FaceData> parts = readInParts<FaceData>(faces, [](DLFLFacePtr *some, int n, FaceData& data) { addFaces(some, n, data, false); });
 		size_t cornerCount = 0, indices = 0;
-		for ( const FaceData& part : parts ) { cornerCount += part.corners.size(); indices += part.triangles.size(); }
+		smallFaces.clear();
+		for ( const FaceData& part : parts ) {
+			cornerCount += part.corners.size();
+			indices += part.triangles.size();
+			smallFaces.insert(smallFaces.end(), part.few.begin(), part.few.end());
+		}
 		if ( !resize(corners, QRhiBuffer::VertexBuffer, cornerCount*sizeof(Corner)) || !resize(triangles, QRhiBuffer::IndexBuffer, indices*sizeof(quint32)) ) return false;
 		size_t corner = 0, index = 0;
 		for ( FaceData& part : parts ) {
@@ -167,32 +222,188 @@ struct RhiDrawing::Graphics {
 		return true;
 	}
 
-	bool updateEdges(const ViewScene& scene, QRhiResourceUpdateBatch *updates) {
-		const DLFLObject& model = *scene.object;
-		const std::vector<DLFLEdgePtr> items = itemsOf(model.getEdgeList());
-		const Print now = printOf(items, addEdgePrints);
-		if ( edgesSent && !(now != edgePrint) ) return true;
-		if ( !updates ) return false;
-		const std::vector<Line> lines = joined(readInParts<std::vector<Line>>(items, addEdges));
-		if ( !resize(edges, QRhiBuffer::VertexBuffer, lines.size()*sizeof(Line)) ) return false;
-		if ( !lines.empty() ) updates->uploadStaticBuffer(edges.get(), lines.data());
-		edgeCount = quint32(lines.size());
-		edgePrint = now;
-		edgesSent = true;
+	// Lines or points of the model: how to calculate the number of the items, and how to
+	// add them
+	template <class Data, class T, class AddPrint, class Add>
+	bool update(Shapes& shapes, const std::vector<T>& items, QRhiResourceUpdateBatch *updates, const AddPrint& addPrint, const Add& add) {
+		const Print now = printOf(items, addPrint);
+		if ( shapes.sent && !(now != shapes.print) ) return true;
+		if ( !updates || !send(shapes, joined(readInParts<std::vector<Data>>(items, add)), updates) ) return false;
+		shapes.print = now;
+		shapes.sent = true;
 		return true;
 	}
 
-	static bool showsFaces(const ViewScene& scene) { return scene.showObject && scene.renderer && scene.renderer->surface() != DLFLRenderer::Nothing; }
-	static bool showsEdges(const ViewScene& scene) {
-		const GeometryRenderer& gr = *GeometryRenderer::instance();
-		return scene.showObject && scene.renderer && (gr.drawWireframe || gr.drawSilhouette);
-	}
+	static bool drawsModel(const ViewScene& scene) { return scene.showObject && scene.renderer; }
+	static bool showsFaces(const ViewScene& scene) { return drawsModel(scene) && scene.renderer->surface() != DLFLRenderer::Nothing; }
+
+	// When only the camera has moved, only what wasn't needed before can be missing
 	bool update(const ViewScene& scene, QRhiResourceUpdateBatch *updates) {
+		const GeometryRenderer& gr = *GeometryRenderer::instance();
 		const bool look = !(updates && scene.onlyCameraMoved);
+		if ( !drawsModel(scene) ) return true;
+		const DLFLObject& model = *scene.object;
 		bool fine = true;
 		if ( showsFaces(scene) && (look || !facesSent) ) fine &= updateFaces(scene, updates);
-		if ( showsEdges(scene) && (look || !edgesSent) ) fine &= updateEdges(scene, updates);
+		if ( (gr.drawWireframe || gr.drawSilhouette) && (look || !edges.sent) ) fine &= update<Line>(edges, itemsOf(model.getEdgeList()), updates, addEdgePrints, addEdges);
+		if ( gr.drawVertices && (look || !vertices.sent) ) fine &= update<Dot>(vertices, itemsOf(model.getVertexList()), updates, addVertexPrints, addVertices);
+		if ( gr.drawFaceNormals && (look || !normals.sent) ) {
+			const double length = DLFLRenderer::normalLength();
+			fine &= update<Line>(normals, itemsOf(model.getFaceList()), updates, NormalPrints{ length }, NormalLines{ length });
+		}
+		if ( gr.drawFaceCentroids && (look || !middles.sent) ) fine &= update<Dot>(middles, itemsOf(model.getFaceList()), updates, addMiddlePrints, addMiddles);
 		return fine;
+	}
+
+	// ---- Drawing: what the picture needs is collected, sent and then drawn at once
+
+	void begin(QRhiRenderTarget *t) {
+		target = t;
+		calls.clear(); coloredLines.clear(); coloredDots.clear();
+		depthFrom = 0; depthTo = 1;
+		failed = false;
+	}
+	void depthRange(double from, double to) { depthFrom = from; depthTo = to; }
+	int kindOf(bool smooth) const { return shapeKind(samples > 1, smooth); }
+	double lineWidth(double width) const { return drawing_data::lineWidth(width, leastWidth, widthStep); }
+
+	// The matrix is that of OpenGL. Another one turns its depth, from -1 to 1, into that of
+	// Metal and Direct3D, from 0 to 1.
+	Call *add(Pipe pipe, const QMatrix4x4& matrix, const QColor& color, quint32 count, quint32 instances,
+			QRhiGraphicsPipeline::CullMode cull = QRhiGraphicsPipeline::None, bool depth = true) {
+		QRhiShaderResourceBindings *resources = pipe == Overlay ? overlay.get() : plain.get();
+		Call call = {};
+		call.pipeline = pipeline(pipe, resources, cull, depth);
+		if ( !call.pipeline ) { failed = true; return nullptr; }
+		call.resources = resources;
+		call.count = count;
+		call.instances = instances;
+		call.depths[0] = float(depthFrom); call.depths[1] = float(depthTo);
+		Values& v = call.values;
+		const QMatrix4x4 here = rhi->clipSpaceCorrMatrix()*matrix;
+		std::copy(here.constData(), here.constData() + 16, v.matrix);
+		const float c[4] = { float(color.redF()), float(color.greenF()), float(color.blueF()), float(color.alphaF()) };
+		std::copy(c, c + 4, v.color);
+		const QSize size = target->pixelSize();
+		v.area[0] = float(size.width()); v.area[1] = float(size.height());
+		v.nearPart = rhi->isClipDepthZeroToOne() ? 0.f : 1.f;
+		calls.push_back(call);
+		return &calls.back();
+	}
+
+	void drawFaces(const ViewScene& scene, const QMatrix4x4& matrix, bool smooth) {
+		const FaceColors colors = faceColors();
+		if ( triangleIndices )
+			if ( Call *call = add(Faces, matrix, colors.color, triangleIndices, 1, DLFLRenderer::isReversed() ? QRhiGraphicsPipeline::Front : QRhiGraphicsPipeline::Back) ) {
+				call->vertices = corners.get();
+				call->indices = triangles.get();
+				call->values.colors = colors.kind;
+			}
+		const SmallShapes few = smallShapes(smallFaces, colors);
+		for ( const std::vector<ColoredLine>& lines : few.lines ) drawLines(lines, matrix, smallFaceWidth(scene), smooth);
+		for ( const std::vector<ColoredDot>& dots : few.dots ) drawDots(dots, matrix, 1);
+	}
+	void asLines(Call *call, double width, bool smooth) const {
+		call->values.width = float(lineWidth(width));
+		call->values.kind = kindOf(smooth);
+	}
+	void drawLines(const Shapes& lines, const QMatrix4x4& matrix, const QColor& color, double width, bool smooth) {
+		if ( !lines.count ) return;
+		if ( Call *call = add(Lines, matrix, color, 4, lines.count) ) {
+			call->vertices = lines.buffer.get();
+			asLines(call, width, smooth);
+		}
+	}
+	void drawLines(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, double width, bool smooth) {
+		if ( lines.empty() ) return;
+		if ( Call *call = add(ColoredLines, matrix, QColor(), 4, quint32(lines.size())) ) {
+			call->vertices = coloredLineBuffer.get();
+			call->from = quint32(coloredLines.size()*sizeof(ColoredLine));
+			coloredLines.insert(coloredLines.end(), lines.begin(), lines.end());
+			asLines(call, width, smooth);
+		}
+	}
+	Call *addDots(Pipe pipe, const QMatrix4x4& matrix, const QColor& color, quint32 number, double width) {
+		const int kind = kindOf(false), sides = dotSides(width, kind);
+		Call *call = add(pipe, matrix, color, quint32(sides), number);
+		if ( !call ) return nullptr;
+		call->values.width = float(width);
+		call->values.kind = kind;
+		call->values.sides = sides;
+		return call;
+	}
+	void drawDots(const Shapes& dots, const QMatrix4x4& matrix, const QColor& color, double width) {
+		if ( !dots.count ) return;
+		if ( Call *call = addDots(Dots, matrix, color, dots.count, width) ) call->vertices = dots.buffer.get();
+	}
+	void drawDots(const std::vector<ColoredDot>& dots, const QMatrix4x4& matrix, double width) {
+		if ( dots.empty() ) return;
+		if ( Call *call = addDots(ColoredDots, matrix, QColor(), quint32(dots.size()), width) ) {
+			call->vertices = coloredDotBuffer.get();
+			call->from = quint32(coloredDots.size()*sizeof(ColoredDot));
+			coloredDots.insert(coloredDots.end(), dots.begin(), dots.end());
+		}
+	}
+
+	// As ShaderDrawing::Graphics::drawOverlays
+	void drawOverlays(const QMatrix4x4& matrix, bool smooth) {
+		const GeometryRenderer& gr = *GeometryRenderer::instance();
+		if ( gr.drawWireframe ) {
+			depthRange(0, 1 - 0.0005);
+			drawLines(edges, matrix, DLFLRenderer::wireframeColor(), DLFLRenderer::wireframeThickness(), smooth);
+		}
+		if ( gr.drawSilhouette ) {
+			depthRange(0.1, 1);
+			drawLines(edges, matrix, DLFLRenderer::silhouetteColor(), DLFLRenderer::isReversed() ? DLFLRenderer::wireframeThickness() : DLFLRenderer::silhouetteThickness(), smooth);
+		}
+		depthRange(0, 1 - 0.00075);
+		if ( gr.drawVertices ) drawDots(vertices, matrix, DLFLRenderer::vertexColor(), DLFLRenderer::vertexThickness());
+		if ( gr.drawFaceNormals ) drawLines(normals, matrix, DLFLRenderer::normalColor(), DLFLRenderer::normalThickness(), smooth);
+		if ( gr.drawFaceCentroids ) drawDots(middles, matrix, DLFLRenderer::faceCentroidColor(), DLFLRenderer::faceCentroidThickness());
+	}
+
+	// What QPainter has painted
+	bool drawPicture(const QImage& image, QRhiResourceUpdateBatch *updates) {
+		if ( overlayPicture->pixelSize() != image.size() ) {
+			overlayPicture->setPixelSize(image.size());
+			if ( !overlayPicture->create() || !bindOverlay() ) return false;
+		}
+		updates->uploadTexture(overlayPicture.get(), image);
+		depthRange(0, 1);
+		return add(Overlay, QMatrix4x4(), QColor(), 4, 1, QRhiGraphicsPipeline::None, false);
+	}
+
+	// A buffer that gets this each time. The calls keep the buffer, which can become larger.
+	bool sendOnce(QRhiBuffer *buffer, const void *data, size_t bytes, QRhiResourceUpdateBatch *updates) {
+		if ( !bytes ) return true;
+		if ( buffer->size() < bytes ) {
+			buffer->setSize(quint32(bytes + bytes/2));
+			if ( !buffer->create() ) return false;
+		}
+		updates->updateDynamicBuffer(buffer, 0, quint32(bytes), data);
+		return true;
+	}
+	bool send(QRhiResourceUpdateBatch *updates) {
+		std::vector<char> all(calls.size()*valuesStep);
+		for ( size_t i = 0; i < calls.size(); i++ ) std::memcpy(&all[i*valuesStep], &calls[i].values, sizeof(Values));
+		return !failed && sendOnce(values.get(), all.data(), all.size(), updates)
+			&& sendOnce(coloredLineBuffer.get(), coloredLines.data(), coloredLines.size()*sizeof(ColoredLine), updates)
+			&& sendOnce(coloredDotBuffer.get(), coloredDots.data(), coloredDots.size()*sizeof(ColoredDot), updates);
+	}
+	void draw(QRhiCommandBuffer *commands) const {
+		const QSize size = target->pixelSize();
+		for ( size_t i = 0; i < calls.size(); i++ ) {
+			const Call& call = calls[i];
+			commands->setGraphicsPipeline(call.pipeline);
+			commands->setViewport(QRhiViewport(0, 0, float(size.width()), float(size.height()), call.depths[0], call.depths[1]));
+			const QRhiCommandBuffer::DynamicOffset offset(0, quint32(i*valuesStep));
+			if ( call.resources == overlay.get() ) commands->setShaderResources(call.resources);
+			else commands->setShaderResources(call.resources, 1, &offset);
+			const QRhiCommandBuffer::VertexInput input(call.vertices, call.from);
+			if ( call.vertices ) commands->setVertexInput(0, 1, &input, call.indices, 0, QRhiCommandBuffer::IndexUInt32);
+			if ( call.indices ) commands->drawIndexed(call.count, call.instances);
+			else commands->draw(call.count, call.instances);
+		}
 	}
 };
 
@@ -211,79 +422,25 @@ bool RhiDrawing::isCurrent(const ViewScene& scene) { return !g || !g->works || g
 
 bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhiRenderTarget *target, const QImage& overlay) {
 	if ( !g || !g->works ) return false;
-	QRhi *rhi = g->rhi;
-	QRhiResourceUpdateBatch *updates = rhi->nextResourceUpdateBatch();
+	QRhiResourceUpdateBatch *updates = g->rhi->nextResourceUpdateBatch();
 	if ( !g->update(scene, updates) ) { updates->release(); return false; }
 
-	double view[4][4], projection[4][4], object[16];
-	scene.camera->getMatrices(scene.width, scene.height, view, projection);
-	scene.object->tr.fillArrayColumnMajor(object);
-	// The matrices are those of OpenGL. This one turns its depth, from -1 to 1, into that of
-	// Metal and Direct3D, from 0 to 1.
-	const QMatrix4x4 matrix = rhi->clipSpaceCorrMatrix()*product(projection, view, object);
-
-	const QSize size = target->pixelSize();
-	const GeometryRenderer& gr = *GeometryRenderer::instance();
-	const bool smooth = scene.renderer && scene.showObject ? DLFLRenderer::isAntialiasing() : scene.smoothLines;
-	const auto send = [&](const Graphics::Part& part, const QColor& color, double width, int colors) {
-		Values v = {};
-		std::copy(matrix.constData(), matrix.constData() + 16, v.matrix);
-		const float c[4] = { color.redF(), color.greenF(), color.blueF(), color.alphaF() };
-		std::copy(c, c + 4, v.color);
-		v.area[0] = float(size.width()); v.area[1] = float(size.height());
-		// As ShaderDrawing::Graphics::lineWidth
-		v.width = float(std::max(leastWidth, std::floor(width/widthStep + 0.5)*widthStep));
-		v.nearPart = rhi->isClipDepthZeroToOne() ? 0.f : 1.f;
-		v.kind = g->samples > 1 ? 0 : smooth ? 2 : 1;
-		v.colors = colors;
-		updates->updateDynamicBuffer(part.values.get(), 0, sizeof v, &v);
-	};
-
-	const bool faces = Graphics::showsFaces(scene) && g->triangleIndices, edges = Graphics::showsEdges(scene) && g->edgeCount;
-	if ( faces ) {
-		// As ShaderDrawing::Graphics::drawFaces
-		QColor color(Qt::white);
-		if ( gr.useMaterial || gr.useColorable ) color.setRgbF(gr.renderColor[0], gr.renderColor[1], gr.renderColor[2], gr.renderColor[3]);
-		send(g->faces, color, 1, gr.useLighting ? (gr.useMaterial ? 1 : 2) : gr.useColorable ? 3 : 0);
+	// In the order of ShaderDrawing::draw
+	g->leastWidth = leastWidth;
+	g->widthStep = widthStep;
+	g->begin(target);
+	const Matrices matrices = matricesOf(scene);
+	if ( Graphics::drawsModel(scene) ) {
+		const bool smooth = DLFLRenderer::isAntialiasing();
+		if ( Graphics::showsFaces(scene) ) g->drawFaces(scene, matrices.model, smooth);
+		g->drawOverlays(matrices.model, smooth);
 	}
-	if ( edges && gr.drawWireframe ) send(g->wireframe, DLFLRenderer::wireframeColor(), DLFLRenderer::wireframeThickness(), 0);
-	if ( edges && gr.drawSilhouette )
-		send(g->silhouette, DLFLRenderer::silhouetteColor(), DLFLRenderer::isReversed() ? DLFLRenderer::wireframeThickness() : DLFLRenderer::silhouetteThickness(), 0);
-	if ( !overlay.isNull() ) {
-		if ( g->picture->pixelSize() != overlay.size() ) {
-			g->picture->setPixelSize(overlay.size());
-			if ( !g->picture->create() || !g->bindPicture() ) { updates->release(); return false; }
-		}
-		updates->uploadTexture(g->picture.get(), overlay);
-	}
+	if ( (!overlay.isNull() && !g->drawPicture(overlay, updates)) || !g->send(updates) ) { updates->release(); return false; }
 
 	QColor background = scene.background;
 	background.setAlpha(255);
 	commands->beginPass(target, background, { 1.0f, 0 }, updates);
-	const auto use = [&](QRhiGraphicsPipeline *pipeline, const Graphics::Part& part, float from, float to) {
-		commands->setGraphicsPipeline(pipeline);
-		commands->setViewport(QRhiViewport(0, 0, float(size.width()), float(size.height()), from, to));
-		commands->setShaderResources(part.resources.get());
-	};
-	if ( faces ) {
-		use(g->facePipelines[DLFLRenderer::isReversed() ? 1 : 0].get(), g->faces, 0, 1);
-		const QRhiCommandBuffer::VertexInput input(g->corners.get(), 0);
-		commands->setVertexInput(0, 1, &input, g->triangles.get(), 0, QRhiCommandBuffer::IndexUInt32);
-		commands->drawIndexed(g->triangleIndices);
-	}
-	const auto drawEdges = [&](const Graphics::Part& part, double from, double to) {
-		use(g->linePipeline.get(), part, float(from), float(to));
-		const QRhiCommandBuffer::VertexInput input(g->edges.get(), 0);
-		commands->setVertexInput(0, 1, &input);
-		commands->draw(4, g->edgeCount);
-	};
-	// The ranges of the depth are those of ShaderDrawing::Graphics::drawOverlays
-	if ( edges && gr.drawWireframe ) drawEdges(g->wireframe, 0, 1 - 0.0005);
-	if ( edges && gr.drawSilhouette ) drawEdges(g->silhouette, 0.1, 1);
-	if ( !overlay.isNull() ) {
-		use(g->overlayPipeline.get(), g->overlay, 0, 1);
-		commands->draw(4);
-	}
+	g->draw(commands);
 	commands->endPass();
 	return true;
 }

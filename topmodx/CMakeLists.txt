@@ -31,6 +31,7 @@ qt_add_library(topmodgui OBJECT
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
   DrawingData.hh
+  DrawingShapes.hh
   FaceTriangles.cc FaceTriangles.hh
   FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
@@ -92,7 +93,11 @@ if(topmod_qrhi)
   qt_add_shaders(topmodgui rhi_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
     PREFIX "" FILES
       shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag
-      shaders/overlay.vert shaders/overlay.frag)
+      shaders/dots.vert shaders/overlay.vert shaders/overlay.frag)
+  # Those whose lines or points have their own colors
+  qt_add_shaders(topmodgui rhi_colored_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" DEFINES COLORED FILES shaders/lines.vert shaders/dots.vert
+    OUTPUTS shaders/lines_colored.vert.qsb shaders/dots_colored.vert.qsb)
 elseif(TOPMOD_QRHI STREQUAL "ON")
   message(FATAL_ERROR "TOPMOD_QRHI needs Qt 6.7 or newer with Qt Shader Tools; this is Qt ${Qt6_VERSION}")
 endif()

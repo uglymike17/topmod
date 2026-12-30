@@ -53,6 +53,7 @@ class RhiTests : public QObject {
   std::unique_ptr<WithoutAxes> usual;
   QTemporaryDir dir;
   int samplesOfProgram = 0;
+  double usualVertices = 0, usualMiddles = 0; // how wide they are
   bool softwareApple = false;  // the usual drawing is on Apple's software OpenGL
   QString loaded, pictures;
   qint64 toFirstPicture = 0;   // from before the window was made, in ms
@@ -138,24 +139,36 @@ class RhiTests : public QObject {
     view->setRenderingEnabled(true);
     view->setViewportColor(Qt::white);
     view->setWireframeThickness(1);
+    view->setVertexThickness(usualVertices);
+    view->setFaceCentroidThickness(usualMiddles);
     window->mesh().tr.reset();
     load(model);
     lookFrom(Vector3d(10, 10, 10));
     useRenderer(2);
   }
 
+  static void showAll() { GeometryRenderer *gr = GeometryRenderer::instance(); gr->drawVertices = gr->drawFaceNormals = gr->drawFaceCentroids = true; }
+  void stretch() {
+    auto& m = window->mesh().tr.transform;
+    m[0][3] = 0.3; m[1][3] = -0.4; m[0][0] = 1.3; m[2][2] = 0.6;
+  }
+  // The near plane goes through the model, or the view looks out of it
+  void nearby(double part) {
+    const Vector3d middle = view->mCamera->getCenter(), eye = view->mCamera->getEye();
+    *view->mCamera = PerspCamera(middle + part*(eye - middle), middle, Vector3d(0, 1, 0));
+  }
+
   struct Extra { const char *name; std::function<void()> show; };
   const QList<Extra> extras = {
     { "without edges", []() { GeometryRenderer::instance()->drawWireframe = false; } },
+    { "vertices", []() { GeometryRenderer::instance()->drawVertices = true; } },
+    { "normals", []() { GeometryRenderer::instance()->drawFaceNormals = true; } },
+    { "middles of faces", []() { GeometryRenderer::instance()->drawFaceCentroids = true; } },
     { "silhouette", []() { GeometryRenderer::instance()->drawSilhouette = true; GeometryRenderer::instance()->drawWireframe = false; } },
     { "wide lines", [this]() { view->setWireframeThickness(3); } },
     // Edges and faces that the near plane cuts
-    { "from nearby", [this]() {
-        const Vector3d middle = view->mCamera->getCenter(), eye = view->mCamera->getEye();
-        *view->mCamera = PerspCamera(middle + 0.45*(eye - middle), middle, Vector3d(0, 1, 0)); } },
-    { "from inside", [this]() {
-        const Vector3d middle = view->mCamera->getCenter(), eye = view->mCamera->getEye();
-        *view->mCamera = PerspCamera(middle + 0.12*(eye - middle), middle, Vector3d(0, 1, 0)); } },
+    { "from nearby", [this]() { nearby(0.45); } },
+    { "from inside", [this]() { nearby(0.12); } },
     { "from below, tilted", [this]() { lookFrom(Vector3d(-7, -5, 6), Vector3d(0.4, 1, 0)); } },
     { "from far away", [this]() { *view->mCamera = PerspCamera(Vector3d(40, 25, 30), Vector3d(0, 0, 0), Vector3d(0, 1, 0)); } },
     { "with a wide angle", [this]() { view->mCamera->setFOV(110); } },
@@ -167,11 +180,15 @@ class RhiTests : public QObject {
     { "from the left", [this]() { lookFrom(Vector3d(-10, 0, 0)); } },
     { "from the top", [this]() { lookFrom(Vector3d(0, 10, 0), Vector3d(0, 0, -1)); } },
     { "smooth lines", [this]() { view->toggleAntialiasing(); } },
+    { "smooth normals", [this]() { view->toggleAntialiasing(); GeometryRenderer::instance()->drawFaceNormals = true; } },
+    { "all points, inside out", [this]() { showAll(); view->toggleObjectOrientation(); } },
+    { "all points, moved and stretched", [this]() { showAll(); stretch(); } },
+    { "all points, from nearby", [this]() { showAll(); nearby(0.45); } },
+    { "all points, from inside", [this]() { showAll(); nearby(0.12); } },
+    { "large points", [this]() { showAll(); view->setVertexThickness(23); view->setFaceCentroidThickness(12); } },
     { "inside out", [this]() { view->toggleObjectOrientation(); } },
     { "another background", [this]() { view->setViewportColor(QColor(90, 100, 140)); } },
-    { "moved and stretched", [this]() {
-        auto& m = window->mesh().tr.transform;
-        m[0][3] = 0.3; m[1][3] = -0.4; m[0][0] = 1.3; m[2][2] = 0.6; } },
+    { "moved and stretched", [this]() { stretch(); } },
     { "without the model", [this]() { view->setRenderingEnabled(false); } },
   };
 
@@ -197,34 +214,13 @@ class RhiTests : public QObject {
     if ( image.format() == QImage::Format_ARGB32_Premultiplied ) image.reinterpretAsFormat(QImage::Format_RGB32);
     return image.convertToFormat(QImage::Format_RGB32);
   }
-  // The usual drawing of the scene as in a mirror, upside down, and turned back: the same
-  // picture, but for the places in each pixel where OpenGL takes its samples, which are
-  // mirrored then. Direct3D and Metal count y downwards, so theirs are at those places.
+  // The usual drawing, upside down and turned back: the same picture, but for the places
+  // in each pixel where OpenGL takes its samples, which are mirrored then. Direct3D and
+  // Metal count y downwards, so theirs are at those places.
   QImage usualPictureMirrored() {
-    const Transformation tr = window->mesh().tr;
-    // The plane through the eye and across the view that is level in the picture
-    double all[4][4], proj[4][4];
-    view->mCamera->getMatrices(view->width(), view->height(), all, proj);
-    const Vector3d up(all[1][0], all[1][1], all[1][2]);
-    const double shift = all[1][3]; // y on the screen is up*p + shift
-    double before[16];
-    window->mesh().tr.fillArrayColumnMajor(before);
-    auto& m = window->mesh().tr.transform;
-    for ( int c = 0; c < 4; c++ ) {
-      double along = c == 3 ? shift : 0;
-      for ( int k = 0; k < 3; k++ ) along += up[k]*before[4*c + k];
-      for ( int k = 0; k < 3; k++ ) m[k][c] = before[4*c + k] - 2*along*up[k];
-    }
-    // The other side of the faces looks this way in the mirror. The silhouette is then as
-    // wide as the edges, so they get its width for this picture.
-    const bool silhouette = GeometryRenderer::instance()->drawSilhouette;
-    const double width = DLFLRenderer::wireframeThickness();
-    if ( silhouette ) view->getRenderer()->setWireframeThickness(DLFLRenderer::silhouetteThickness());
-    view->toggleObjectOrientation();
+    view->mShaderDrawing.setUpsideDown(true);
     const QImage image = usualPicture();
-    view->toggleObjectOrientation();
-    view->getRenderer()->setWireframeThickness(width);
-    window->mesh().tr = tr;
+    view->mShaderDrawing.setUpsideDown(false);
     return image.transformed(QTransform::fromScale(1, -1));
   }
   QImage rhiPicture() {
@@ -297,6 +293,21 @@ class RhiTests : public QObject {
     QVERIFY2(!d.tooMuch(box), qPrintable(d.text()));
   }
 
+  // Both drawings of the scene as it is now. So many pixels must be drawn at least, -1 for
+  // a thousandth of the picture, or none at all for 0.
+  void drawsSame(int least = -1) {
+    const QImage a = usualPicture(), b = rhiPicture();
+    const int drawn = otherColors(a), few = least < 0 ? a.width()*a.height()/1000 : least;
+    if ( !least ) QCOMPARE(drawn, 0);
+    else QVERIFY2(drawn > few, qPrintable(QString("%1 pixels are drawn").arg(drawn)));
+    // Which of the two has its samples where this graphics API has them
+    const bool sameSamples = surface().rhi()->backend() == QRhi::OpenGLES2;
+    const QImage mirrored = usualPictureMirrored();
+    const Difference plainly = comparePictures(a, b), inMirror = comparePictures(mirrored, b), itself = comparePictures(a, mirrored);
+    qInfo("SAMPLES boxes that differ: %d as it is, %d mirrored; the usual drawing from itself mirrored: %d", plainly.boxes, inMirror.boxes, itself.boxes);
+    compare(sameSamples ? a : mirrored, b);
+  }
+
   void makeWindow() {
     window = new Window;
     view = window->getActive();
@@ -337,6 +348,8 @@ private slots:
         if ( QTest::currentTestFailed() ) return;
       }
     }
+    usualVertices = DLFLRenderer::vertexThickness();
+    usualMiddles = DLFLRenderer::faceCentroidThickness();
     window->mToolOptionsDockWidget->hide();
     // At 150% too, a whole number of pixels: OpenGL's view leaves out the part of a pixel
     // at the top, and QRhiWidget draws a whole one there
@@ -396,7 +409,8 @@ private slots:
 
   // Compiled for each graphics API, so that the installed program needs no compiler
   void shaders() {
-    for ( const char *name : { "faces.vert", "faces.frag", "lines.vert", "lines.frag", "overlay.vert", "overlay.frag" } ) {
+    for ( const char *name : { "faces.vert", "faces.frag", "lines.vert", "lines_colored.vert", "lines.frag",
+        "dots.vert", "dots_colored.vert", "overlay.vert", "overlay.frag" } ) {
       QFile file(QString(":/shaders/%1.qsb").arg(name));
       QVERIFY2(file.open(QIODevice::ReadOnly), name);
       const QShader shader = QShader::fromSerialized(file.readAll());
@@ -470,16 +484,33 @@ private slots:
     plain(model);
     useRenderer(renderer);
     for ( const Extra& e : extras + once ) if ( extra == e.name ) e.show();
-    const QImage a = usualPicture(), b = rhiPicture();
-    const int drawn = otherColors(a), few = extra == "from far away" ? 100 : a.width()*a.height()/1000;
-    if ( extra == "without the model" ) QCOMPARE(drawn, 0);
-    else QVERIFY2(drawn > few, qPrintable(QString("%1 pixels are drawn").arg(drawn)));
-    // Which of the two has its samples where this graphics API has them
-    const bool sameSamples = surface().rhi()->backend() == QRhi::OpenGLES2;
-    const QImage mirrored = usualPictureMirrored();
-    const Difference plainly = comparePictures(a, b), inMirror = comparePictures(mirrored, b), itself = comparePictures(a, mirrored);
-    qInfo("SAMPLES boxes that differ: %d as it is, %d mirrored; the usual drawing from itself mirrored: %d", plainly.boxes, inMirror.boxes, itself.boxes);
-    compare(sameSamples ? a : mirrored, b);
+    drawsSame(extra == "without the model" ? 0 : extra == "from far away" ? 100 : -1);
+  }
+  // Faces of one corner and of two are points and lines
+  void fewCorners_data() {
+    QTest::addColumn<int>("renderer");
+    for ( int r : { 0, 1, 2, 6 } ) QTest::newRow(rendererSlots[r][0]) << r;
+  }
+  void fewCorners() {
+    QFETCH(int, renderer);
+    plain("cube");
+    const auto again = qScopeGuard([this]() { loaded.clear(); });
+    DLFLObject& o = window->mesh();
+    o.createPointSphere(Vector3d(1.8, 1.2, 0));
+    DLFLFaceVertexPtr a = o.createPointSphere(Vector3d(-2, 0.5, 1)), b = o.createPointSphere(Vector3d(0, 2, 1));
+    DLFL::insertEdge(&o, a, b);
+    // One end that is red and one that is green: the colors between them count too, on a
+    // line that comes towards the eye
+    DLFLFaceVertexPtr c = o.createPointSphere(Vector3d(-3, -1, -4)), d = o.createPointSphere(Vector3d(1.5, 0, 4));
+    DLFL::insertEdge(&o, c, d);
+    view->recomputeNormals();
+    for ( auto f = o.beginFace(); f != o.endFace(); ++f ) {
+      if ( (*f)->size() != 2 ) continue;
+      (*f)->front()->color = RGBColor(0.9, 0.1, 0.1);
+      (*f)->front()->next()->color = RGBColor(0.1, 0.8, 0.1);
+    }
+    useRenderer(renderer);
+    drawsSame();
   }
 
   // With several samples in each pixel, for a Mac whose OpenGL is Apple's software: the

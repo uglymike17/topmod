@@ -4,11 +4,12 @@
 layout(std140, binding = 0) uniform Values {
 	mat4 matrix;
 	vec4 color;
-	vec2 area;
+	vec2 area;          // the size of the view, in pixels
 	float width;
-	float nearPart;
-	int kind;
-	int colors;         // 0: color, 1: color and light, 2: light, 3: that of the material
+	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
+	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth
+	int colors;         // of the faces: 0 for color, 1 for color and light, 2 for light, 3 for that of the material
+	int sides;          // of a point
 };
 layout(location = 0) in vec3 place;
 layout(location = 1) in vec3 light;

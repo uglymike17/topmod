@@ -4,11 +4,10 @@
  */
 
 #include "ShaderDrawing.hh"
-#include "DrawingData.hh"
+#include "DrawingShapes.hh"
 #include "PicturePlaces.hh"
 #include "include/TexturedRenderer.hh"
 
-#include <QMatrix4x4>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QOpenGLFunctions_3_3_Core>
@@ -28,6 +27,7 @@ namespace {
 const char version[] = "#version 330 core\n";
 
 const char faceVertex[] = R"(
+uniform float upwards;  // 1, or -1 if the picture is upside down
 uniform mat4 matrix;
 uniform vec4 color;
 uniform int colors;     // 0: color, 1: color and light, 2: light, 3: that of the material
@@ -47,6 +47,7 @@ void main() {
 	spot = picturePlace;
 	within = int(material.a*255.0 + 0.5);
 	gl_Position = matrix*vec4(place, 1.0);
+	gl_Position.y *= upwards;
 }
 )";
 
@@ -95,6 +96,7 @@ vec4 onPatch(sampler2D values, vec2 at) {
 )";
 
 const char patchVertex[] = R"(
+uniform float upwards;
 uniform mat4 matrix;
 out vec4 shade;
 out vec2 spot;
@@ -103,6 +105,7 @@ void main() {
 	shade = clamp(onPatch(pointColors, at), 0.0, 1.0);
 	spot = vec2(0.0);
 	gl_Position = matrix*vec4(onPatch(points, at).xyz, 1.0);
+	gl_Position.y *= upwards;
 }
 )";
 
@@ -156,6 +159,7 @@ int ends(out vec3 a, out vec3 b, out vec4 aColor, out vec4 bColor, out vec2 aSpo
 )";
 
 const char lineVertex[] = R"(
+uniform float upwards;
 uniform mat4 matrix;
 uniform vec2 area;      // the size of the view, in pixels
 uniform float width;
@@ -234,6 +238,7 @@ void main() {
 	shade = clamp(atEnd ? bColor : aColor, 0.0, 1.0);
 	spot = atEnd ? bSpot : aSpot;
 	gl_Position = vec4(screen/(area*0.5)*near.w, near.zw);
+	gl_Position.y *= upwards;
 }
 )";
 
@@ -273,6 +278,7 @@ vec3 middle(out vec4 c, out vec2 s) { c = color; s = vec2(0.0); return control(p
 
 // A disc, or a square where a pixel has one sample
 const char dotVertex[] = R"(
+uniform float upwards;
 uniform mat4 matrix;
 uniform vec2 area;
 uniform float width;
@@ -299,6 +305,7 @@ void main() {
 		beside = 0.5*wide*vec2(k == 0 || k == 3 ? 1.0 : -1.0, k < 2 ? 1.0 : -1.0);
 	}
 	gl_Position = vec4(p.xy + beside/(area*0.5)*p.w, p.zw);
+	gl_Position.y *= upwards;
 }
 )";
 
@@ -348,6 +355,7 @@ struct ShaderDrawing::Graphics {
 	Print patchPrint;
 	bool patchesSent = false, patchNormalsSent = false;
 	double leastWidth = 0.5, widthStep = 0.125; // of lines
+	const bool& upsideDown;
 
 	GLuint picture = 0;
 	GLuint pictureSamplers[4] = { 0, 0, 0, 0 }; // for each PictureWithin
@@ -357,7 +365,7 @@ struct ShaderDrawing::Graphics {
 	GLint view[4] = { 0, 0, 1, 1 };
 	bool severalSamples = false;
 
-	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent) : context(c), gl(functions), count(sent) {
+	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent, const bool& down) : context(c), gl(functions), count(sent), upsideDown(down) {
 		faceProgram = program({ faceVertex }, { withinOfFace, pictureAt, faceFragment });
 		lineProgram = program({ lineEnds, lineVertex }, { withinOfShape, pictureAt, lineFragment });
 		dotProgram = program({ dotPlace, dotVertex }, { withinOfShape, pictureAt, faceFragment });
@@ -721,25 +729,10 @@ struct ShaderDrawing::Graphics {
 				same &= update<Dot>(vertices, itemsOf(model.getVertexList()), sending, true, addVertexPrints, addVertices);
 			if ( gr.drawFaceNormals && (look || !normals.sent) ) {
 				const double length = DLFLRenderer::normalLength();
-				same &= update<Line>(normals, itemsOf(model.getFaceList()), sending, true, [length](DLFLFacePtr *faces, int n, Print& print) {
-					print.add(length);
-					for ( int i = 0; i < n; i++ ) { print.add(middleOf(faces[i])); print.add(faces[i]->getNormal()); }
-				}, [length](DLFLFacePtr *faces, int n, std::vector<Line>& lines) {
-					for ( int i = 0; i < n; i++ ) {
-						const Vector3d middle = middleOf(faces[i]);
-						Line line;
-						put(line.from, middle);
-						put(line.to, middle + faces[i]->getNormal()*length);
-						lines.push_back(line);
-					}
-				});
+				same &= update<Line>(normals, itemsOf(model.getFaceList()), sending, true, NormalPrints{ length }, NormalLines{ length });
 			}
 			if ( gr.drawFaceCentroids && (look || !middles.sent) )
-				same &= update<Dot>(middles, itemsOf(model.getFaceList()), sending, true, [](DLFLFacePtr *faces, int n, Print& print) {
-					for ( int i = 0; i < n; i++ ) print.add(middleOf(faces[i]));
-				}, [](DLFLFacePtr *faces, int n, std::vector<Dot>& dots) {
-					for ( int i = 0; i < n; i++ ) { Dot dot; put(dot.place, middleOf(faces[i])); dots.push_back(dot); }
-				});
+				same &= update<Dot>(middles, itemsOf(model.getFaceList()), sending, true, addMiddlePrints, addMiddles);
 		}
 		if ( !look && chosenFacesSent ) return same;
 		same &= update<Dot>(chosenVertices, scene.object->sel_vptr_array, sending, false, addVertexPrints, addVertices);
@@ -758,23 +751,21 @@ struct ShaderDrawing::Graphics {
 
 	// ---- Drawing
 
-	// Of a line or point: with several samples in each pixel, its exact shape.
-	// Otherwise whole pixels, or a smooth border.
-	int kindOf(bool smooth) const { return severalSamples ? 0 : smooth ? 2 : 1; }
+	int kindOf(bool smooth) const { return shapeKind(severalSamples, smooth); }
+	double lineWidth(double width) const { return drawing_data::lineWidth(width, leastWidth, widthStep); }
 
-	// As wide as OpenGL draws its own lines: not less than the smallest width, which
-	// the usual 0.1 of edges and normals is, and in steps. Wider ones have no limit.
-	double lineWidth(double width) const { return std::max(leastWidth, std::floor(width/widthStep + 0.5)*widthStep); }
-
-	void useShape(const Program& p, const QMatrix4x4& matrix, double width, int kind) {
+	void use(const Program& p) {
 		gl->glUseProgram(p.name);
+		set(p, "upwards", upsideDown ? -1.0 : 1.0);
+	}
+	void useShape(const Program& p, const QMatrix4x4& matrix, double width, int kind) {
+		use(p);
 		set(p, "matrix", matrix);
 		gl->glUniform2f(place(p, "area"), GLfloat(view[2]), GLfloat(view[3]));
 		set(p, "width", width);
 		set(p, "kind", kind);
 		useTexture(p, false);
 	}
-	static int sidesFor(double width, int kind) { return kind == 0 ? std::min(64, std::max(32, int(std::ceil(3*width)))) : 4; }
 
 	void drawLines(const Shapes& lines, const QMatrix4x4& matrix, const QColor& color, double width, bool smooth) {
 		if ( !lines.count ) return;
@@ -795,7 +786,7 @@ struct ShaderDrawing::Graphics {
 	}
 	void drawDots(const Shapes& dots, const QMatrix4x4& matrix, const QColor& color, double width) {
 		if ( !dots.count ) return;
-		const int kind = kindOf(false), sides = sidesFor(width, kind);
+		const int kind = kindOf(false), sides = dotSides(width, kind);
 		useShape(dotProgram, matrix, width, kind);
 		set(dotProgram, "sides", sides);
 		gl->glBindVertexArray(dots.array);
@@ -804,7 +795,7 @@ struct ShaderDrawing::Graphics {
 	}
 	void drawDots(const std::vector<ColoredDot>& dots, const QMatrix4x4& matrix, double width, bool textured, int within) {
 		if ( dots.empty() ) return;
-		const int kind = kindOf(false), sides = sidesFor(width, kind);
+		const int kind = kindOf(false), sides = dotSides(width, kind);
 		useShape(dotProgram, matrix, width, kind);
 		set(dotProgram, "sides", sides);
 		useTexture(dotProgram, textured);
@@ -875,57 +866,26 @@ struct ShaderDrawing::Graphics {
 	}
 
 	void drawFaces(const ViewScene& scene, const QMatrix4x4& matrix, bool smooth) {
-		// What the color of a corner is made of, as GeometryRenderer has it
 		const GeometryRenderer& gr = *GeometryRenderer::instance();
-		QColor color(Qt::white);
-		if ( gr.useMaterial || gr.useColorable ) color.setRgbF(gr.renderColor[0], gr.renderColor[1], gr.renderColor[2], gr.renderColor[3]);
-		const int colors = gr.useLighting ? (gr.useMaterial ? 1 : 2) : gr.useColorable ? 3 : 0;
+		const FaceColors colors = faceColors();
 		if ( gr.useTexture ) {
 			updatePicture();
 			bindPicture(true);
 		}
 		if ( triangleIndices ) {
 			cullBack();
-			gl->glUseProgram(faceProgram.name);
+			use(faceProgram);
 			set(faceProgram, "matrix", matrix);
-			set(faceProgram, "color", color);
-			set(faceProgram, "colors", colors);
+			set(faceProgram, "color", colors.color);
+			set(faceProgram, "colors", colors.kind);
 			useTexture(faceProgram, gr.useTexture);
 			gl->glBindVertexArray(faceArray);
 			gl->glDrawElements(GL_TRIANGLES, triangleIndices, GL_UNSIGNED_INT, NULL);
 			gl->glDisable(GL_CULL_FACE);
 		}
-		std::vector<ColoredLine> lines[4]; // for each PictureWithin
-		std::vector<ColoredDot> dots[4];
-		for ( const SmallFace& face : smallFaces ) {
-			const int within = face.corners[0].within;
-			float shades[2][4];
-			for ( int i = 0; i < 2; i++ ) {
-				const Corner& c = face.corners[i];
-				const float base[4] = { float(color.redF()), float(color.greenF()), float(color.blueF()), float(color.alphaF()) };
-				for ( int k = 0; k < 3; k++ ) shades[i][k] = colors == 0 ? base[k] : colors == 1 ? base[k]*c.light[k] : colors == 2 ? c.light[k] : c.material[k]/255.f;
-				shades[i][3] = colors == 2 ? 1 : base[3];
-			}
-			if ( face.size == 1 ) {
-				ColoredDot dot;
-				std::copy(face.corners[0].place, face.corners[0].place + 3, dot.place);
-				std::copy(shades[0], shades[0] + 4, dot.color);
-				std::copy(face.corners[0].picture, face.corners[0].picture + 2, dot.picture);
-				dots[within].push_back(dot);
-				continue;
-			}
-			ColoredLine l;
-			std::copy(face.corners[0].place, face.corners[0].place + 3, l.from);
-			std::copy(face.corners[1].place, face.corners[1].place + 3, l.to);
-			std::copy(shades[0], shades[0] + 4, l.fromColor);
-			std::copy(shades[1], shades[1] + 4, l.toColor);
-			std::copy(face.corners[0].picture, face.corners[0].picture + 2, l.fromPicture);
-			std::copy(face.corners[1].picture, face.corners[1].picture + 2, l.toPicture);
-			lines[within].push_back(l);
-		}
-		// Lines are as wide as those of the long axes, if these are drawn
-		for ( int within = 0; within < 4; within++ ) drawLines(lines[within], matrix, scene.showAxes ? 3 : 1, smooth, gr.useTexture, within);
-		for ( int within = 0; within < 4; within++ ) drawDots(dots[within], matrix, 1, gr.useTexture, within);
+		const SmallShapes few = smallShapes(smallFaces, colors);
+		for ( int within = 0; within < 4; within++ ) drawLines(few.lines[within], matrix, smallFaceWidth(scene), smooth, gr.useTexture, within);
+		for ( int within = 0; within < 4; within++ ) drawDots(few.dots[within], matrix, 1, gr.useTexture, within);
 		if ( gr.useTexture ) bindPicture(false);
 	}
 
@@ -942,7 +902,7 @@ struct ShaderDrawing::Graphics {
 	void drawPatches(const QMatrix4x4& matrix, bool smooth) {
 		const GeometryRenderer& gr = *GeometryRenderer::instance();
 		gl->glBindVertexArray(patchArray);
-		gl->glUseProgram(patchProgram.name);
+		use(patchProgram);
 		usePatches(patchProgram);
 		set(patchProgram, "matrix", matrix);
 		useTexture(patchProgram, false);
@@ -978,7 +938,7 @@ struct ShaderDrawing::Graphics {
 		}
 		if ( gr.drawVertices ) {
 			gl->glDepthRange(0, 1 - 0.00075);
-			const int kind = kindOf(false), sides = sidesFor(5, kind);
+			const int kind = kindOf(false), sides = dotSides(5, kind);
 			useShape(patchDotProgram, matrix, 5, kind);
 			usePatches(patchDotProgram);
 			set(patchDotProgram, "sides", sides);
@@ -1030,7 +990,7 @@ struct ShaderDrawing::Graphics {
 		drawDots(chosenVertices, matrix, scene.selectedVertexColor, scene.selectedVertexThickness);
 		drawLines(chosenEdges, matrix, scene.selectedEdgeColor, scene.selectedEdgeThickness, smooth);
 		if ( chosenFaces.count ) {
-			gl->glUseProgram(faceProgram.name);
+			use(faceProgram);
 			set(faceProgram, "matrix", matrix);
 			set(faceProgram, "color", scene.selectedFaceColor);
 			set(faceProgram, "colors", 0);
@@ -1053,7 +1013,7 @@ struct ShaderDrawing::Graphics {
 		gl->glDisable(GL_STENCIL_TEST);
 		gl->glDisable(GL_CULL_FACE);
 		gl->glEnable(GL_MULTISAMPLE);
-		gl->glFrontFace(GL_CCW);
+		gl->glFrontFace(upsideDown ? GL_CW : GL_CCW);
 		gl->glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		gl->glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 		gl->glDepthMask(GL_TRUE);
@@ -1093,7 +1053,7 @@ void ShaderDrawing::initialize(const ViewScene&) {
 	QOpenGLContext *context = QOpenGLContext::currentContext();
 	if ( g && g->context == context ) return;
 	(void)g.release(); // what it kept went away with its context
-	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count));
+	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count, upsideDown));
 	if ( g && leastWidth > 0 ) g->leastWidth = leastWidth;
 }
 
@@ -1111,20 +1071,8 @@ void ShaderDrawing::draw(const ViewScene& scene) {
 	gl->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	g->update(scene, true);
 
-	double view[4][4], projection[4][4], object[16];
-	scene.camera->getMatrices(scene.width, scene.height, view, projection);
-	scene.object->tr.fillArrayColumnMajor(object);
-	QMatrix4x4 all, model;
-	for ( int row = 0; row < 4; row++ )
-		for ( int c = 0; c < 4; c++ ) {
-			double sum = 0, whole = 0;
-			for ( int k = 0; k < 4; k++ ) {
-				sum += projection[row][k]*view[k][c];
-				for ( int m = 0; m < 4; m++ ) whole += projection[row][k]*view[k][m]*object[4*c + m];
-			}
-			all(row, c) = float(sum);
-			model(row, c) = float(whole);
-		}
+	const Matrices matrices = matricesOf(scene);
+	const QMatrix4x4& all = matrices.all, & model = matrices.model;
 
 	if ( scene.showAxes ) {
 		std::vector<ColoredLine> dashed, solid;
@@ -1163,7 +1111,7 @@ void ShaderDrawing::drawAxisIndicator(const ViewScene& scene) {
 	GLint before[4];
 	std::copy(g->view, g->view + 4, before);
 	const GLint corner = GLint(10*scene.pixelRatio), size = GLint(50*scene.pixelRatio);
-	gl->glViewport(corner, corner, size, size);
+	gl->glViewport(corner, upsideDown ? before[3] - corner - size : corner, size, size);
 	g->view[2] = g->view[3] = size;
 	gl->glDisable(GL_DEPTH_TEST);
 	gl->glDisable(GL_BLEND);
