@@ -355,17 +355,18 @@ struct ShaderDrawing::Graphics {
 	Print patchPrint;
 	bool patchesSent = false, patchNormalsSent = false;
 	double leastWidth = 0.5, widthStep = 0.125; // of lines
-	const bool& upsideDown;
+	const bool& upsideDown, & smallerSizes;
 
 	GLuint picture = 0;
 	GLuint pictureSamplers[4] = { 0, 0, 0, 0 }; // for each PictureWithin
 	int pictureNumber = -1;
+	bool pictureSmaller = false; // with which smaller sizes
 
 	// Of the picture that is being drawn
 	GLint view[4] = { 0, 0, 1, 1 };
 	bool severalSamples = false;
 
-	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent, const bool& down) : context(c), gl(functions), count(sent), upsideDown(down) {
+	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent, const bool& down, const bool& smaller) : context(c), gl(functions), count(sent), upsideDown(down), smallerSizes(smaller) {
 		faceProgram = program({ faceVertex }, { withinOfFace, pictureAt, faceFragment });
 		lineProgram = program({ lineEnds, lineVertex }, { withinOfShape, pictureAt, lineFragment });
 		dotProgram = program({ dotPlace, dotVertex }, { withinOfShape, pictureAt, faceFragment });
@@ -668,7 +669,7 @@ struct ShaderDrawing::Graphics {
 
 	void updatePicture() {
 		const Texture& texture = TexturedRenderer::texture;
-		if ( !texture.isValid() || (picture && texture.number() == pictureNumber) ) return;
+		if ( !texture.isValid() || (picture && texture.number() == pictureNumber && smallerSizes == pictureSmaller) ) return;
 		GLint most = 0;
 		gl->glGetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
 		const QImage image = texture.picture(most);
@@ -677,7 +678,13 @@ struct ShaderDrawing::Graphics {
 		gl->glBindTexture(GL_TEXTURE_2D, picture);
 		gl->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
 		gl->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, image.width(), image.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, image.constBits());
-		gl->glGenerateMipmap(GL_TEXTURE_2D);
+		if ( smallerSizes ) {
+			GLint level = 0;
+			for ( const QImage& smaller : Texture::smallerSizes(image) )
+				gl->glTexImage2D(GL_TEXTURE_2D, ++level, GL_RGBA8, smaller.width(), smaller.height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, smaller.constBits());
+		}
+		else gl->glGenerateMipmap(GL_TEXTURE_2D);
+		pictureSmaller = smallerSizes;
 		pictureNumber = texture.number();
 	}
 
@@ -689,7 +696,7 @@ struct ShaderDrawing::Graphics {
 		const bool look = !(sending && scene.onlyCameraMoved);
 		if ( look ) count.looks++;
 		bool same = true;
-		if ( scene.showObject && scene.renderer && drawsModel(scene) ) {
+		if ( drawsModel(scene) ) {
 			const DLFLRenderer::Surface surface = scene.renderer->surface();
 			DLFLObjectPtr object = scene.object;
 			const DLFLObject& model = *object;
@@ -713,11 +720,6 @@ struct ShaderDrawing::Graphics {
 		same &= updateChosenFaces(scene.object->sel_fptr_array, sending);
 		same &= update<Dot>(chosenCorners, verticesOfChosenCorners(*scene.object), sending, false, addVertexPrints, addVertices);
 		return same;
-	}
-
-	// The textured renderers draw nothing at all without a texture
-	static bool drawsModel(const ViewScene& scene) {
-		return scene.renderer->surface() != DLFLRenderer::Faces || !GeometryRenderer::instance()->useTexture || TexturedRenderer::texture.isValid();
 	}
 
 	// ---- Drawing
@@ -962,7 +964,7 @@ void ShaderDrawing::initialize(const ViewScene&) {
 	QOpenGLContext *context = QOpenGLContext::currentContext();
 	if ( g && g->context == context ) return;
 	(void)g.release(); // what it kept went away with its context
-	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count, upsideDown));
+	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count, upsideDown, smallerSizes));
 	if ( g && leastWidth > 0 ) g->leastWidth = leastWidth;
 }
 
@@ -991,7 +993,7 @@ void ShaderDrawing::draw(const ViewScene& scene) {
 	}
 
 	bool smooth = scene.smoothLines;
-	if ( scene.renderer && scene.showObject && Graphics::drawsModel(scene) ) {
+	if ( drawsModel(scene) ) {
 		smooth = DLFLRenderer::isAntialiasing();
 		const DLFLRenderer::Surface surface = scene.renderer->surface();
 		if ( surface == DLFLRenderer::Patches && scene.patchObject ) g->drawPatches(model, smooth);

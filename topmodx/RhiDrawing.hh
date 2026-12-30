@@ -20,9 +20,9 @@ class QRhiRenderTarget;
 	\file RhiDrawing.hh
 	\brief A trial: draws with QRhi of Qt, that is with Metal, Direct3D 11 or OpenGL
 
-	It draws the background, the faces with their colors and light, the edges, points and
-	normals, the axes and what is selected, in the same way as ShaderDrawing. Textures and
-	curved patches are left out.
+	It draws the background, the faces with their colors, light and texture, the edges, points
+	and normals, the axes and what is selected, in the same way as ShaderDrawing. Curved
+	patches are left out.
 
 	RhiSurface calls start() and frame(). The mouse finds things as before:
 	CalculatedPicking uses no graphics at all.

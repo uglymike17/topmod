@@ -1,26 +1,23 @@
 #version 440
+#extension GL_GOOGLE_include_directive : enable
 // A point as a disc, or as a square where a pixel has one sample: as dotVertex in
-// ShaderDrawing.cc. With COLORED each has its own color.
+// ShaderDrawing.cc. With TEXTURED each has its own color, and a place in the texture.
 
-layout(std140, binding = 0) uniform Values {
-	mat4 matrix;
-	vec4 color;
-	vec2 area;          // the size of the view, in pixels
-	float width;
-	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
-	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth, 3 smooth without blending
-	int colors;         // of the faces: 0 for color, 1 for color and light, 2 for light, 3 for that of the material
-	int sides;          // of a point
-};
+#include "values.glsl"
 layout(location = 0) in vec3 place;
-#ifdef COLORED
+#ifdef TEXTURED
 layout(location = 1) in vec4 dotColor;
+layout(location = 2) in vec2 picturePlace;
+layout(location = 1) out vec2 spot;
+layout(location = 2) flat out int inPicture;
 #endif
 layout(location = 0) out vec4 shade;
 
 void main() {
-#ifdef COLORED
+#ifdef TEXTURED
 	shade = clamp(dotColor, 0.0, 1.0);
+	spot = picturePlace;
+	inPicture = within;
 #else
 	shade = clamp(color, 0.0, 1.0);
 #endif

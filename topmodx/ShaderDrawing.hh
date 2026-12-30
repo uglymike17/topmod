@@ -55,12 +55,17 @@ public :
 	//! places in each pixel where it takes its samples are mirrored
 	void setUpsideDown(bool on) { upsideDown = on; }
 
+	//! Takes the smaller sizes of the next texture from Texture::smallerSizes(), as RhiDrawing
+	//! does, and not from OpenGL: for a comparison, as each driver makes them in its own way
+	//! where the width or height isn't a power of two
+	void setSmallerSizes(bool on) { smallerSizes = on; }
+
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g; //!< NULL without a context
 	Sent count;
 	double leastWidth = 0;
-	bool upsideDown = false;
+	bool upsideDown = false, smallerSizes = false;
 };
 
 #endif /* _SHADER_DRAWING_HH_ */

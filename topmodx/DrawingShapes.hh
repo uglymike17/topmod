@@ -12,6 +12,7 @@
 #include "DrawingData.hh"
 #include "GeometryRenderer.hh"
 #include "ViewDrawing.hh"
+#include "include/TexturedRenderer.hh"
 
 /*!
 	\file DrawingShapes.hh
@@ -58,6 +59,14 @@ inline double lineWidth(double width, double least, double step) { return std::m
 
 // The corners of a point: a disc, or a square where a pixel has one sample
 inline int dotSides(double width, int kind) { return kind == 0 ? std::min(64, std::max(32, int(std::ceil(3*width)))) : 4; }
+
+// ---- Whether there is a model to draw
+
+// The textured renderers draw nothing at all without a texture
+inline bool drawsModel(const ViewScene& scene) {
+	return scene.showObject && scene.renderer
+		&& (scene.renderer->surface() != DLFLRenderer::Faces || !GeometryRenderer::instance()->useTexture || TexturedRenderer::texture.isValid());
+}
 
 // ---- The color of the faces, as GeometryRenderer has it
 

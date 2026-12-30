@@ -1,26 +1,22 @@
 #version 440
-// A line as a rectangle of two triangles: as lineVertex in ShaderDrawing.cc. With COLORED
-// each end has its own color.
+#extension GL_GOOGLE_include_directive : enable
+// A line as a rectangle of two triangles: as lineVertex in ShaderDrawing.cc. With TEXTURED
+// each end has its own color, and a place in the texture.
 
-layout(std140, binding = 0) uniform Values {
-	mat4 matrix;
-	vec4 color;
-	vec2 area;          // the size of the view, in pixels
-	float width;
-	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
-	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth, 3 smooth without blending
-	int colors;         // of the faces: 0 for color, 1 for color and light, 2 for light, 3 for that of the material
-	int sides;          // of a point
-};
+#include "values.glsl"
 layout(location = 0) in vec3 from;
 layout(location = 1) in vec3 to;
-#ifdef COLORED
+#ifdef TEXTURED
 layout(location = 2) in vec4 fromColor;
 layout(location = 3) in vec4 toColor;
+layout(location = 4) in vec2 fromPicture;
+layout(location = 5) in vec2 toPicture;
+layout(location = 1) out vec2 spot;
+layout(location = 2) flat out int inPicture;
 #endif
 layout(location = 0) out vec4 shade;
-layout(location = 1) noperspective out vec2 at; // in pixels: along the line, and beside its middle
-layout(location = 2) flat out float size;
+layout(location = 3) noperspective out vec2 at; // in pixels: along the line, and beside its middle
+layout(location = 4) flat out float size;
 
 // The border of the first pixel that a line of whole pixels has there, or of the one
 // after its last: a pixel is drawn when the line leaves the diamond around its middle
@@ -40,12 +36,16 @@ void main() {
 	// begins at vertex 0: Direct3D doesn't count from another one.
 	int corner = gl_VertexIndex;
 	vec4 p = matrix*vec4(from, 1.0), q = matrix*vec4(to, 1.0);
-#ifdef COLORED
+#ifdef TEXTURED
 	vec4 aColor = fromColor, bColor = toColor;
+	vec2 aSpot = fromPicture, bSpot = toPicture;
+	bool plain = aColor == bColor && textured == 0;
+	spot = vec2(0.0); inPicture = within;
 #else
 	vec4 aColor = color, bColor = color;
+	vec2 aSpot = vec2(0.0), bSpot = vec2(0.0);
+	bool plain = true;
 #endif
-	bool plain = aColor == bColor;
 	shade = vec4(0.0); at = vec2(0.0); size = 0.0;
 	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);
 	// Only what is in front of the near plane has a place on the screen
@@ -53,11 +53,11 @@ void main() {
 	if ( !(inP > 0.0 || inQ > 0.0) ) return;
 	if ( inP < 0.0 ) {
 		float t = inP/(inP - inQ);
-		p = mix(p, q, t); aColor = mix(aColor, bColor, t);
+		p = mix(p, q, t); aColor = mix(aColor, bColor, t); aSpot = mix(aSpot, bSpot, t);
 	}
 	else if ( inQ < 0.0 ) {
 		float t = inQ/(inQ - inP);
-		q = mix(q, p, t); bColor = mix(bColor, aColor, t);
+		q = mix(q, p, t); bColor = mix(bColor, aColor, t); bSpot = mix(bSpot, aSpot, t);
 	}
 	// And only the part in the view, or a bit outside
 	vec2 border = 1.0 + (width + 6.0)/(area*0.5);
@@ -70,8 +70,9 @@ void main() {
 	}
 	if ( first > last ) return;
 	vec4 wholeP = p, wholeColor = aColor;
-	if ( first > 0.0 ) { p = mix(wholeP, q, first); aColor = mix(wholeColor, bColor, first); }
-	if ( last < 1.0 ) { q = mix(wholeP, q, last); bColor = mix(wholeColor, bColor, last); }
+	vec2 wholeSpot = aSpot;
+	if ( first > 0.0 ) { p = mix(wholeP, q, first); aColor = mix(wholeColor, bColor, first); aSpot = mix(wholeSpot, bSpot, first); }
+	if ( last < 1.0 ) { q = mix(wholeP, q, last); bColor = mix(wholeColor, bColor, last); bSpot = mix(wholeSpot, bSpot, last); }
 	vec2 begin = p.xy/p.w*area*0.5, end = q.xy/q.w*area*0.5, along = end - begin;
 	size = length(along);
 	vec2 direction = size > 0.0 ? along/size : vec2(1.0, 0.0);
@@ -92,6 +93,9 @@ void main() {
 	vec2 onScreen = (atEnd ? end + longer*direction : begin - longer*direction) + side*half_*beside;
 	at = vec2(atEnd ? size + longer : -longer, side*half_);
 	shade = clamp(atEnd ? bColor : aColor, 0.0, 1.0);
+#ifdef TEXTURED
+	spot = atEnd ? bSpot : aSpot;
+#endif
 	// Divided by w, which changes nothing in a line of one color. Mesa's software OpenGL
 	// loses one of the two triangles of some lines whose ends differ in w.
 	gl_Position = plain ? vec4(onScreen/(area*0.5), nearest.z/nearest.w, 1.0) : vec4(onScreen/(area*0.5)*nearest.w, nearest.zw);

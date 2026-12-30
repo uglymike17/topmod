@@ -1243,33 +1243,6 @@ private:
   void useTexture(const QImage& image) {
     QVERIFY(image.save(dir.filePath("test.png")) && window->loadTexture(dir.filePath("test.png")));
   }
-  // Another color in each corner, so that it isn't the same turned or mirrored
-  static QRgb quarter(double u, double v) {
-    return v > 0.5 ? (u < 0.5 ? qRgb(220, 30, 30) : qRgb(30, 200, 40)) : (u < 0.5 ? qRgb(40, 50, 230) : qRgb(230, 210, 30));
-  }
-  static QImage quarters(int size) {
-    QImage image(size, size, QImage::Format_RGB32);
-    for ( int y = 0; y < size; y++ ) for ( int x = 0; x < size; x++ ) image.setPixel(x, y, quarter((x + 0.5)/size, 1 - (y + 0.5)/size));
-    return image;
-  }
-  static bool sameShade(QRgb a, QRgb b, int most = 8) {
-    return qAbs(qRed(a) - qRed(b)) <= most && qAbs(qGreen(a) - qGreen(b)) <= most && qAbs(qBlue(a) - qBlue(b)) <= most;
-  }
-  // This outline as a plate, with its front at z = 0.5. With coordinates, the front
-  // has those and all else has none.
-  static QByteArray plate(const QList<QPointF>& outline, const QList<QPointF>& coordinates = {}) {
-    const int n = int(outline.size());
-    QByteArray points, sides, front = "f", back = "f";
-    for ( double z : { 0.5, -0.5 } ) for ( const QPointF& p : outline ) points += QString("v %1 %2 %3\n").arg(p.x()).arg(p.y()).arg(z).toLatin1();
-    for ( const QPointF& c : coordinates ) points += QString("vt %1 %2\n").arg(c.x()).arg(c.y()).toLatin1();
-    for ( int i = 0; i < n; i++ ) {
-      const int next = (i + 1) % n;
-      front += ' ' + QByteArray::number(i + 1) + (coordinates.isEmpty() ? QByteArray() : '/' + QByteArray::number(i + 1));
-      back += ' ' + QByteArray::number(2*n - i);
-      sides += QString("f %1 %2 %3 %4\n").arg(i + 1).arg(n + i + 1).arg(n + next + 1).arg(next + 1).toLatin1();
-    }
-    return points + front + '\n' + back + '\n' + sides;
-  }
   // Where a place of the model is in the picture of the view
   QPoint pixelOf(const Vector3d& p, QSize size) {
     GLdouble model[16], proj[16], x = 0, y = 0, z = 0; GLint area[4];
@@ -1288,15 +1261,6 @@ private:
     view->setDrawing(NULL);
     if ( qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(all.first().second, all.last().second);
     return all;
-  }
-
-  // The front of a shape, in a rectangle from (-1.5, -1) to (1.5, 1)
-  static QList<QPointF> outlineOf(const QString& shape) {
-    if ( shape == "triangle" ) return { { -1.5, -1 }, { 1.5, -1 }, { 0.3, 1 } };
-    if ( shape == "square" ) return { { 1.5, -1 }, { 1.5, 1 }, { -1.5, 1 }, { -1.5, -1 } };
-    QList<QPointF> twelve;
-    for ( int i = 0; i < 12; i++ ) twelve << QPointF(1.5*std::cos(i*M_PI/6), std::sin(i*M_PI/6));
-    return twelve;
   }
 
 private slots:

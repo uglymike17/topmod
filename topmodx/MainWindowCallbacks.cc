@@ -63,7 +63,7 @@ bool MainWindow::loadTexture(const QString& fileName) {
 		QMessageBox::warning(this, tr("TopMod27"), tr("Can't read the picture %1").arg(QDir::toNativeSeparators(fileName)) + "\n\n" + why);
 		return false;
 	}
-	active->makeCurrent();
+	active->makeCurrent(); // which does nothing with --qrhi: there, OpenGL doesn't have the last one
 	TexturedRenderer::texture.setImage(picture);
 	redraw();
 	return true;
