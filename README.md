@@ -153,6 +153,21 @@ Light or Dark. A click shows the choice at once; OK keeps it and Cancel takes it
 back. The colors of the model and its background, on the page Colors, and those
 of the script editor are the same in both.
 
+### Languages
+
+**Help > Language** has English, Spanish, German, French, Italian and Hindi.
+TopMod27 starts in English until you choose one, and then in the language of the
+last time. The keys that you set in the Preferences are the same in all of them.
+
+The translations into Spanish, German, Italian and Hindi, and the newer texts of the
+French one, **have not been checked by a native speaker**. If a text sounds wrong,
+please report it, or correct it in the files `topmodx/lang/topmod_*.ts`, with Qt
+Linguist for instance.
+
+Some texts are in English in every language: the numbers in the corner of the view,
+the messages of Python and of the scripts, `--help`, and buttons that Qt makes,
+such as Yes and No.
+
 ### Files of other programs
 
 TopMod27 opens STL (text and binary), PLY (text and binary) and OFF files with

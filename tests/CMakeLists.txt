@@ -36,8 +36,9 @@ if(TOPMOD_GUI)
   target_link_libraries(gui_tests PRIVATE topmodgui Qt6::Test)
   target_compile_definitions(gui_tests PRIVATE TOPMOD_MODELS="${models}")
   set(lang "${PROJECT_SOURCE_DIR}/topmodx/lang")
-  qt_add_translations(gui_tests TS_FILES "${lang}/topmod_de.ts" "${lang}/topmod_es.ts"
-    "${lang}/topmod_fr.ts" "${lang}/topmod_hi.ts" "${lang}/topmod_it.ts"
+  set(languages "${lang}/topmod_de.ts" "${lang}/topmod_es.ts" "${lang}/topmod_fr.ts"
+    "${lang}/topmod_hi.ts" "${lang}/topmod_it.ts")
+  qt_add_translations(gui_tests TS_FILES ${languages}
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET gui_tests_lupdate LRELEASE_TARGET gui_tests_lrelease)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%
@@ -115,6 +116,18 @@ if(TOPMOD_GUI)
   qt_add_translations(remeshing_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET remeshing_tests_lupdate LRELEASE_TARGET remeshing_tests_lrelease)
   add_test(NAME gui.remeshing COMMAND remeshing_tests)
+
+  # The languages: the Preferences, and what is kept for the next start
+  add_executable(language_tests language_tests.cc)
+  set_target_properties(language_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(language_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(language_tests PRIVATE TOPMOD_LANG="${lang}")
+  qt_add_translations(language_tests TS_FILES ${languages}
+    RESOURCE_PREFIX "/lang" LUPDATE_TARGET language_tests_lupdate LRELEASE_TARGET language_tests_lrelease)
+  add_test(NAME gui.languages COMMAND language_tests)
+  set_tests_properties(gui.languages PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
+    TIMEOUT 1200 RUN_SERIAL ON)
   set_tests_properties(gui.remeshing PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 1200 RUN_SERIAL ON)
@@ -161,8 +174,8 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing)
-  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing gui.languages)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing gui.languages
     gui.old ${nocore_tests} program.help program.option drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The trial of QRhi: compares its pictures with those of the usual drawing, and
@@ -219,6 +232,8 @@ if(TOPMOD_GUI)
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
       TOPMOD_PACKAGE_CHECK="${PROJECT_SOURCE_DIR}/tests/package/check.py"
       TOPMOD_REFERENCE="${PROJECT_SOURCE_DIR}/topmodx/include/pydlfl/CommandReference.html")
+    qt_add_translations(python_tests TS_FILES ${languages}
+      RESOURCE_PREFIX "/lang" LUPDATE_TARGET python_tests_lupdate LRELEASE_TARGET python_tests_lrelease)
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"

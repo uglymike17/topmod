@@ -35,7 +35,7 @@ qt_add_library(topmodgui OBJECT
   FaceTriangles.cc FaceTriangles.hh
   FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
-  GeneratorOptions.cc GeneratorOptions.hh
+  GeneratorOptions.cc GeneratorOptions.hh GeneratorTexts.cc
   GeometryRenderer.cc GeometryRenderer.hh
   HighgenusMode.cc HighgenusMode.hh
   MainWindow.cc MainWindow.hh

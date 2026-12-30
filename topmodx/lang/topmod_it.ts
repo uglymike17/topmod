@@ -349,14 +349,6 @@ valenza 2</translation>
         <translation>Impossibile eseguire lo script: %1</translation>
     </message>
     <message>
-        <source>load(&quot;</source>
-        <translation>load(&quot;</translation>
-    </message>
-    <message>
-        <source>&quot;)</source>
-        <translation>&quot;)</translation>
-    </message>
-    <message>
         <source>Can&apos;t read %1</source>
         <translation>Impossibile leggere %1</translation>
     </message>
@@ -628,6 +620,309 @@ secchiello</translation>
     <message>
         <source>Set all values back; the model stays as it is</source>
         <translation>Ripristina tutti i valori; il modello resta com&apos;è</translation>
+    </message>
+</context>
+<context>
+    <name>Generators</name>
+    <message>
+        <source>Branching</source>
+        <translation>Ramificazione</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>Crescita</translation>
+    </message>
+    <message>
+        <source>Branches that grow from the bottom towards random points, thicker near their start.</source>
+        <translation>Rami che crescono dal basso verso punti casuali, più spessi vicino all&apos;inizio.</translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation>Seme</translation>
+    </message>
+    <message>
+        <source>Another number gives other points</source>
+        <translation>Un altro numero dà altri punti</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Punti</translation>
+    </message>
+    <message>
+        <source>How many points it grows towards: more give more branches</source>
+        <translation>Verso quanti punti cresce: più punti danno più rami</translation>
+    </message>
+    <message>
+        <source>Branch length</source>
+        <translation>Lunghezza dei rami</translation>
+    </message>
+    <message>
+        <source>Of the straight pieces that it grows by: shorter ones bend more smoothly</source>
+        <translation>Dei tratti diritti con cui cresce: quelli più corti si piegano più dolcemente</translation>
+    </message>
+    <message>
+        <source>Thickness at the start</source>
+        <translation>Spessore all&apos;inizio</translation>
+    </message>
+    <message>
+        <source>Of the stem at the bottom; the whole is about 2 high</source>
+        <translation>Del tronco in basso; l&apos;insieme è alto circa 2</translation>
+    </message>
+    <message>
+        <source>Thickness at the tips</source>
+        <translation>Spessore alle punte</translation>
+    </message>
+    <message>
+        <source>Of the last branches: thinner ones need a finer grid, and more time</source>
+        <translation>Degli ultimi rami: quelli più sottili richiedono una griglia più fine e più tempo</translation>
+    </message>
+    <message>
+        <source>Fractals</source>
+        <translation>Frattali</translation>
+    </message>
+    <message>
+        <source>Mathematical</source>
+        <translation>Matematici</translation>
+    </message>
+    <message>
+        <source>The Menger sponge up to level 3, with its outer faces only, and the Sierpinski tetrahedron up to level 6. The parts of the Sierpinski tetrahedron touch only in points, so they fall apart in a 3D print: &quot;Joined&quot; makes one solid piece.</source>
+        <translation>La spugna di Menger fino al livello 3, solo con le sue facce esterne, e il tetraedro di Sierpinski fino al livello 6. Le parti del tetraedro di Sierpinski si toccano solo in punti, quindi si staccano in una stampa 3D: «Unito» crea un unico pezzo solido.</translation>
+    </message>
+    <message>
+        <source>Fractal</source>
+        <translation>Frattale</translation>
+    </message>
+    <message>
+        <source>Which one to make</source>
+        <translation>Quale creare</translation>
+    </message>
+    <message>
+        <source>Menger sponge</source>
+        <translation>Spugna di Menger</translation>
+    </message>
+    <message>
+        <source>Sierpinski tetrahedron</source>
+        <translation>Tetraedro di Sierpinski</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Livello</translation>
+    </message>
+    <message>
+        <source>How often the parts are divided again: up to 3 for the sponge, up to 6 for the tetrahedron</source>
+        <translation>Quante volte le parti vengono divise di nuovo: fino a 3 per la spugna, fino a 6 per il tetraedro</translation>
+    </message>
+    <message>
+        <source>Joined</source>
+        <translation>Unito</translation>
+    </message>
+    <message>
+        <source>Joins the parts of the Sierpinski tetrahedron with small bridges into one solid piece, for 3D printing. The sponge always is one piece.</source>
+        <translation>Unisce le parti del tetraedro di Sierpinski con piccoli ponti in un unico pezzo solido, per la stampa 3D. La spugna è sempre un unico pezzo.</translation>
+    </message>
+    <message>
+        <source>Lattice</source>
+        <translation>Reticolo</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>Strutturali</translation>
+    </message>
+    <message>
+        <source>Bars inside a box, in a pattern that repeats in each direction.</source>
+        <translation>Barre dentro una scatola, in un motivo che si ripete in ogni direzione.</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Motivo</translation>
+    </message>
+    <message>
+        <source>Where the bars of a cell run: along its edges; from its middle to its corners; across its sides; across its sides and between their middles; or as in a roof, two square grids with sloping bars between them</source>
+        <translation>Dove passano le barre di una cella: lungo i suoi spigoli; dal centro ai suoi angoli; attraverso i suoi lati; attraverso i suoi lati e tra i loro centri; oppure come in un tetto, due griglie quadrate con barre inclinate tra di esse</translation>
+    </message>
+    <message>
+        <source>Cubic</source>
+        <translation>Cubico</translation>
+    </message>
+    <message>
+        <source>Body-centred</source>
+        <translation>A corpo centrato</translation>
+    </message>
+    <message>
+        <source>Face-centred</source>
+        <translation>A facce centrate</translation>
+    </message>
+    <message>
+        <source>Octet</source>
+        <translation>Ottetto</translation>
+    </message>
+    <message>
+        <source>Space frame</source>
+        <translation>Struttura reticolare spaziale</translation>
+    </message>
+    <message>
+        <source>Cells in x</source>
+        <translation>Celle in x</translation>
+    </message>
+    <message>
+        <source>How many cells side by side</source>
+        <translation>Quante celle affiancate</translation>
+    </message>
+    <message>
+        <source>Cells in y</source>
+        <translation>Celle in y</translation>
+    </message>
+    <message>
+        <source>How many cells on top of each other</source>
+        <translation>Quante celle sovrapposte</translation>
+    </message>
+    <message>
+        <source>Cells in z</source>
+        <translation>Celle in z</translation>
+    </message>
+    <message>
+        <source>How many cells behind each other</source>
+        <translation>Quante celle una dietro l&apos;altra</translation>
+    </message>
+    <message>
+        <source>Bar thickness</source>
+        <translation>Spessore delle barre</translation>
+    </message>
+    <message>
+        <source>Of a bar, as a part of the width of a cell</source>
+        <translation>Di una barra, come parte della larghezza di una cella</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Risoluzione</translation>
+    </message>
+    <message>
+        <source>Grid cells across one cell of the lattice: more is finer, and slower</source>
+        <translation>Celle della griglia lungo una cella del reticolo: di più è più fine e più lento</translation>
+    </message>
+    <message>
+        <source>Minimal Surfaces</source>
+        <translation>Superfici minime</translation>
+    </message>
+    <message>
+        <source>Surfaces that part space into two winding channels and repeat in all directions.</source>
+        <translation>Superfici che dividono lo spazio in due canali tortuosi e si ripetono in tutte le direzioni.</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <source>Which of the surfaces</source>
+        <translation>Quale delle superfici</translation>
+    </message>
+    <message>
+        <source>Gyroid</source>
+        <translation>Giroide</translation>
+    </message>
+    <message>
+        <source>Schwarz P</source>
+        <translation>Schwarz P</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Diamante</translation>
+    </message>
+    <message>
+        <source>Neovius</source>
+        <translation>Neovius</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stile</translation>
+    </message>
+    <message>
+        <source>The surface with a thickness, or one of its two channels as a solid</source>
+        <translation>La superficie con uno spessore, o uno dei suoi due canali come solido</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>Guscio</translation>
+    </message>
+    <message>
+        <source>One side filled</source>
+        <translation>Un lato riempito</translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation>All&apos;interno di</translation>
+    </message>
+    <message>
+        <source>What the surface is cut to</source>
+        <translation>La forma in cui viene tagliata la superficie</translation>
+    </message>
+    <message>
+        <source>Cube</source>
+        <translation>Cubo</translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation>Sfera</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Dimensione</translation>
+    </message>
+    <message>
+        <source>The width of the cube or ball</source>
+        <translation>La larghezza del cubo o della sfera</translation>
+    </message>
+    <message>
+        <source>Periods</source>
+        <translation>Periodi</translation>
+    </message>
+    <message>
+        <source>How often the pattern repeats across the width</source>
+        <translation>Quante volte il motivo si ripete lungo la larghezza</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>Spessore</translation>
+    </message>
+    <message>
+        <source>Of a shell, in the units of the size; not for a filled side</source>
+        <translation>Di un guscio, nelle unità della dimensione; non per un lato riempito</translation>
+    </message>
+    <message>
+        <source>Grid cells across the width: more is finer, and slower</source>
+        <translation>Celle della griglia lungo la larghezza: di più è più fine e più lento</translation>
+    </message>
+    <message>
+        <source>Voronoi Frame</source>
+        <translation>Struttura di Voronoi</translation>
+    </message>
+    <message>
+        <source>Round bars along the edges of the parts into which random points divide a cube.</source>
+        <translation>Barre rotonde lungo gli spigoli delle parti in cui punti casuali dividono un cubo.</translation>
+    </message>
+    <message>
+        <source>The width of the cube</source>
+        <translation>La larghezza del cubo</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celle</translation>
+    </message>
+    <message>
+        <source>How many points share the cube</source>
+        <translation>Quanti punti si dividono il cubo</translation>
+    </message>
+    <message>
+        <source>Bar radius</source>
+        <translation>Raggio delle barre</translation>
+    </message>
+    <message>
+        <source>Of the bars, in the units of the size</source>
+        <translation>Delle barre, nelle unità della dimensione</translation>
+    </message>
+    <message>
+        <source>Another number gives another frame</source>
+        <translation>Un altro numero dà un&apos;altra struttura</translation>
     </message>
 </context>
 <context>
@@ -1930,18 +2225,6 @@ Vuoi salvare le modifiche?</translation>
         <translation>Questo TopMod27 è stato compilato senza Python: impossibile eseguire %1.</translation>
     </message>
     <message>
-        <source>Mathematical</source>
-        <translation>Matematici</translation>
-    </message>
-    <message>
-        <source>Growth</source>
-        <translation>Crescita</translation>
-    </message>
-    <message>
-        <source>Structural</source>
-        <translation>Strutturali</translation>
-    </message>
-    <message>
         <source>Replace the model with one that %1 makes</source>
         <translation>Sostituisci il modello con uno creato da %1</translation>
     </message>
@@ -2288,10 +2571,6 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
         <translation>File OFF (*.off);;Tutti i file (*)</translation>
     </message>
     <message>
-        <source>/untitled.</source>
-        <translation>/untitled.</translation>
-    </message>
-    <message>
         <source>Save Viewport Screenshot As</source>
         <translation>Salva schermata della vista con nome</translation>
     </message>
@@ -2302,6 +2581,10 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
     <message>
         <source>Save App Screenshot As</source>
         <translation>Salva schermata dell&apos;applicazione con nome</translation>
+    </message>
+    <message>
+        <source>TopMod27 Animated Help</source>
+        <translation>Guida animata di TopMod27</translation>
     </message>
     <message>
         <source>Select and Move Vertices One at a time.</source>
@@ -2332,35 +2615,100 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
         <translation>Nessun filmato caricato</translation>
     </message>
     <message>
-        <source>TopMod27 Animated Help</source>
-        <translation>Guida animata di TopMod27</translation>
-    </message>
-    <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>Una faccia non può essere eliminata da sola: elimina invece i suoi spigoli o vertici</translation>
     </message>
 </context>
 <context>
-    <name>QShortcut</name>
-    <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <source>Meta</source>
-        <translation>Meta</translation>
-    </message>
-</context>
-<context>
     <name>QShortcutManager</name>
+    <message>
+        <source>Basics Modes</source>
+        <translation>Modalità di base</translation>
+    </message>
+    <message>
+        <source>Conical Operations</source>
+        <translation>Operazioni coniche</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Visualizzazione</translation>
+    </message>
+    <message>
+        <source>Display Menu</source>
+        <translation>Menu Visualizza</translation>
+    </message>
+    <message>
+        <source>Edit Menu</source>
+        <translation>Menu Modifica</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Sperimentale</translation>
+    </message>
+    <message>
+        <source>Extrusion Operations</source>
+        <translation>Operazioni di estrusione</translation>
+    </message>
+    <message>
+        <source>File Menu</source>
+        <translation>Menu File</translation>
+    </message>
+    <message>
+        <source>Help Menu</source>
+        <translation>Menu Aiuto</translation>
+    </message>
+    <message>
+        <source>High Genus Operations</source>
+        <translation>Operazioni di genere elevato</translation>
+    </message>
+    <message>
+        <source>Languages</source>
+        <translation>Lingue</translation>
+    </message>
+    <message>
+        <source>Primitives Menu</source>
+        <translation>Menu Primitive</translation>
+    </message>
+    <message>
+        <source>Remeshing</source>
+        <translation>Remeshing</translation>
+    </message>
+    <message>
+        <source>Remeshing Menu</source>
+        <translation>Menu Remeshing</translation>
+    </message>
+    <message>
+        <source>Renderer Menu</source>
+        <translation>Menu Renderer</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Selezione</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Impostazioni</translation>
+    </message>
+    <message>
+        <source>Texturing Operations</source>
+        <translation>Operazioni texture</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Strumenti</translation>
+    </message>
+    <message>
+        <source>Tools Menu</source>
+        <translation>Menu Strumenti</translation>
+    </message>
+    <message>
+        <source>View Menu</source>
+        <translation>Menu Vista</translation>
+    </message>
+    <message>
+        <source>Window Menu</source>
+        <translation>Menu Finestra</translation>
+    </message>
     <message>
         <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
         <translation>%1 era il tasto sia di «%2» sia di «%3». «%2» lo mantiene e «%3» ora non ha alcun tasto.</translation>

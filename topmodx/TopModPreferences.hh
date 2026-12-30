@@ -60,6 +60,7 @@ class TopModPreferences : public QDialog {
 
 private:
 	QSettings *mSettings;
+	QList<std::pair<QWidget*, const char*>> mTexts;	// what has a text, and that in English
 	QTabWidget *mPrefTabs;
 	QWidget *mParent;
 	
@@ -83,122 +84,98 @@ private:
 	//viewport color
 	QColor mViewportColor, mViewportColorDefault;
 	ColorButton *mViewportColorButton;
-	QLabel *mViewportColorLabel;
 	
 	//Render color
 	QColor mRenderColor,mRenderColorDefault;
 	ColorButton *mRenderColorButton;
-	QLabel *mRenderColorLabel;
 	
 	//Cool Light Color
 	QColor mCoolLightColor,mCoolLightColorDefault;
 	ColorButton *mCoolLightColorButton;
-	QLabel *mCoolLightColorLabel;
 	
 	//Warm Light Color
 	QColor mWarmLightColor,mWarmLightColorDefault;
 	ColorButton *mWarmLightColorButton;
-	QLabel *mWarmLightColorLabel;
 	
 	//Wireframe Color
 	QColor mWireframeColor,mWireframeColorDefault;
 	ColorButton *mWireframeColorButton;
-	QLabel *mWireframeColorLabel;
 	
 	//Silhouette Color
 	QColor mSilhouetteColor,mSilhouetteColorDefault;
 	ColorButton *mSilhouetteColorButton;
-	QLabel *mSilhouetteColorLabel;
 
 	//FaceCentroid Color
 	QColor mFaceCentroidColor, mFaceCentroidColorDefault;
 	ColorButton *mFaceCentroidColorButton;
-	QLabel *mFaceCentroidColorLabel;
 
 	//Normal Color
 	QColor mNormalColor,mNormalColorDefault;
 	ColorButton *mNormalColorButton;
-	QLabel *mNormalColorLabel;
 	
 	//patch boundary color
 	QColor mPatchBoundaryColor,mPatchBoundaryColorDefault;
 	ColorButton *mPatchBoundaryColorButton;
-	QLabel *mPatchBoundaryColorLabel;
 	
 	//light intensity
 	double mLightIntensity,mLightIntensityDefault;
-	QLabel *mLightIntensityLabel;
 	QDoubleSpinBox *mLightIntensitySpinBox;
 	
 	//wireframe thickness
 	double mWireframeThickness,mWireframeThicknessDefault;
-	QLabel *mWireframeThicknessLabel;
 	QDoubleSpinBox *mWireframeThicknessSpinBox;
 	
 	//silhouette thickness
 	double mSilhouetteThickness,mSilhouetteThicknessDefault;
-	QLabel *mSilhouetteThicknessLabel;
 	QDoubleSpinBox *mSilhouetteThicknessSpinBox;
 	
 	//vertex thickness
 	double mVertexThickness,mVertexThicknessDefault;
-	QLabel *mVertexThicknessLabel;
 	QDoubleSpinBox *mVertexThicknessSpinBox;
 
 	//Normal thickness
 	double mNormalThickness,mNormalThicknessDefault;
-	QLabel *mNormalThicknessLabel;
 	QDoubleSpinBox *mNormalThicknessSpinBox;
 
 	//Normal Length
 	double mNormalLength,mNormalLengthDefault;
-	QLabel *mNormalLengthLabel;
 	QDoubleSpinBox *mNormalLengthSpinBox;
 
 	//face centroid thickness
 	double mFaceCentroidThickness,mFaceCentroidThicknessDefault;
-	QLabel *mFaceCentroidThicknessLabel;
 	QDoubleSpinBox *mFaceCentroidThicknessSpinBox;
 
 	//selected vertex thickness
 	double mSelectedVertexThickness,mSelectedVertexThicknessDefault;
-	QLabel *mSelectedVertexThicknessLabel;
 	QDoubleSpinBox *mSelectedVertexThicknessSpinBox;
 
 	//selected edge thickness
 	double mSelectedEdgeThickness,mSelectedEdgeThicknessDefault;
-	QLabel *mSelectedEdgeThicknessLabel;
 	QDoubleSpinBox *mSelectedEdgeThicknessSpinBox;
 	
 	//selected edge color
 	QColor mSelectedEdgeColor,mSelectedEdgeColorDefault;
 	ColorButton *mSelectedEdgeColorButton;
-	QLabel *mSelectedEdgeColorLabel;
 	
 	//selected vertex color
 	QColor mSelectedVertexColor,mSelectedVertexColorDefault;
 	ColorButton *mSelectedVertexColorButton;
-	QLabel *mSelectedVertexColorLabel;
 	
 	//selected face color
 	QColor mSelectedFaceColor,mSelectedFaceColorDefault;
 	ColorButton *mSelectedFaceColorButton;
-	QLabel *mSelectedFaceColorLabel;
 	
 	//vertex id bg color
 	QColor mVertexIDBgColor,mVertexIDBgColorDefault;
 	ColorButton *mVertexIDBgColorButton;
-	QLabel *mVertexIDBgColorLabel;
 	
 	//face id bg color
 	QColor mFaceIDBgColor,mFaceIDBgColorDefault;
 	ColorButton *mFaceIDBgColorButton;
-	QLabel *mFaceIDBgColorLabel;
 	
 	//edge id bg color
 	QColor mEdgeIDBgColor,mEdgeIDBgColorDefault;
 	ColorButton *mEdgeIDBgColorButton;
-	QLabel *mEdgeIDBgColorLabel;
 	
 	//reset button
 	QPushButton *mResetColorsButton;
@@ -207,7 +184,6 @@ private:
 	QPushButton *mResetCameraButton;
 	
 	//camera nearplane/farplane/fov
-	QLabel *mCameraFovLabel,*mCameraNearPlaneLabel,*mCameraFarPlaneLabel;
 	QDoubleSpinBox *mCameraFovSpinBox,*mCameraNearPlaneSpinBox,*mCameraFarPlaneSpinBox;
 	float mCameraFov,mCameraFovDefault;
 	float mCameraNearPlane,mCameraNearPlaneDefault;
@@ -217,14 +193,12 @@ private:
 	QCheckBox *mIncrementalSaveCheckBox;
 	bool mIncrementalSave, mIncrementalSaveDefault;
 	QDoubleSpinBox *mAutoSaveDelaySpinBox;
-	QLabel *mAutoSaveDelayLabel;
 	int mAutoSaveDelay, mAutoSaveDelayDefault;
 	bool mAutoSave, mAutoSaveDefault;
 	QLineEdit *mSaveDirectoryLineEdit;
 	QLabel *mSaveDirectoryLabel;
 	QString mSaveDirectory,mSaveDirectoryDefault;
 	QDoubleSpinBox *mIncrementalSaveMaxSpinBox;
-	QLabel *mIncrementalSaveMaxLabel;
 	int mIncrementalSaveMax, mIncrementalSaveMaxDefault;
 	
 	QCheckBox *mCommandCompleterIndexToggle;
@@ -242,13 +216,16 @@ public:
 	void setSaveDirectory(QString s);
 
 protected:
+	void changeEvent(QEvent *event) override;
+	void retranslateUi();
+	template <class T> T *inLanguage(T *widget, const char *text);
 	void createTabs();
 	void setupColors();
 	void setupMain();
 	void setupMode();
-	ColorButton* addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col);
+	ColorButton* addColorPreference(const char *text, QColor color, QGridLayout *layout, int row, int col);
 	void setButtonColor(QColor color, ColorButton *button);
-	QDoubleSpinBox* addSpinBoxPreference(QLabel *label, QString text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col);
+	QDoubleSpinBox* addSpinBoxPreference(const char *text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col);
 	
 	
 public slots:
