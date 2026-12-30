@@ -238,11 +238,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	ColorMode::instance();
 
 	// i18n stuff
-	translator_es = new QTranslator(this);
-	translator_fr = new QTranslator(this);
-	translator_de = new QTranslator(this);
-	translator_it = new QTranslator(this);
-	translator_hi = new QTranslator(this);
+	mTranslator = new QTranslator(this);
 
 	//for auto save
 	//auto save timer // and connect it to the saveFile slot
@@ -386,6 +382,13 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	retranslateUi();
 	setExtrusionMode(CubicalExtrude);
 	setMode(MainWindow::NormalMode);
+
+	// The language of the last time. Not earlier: everything above is made in English,
+	// and the shortcut manager keeps the user's keys by the English names that the
+	// entries have while they are registered.
+	const QString language = mSettings->value("Language").toString();
+	for ( const auto& known : languages() )
+		if ( known.first == language ) showLanguage(language);
 	
 	
 	// std::cout << QT_VER << "\n"; 
@@ -5147,17 +5150,25 @@ void MainWindow::setLanguageEnglish(){
 	changeLanguage("en");
 }
 
-void MainWindow::changeLanguage(const QString & string){
+// The languages of the menu, as topmod_de.ts names them, and what their entries are
+QList<std::pair<QString, QAction*>> MainWindow::languages() const {
+	return { { "en", englishAct }, { "es", spanishAct }, { "de", germanAct }, { "fr", frenchAct }, { "it", italianAct }, { "hi", hindiAct } };
+}
 
+void MainWindow::showLanguage(const QString& language) {
 	// Only one language at a time: a text that is missing in the new one is shown
 	// in English then, and not in the language before
-	const QMap<QString, QTranslator*> translators{ { "es", translator_es }, { "fr", translator_fr },
-		{ "de", translator_de }, { "it", translator_it }, { "hi", translator_hi } };
-	for ( QTranslator *translator : translators )
-		QCoreApplication::removeTranslator(translator);
-	QTranslator *translator = translators.value(string);
-	if ( translator && translator->load(":/lang/topmod_" + string) )
-		QCoreApplication::installTranslator(translator);
+	QCoreApplication::removeTranslator(mTranslator);
+	if ( language != "en" && mTranslator->load(":/lang/topmod_" + language) )
+		QCoreApplication::installTranslator(mTranslator);
+	for ( const auto& [name, entry] : languages() )
+		if ( name == language ) entry->setChecked(true);
+}
+
+// The user's choice, which is kept for the next start
+void MainWindow::changeLanguage(const QString& language) {
+	showLanguage(language);
+	mSettings->setValue("Language", language);
 }
 
 /**

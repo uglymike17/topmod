@@ -480,6 +480,8 @@ void QShortcutDialog::on_twShortcuts_itemDoubleClicked(QTreeWidgetItem *i, int c
 	
 	i->setText(1, ns);
 	pManager->apply(ns, path);
+	// At once: nothing else writes it before the program ends
+	pManager->writeXml();
 }
 
 /*! @} */
