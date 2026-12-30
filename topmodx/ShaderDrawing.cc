@@ -777,52 +777,6 @@ struct ShaderDrawing::Graphics {
 		gl->glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, sides, GLsizei(dots.size()));
 	}
 
-	// Two pixels left out, and then two drawn
-	std::vector<ColoredLine> dashes(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, bool smooth) const {
-		std::vector<ColoredLine> all;
-		for ( const ColoredLine& l : lines ) {
-			// As the shader: from where the line is in front of the near plane
-			double p[4], q[4], first = 0, last = 1;
-			for ( int row = 0; row < 4; row++ ) {
-				p[row] = q[row] = double(matrix(row, 3));
-				for ( int k = 0; k < 3; k++ ) { p[row] += double(matrix(row, k))*double(l.from[k]); q[row] += double(matrix(row, k))*double(l.to[k]); }
-			}
-			const double inP = p[2] + p[3], inQ = q[2] + q[3];
-			if ( !(inP > 0 || inQ > 0) ) continue;
-			if ( inP < 0 ) first = inP/(inP - inQ);
-			else if ( inQ < 0 ) last = inP/(inP - inQ);
-			double at[2][2], depths[2]; // on the screen, and how far from the eye
-			for ( int end = 0; end < 2; end++ ) {
-				const double t = end ? last : first;
-				depths[end] = p[3] + t*(q[3] - p[3]);
-				for ( int k = 0; k < 2; k++ ) at[end][k] = (p[k] + t*(q[k] - p[k]))/depths[end]*view[2 + k]*0.5;
-			}
-			const double dx = at[1][0] - at[0][0], dy = at[1][1] - at[0][1];
-			const double length = kindOf(smooth) == 1 ? std::max(std::fabs(dx), std::fabs(dy)) : std::hypot(dx, dy);
-			if ( !(length > 0) || !std::isfinite(length) ) continue;
-			// The part that can be in the view
-			double begin = 0, end = 1;
-			for ( int k = 0; k < 2; k++ ) {
-				const double way = at[1][k] - at[0][k], border = view[2 + k]*0.5 + 10;
-				if ( way == 0 ) continue;
-				const double a = (-border - at[0][k])/way, b = (border - at[0][k])/way;
-				begin = std::max(begin, std::min(a, b));
-				end = std::min(end, std::max(a, b));
-			}
-			const auto place = [&](double pixels, float *to) {
-				const double s = std::min(1.0, pixels/length), t = first + (last - first)*s*depths[0]/(depths[1] + s*(depths[0] - depths[1]));
-				for ( int k = 0; k < 3; k++ ) to[k] = float(l.from[k] + t*(double(l.to[k]) - double(l.from[k])));
-			};
-			for ( double from = 4*std::floor(begin*length/4) + 2; from < end*length; from += 4 ) {
-				ColoredLine dash = l;
-				place(from, dash.from);
-				place(from + 2, dash.to);
-				all.push_back(dash);
-			}
-		}
-		return all;
-	}
-
 	void cullBack() {
 		gl->glEnable(GL_CULL_FACE);
 		gl->glCullFace(DLFLRenderer::isReversed() ? GL_FRONT : GL_BACK);
@@ -1030,19 +984,10 @@ void ShaderDrawing::draw(const ViewScene& scene) {
 	const QMatrix4x4& all = matrices.all, & model = matrices.model;
 
 	if ( scene.showAxes ) {
-		std::vector<ColoredLine> dashed, solid;
-		for ( int axis : { 0, 2, 1 } ) {
-			Vector3d end;
-			end[axis] = 10;
-			const auto shade = [axis](int k, double strong) { return k == axis ? strong : 0.25; };
-			dashed.push_back(coloredLine(Vector3d(), -end, shade(0, 0.5), shade(1, 0.5), shade(2, 0.5)));
-			solid.push_back(coloredLine(Vector3d(), end, shade(0, 0.6), shade(1, 0.6), shade(2, 0.6)));
-		}
-		// The colors of y and z are swapped
-		for ( auto *lines : { &dashed, &solid } )
-			for ( ColoredLine& l : *lines ) for ( float *c : { l.fromColor, l.toColor } ) std::swap(c[1], c[2]);
-		g->drawLines(g->dashes(dashed, all, scene.smoothLines), all, 3, scene.smoothLines);
-		g->drawLines(solid, all, 3, scene.smoothLines);
+		const LongAxes axes = longAxes();
+		const std::vector<ColoredLine> dashed = dashes(axes.negative, all, g->view[2], g->view[3], g->kindOf(scene.smoothLines) == 1);
+		g->drawLines(dashed, all, longAxisWidth, scene.smoothLines);
+		g->drawLines(axes.positive, all, longAxisWidth, scene.smoothLines);
 	}
 
 	bool smooth = scene.smoothLines;
@@ -1065,17 +1010,13 @@ void ShaderDrawing::drawAxisIndicator(const ViewScene& scene) {
 	g->begin();
 	GLint before[4];
 	std::copy(g->view, g->view + 4, before);
-	const GLint corner = GLint(10*scene.pixelRatio), size = GLint(50*scene.pixelRatio);
+	const GLint corner = GLint(indicatorCorner*scene.pixelRatio), size = GLint(indicatorSize*scene.pixelRatio);
 	gl->glViewport(corner, upsideDown ? before[3] - corner - size : corner, size, size);
 	g->view[2] = g->view[3] = size;
 	gl->glDisable(GL_DEPTH_TEST);
 	gl->glDisable(GL_BLEND);
-	const Vector3d eye = normalized(scene.camera->getEye() - scene.camera->getCenter())*10.0, up = scene.camera->getUp();
-	QMatrix4x4 matrix;
-	matrix.perspective(10, 1, 1, 100);
-	matrix.lookAt(QVector3D(float(eye[0]), float(eye[1]), float(eye[2])), QVector3D(), QVector3D(float(up[0]), float(up[1]), float(up[2])));
-	g->drawLines({ coloredLine(Vector3d(), Vector3d(1, 0, 0), 1, 0.25, 0.25), coloredLine(Vector3d(), Vector3d(0, 0, 1), 0.25, 1, 0.25),
-		coloredLine(Vector3d(), Vector3d(0, 1, 0), 0.25, 0.25, 1) }, matrix, 1.5, scene.smoothLines);
+	const QMatrix4x4 matrix = indicatorMatrix(*scene.camera);
+	g->drawLines(indicatorAxes(), matrix, indicatorWidth, scene.smoothLines);
 	gl->glEnable(GL_BLEND);
 	gl->glViewport(before[0], before[1], before[2], before[3]);
 	g->end();

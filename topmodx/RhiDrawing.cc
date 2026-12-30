@@ -82,6 +82,7 @@ struct Call {
 	quint32 from;              // where they begin, in bytes
 	QRhiBuffer *indices;       // or NULL
 	quint32 count, instances;
+	QRect area;                // of the view, in pixels from the bottom left
 	float depths[2];           // the part of the depth that it is drawn into
 	Values values;
 };
@@ -121,6 +122,7 @@ struct RhiDrawing::Graphics {
 	std::vector<ColoredDot> coloredDots;
 	std::unique_ptr<QRhiBuffer> coloredLineBuffer, coloredDotBuffer;
 	double depthFrom = 0, depthTo = 1;
+	QRect area;
 	bool failed = false;
 
 	Graphics(QRhi *r, QRhiRenderTarget *t) : rhi(r), targetFormat(t->renderPassDescriptor()->serializedFormat()), samples(t->sampleCount()) {
@@ -286,6 +288,7 @@ struct RhiDrawing::Graphics {
 		target = t;
 		calls.clear(); coloredLines.clear(); coloredDots.clear();
 		depthFrom = 0; depthTo = 1;
+		area = QRect(QPoint(), t->pixelSize());
 		failed = false;
 	}
 	void depthRange(double from, double to) { depthFrom = from; depthTo = to; }
@@ -309,8 +312,8 @@ struct RhiDrawing::Graphics {
 		std::copy(here.constData(), here.constData() + 16, v.matrix);
 		const float c[4] = { float(color.redF()), float(color.greenF()), float(color.blueF()), float(color.alphaF()) };
 		std::copy(c, c + 4, v.color);
-		const QSize size = target->pixelSize();
-		v.area[0] = float(size.width()); v.area[1] = float(size.height());
+		v.area[0] = float(area.width()); v.area[1] = float(area.height());
+		call.area = area;
 		v.nearPart = rhi->isClipDepthZeroToOne() ? 0.f : 1.f;
 		calls.push_back(call);
 		return &calls.back();
@@ -401,6 +404,22 @@ struct RhiDrawing::Graphics {
 		drawDots(chosenCorners, matrix, scene.selectedVertexColor, scene.selectedVertexThickness);
 	}
 
+	void drawLongAxes(const QMatrix4x4& matrix, bool smooth) {
+		const LongAxes axes = longAxes();
+		drawLines(dashes(axes.negative, matrix, area.width(), area.height(), kindOf(smooth) == 1), matrix, longAxisWidth, smooth);
+		drawLines(axes.positive, matrix, longAxisWidth, smooth);
+	}
+	void drawIndicator(const ViewScene& scene) {
+		const int corner = int(indicatorCorner*scene.pixelRatio), size = int(indicatorSize*scene.pixelRatio);
+		area = QRect(corner, corner, size, size);
+		depthRange(0, 1);
+		const size_t first = calls.size();
+		drawLines(indicatorAxes(), indicatorMatrix(*scene.camera), indicatorWidth, scene.smoothLines, false);
+		// ShaderDrawing doesn't blend these: where they are smooth, the pixels at their
+		// borders have the whole color
+		for ( size_t i = first; i < calls.size(); i++ ) if ( calls[i].values.kind == 2 ) calls[i].values.kind = 3;
+	}
+
 	// What QPainter has painted
 	bool drawPicture(const QImage& image, QRhiResourceUpdateBatch *updates) {
 		if ( overlayPicture->pixelSize() != image.size() ) {
@@ -430,11 +449,10 @@ struct RhiDrawing::Graphics {
 			&& sendOnce(coloredDotBuffer.get(), coloredDots.data(), coloredDots.size()*sizeof(ColoredDot), updates);
 	}
 	void draw(QRhiCommandBuffer *commands) const {
-		const QSize size = target->pixelSize();
 		for ( size_t i = 0; i < calls.size(); i++ ) {
 			const Call& call = calls[i];
 			commands->setGraphicsPipeline(call.pipeline);
-			commands->setViewport(QRhiViewport(0, 0, float(size.width()), float(size.height()), call.depths[0], call.depths[1]));
+			commands->setViewport(QRhiViewport(float(call.area.x()), float(call.area.y()), float(call.area.width()), float(call.area.height()), call.depths[0], call.depths[1]));
 			const QRhiCommandBuffer::DynamicOffset offset(0, quint32(i*valuesStep));
 			if ( call.resources == overlay.get() ) commands->setShaderResources(call.resources);
 			else commands->setShaderResources(call.resources, 1, &offset);
@@ -470,13 +488,16 @@ bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhi
 	g->begin(target);
 	const Matrices matrices = matricesOf(scene);
 	bool smooth = scene.smoothLines;
+	if ( scene.showAxes ) g->drawLongAxes(matrices.all, smooth);
 	if ( Graphics::drawsModel(scene) ) {
 		smooth = DLFLRenderer::isAntialiasing();
 		if ( Graphics::showsFaces(scene) ) g->drawFaces(scene, matrices.model, smooth);
 		g->drawOverlays(matrices.model, smooth);
 	}
 	g->drawSelected(scene, matrices.all, smooth);
-	if ( (!overlay.isNull() && !g->drawPicture(overlay, updates)) || !g->send(updates) ) { updates->release(); return false; }
+	const bool overlayDrawn = overlay.isNull() || g->drawPicture(overlay, updates);
+	g->drawIndicator(scene);
+	if ( !overlayDrawn || !g->send(updates) ) { updates->release(); return false; }
 
 	QColor background = scene.background;
 	background.setAlpha(255);

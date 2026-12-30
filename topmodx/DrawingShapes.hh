@@ -217,6 +217,87 @@ inline std::vector<ColoredLine> locatorAxes(DLFLLocatorPtr locator) {
 	return axes;
 }
 
+// The long ones through the origin. Those to the negative side are dashed.
+struct LongAxes { std::vector<ColoredLine> negative, positive; };
+const double longAxisWidth = 3;
+
+inline LongAxes longAxes() {
+	LongAxes axes;
+	for ( int axis : { 0, 2, 1 } ) {
+		Vector3d end;
+		end[axis] = 10;
+		const auto shade = [axis](int k, double strong) { return k == axis ? strong : 0.25; };
+		// The colors of y and z are swapped
+		axes.negative.push_back(coloredLine(Vector3d(), -end, shade(0, 0.5), shade(2, 0.5), shade(1, 0.5)));
+		axes.positive.push_back(coloredLine(Vector3d(), end, shade(0, 0.6), shade(2, 0.6), shade(1, 0.6)));
+	}
+	return axes;
+}
+
+// Two pixels left out, and then two drawn. The size is that of the view, in pixels; lines of
+// whole pixels are counted by their columns or rows.
+inline std::vector<ColoredLine> dashes(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, int width, int height, bool wholePixels) {
+	const double view[2] = { double(width), double(height) };
+	std::vector<ColoredLine> all;
+	for ( const ColoredLine& l : lines ) {
+		// As the shader: from where the line is in front of the near plane
+		double p[4], q[4], first = 0, last = 1;
+		for ( int row = 0; row < 4; row++ ) {
+			p[row] = q[row] = double(matrix(row, 3));
+			for ( int k = 0; k < 3; k++ ) { p[row] += double(matrix(row, k))*double(l.from[k]); q[row] += double(matrix(row, k))*double(l.to[k]); }
+		}
+		const double inP = p[2] + p[3], inQ = q[2] + q[3];
+		if ( !(inP > 0 || inQ > 0) ) continue;
+		if ( inP < 0 ) first = inP/(inP - inQ);
+		else if ( inQ < 0 ) last = inP/(inP - inQ);
+		double at[2][2], depths[2]; // on the screen, and how far from the eye
+		for ( int end = 0; end < 2; end++ ) {
+			const double t = end ? last : first;
+			depths[end] = p[3] + t*(q[3] - p[3]);
+			for ( int k = 0; k < 2; k++ ) at[end][k] = (p[k] + t*(q[k] - p[k]))/depths[end]*view[k]*0.5;
+		}
+		const double dx = at[1][0] - at[0][0], dy = at[1][1] - at[0][1];
+		const double length = wholePixels ? std::max(std::fabs(dx), std::fabs(dy)) : std::hypot(dx, dy);
+		if ( !(length > 0) || !std::isfinite(length) ) continue;
+		// The part that can be in the view
+		double begin = 0, end = 1;
+		for ( int k = 0; k < 2; k++ ) {
+			const double way = at[1][k] - at[0][k], border = view[k]*0.5 + 10;
+			if ( way == 0 ) continue;
+			const double a = (-border - at[0][k])/way, b = (border - at[0][k])/way;
+			begin = std::max(begin, std::min(a, b));
+			end = std::min(end, std::max(a, b));
+		}
+		const auto place = [&](double pixels, float *to) {
+			const double s = std::min(1.0, pixels/length), t = first + (last - first)*s*depths[0]/(depths[1] + s*(depths[0] - depths[1]));
+			for ( int k = 0; k < 3; k++ ) to[k] = float(l.from[k] + t*(double(l.to[k]) - double(l.from[k])));
+		};
+		for ( double from = 4*std::floor(begin*length/4) + 2; from < end*length; from += 4 ) {
+			ColoredLine dash = l;
+			place(from, dash.from);
+			place(from + 2, dash.to);
+			all.push_back(dash);
+		}
+	}
+	return all;
+}
+
+// The small ones at the bottom left: how far from the border and how large, in the units
+// of Qt
+const double indicatorCorner = 10, indicatorSize = 50, indicatorWidth = 1.5;
+
+inline QMatrix4x4 indicatorMatrix(PerspCamera& camera) {
+	const Vector3d eye = normalized(camera.getEye() - camera.getCenter())*10.0, up = camera.getUp();
+	QMatrix4x4 matrix;
+	matrix.perspective(10, 1, 1, 100);
+	matrix.lookAt(QVector3D(float(eye[0]), float(eye[1]), float(eye[2])), QVector3D(), QVector3D(float(up[0]), float(up[1]), float(up[2])));
+	return matrix;
+}
+inline std::vector<ColoredLine> indicatorAxes() {
+	return { coloredLine(Vector3d(), Vector3d(1, 0, 0), 1, 0.25, 0.25), coloredLine(Vector3d(), Vector3d(0, 0, 1), 0.25, 1, 0.25),
+		coloredLine(Vector3d(), Vector3d(0, 1, 0), 0.25, 0.25, 1) };
+}
+
 }
 
 #endif /* _DRAWING_SHAPES_HH_ */

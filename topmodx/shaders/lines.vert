@@ -8,7 +8,7 @@ layout(std140, binding = 0) uniform Values {
 	vec2 area;          // the size of the view, in pixels
 	float width;
 	float nearPart;     // a place is behind the near plane when z + nearPart*w < 0: 1 in OpenGL, 0 in the others
-	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth
+	int kind;           // of a line or point: 0 for several samples in a pixel, 1 for one sample, 2 smooth, 3 smooth without blending
 	int colors;         // of the faces: 0 for color, 1 for color and light, 2 for light, 3 for that of the material
 	int sides;          // of a point
 };
@@ -85,7 +85,7 @@ void main() {
 		begin = firstPixel(begin + middle, along, true) - middle;
 		end = firstPixel(end + middle, along, false) - middle;
 	}
-	else if ( kind == 2 ) { half_ += 1.0; longer = 1.0; }
+	else if ( kind >= 2 ) { half_ += 1.0; longer = 1.0; }
 	bool atEnd = corner >= 2;
 	float side = corner % 2 == 0 ? -1.0 : 1.0;
 	vec4 nearest = atEnd ? q : p;

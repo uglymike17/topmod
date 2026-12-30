@@ -1,10 +1,11 @@
 // The trial of QRhi (--qrhi): Metal on macOS, Direct3D 11 on Windows, OpenGL on Linux.
 //
 // Compares its pictures with those of the usual drawing (ShaderDrawing), of the same scene
-// in another window: a window can only use one graphics API. What RhiDrawing doesn't draw
-// yet, such as the small axes in the corner, is left out of both.
+// in another window: a window can only use one graphics API.
 //
 // "times" measures the drawing that TOPMOD_DRAWING says, in a window of its own.
+
+#include <array>
 
 #include <QtTest>
 #include <QtWidgets>
@@ -26,23 +27,6 @@ public:
   DLFLObject& mesh() { return object; }
 };
 
-// The usual drawing without the small axes
-class WithoutAxes : public ViewDrawing {
-  ViewDrawing& d;
-public:
-  explicit WithoutAxes(ViewDrawing& drawing) : d(drawing) {}
-  void initialize(const ViewScene& s) override { d.initialize(s); }
-  void draw(const ViewScene& s) override { d.draw(s); }
-  void drawAxisIndicator(const ViewScene&) override {}
-  bool isCurrent(const ViewScene& s) override { return d.isCurrent(s); }
-  void release() override { d.release(); }
-  std::vector<PickHit<DLFLVertexPtr>> pickVertices(const ViewScene& s, const PickArea& a) override { return d.pickVertices(s, a); }
-  std::vector<PickHit<DLFLEdgePtr>> pickEdges(const ViewScene& s, const PickArea& a) override { return d.pickEdges(s, a); }
-  std::vector<PickHit<DLFLFacePtr>> pickFaces(const ViewScene& s, const PickArea& a, bool f) override { return d.pickFaces(s, a, f); }
-  std::vector<PickHit<DLFLFaceVertexPtr>> pickCorners(const ViewScene& s, const PickArea& a, DLFLFacePtr f) override { return d.pickCorners(s, a, f); }
-  std::vector<PickHit<int>> pickAxes(const ViewScene& s, const PickArea& a) override { return d.pickAxes(s, a); }
-};
-
 class RhiTests : public QObject {
   Q_OBJECT
 
@@ -50,7 +34,6 @@ class RhiTests : public QObject {
   GLWidget *view = NULL;       // the usual drawing
   QWidget *rhiWindow = NULL;
   GLWidget *rhiView = NULL;
-  std::unique_ptr<WithoutAxes> usual;
   QTemporaryDir dir;
   int samplesOfProgram = 0;
   double usualVertices = 0, usualMiddles = 0; // how wide they are
@@ -136,7 +119,7 @@ class RhiTests : public QObject {
     gr->drawSilhouette = gr->drawVertices = gr->drawFaceCentroids = gr->drawFaceNormals = false;
     if ( DLFLRenderer::isReversed() ) view->toggleObjectOrientation();
     if ( gr->antialiasing ) view->toggleAntialiasing();
-    view->mShowSelectionWindow = view->mShowHUD = false;
+    view->mShowSelectionWindow = view->mShowHUD = view->showaxes = false;
     view->setRenderingEnabled(true);
     view->setViewportColor(Qt::white);
     view->setWireframeThickness(1);
@@ -230,6 +213,14 @@ class RhiTests : public QObject {
     { "a vertex that is moved, no axis chosen", [this]() { move(-1); } },
     { "a vertex that is moved, from inside", [this]() { move(2); nearby(0.12); } },
     { "a vertex that is moved, smooth", [this]() { move(0); view->toggleAntialiasing(); } },
+    { "long axes", [this]() { view->showaxes = true; } },
+    { "long axes, smooth", [this]() { view->showaxes = true; view->toggleAntialiasing(); } },
+    { "long axes, from below, tilted", [this]() { view->showaxes = true; lookFrom(Vector3d(-7, -5, 6), Vector3d(0.4, 1, 0)); } },
+    { "long axes, from far away", [this]() { view->showaxes = true; *view->mCamera = PerspCamera(Vector3d(40, 25, 30), Vector3d(0, 0, 0), Vector3d(0, 1, 0)); } },
+    // An axis that begins behind the eye
+    { "long axes, from inside", [this]() { view->showaxes = true; nearby(0.12); } },
+    { "long axes, moved and stretched", [this]() { view->showaxes = true; stretch(); } },
+    { "long axes, without the model", [this]() { view->showaxes = true; view->setRenderingEnabled(false); } },
     { "another background", [this]() { view->setViewportColor(QColor(90, 100, 140)); } },
     { "moved and stretched", [this]() { stretch(); } },
     { "without the model", [this]() { view->setRenderingEnabled(false); } },
@@ -241,6 +232,7 @@ class RhiTests : public QObject {
     *rhiView->mCamera = *view->mCamera;
     rhiView->mViewportColor = view->mViewportColor;
     rhiView->renderObject = view->renderObject;
+    rhiView->showaxes = view->showaxes;
     rhiView->mAntialiasing = view->mAntialiasing;
     rhiView->renderer = view->renderer;
     rhiView->mSelectedVertexColor = view->mSelectedVertexColor;
@@ -255,7 +247,7 @@ class RhiTests : public QObject {
     if ( rhiView->size() != view->size() ) rhiView->setFixedSize(view->size());
   }
   QImage usualPicture() {
-    view->setDrawing(usual.get());
+    view->setDrawing(NULL);
     QImage image = view->grabFramebuffer();
     // The colors as OpenGL drew them. Smooth lines leave its picture a bit transparent,
     // and converting it would divide the colors by that; QRhi's picture stays opaque.
@@ -342,12 +334,11 @@ class RhiTests : public QObject {
   }
 
   // Both drawings of the scene as it is now. So many pixels must be drawn at least, -1 for
-  // a thousandth of the picture, or none at all for 0.
+  // a thousandth of the picture.
   void drawsSame(int least = -1) {
     const QImage a = usualPicture(), b = rhiPicture();
     const int drawn = otherColors(a), few = least < 0 ? a.width()*a.height()/1000 : least;
-    if ( !least ) QCOMPARE(drawn, 0);
-    else QVERIFY2(drawn > few, qPrintable(QString("%1 pixels are drawn").arg(drawn)));
+    QVERIFY2(drawn > few, qPrintable(QString("%1 pixels are drawn").arg(drawn)));
     // Which of the two has its samples where this graphics API has them
     const bool sameSamples = surface().rhi()->backend() == QRhi::OpenGLES2;
     const QImage mirrored = usualPictureMirrored();
@@ -414,7 +405,6 @@ private slots:
     if ( !drawingChoice().isEmpty() ) return; // only "times" and "cubeColors"
 
     QVERIFY2(view->context()->format().profile() == QSurfaceFormat::CoreProfile, "the usual drawing needs a core profile");
-    usual.reset(new WithoutAxes(view->mShaderDrawing));
     GLfloat widths[2] = { 0, 0 }, step = 0;
     GLint samples = 0;
     view->grabFramebuffer(); // and its framebuffer is there
@@ -533,7 +523,7 @@ private slots:
     plain(model);
     useRenderer(renderer);
     for ( const Extra& e : extras + once ) if ( extra == e.name ) e.show();
-    drawsSame(extra == "without the model" ? 0 : extra == "from far away" ? 100 : -1);
+    drawsSame(extra == "without the model" || extra.endsWith("from far away") ? 100 : -1);
   }
   // Faces of one corner and of two are points and lines
   void fewCorners_data() {
@@ -564,6 +554,48 @@ private slots:
     for ( auto f = o.beginFace(); f != o.endFace(); ++f ) if ( (*f)->size() < 3 ) view->setSelectedFace(*f);
     drawsSame();
     view->clearSelected();
+  }
+
+  // The small axes at the bottom left: red to the right for x, blue upwards for y and green
+  // for z, over all else
+  void smallAxes() {
+    plain("cube");
+    view->setRenderingEnabled(false);
+    lookFrom(Vector3d(0, 0, 10));
+    const double ratio = view->devicePixelRatioF();
+    const auto colorAt = [&](const QImage& image, double x, double y) { // from the bottom left, as parts of their square
+      std::array<int, 3> most = { 255, 255, 255 };
+      for ( int dy = -2; dy <= 2; dy++ )
+        for ( int dx = -2; dx <= 2; dx++ ) {
+          const QRgb c = image.pixel(int((10 + 50*x)*ratio) + dx, image.height() - 1 - int((10 + 50*y)*ratio) + dy);
+          if ( qRed(c) + qGreen(c) + qBlue(c) < most[0] + most[1] + most[2] ) most = { qRed(c), qGreen(c), qBlue(c) };
+        }
+      return most;
+    };
+    for ( bool smooth : { false, true } ) {
+      if ( smooth ) view->toggleAntialiasing();
+      const QImage image = rhiPicture();
+      const auto x = colorAt(image, 0.75, 0.5), y = colorAt(image, 0.5, 0.75);
+      QVERIFY2(x[0] > x[2] + 60 && x[0] > x[1] + 60, qPrintable(QString("x is %1 %2 %3").arg(x[0]).arg(x[1]).arg(x[2])));
+      QVERIFY2(y[2] > y[0] + 60 && y[2] > y[1] + 60, qPrintable(QString("y is %1 %2 %3").arg(y[0]).arg(y[1]).arg(y[2])));
+      drawsSame(20);
+    }
+    // They are over the model, here a face that fills the view
+    plain("cube");
+    double front = 0;
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) front = std::max(front, (*v)->coords[2]);
+    *view->mCamera = PerspCamera(Vector3d(0, 0, 1.3*front), Vector3d(0, 0, 0), Vector3d(0, 1, 0));
+    drawsSame(20); // counted from the color of the face
+    if ( QTest::currentTestFailed() ) return;
+    const QImage filled = rhiPicture();
+    for ( const QPoint& p : { QPoint(2, 2), QPoint(filled.width() - 3, 2), QPoint(2, filled.height() - 3) } ) QVERIFY(qBlue(filled.pixel(p)) < 250);
+    // And over what QPainter draws, such as the band with the numbers
+    view->mShowHUD = true;
+    const int size = int(70*ratio);
+    const QImage a = usualPicture(), b = rhiPicture();
+    const QRect corner(0, a.height() - size, size, size);
+    compare(a.copy(corner), b.copy(corner));
+    view->mShowHUD = false;
   }
 
   // Each change of the selection is in the next picture, also when the view turns at the
@@ -742,7 +774,12 @@ private slots:
     rhiView->drawOverlays(&painter);
     painter.end();
     QPainter(&painted).drawImage(0, 0, onTop);
-    compare(painted, with);
+    // But for the small axes, which are over that: smallAxes() looks at them
+    QImage shown = with;
+    shown.setDevicePixelRatio(1);
+    const int size = int(70*rhiView->devicePixelRatioF());
+    for ( QImage *image : { &painted, &shown } ) QPainter(image).fillRect(0, image->height() - size, size, size, Qt::white);
+    compare(painted, shown);
     view->mShowSelectionWindow = view->mShowHUD = false;
   }
 
