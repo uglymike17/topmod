@@ -144,6 +144,7 @@ struct RhiDrawing::Graphics {
 	// in OpenGL, so there each needs its own copy; the others have only the first.
 	std::unique_ptr<QRhiTexture> pictures[4];
 	std::unique_ptr<QRhiSampler> sampler, pictureSamplers[4]; // these for each PictureWithin
+	bool samplersFullSize = false;
 	int pictureNumbers[4] = { -1, -1, -1, -1 };
 	bool usedWithin[4] = { false, false, false, false }; // by the faces
 
@@ -170,19 +171,23 @@ struct RhiDrawing::Graphics {
 		sampler.reset(rhi->newSampler(QRhiSampler::Nearest, QRhiSampler::Nearest, QRhiSampler::None, QRhiSampler::ClampToEdge, QRhiSampler::ClampToEdge));
 		overlayPicture.reset(rhi->newTexture(QRhiTexture::RGBA8, QSize(1, 1)));
 		nothing.reset(rhi->newTexture(QRhiTexture::RGBA8, QSize(1, 1)));
-		bool made = nothing->create();
-		// Smooth where the texture is shown smaller, and sharp pixels where larger
-		for ( int within = 0; within < 4; within++ ) {
-			pictureSamplers[within].reset(rhi->newSampler(QRhiSampler::Nearest, QRhiSampler::Linear, QRhiSampler::Linear,
-				within & WithinAcross ? QRhiSampler::ClampToEdge : QRhiSampler::Repeat, within & WithinDown ? QRhiSampler::ClampToEdge : QRhiSampler::Repeat));
-			made = made && pictureSamplers[within]->create();
-		}
-		works = made && bindTexture() && values->create() && plain->create() && coloredLineBuffer->create() && coloredDotBuffer->create() && sampler->create() && overlayPicture->create() && bindOverlay();
+		works = nothing->create() && makePictureSamplers(false) && bindTexture() && values->create() && plain->create() && coloredLineBuffer->create() && coloredDotBuffer->create() && sampler->create() && overlayPicture->create() && bindOverlay();
 		if ( !works ) qWarning("QRhi can't make what the drawing needs");
 	}
 
 	QRhiShaderResourceBinding valuesBinding() const {
 		return QRhiShaderResourceBinding::uniformBufferWithDynamicOffset(0, QRhiShaderResourceBinding::VertexStage | QRhiShaderResourceBinding::FragmentStage, values.get(), sizeof(Values));
+	}
+	// Smooth where the texture is shown smaller, and sharp pixels where larger. Or, for a
+	// comparison, only its full size, and smooth: that needs no choice at all.
+	bool makePictureSamplers(bool onlyFullSize) {
+		samplersFullSize = onlyFullSize;
+		for ( int within = 0; within < 4; within++ ) {
+			pictureSamplers[within].reset(rhi->newSampler(onlyFullSize ? QRhiSampler::Linear : QRhiSampler::Nearest, QRhiSampler::Linear, onlyFullSize ? QRhiSampler::None : QRhiSampler::Linear,
+				within & WithinAcross ? QRhiSampler::ClampToEdge : QRhiSampler::Repeat, within & WithinDown ? QRhiSampler::ClampToEdge : QRhiSampler::Repeat));
+			if ( !pictureSamplers[within]->create() ) return false;
+		}
+		return true;
 	}
 	bool ownCopies() const { return rhi->backend() == QRhi::OpenGLES2; }
 	bool bindTexture() {
@@ -658,6 +663,7 @@ bool RhiDrawing::isCurrent(const ViewScene& scene) { return !g || !g->works || g
 bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhiRenderTarget *target, const QImage& overlay) {
 	if ( !g || !g->works ) return false;
 	g->largestTexture = largestTexture > 0 ? largestTexture : g->rhi->resourceLimit(QRhi::TextureSizeMax);
+	if ( onlyFullSize != g->samplersFullSize && !(g->makePictureSamplers(onlyFullSize) && g->bindTexture()) ) return false;
 	QRhiResourceUpdateBatch *updates = g->rhi->nextResourceUpdateBatch();
 	if ( !g->update(scene, updates) ) { updates->release(); return false; }
 

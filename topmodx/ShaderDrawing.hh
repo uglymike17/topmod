@@ -60,12 +60,16 @@ public :
 	//! where the width or height isn't a power of two
 	void setSmallerSizes(bool on) { smallerSizes = on; }
 
+	//! Takes each pixel of a texture from its full size, also where it is shown smaller: for a
+	//! comparison on software renderers, which choose among the sizes in different ways
+	void setOnlyFullSize(bool on) { onlyFullSize = on; }
+
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g; //!< NULL without a context
 	Sent count;
 	double leastWidth = 0;
-	bool upsideDown = false, smallerSizes = false;
+	bool upsideDown = false, smallerSizes = false, onlyFullSize = false;
 };
 
 #endif /* _SHADER_DRAWING_HH_ */

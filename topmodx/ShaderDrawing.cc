@@ -359,18 +359,19 @@ struct ShaderDrawing::Graphics {
 	Print patchPrint;
 	bool patchesSent = false, patchNormalsSent = false;
 	double leastWidth = 0.5, widthStep = 0.125; // of lines
-	const bool& upsideDown, & smallerSizes;
+	const bool& upsideDown, & smallerSizes, & onlyFullSize;
 
 	GLuint picture = 0;
 	GLuint pictureSamplers[4] = { 0, 0, 0, 0 }; // for each PictureWithin
 	int pictureNumber = -1;
 	bool pictureSmaller = false; // with which smaller sizes
+	bool samplersFullSize = false;
 
 	// Of the picture that is being drawn
 	GLint view[4] = { 0, 0, 1, 1 };
 	bool severalSamples = false;
 
-	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent, const bool& down, const bool& smaller) : context(c), gl(functions), count(sent), upsideDown(down), smallerSizes(smaller) {
+	Graphics(QOpenGLContext *c, QOpenGLFunctions_3_3_Core *functions, Sent& sent, const bool& down, const bool& smaller, const bool& full) : context(c), gl(functions), count(sent), upsideDown(down), smallerSizes(smaller), onlyFullSize(full) {
 		faceProgram = program({ faceVertex }, { withinOfFace, pictureAt, faceFragment });
 		lineProgram = program({ lineEnds, lineVertex }, { withinOfShape, pictureAt, lineFragment });
 		dotProgram = program({ dotPlace, dotVertex }, { withinOfShape, pictureAt, faceFragment });
@@ -631,6 +632,13 @@ struct ShaderDrawing::Graphics {
 	// The units after those of the patches
 	static const int firstPictureUnit = 4;
 	void bindPicture(bool on) {
+		if ( onlyFullSize != samplersFullSize ) {
+			for ( GLuint s : pictureSamplers ) {
+				gl->glSamplerParameteri(s, GL_TEXTURE_MAG_FILTER, onlyFullSize ? GL_LINEAR : GL_NEAREST);
+				gl->glSamplerParameteri(s, GL_TEXTURE_MIN_FILTER, onlyFullSize ? GL_LINEAR : GL_LINEAR_MIPMAP_LINEAR);
+			}
+			samplersFullSize = onlyFullSize;
+		}
 		for ( int within = 0; within < 4; within++ ) {
 			gl->glActiveTexture(GLenum(GL_TEXTURE0 + firstPictureUnit + within));
 			gl->glBindTexture(GL_TEXTURE_2D, on ? picture : 0);
@@ -932,7 +940,7 @@ void ShaderDrawing::initialize(const ViewScene&) {
 	QOpenGLContext *context = QOpenGLContext::currentContext();
 	if ( g && g->context == context ) return;
 	(void)g.release(); // what it kept went away with its context
-	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count, upsideDown, smallerSizes));
+	if ( isPossible() ) g.reset(new Graphics(context, QOpenGLVersionFunctionsFactory::get<QOpenGLFunctions_3_3_Core>(context), count, upsideDown, smallerSizes, onlyFullSize));
 	if ( g && leastWidth > 0 ) g->leastWidth = leastWidth;
 }
 

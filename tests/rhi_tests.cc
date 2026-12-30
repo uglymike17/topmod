@@ -68,9 +68,11 @@ class RhiTests : public QObject {
   GLWidget *rhiView = NULL;
   QTemporaryDir dir;
   int samplesOfProgram = 0;
+  double leastWidth = 0.5, widthSteps = 0.125; // of the lines in this comparison
   double usualVertices = 0, usualMiddles = 0; // how wide they are
   struct { QColor vertex, edge, face; double vertexWidth = 0, edgeWidth = 0; } usualSelected;
   bool softwareApple = false;  // the usual drawing is on Apple's software OpenGL
+  bool software = false;       // one of the two drawings is on a software renderer
   QString loaded, pictures;
   QImage lastTexture;
   qint64 toFirstPicture = 0;   // from before the window was made, in ms
@@ -358,7 +360,14 @@ class RhiTests : public QObject {
   }
   // One picture may differ a bit more in one box, on Microsoft's software renderer: 3.2,
   // from a single pixel. A graphics card, and every other picture, keeps to boxTolerance.
+  // The lines on the curved patches lie almost on them, and a software renderer may round
+  // the depth or the end of a line in another way than the other one: then up to three
+  // pixels of a box differ, by up to 4.0. A line that is missing is more than 5, and lines
+  // that are a bit fainter everywhere are found by linesOfPatchesInTotal().
+  static constexpr double boxOfPatches = 5;
+  bool showsPatches() const { return rhiView->renderer->surface() == DLFLRenderer::Patches; }
   double boxAllowed() {
+    if ( software && showsPatches() ) return boxOfPatches;
     const bool here = QByteArray(QTest::currentTestFunction()) == "draws" && QByteArray(QTest::currentDataTag()) == "generated, lighted, from nearby"
       && view->devicePixelRatioF() == 1 && surface().rhi()->driverInfo().deviceName == "Microsoft Basic Render Driver";
     return here ? 4 : boxTolerance;
@@ -408,6 +417,103 @@ class RhiTests : public QObject {
     QVERIFY2(!d.tooMuch(box), qPrintable(d.text()));
   }
 
+  // As the graphics API of QRhi has its samples
+  QImage usualPictureAsRhi() { return surface().rhi()->backend() == QRhi::OpenGLES2 ? usualPicture() : usualPictureMirrored(); }
+
+  // ---- On software renderers only: they choose among the smaller sizes of a texture in
+  // different ways. So there the pictures are compared with its full size, and with the
+  // smaller ones the mean color of each face.
+  // And the usual drawing gets the smaller sizes of QRhi, as in smallerSizes().
+  template <class Draw> auto withSameSizes(const Draw& draw) {
+    view->mShaderDrawing.setSmallerSizes(true);
+    const auto result = draw();
+    view->mShaderDrawing.setSmallerSizes(false);
+    return result;
+  }
+  void onlyFullSize(bool on) { view->mShaderDrawing.setOnlyFullSize(on); surface().drawing().setOnlyFullSize(on); }
+  static bool showsTexture() {
+    return GeometryRenderer::instance()->useTexture && TexturedRenderer::texture.isValid();
+  }
+  static constexpr double faceTolerance = 3;
+  // Only of faces with at least 16 by 16 pixels. In smaller ones a few pixels that are
+  // chosen in another way count for too much: one of them was 4.5 apart, these 2.96 at most.
+  static const int smallFace = 256;
+  struct FaceMeans { int faces = 0; double worst = 0; int pixels = 0; };
+  FaceMeans compareFaces(const QImage& a, const QImage& b) {
+    struct Sum { int pixels = 0; double color[2][3] = { { 0, 0, 0 }, { 0, 0, 0 } }; };
+    std::map<int, Sum> sums;
+    const std::vector<int> face = seenFaces(a.size()).inFront();
+    for ( int y = 0; y < a.height(); y++ )
+      for ( int x = 0; x < a.width(); x++ ) {
+        const int f = face[size_t(y)*a.width() + x];
+        if ( f < 0 ) continue;
+        Sum& s = sums[f];
+        s.pixels++;
+        int i = 0;
+        for ( const QRgb c : { a.pixel(x, y), b.pixel(x, y) } ) { s.color[i][0] += qRed(c); s.color[i][1] += qGreen(c); s.color[i][2] += qBlue(c); i++; }
+      }
+    FaceMeans means;
+    for ( const auto& [f, s] : sums ) {
+      if ( s.pixels < smallFace ) continue;
+      means.faces++;
+      for ( int c = 0; c < 3; c++ ) {
+        const double apart = std::abs(s.color[0][c] - s.color[1][c])/s.pixels;
+        if ( apart > means.worst ) { means.worst = apart; means.pixels = s.pixels; }
+      }
+    }
+    return means;
+  }
+  void sameFaces(const QImage& a, const QImage& b) {
+    QCOMPARE(b.size(), a.size());
+    const FaceMeans means = compareFaces(a, b);
+    qInfo("FACES the mean colors of %d faces differ by up to %.2f, on one of %d pixels", means.faces, means.worst, means.pixels);
+    if ( means.worst > faceTolerance ) keep(a, b);
+    QVERIFY2(means.worst <= faceTolerance, qPrintable(QString("the mean color of a face differs by %1").arg(means.worst)));
+  }
+
+  // ---- And there, how much the lines and points on the curved patches change a picture in
+  // all, so that none may be missing or too thin
+  // In percent. Measured with Microsoft's renderer and Mesa: up to 0.04. Apple's has its samples
+  // at other places in a pixel than Metal, so there it is as in edgesInTotal(). One line in a
+  // picture is 0.02 to 0.17, so it is the box that finds one that is missing, and this finds
+  // what is a bit wrong everywhere.
+  double linesApart() const { return softwareApple ? 1 : 0.1; }
+  static double changeInAll(const QImage& with, const QImage& without) {
+    double sum = 0;
+    for ( int y = 0; y < with.height(); y++ )
+      for ( int x = 0; x < with.width(); x++ ) {
+        const QRgb p = with.pixel(x, y), q = without.pixel(x, y);
+        sum += std::abs(qRed(p) - qRed(q)) + std::abs(qGreen(p) - qGreen(q)) + std::abs(qBlue(p) - qBlue(q));
+      }
+    return sum;
+  }
+  static double percentApart(double a, double b) { return 100*std::abs(a - b)/qMax(a, 1.0); }
+  template <class Draw> static auto withoutLines(const Draw& draw) {
+    GeometryRenderer *gr = GeometryRenderer::instance();
+    const std::array<bool*, 4> flags = { &gr->drawWireframe, &gr->drawSilhouette, &gr->drawVertices, &gr->drawFaceNormals };
+    std::array<bool, 4> before;
+    for ( size_t i = 0; i < flags.size(); i++ ) { before[i] = *flags[i]; *flags[i] = false; }
+    const auto result = draw();
+    for ( size_t i = 0; i < flags.size(); i++ ) *flags[i] = before[i];
+    return result;
+  }
+  void linesOfPatchesInTotal() {
+    // Without the numbers and the band that QPainter draws over them
+    const auto flags = { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs };
+    QList<bool> shown;
+    for ( auto flag : flags ) { shown << view->*flag; view->*flag = false; }
+    const auto both = [this]() { return std::pair(usualPictureAsRhi(), rhiPicture()); };
+    const auto [a, b] = both();
+    const auto [a0, b0] = withoutLines(both);
+    int i = 0;
+    for ( auto flag : flags ) view->*flag = shown[i++];
+    const double usual = changeInAll(a, a0), here = changeInAll(b, b0), few = 3*255*20;
+    if ( usual < few && here < few ) return; // none are shown
+    qInfo("LINES in all, with QRhi they are %.3f%% %s", percentApart(usual, here), here < usual ? "less" : "more");
+    if ( percentApart(usual, here) > linesApart() ) keep(a, b);
+    QVERIFY2(percentApart(usual, here) <= linesApart(), qPrintable(QString("the lines on the patches differ by %1% in all").arg(percentApart(usual, here))));
+  }
+
   // Both drawings of the scene as it is now. So many pixels must be drawn at least, -1 for
   // a thousandth of the picture.
   void drawsSame(int least = -1) {
@@ -419,7 +525,18 @@ class RhiTests : public QObject {
     const QImage mirrored = usualPictureMirrored();
     const Difference plainly = comparePictures(a, b), inMirror = comparePictures(mirrored, b), itself = comparePictures(a, mirrored);
     qInfo("SAMPLES boxes that differ: %d as it is, %d mirrored; the usual drawing from itself mirrored: %d", plainly.boxes, inMirror.boxes, itself.boxes);
-    compare(sameSamples ? a : mirrored, b);
+    const QImage& usual = sameSamples ? a : mirrored;
+    if ( software && showsTexture() ) {
+      sameFaces(withSameSizes([this]() { return usualPictureAsRhi(); }), b);
+      if ( QTest::currentTestFailed() ) return;
+      onlyFullSize(true);
+      const QImage usualFull = usualPictureAsRhi(), full = rhiPicture();
+      onlyFullSize(false);
+      compare(usualFull, full);
+      return;
+    }
+    compare(usual, b);
+    if ( software && showsPatches() && !QTest::currentTestFailed() ) linesOfPatchesInTotal();
   }
 
   void makeWindow() {
@@ -484,6 +601,7 @@ private slots:
     GLint samples = 0;
     view->grabFramebuffer(); // and its framebuffer is there
     view->makeCurrent();
+    const QByteArray usualDevice(reinterpret_cast<const char*>(glGetString(GL_RENDERER)));
     glGetIntegerv(GL_SAMPLES, &samples);
     glGetFloatv(GL_SMOOTH_LINE_WIDTH_RANGE, widths);
     glGetFloatv(GL_SMOOTH_LINE_WIDTH_GRANULARITY, &step);
@@ -506,12 +624,18 @@ private slots:
     QVERIFY(QTest::qWaitForWindowExposed(rhiWindow));
     QTRY_VERIFY(rhiView->isValid());
     QCOMPARE(rhiView->devicePixelRatioF(), view->devicePixelRatioF());
+    QTRY_VERIFY(surface().rhi());
+    const QRhiDriverInfo device = surface().rhi()->driverInfo();
+    software = device.deviceType == QRhiDriverInfo::CpuDevice;
+    for ( const char *name : { "llvmpipe", "softpipe", "Basic Render", "Software", "SwiftShader" } ) software = software || usualDevice.contains(name) || device.deviceName.contains(name);
+    qInfo("%s", software ? "a software renderer: textures are compared in their full size and by the mean color of each face, and the lines of patches in total too" : "no software renderer: the usual limits for all pictures");
 
     // The usual drawing takes the least width of a line and its steps from this OpenGL.
     // The comparison is about how lines are drawn, so both get the same here.
     const double least = widths[0] > 0 && widths[1] > 1 ? widths[0] : 0.5, steps = step > 0 && step <= 0.5f ? step : 0.125;
     qInfo("lines: from %g wide, in steps of %g; the program with --qrhi has 0.5 and 0.125. OpenGL says: from %g to %g, in steps of %g",
       least, steps, widths[0], widths[1], step);
+    leastWidth = least; widthSteps = steps;
     surface().drawing().setLineWidths(least, steps);
   }
   void cleanupTestCase() {
@@ -935,7 +1059,7 @@ private slots:
         view->mShaderDrawing.setSmallerSizes(true);
         drawsSame(20);
         view->mShaderDrawing.setSmallerSizes(false);
-        if ( oneWay && !QTest::currentTestFailed() ) drawsSame(20);
+        if ( oneWay && !software && !QTest::currentTestFailed() ) drawsSame(20);
         if ( !oneWay ) {
           const Difference d = comparePictures(usualPicture(), rhiPicture());
           if ( d.tooMuch() ) qInfo("SIZES %s, %g times as far away, with the smaller sizes of this OpenGL: %s", model, part, qPrintable(d.text()));
@@ -1006,6 +1130,23 @@ private slots:
     view->mShaderDrawing.setSmallerSizes(false);
   }
 
+  // Whether a vertex is in the picture, not at its border, and no face is in front of it
+  bool isSeen(DLFLVertexPtr v, QSize size, const std::vector<int>& faceAt) {
+    const QPoint p = pixelOf(v->coords, size);
+    if ( !QRect(QPoint(), size).adjusted(20, 20, -20, -20).contains(p) ) return false;
+    DLFLFacePtrArray faces;
+    window->mesh().getFaces(faces);
+    for ( int dy = -2; dy <= 2; dy++ )
+      for ( int dx = -2; dx <= 2; dx++ ) {
+        const int f = faceAt[size_t(p.y() + dy)*size.width() + p.x() + dx];
+        if ( f < 0 ) continue;
+        DLFLFaceVertexPtrArray corners;
+        faces[size_t(f)]->getCorners(corners);
+        for ( DLFLFaceVertexPtr c : corners ) if ( c->vertex == v ) return true;
+      }
+    return false;
+  }
+
   // Each change of the selection is in the next picture, also when the view turns at the
   // same time, and nothing of the old one stays
   void selectionChanges() {
@@ -1022,21 +1163,51 @@ private slots:
       drawsSame();
       QVERIFY2(!QTest::currentTestFailed(), what);
     };
+    // Of the vertices that are seen, those nearest to the middle of the picture: it zooms in
+    const auto seen = [&](int n) {
+      const QImage now = rhiPicture();
+      const std::vector<int> face = seenFaces(now.size()).inFront();
+      const auto distance = [&](DLFLVertexPtr v) { const QPoint d = pixelOf(v->coords, now.size()) - now.rect().center(); return std::hypot(d.x(), d.y()); };
+      std::vector<DLFLVertexPtr> all;
+      for ( DLFLVertexPtr v : o.getVertexList() ) if ( isSeen(v, now.size(), face) ) all.push_back(v);
+      std::sort(all.begin(), all.end(), [&](DLFLVertexPtr a, DLFLVertexPtr b) { return distance(a) < distance(b); });
+      return n < int(all.size()) ? all[size_t(n)] : NULL;
+    };
+    const Vector3d move(0.2, 0.3, 0);
+    const auto isVisible = [&](DLFLVertexPtr v) { const QSize size = rhiPicture().size(); return isSeen(v, size, seenFaces(size).inFront()); };
     // Those that are nearest to the eye, so that each is seen
     const Vector3d eye = view->mCamera->getEye();
     const auto nearest = [&eye](auto list, const auto& place, int n) {
       list.sort([&](const auto& a, const auto& b) { return norm(place(a) - eye) < norm(place(b) - eye); });
       return nth(list, n);
     };
-    const auto vertex = [&](int n) { return nearest(o.getVertexList(), [](DLFLVertexPtr v) { return v->coords; }, n); };
     const auto edge = [&](int n) { return nearest(o.getEdgeList(), [](DLFLEdgePtr e) { return e->getMidPoint(); }, n); };
     const auto face = [&](int n) { return nearest(o.getFaceList(), [](DLFLFacePtr f) { return f->geomCentroid(); }, n); };
-    view->setSelectedVertex(vertex(0)); changed("a vertex");
-    view->setSelectedVertex(vertex(5)); changed("another vertex");
+    const DLFLVertexPtr first = seen(0), other = seen(1);
+    QVERIFY2(first && other, "two vertices must be visible in the picture");
+    view->setSelectedVertex(first); changed("a vertex");
+    view->setSelectedVertex(other); changed("another vertex");
     view->setSelectedEdge(edge(2)); changed("an edge", true);
     for ( int i : { 1, 4, 7 } ) { view->setSelectedFace(face(i)); changed("a face"); }
     view->setSelectedFaceVertex(face(9)->front()); changed("a corner", true);
-    vertex(0)->coords += Vector3d(0.6, 0.9, 0); changed("a vertex that has moved");
+    if ( QTest::currentTestFailed() ) return;
+    // One that is visible now, and where it moves to: in a low view, the nearest one to the
+    // eye was below the picture, and nothing that is seen changed
+    DLFLVertexPtr moved = NULL;
+    for ( int n = 0; !moved; n++ ) {
+      const DLFLVertexPtr v = seen(n);
+      QVERIFY2(v, "no vertex is visible before and after it moves");
+      const Vector3d before = v->coords;
+      v->coords += move;
+      if ( isVisible(v) ) moved = v;
+      v->coords = before;
+    }
+    view->setSelectedVertex(moved);
+    last = rhiPicture();
+    QVERIFY2(isVisible(moved), "the vertex must be visible before it moves");
+    moved->coords += move;
+    QVERIFY2(isVisible(moved), "the vertex must be visible where it has moved to");
+    changed("a vertex that has moved");
     view->clearSelected(); changed("nothing");
     loaded.clear();
     plain("colored");
@@ -1121,6 +1292,96 @@ private slots:
     }
     qInfo("%d faces left out", tried);
     QVERIFY(tried > 0);
+  }
+
+  // That a line on the patches that is missing is found with the limits of a software
+  // renderer, and lines that are too thin or too faint: in real pictures, in which one line
+  // after the other is replaced by what is behind it
+  void tellsMissingLines_data() {
+    QTest::addColumn<bool>("normals");
+    QTest::newRow("a line of the grid") << false;
+    QTest::newRow("a normal") << true;
+  }
+  void tellsMissingLines() {
+    QFETCH(bool, normals);
+    plain("colored");
+    useRenderer(5);
+    newPatches();
+    GeometryRenderer::instance()->drawFaceNormals = normals;
+    GeometryRenderer::instance()->drawWireframe = !normals;
+    const QImage with = rhiPicture(), without = withoutLines([this]() { return rhiPicture(); });
+    const double all = changeInAll(with, without);
+    QVERIFY(all > 3*255*1000);
+    const Vector3d eye = view->mCamera->getEye();
+    std::vector<const TMPatch*> patches;
+    for ( const TMPatchFace *face : view->patchObject->list() ) for ( const TMPatch& patch : face->patches() ) if ( patch.size() == 4 ) patches.push_back(&patch);
+    const auto point = [](const TMPatch *patch, int i) { const GLdouble *p = patch->glPoints() + 3*i; return Vector3d(p[0], p[1], p[2]); };
+    std::sort(patches.begin(), patches.end(), [&](const TMPatch *p, const TMPatch *q) { return norm(point(p, 5) - eye) < norm(point(q, 5) - eye); });
+    const int longLine = 30, enough = normals ? 5 : 20;
+    int tried = 0, shortOnes = 0, shortFound = 0;
+    double leastBox = 1e9, leastTotal = 1e9;
+    for ( const TMPatch *patch : patches ) {
+      // Through the middle of the patch, or the normal at one of its points
+      std::vector<Vector3d> line;
+      if ( normals ) line = { point(patch, 5), point(patch, 5) + 0.25*patch->glNormal(1, 1) };
+      else for ( int n = 0; n <= 6; n++ ) {
+        const auto weight = [](double t, int i) { const double s = 1 - t; return i == 0 ? s*s*s : i == 1 ? 3*s*s*t : i == 2 ? 3*s*t*t : t*t*t; };
+        Vector3d p(0, 0, 0);
+        for ( int row = 0; row < 4; row++ ) for ( int i = 0; i < 4; i++ ) p += weight(n/6.0, i)*weight(0.5, row)*point(patch, 4*row + i);
+        line.push_back(p);
+      }
+      QImage lacking = with;
+      int gone = 0;
+      for ( size_t n = 0; n + 1 < line.size(); n++ )
+        for ( int step = 0; step <= 200; step++ ) {
+          const QPoint p = pixelOf(line[n] + (step/200.0)*(line[n + 1] - line[n]), with.size());
+          for ( const QPoint& q : { p, p + QPoint(1, 0), p - QPoint(1, 0), p + QPoint(0, 1), p - QPoint(0, 1) } ) {
+            if ( !with.rect().contains(q) || lacking.pixel(q) == without.pixel(q) ) continue;
+            lacking.setPixel(q, without.pixel(q));
+            gone++;
+          }
+        }
+      if ( gone < 12 ) continue; // hidden, or it comes straight at the eye
+      const Difference d = comparePictures(with, lacking);
+      const double apart = percentApart(all, changeInAll(lacking, without));
+      if ( gone < longLine ) { // may be hidden in a crowd of others: only counted
+        shortOnes++;
+        shortFound += d.tooMuch(boxOfPatches) || apart > linesApart();
+        continue;
+      }
+      tried++;
+      leastBox = qMin(leastBox, d.worstBox);
+      leastTotal = qMin(leastTotal, apart);
+      if ( !d.tooMuch(boxOfPatches) && apart <= linesApart() ) keep(with, lacking);
+      QVERIFY2(d.tooMuch(boxOfPatches) || apart > linesApart(), qPrintable(QString("a missing line of %1 pixels isn't found: %2; %3% of all lines").arg(gone).arg(d.text()).arg(apart)));
+      if ( tried == enough ) break;
+    }
+    qInfo("LINES %d of them left out, one at a time, and each is found: a box differs by %.1f at least, and the total by %.3f%%", tried, leastBox, leastTotal);
+    qInfo("LINES of fewer than %d pixels: %d of %d are found", longLine, shortFound, shortOnes);
+    QCOMPARE(tried, enough);
+    // All a bit fainter: no box finds that, only the total
+    QImage faint = with;
+    for ( int y = 0; y < with.height(); y++ )
+      for ( int x = 0; x < with.width(); x++ ) {
+        const QRgb p = with.pixel(x, y), q = without.pixel(x, y);
+        const auto mix = [](int a, int b) { return qRound(a + 0.01*(b - a)); };
+        faint.setPixel(x, y, qRgb(mix(qRed(p), qRed(q)), mix(qGreen(p), qGreen(q)), mix(qBlue(p), qBlue(q))));
+      }
+    const double fainter = percentApart(all, changeInAll(faint, without));
+    qInfo("LINES 1%% fainter: %s; the total differs by %.2f%%", qPrintable(comparePictures(with, faint).text()), fainter);
+    QVERIFY(!comparePictures(with, faint).tooMuch(boxOfPatches));
+    QVERIFY2(fainter > linesApart(), qPrintable(QString::number(fainter)));
+    // And too thin: real ones, half as wide as in the other picture
+    double widths[2];
+    int i = 0;
+    for ( double least : { 2.0, 1.0 } ) {
+      surface().drawing().setLineWidths(least, 0.125);
+      const QImage lines = rhiPicture();
+      widths[i++] = changeInAll(lines, withoutLines([this]() { return rhiPicture(); }));
+    }
+    surface().drawing().setLineWidths(leastWidth, widthSteps);
+    qInfo("LINES half as wide: the total differs by %.1f%%", percentApart(widths[0], widths[1]));
+    QVERIFY(percentApart(widths[0], widths[1]) > linesApart());
   }
 
   // The same for withHiddenEdges(): an edge that is dashed in the usual picture gets its
@@ -1209,11 +1470,26 @@ private slots:
   // As drawsSame(), if QPainter draws something too: that is mirrored in no drawing. The
   // small axes are over it, and smallAxes() compares those.
   void drawsSamePainted() {
+    const auto [a, b] = paintedPictures();
+    if ( software && showsTexture() ) {
+      const auto [usualSmaller, smaller] = withSameSizes([this]() { return paintedPictures(); });
+      sameFaces(usualSmaller, smaller);
+      if ( QTest::currentTestFailed() ) return;
+      onlyFullSize(true);
+      const auto [usualFull, full] = paintedPictures();
+      onlyFullSize(false);
+      compare(usualFull, full);
+      return;
+    }
+    compare(a, b);
+    if ( software && showsPatches() && !QTest::currentTestFailed() ) linesOfPatchesInTotal();
+  }
+  std::pair<QImage, QImage> paintedPictures() {
     const QImage b = rhiPicture();
     const std::initializer_list<bool GLWidget::*> flags = { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs };
     QList<bool> shown;
     for ( auto flag : flags ) { shown << view->*flag; view->*flag = false; }
-    QImage a = surface().rhi()->backend() == QRhi::OpenGLES2 ? usualPicture() : usualPictureMirrored();
+    QImage a = usualPictureAsRhi();
     int i = 0;
     for ( auto flag : flags ) view->*flag = shown[i++];
     QImage onTop(b.size(), QImage::Format_RGBA8888_Premultiplied), now = b;
@@ -1227,7 +1503,7 @@ private slots:
     QPainter(&a).drawImage(0, 0, onTop);
     const int size = int(70*view->devicePixelRatioF());
     for ( QImage *image : { &a, &now } ) QPainter(image).fillRect(0, image->height() - size, size, size, Qt::white);
-    compare(a, now);
+    return { a, now };
   }
 
   // Each renderer with each choice of the Display menu, one by one, and with all of them

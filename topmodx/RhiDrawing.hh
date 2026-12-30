@@ -53,12 +53,15 @@ public :
 	//! what it does allow. For a test, as is the number of parts that the patches are sent in.
 	void setLargestTexture(int size) { largestTexture = size; }
 	int texturesOfPatches() const;
+	//! As ShaderDrawing::setOnlyFullSize
+	void setOnlyFullSize(bool on) { onlyFullSize = on; }
 
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g;
 	double leastWidth = 0.5, widthStep = 0.125;
 	int largestTexture = 0;
+	bool onlyFullSize = false;
 };
 
 #endif /* _RHI_DRAWING_HH_ */

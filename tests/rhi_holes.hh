@@ -19,13 +19,14 @@ class SeenFaces {
 public:
   struct Hit { double depth; int face; double color[3]; };
 
-  // The lighted renderer, of a model that isn't moved
+  // The colors are those of the lighted renderer
   SeenFaces(DLFLObject& model, const PerspCamera& camera, int viewWidth, int viewHeight, QSize picture) : w(picture.width()), h(picture.height()) {
     double view[4][4], proj[4][4];
     camera.getMatrices(viewWidth, viewHeight, view, proj);
     across = proj[0][0]; up = proj[1][1];
     nearest = proj[2][3]/(proj[2][2] - 1);
     const GeometryRenderer& gr = *GeometryRenderer::instance();
+    const auto& m = model.tr.transform;
     DLFLFacePtrArray faces;
     model.getFaces(faces);
     int number = 0;
@@ -41,7 +42,9 @@ public:
         t.face = number;
         for ( int k = 0; k < 3; k++ ) {
           const DLFLFaceVertexPtr c = corners[split[i + k]];
-          const Vector3d p = c->vertex->coords;
+          const Vector3d q = c->vertex->coords;
+          double p[3];
+          for ( int r = 0; r < 3; r++ ) p[r] = m[r][0]*q[0] + m[r][1]*q[1] + m[r][2]*q[2] + m[r][3];
           for ( int r = 0; r < 3; r++ ) {
             t.p[k][r] = view[r][0]*p[0] + view[r][1]*p[1] + view[r][2]*p[2] + view[r][3];
             t.color[k][r] = 255*qBound(0.0, c->color.color[r]*(gr.useMaterial ? gr.renderColor[r] : 1.0), 1.0);
@@ -80,6 +83,50 @@ public:
     }
     std::sort(hits.begin(), hits.end(), [](const Hit& a, const Hit& b) { return a.depth < b.depth; });
     return hits;
+  }
+
+  // The number of the face that is seen at each pixel, row by row, or -1. As at(), but only
+  // where a face can be: so it is fast enough for a whole picture. When the model is inside
+  // out, the back sides are seen.
+  std::vector<int> inFront() const {
+    std::vector<int> face(size_t(w)*h, -1);
+    std::vector<double> depth(size_t(w)*h, 1e30);
+    const double side = DLFLRenderer::isReversed() ? -1 : 1;
+    for ( const Triangle& t : triangles ) {
+      int x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
+      double low[2] = { 1e30, 1e30 }, high[2] = { -1e30, -1e30 };
+      bool allInFront = true;
+      for ( const double *p : { t.p[0], t.p[1], t.p[2] } ) {
+        if ( -p[2] < nearest ) { allInFront = false; break; }
+        const double s[2] = { (across*p[0]/-p[2] + 1)/2*w, (1 - up*p[1]/-p[2])/2*h };
+        for ( int i = 0; i < 2; i++ ) { low[i] = std::min(low[i], s[i]); high[i] = std::max(high[i], s[i]); }
+      }
+      if ( allInFront ) {
+        x0 = int(qBound(0.0, low[0] - 1, double(w))); x1 = int(qBound(-1.0, high[0] + 1, w - 1.0));
+        y0 = int(qBound(0.0, low[1] - 1, double(h))); y1 = int(qBound(-1.0, high[1] + 1, h - 1.0));
+      }
+      // The ray through a pixel is d = (x, y, -1), and the triangle is hit where the three
+      // volumes that d has with its sides have the same sign
+      double n[3][3];
+      for ( int k = 0; k < 3; k++ ) {
+        const double *a = t.p[(k + 1) % 3], *b = t.p[(k + 2) % 3];
+        n[k][0] = a[1]*b[2] - a[2]*b[1]; n[k][1] = a[2]*b[0] - a[0]*b[2]; n[k][2] = a[0]*b[1] - a[1]*b[0];
+      }
+      for ( int y = y0; y <= y1; y++ )
+        for ( int x = x0; x <= x1; x++ ) {
+          const double dx = (2*(x + 0.5)/w - 1)/across, dy = (1 - 2*(y + 0.5)/h)/up;
+          double part[3];
+          for ( int k = 0; k < 3; k++ ) part[k] = -side*(n[k][0]*dx + n[k][1]*dy - n[k][2]);
+          const double sum = part[0] + part[1] + part[2];
+          if ( sum <= 1e-14 || part[0] < 0 || part[1] < 0 || part[2] < 0 ) continue;
+          const double here = -(part[0]*t.p[0][2] + part[1]*t.p[1][2] + part[2]*t.p[2][2])/sum;
+          const size_t i = size_t(y)*w + x;
+          if ( here < nearest || here >= depth[i] ) continue;
+          depth[i] = here;
+          face[i] = t.face;
+        }
+    }
+    return face;
   }
 
   static bool shows(QRgb pixel, const Hit& hit) {

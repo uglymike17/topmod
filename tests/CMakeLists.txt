@@ -175,7 +175,7 @@ if(TOPMOD_GUI)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
     set(rhi_pictures shaders saysWhatIsUsed withoutTexture draws patchChanges showsPictures pictureBorders pictureSizes calculatesSmallerSizes smallerSizes textureChanges hugePicture fewCorners selectionChanges smallAxes overlays painted sizes overlayInEveryPicture picks
-      startsAsTheProgram tellsHoles tellsHiddenEdges)
+      startsAsTheProgram tellsHoles tellsHiddenEdges tellsMissingLines)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
     set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 2700)
