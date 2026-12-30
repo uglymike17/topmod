@@ -141,6 +141,7 @@ class RhiTests : public QObject {
     loaded = "shape";
     view->recomputeNormals();
   }
+  void newPatches() { view->recomputePatches(); view->recomputeLighting(); }
   void useRenderer(int i) { QVERIFY(QMetaObject::invokeMethod(window, rendererSlots[i][1], Qt::DirectConnection)); }
   void plain(const QString& model) {
     GeometryRenderer *gr = GeometryRenderer::instance();
@@ -250,6 +251,7 @@ class RhiTests : public QObject {
     { "long axes, from inside", [this]() { view->showaxes = true; nearby(0.12); } },
     { "long axes, moved and stretched", [this]() { view->showaxes = true; stretch(); } },
     { "long axes, without the model", [this]() { view->showaxes = true; view->setRenderingEnabled(false); } },
+    { "from nearby, without edges", [this]() { nearby(0.45); GeometryRenderer::instance()->drawWireframe = false; } },
     { "another background", [this]() { view->setViewportColor(QColor(90, 100, 140)); } },
     { "moved and stretched", [this]() { stretch(); } },
     { "without the model", [this]() { view->setRenderingEnabled(false); } },
@@ -264,6 +266,7 @@ class RhiTests : public QObject {
     rhiView->showaxes = view->showaxes;
     rhiView->mAntialiasing = view->mAntialiasing;
     rhiView->renderer = view->renderer;
+    rhiView->patchObject = view->patchObject; // the window makes new ones for its view only
     rhiView->mSelectedVertexColor = view->mSelectedVertexColor;
     rhiView->mSelectedEdgeColor = view->mSelectedEdgeColor;
     rhiView->mSelectedFaceColor = view->mSelectedFaceColor;
@@ -478,7 +481,7 @@ private slots:
   // Compiled for each graphics API, so that the installed program needs no compiler
   void shaders() {
     for ( const char *name : { "faces.vert", "faces.frag", "faces_textured.vert", "faces_textured.frag",
-        "lines.vert", "lines.frag", "lines_textured.vert", "lines_textured.frag", "dots.vert", "dots_textured.vert", "overlay.vert", "overlay.frag" } ) {
+        "lines.vert", "lines.frag", "lines_textured.vert", "lines_textured.frag", "dots.vert", "dots_textured.vert", "patches.vert", "lines_patches.vert", "dots_patches.vert", "overlay.vert", "overlay.frag" } ) {
       QFile file(QString(":/shaders/%1.qsb").arg(name));
       QVERIFY2(file.open(QIODevice::ReadOnly), name);
       const QShader shader = QShader::fromSerialized(file.readAll());
@@ -491,6 +494,22 @@ private slots:
       QVERIFY2(shader.availableShaders().contains(QShaderKey(QShader::GlslShader, QShaderVersion(330))), name);
       QVERIFY2(sources.contains(QShader::MslShader), name);
     }
+    // These share their textures, and the Direct3D of Qt doesn't bind them again if only the
+    // pipeline changes. So they must have the same numbers there.
+    const auto numbers = [](const char *name) {
+      QFile file(QString(":/shaders/%1.qsb").arg(name));
+      QShader::NativeResourceBindingMap all;
+      if ( !file.open(QIODevice::ReadOnly) ) return all;
+      const QShader shader = QShader::fromSerialized(file.readAll());
+      for ( const QShaderKey& key : shader.availableShaders() )
+        if ( key.source() == QShader::DxbcShader || key.source() == QShader::HlslShader ) all = shader.nativeResourceBindingMap(key);
+      all.remove(0); // the values
+      return all;
+    };
+    QCOMPARE(numbers("faces_textured.frag"), numbers("lines_textured.frag"));
+#ifdef Q_OS_WIN
+    QCOMPARE(int(numbers("faces_textured.frag").size()), 4);
+#endif
   }
 
   void saysWhatIsUsed() {
@@ -538,9 +557,8 @@ private slots:
     const auto row = [](const QString& model, int renderer, const QString& extra) {
       QTest::newRow(qPrintable(model + ", " + rendererSlots[renderer][0] + (extra.isEmpty() ? "" : ", " + extra))) << model << renderer << extra;
     };
-    // The renderers without patches
     for ( const QString& model : models ) {
-      for ( int r : { 0, 1, 2, 3, 4, 6 } ) row(model, r, QString());
+      for ( int r = 0; r < 7; r++ ) row(model, r, QString());
       for ( const Extra& e : std::as_const(extras) ) row(model, 2, e.name);
     }
     for ( const Extra& e : std::as_const(once) ) row("colored", 2, e.name);
@@ -548,6 +566,15 @@ private slots:
     for ( const char *extra : { "", "without edges", "from nearby", "from inside", "from below, tilted", "from far away", "smooth lines", "inside out",
         "moved and stretched", "selected", "all points, from nearby" } ) row("repeated", 3, extra);
     row("repeated", 4, "from nearby");
+    // The curved patches. Their lines lie almost on them: from nearby, single pixels of a
+    // line, 1 to 12 in a picture, are in front in one drawing and behind in the other, as
+    // the graphics APIs round the depth in other ways. So that view is without lines, and
+    // nothing has all points, moved and stretched, where a middle was behind them like that.
+    for ( const char *extra : { "without edges", "vertices", "normals", "middles of faces", "silhouette", "selected", "wide lines", "from nearby, without edges", "from inside",
+        "from below, tilted", "from far away", "smooth lines", "smooth normals", "inside out", "moved and stretched", "all points, inside out",
+        "all points, from nearby", "all points, from inside", "large points", "selected, all points and silhouette",
+        "without the model" } ) row("colored", 5, extra);
+    for ( const char *model : { "cube", "holes", "generated" } ) for ( const char *extra : { "vertices", "normals", "silhouette", "from nearby, without edges" } ) row(model, 5, extra);
   }
   void draws() {
     QFETCH(QString, model);
@@ -557,12 +584,50 @@ private slots:
     plain(model);
     useRenderer(renderer);
     for ( const Extra& e : extras + once ) if ( extra == e.name ) e.show();
+    if ( renderer == 5 ) newPatches();
     drawsSame(extra == "without the model" || extra.endsWith("from far away") ? 100 : -1);
+  }
+  // The curved patches follow each change, and may need more than one texture
+  void patchChanges() {
+    plain("colored");
+    const auto again = qScopeGuard([this]() { loaded.clear(); surface().drawing().setLargestTexture(0); });
+    DLFLObject& o = window->mesh();
+    GeometryRenderer *gr = GeometryRenderer::instance();
+    useRenderer(5);
+    newPatches();
+    QImage last = rhiPicture();
+    const auto changed = [&](const char *what) {
+      if ( QTest::currentTestFailed() ) return;
+      const QImage now = rhiPicture();
+      QVERIFY2(now != last, what);
+      last = now;
+      drawsSame();
+      QVERIFY2(!QTest::currentTestFailed(), what);
+    };
+    drawsSame();
+    gr->drawFaceNormals = true; changed("normals");
+    gr->drawFaceNormals = false; changed("no normals");
+    gr->drawFaceNormals = gr->drawVertices = true; changed("normals and points");
+    DLFLVertexPtr nearest = NULL;
+    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v )
+      if ( !nearest || norm((*v)->coords - view->mCamera->getEye()) < norm(nearest->coords - view->mCamera->getEye()) ) nearest = *v;
+    nearest->coords += Vector3d(0.3, 0.7, 0); newPatches(); changed("a vertex that has moved");
+    DLFL::deleteEdge(&o, nearest->getFaceVertexList().front()->getEdgePtr()); newPatches(); changed("an edge less");
+    QCOMPARE(surface().drawing().texturesOfPatches(), 1);
+    // 4 patches across and 64 below each other
+    surface().drawing().setLargestTexture(64);
+    nearest->coords -= Vector3d(0.3, 0.2, 0); newPatches(); changed("several textures");
+    qInfo("%d textures", surface().drawing().texturesOfPatches());
+    QVERIFY(surface().drawing().texturesOfPatches() > 1);
+    // Another renderer, another model and back
+    useRenderer(2); changed("no patches");
+    surface().drawing().setLargestTexture(0);
+    plain("cube"); useRenderer(5); newPatches(); changed("another model");
   }
   // Faces of one corner and of two are points and lines
   void fewCorners_data() {
     QTest::addColumn<int>("renderer");
-    for ( int r : { 0, 1, 2, 3, 4, 6 } ) QTest::newRow(rendererSlots[r][0]) << r;
+    for ( int r = 0; r < 7; r++ ) QTest::newRow(rendererSlots[r][0]) << r;
   }
   void fewCorners() {
     QFETCH(int, renderer);
@@ -586,6 +651,7 @@ private slots:
       (*f)->front()->next()->texcoord = Vector2d((*f)->front()->vertex == c->vertex || (*f)->front()->vertex == d->vertex ? 2.5 : 1, 1);
     }
     useRenderer(renderer);
+    if ( renderer == 5 ) newPatches();
     drawsSame();
     if ( QTest::currentTestFailed() ) return;
     for ( auto f = o.beginFace(); f != o.endFace(); ++f ) if ( (*f)->size() < 3 ) view->setSelectedFace(*f);

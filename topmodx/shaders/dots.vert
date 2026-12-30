@@ -2,9 +2,14 @@
 #extension GL_GOOGLE_include_directive : enable
 // A point as a disc, or as a square where a pixel has one sample: as dotVertex in
 // ShaderDrawing.cc. With TEXTURED each has its own color, and a place in the texture.
+// With PATCHES they are the 16 points of each patch.
 
 #include "values.glsl"
+#ifdef PATCHES
+#include "patches.glsl"
+#else
 layout(location = 0) in vec3 place;
+#endif
 #ifdef TEXTURED
 layout(location = 1) in vec4 dotColor;
 layout(location = 2) in vec2 picturePlace;
@@ -20,6 +25,9 @@ void main() {
 	inPicture = within;
 #else
 	shade = clamp(color, 0.0, 1.0);
+#endif
+#ifdef PATCHES
+	vec3 place = pointAt(gl_InstanceIndex/16, gl_InstanceIndex % 16).xyz;
 #endif
 	vec4 p = matrix*vec4(place, 1.0);
 	gl_Position = vec4(0.0, 0.0, 2.0, 1.0);

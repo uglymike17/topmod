@@ -7,6 +7,7 @@
 #include "DrawingShapes.hh"
 
 #include <QFile>
+#include <QFloat16>
 #include <rhi/qrhi.h>
 
 #include <cmath>
@@ -23,13 +24,15 @@ struct Values {
 	float color[4];
 	float area[2];
 	float width, nearPart;
-	qint32 kind, colors, sides, textured, within, unused[3];
+	qint32 kind, colors, sides, textured, within, lines, unused[2];
 };
 static_assert(sizeof(Values) == 128, "the shaders have another size");
 
-// The shaders, and what they get
-enum Pipe { Faces, TexturedFaces, FlatFaces, Lines, ColoredLines, Dots, ColoredDots, Overlay };
-enum Resources { Plain, WithTexture, WithOverlay };
+// The shaders, and what they get. Pipelines that share something here must find the same
+// textures at the same numbers: the Direct3D of Qt 6.11 doesn't bind them again for another
+// pipeline.
+enum Pipe { Faces, TexturedFaces, FlatFaces, Lines, ColoredLines, Dots, ColoredDots, Patches, LinesOfPatches, DotsOfPatches, Overlay };
+enum Resources { Plain, WithTexture, PatchColors, PatchNormals, PatchPoints, WithOverlay };
 struct PipeKind { const char *vertex, *fragment; QRhiGraphicsPipeline::Topology topology; Resources resources; };
 const PipeKind pipeKinds[] = {
 	{ "faces.vert", "faces.frag", QRhiGraphicsPipeline::Triangles, Plain },
@@ -39,6 +42,9 @@ const PipeKind pipeKinds[] = {
 	{ "lines_textured.vert", "lines_textured.frag", QRhiGraphicsPipeline::TriangleStrip, WithTexture },
 	{ "dots.vert", "faces.frag", QRhiGraphicsPipeline::TriangleStrip, Plain },
 	{ "dots_textured.vert", "faces_textured.frag", QRhiGraphicsPipeline::TriangleStrip, WithTexture },
+	{ "patches.vert", "faces.frag", QRhiGraphicsPipeline::Triangles, PatchColors },
+	{ "lines_patches.vert", "lines.frag", QRhiGraphicsPipeline::Triangles, PatchNormals },
+	{ "dots_patches.vert", "faces.frag", QRhiGraphicsPipeline::TriangleStrip, PatchPoints },
 	{ "overlay.vert", "overlay.frag", QRhiGraphicsPipeline::TriangleStrip, WithOverlay } };
 
 QShader shader(const char *name) {
@@ -66,7 +72,8 @@ QRhiVertexInputLayout inputOf(Pipe pipe) {
 	case Dots: set(sizeof(Dot), true, { { 0, 0, A::Float3, 0 } }); break;
 	case ColoredDots: set(sizeof(ColoredDot), true, { { 0, 0, A::Float3, offsetof(ColoredDot, place) }, { 0, 1, A::Float4, offsetof(ColoredDot, color) },
 		{ 0, 2, A::Float2, offsetof(ColoredDot, picture) } }); break;
-	case Overlay: break;
+	// These know their places themselves
+	case Patches: case LinesOfPatches: case DotsOfPatches: case Overlay: break;
 	}
 	return layout;
 }
@@ -77,6 +84,14 @@ struct Shapes {
 	quint32 count = 0;
 	Print print;
 	bool sent = false;
+};
+
+// Some of the patches: as many as fit into one texture
+struct PatchPart {
+	std::unique_ptr<QRhiTexture> points, colors, normals;
+	std::unique_ptr<QRhiShaderResourceBindings> colored, lined, dotted; // PatchColors, PatchNormals, PatchPoints
+	quint32 count;
+	QRhiShaderResourceBindings *resourcesOf(Pipe pipe) const { return (pipe == Patches ? colored : pipe == LinesOfPatches ? lined : dotted).get(); }
 };
 
 // Something to draw, and how. The values go to the graphics device first, those of the
@@ -101,6 +116,7 @@ struct RhiDrawing::Graphics {
 	int samples;
 	bool works = false;
 	double leastWidth = 0.5, widthStep = 0.125; // of lines
+	int largestTexture;        // its width and height
 
 	std::map<int, std::unique_ptr<QRhiGraphicsPipeline>> pipelines; // made when they are needed first
 	std::unique_ptr<QRhiBuffer> values;
@@ -116,6 +132,12 @@ struct RhiDrawing::Graphics {
 	Shapes chosenVertices, chosenEdges, chosenFaces, chosenLines, chosenDots, chosenCorners;
 	Print chosenFacePrint;
 	bool chosenFacesSent = false;
+
+	std::vector<PatchPart> patchParts;
+	std::unique_ptr<QRhiBuffer> patchTriangles;
+	quint32 patchIndices = 0;
+	Print patchPrint;
+	bool patchesSent = false, patchNormalsSent = false;
 
 	std::unique_ptr<QRhiTexture> overlayPicture, nothing;
 	// The texture for each PictureWithin. Qt keeps the settings of a sampler with the texture
@@ -137,6 +159,7 @@ struct RhiDrawing::Graphics {
 	bool failed = false;
 
 	Graphics(QRhi *r, QRhiRenderTarget *t) : rhi(r), targetFormat(t->renderPassDescriptor()->serializedFormat()), samples(t->sampleCount()) {
+		largestTexture = rhi->resourceLimit(QRhi::TextureSizeMax);
 		valuesStep = quint32(rhi->ubufAligned(sizeof(Values)));
 		values.reset(rhi->newBuffer(QRhiBuffer::Dynamic, QRhiBuffer::UniformBuffer, 16*valuesStep));
 		plain.reset(rhi->newShaderResourceBindings());
@@ -174,6 +197,7 @@ struct RhiDrawing::Graphics {
 	}
 	QRhiShaderResourceBindings *resourcesOf(Pipe pipe) const {
 		const Resources r = pipeKinds[pipe].resources;
+		if ( r == PatchColors || r == PatchNormals || r == PatchPoints ) return patchParts.front().resourcesOf(pipe);
 		return (r == Plain ? plain : r == WithTexture ? textured : overlay).get();
 	}
 	bool bindOverlay() {
@@ -268,6 +292,55 @@ struct RhiDrawing::Graphics {
 		return true;
 	}
 
+	std::unique_ptr<QRhiTexture> patchTexture(QRhiTexture::Format format, const PatchTexels& some, const std::vector<float>& numbers, QRhiResourceUpdateBatch *updates) {
+		std::unique_ptr<QRhiTexture> texture(rhi->newTexture(format, QSize(some.width, some.height)));
+		if ( !texture->create() ) return nullptr;
+		QByteArray bytes;
+		if ( format == QRhiTexture::RGBA16F ) {
+			bytes.resize(qsizetype(numbers.size()*sizeof(qfloat16)));
+			qFloatToFloat16(reinterpret_cast<qfloat16*>(bytes.data()), numbers.data(), qsizetype(numbers.size()));
+		}
+		else bytes = QByteArray(reinterpret_cast<const char*>(numbers.data()), qsizetype(numbers.size()*sizeof(float)));
+		updates->uploadTexture(texture.get(), QRhiTextureUploadEntry(0, 0, QRhiTextureSubresourceUploadDescription(bytes)));
+		return texture;
+	}
+	bool updatePatches(const ViewScene& scene, bool withNormals, QRhiResourceUpdateBatch *updates) {
+		const std::vector<const TMPatch*> patches = patchesOf(scene);
+		const Print now = printOfPatches(patches, withNormals);
+		if ( patchesSent && withNormals == patchNormalsSent && !(now != patchPrint) ) return true;
+		if ( !updates ) return false;
+		if ( !patchTriangles ) {
+			std::vector<quint32> grid;
+			for ( quint16 corner : patchGrid() ) grid.push_back(corner);
+			if ( !resize(patchTriangles, QRhiBuffer::IndexBuffer, grid.size()*sizeof(quint32)) ) return false;
+			updates->uploadStaticBuffer(patchTriangles.get(), grid.data());
+			patchIndices = quint32(grid.size());
+		}
+		patchParts.clear();
+		patchesSent = false;
+		for ( const PatchTexels& some : patchTexels(patches, withNormals, largestTexture) ) {
+			PatchPart part;
+			part.count = quint32(some.count);
+			part.points = patchTexture(QRhiTexture::RGBA32F, some, some.points, updates);
+			part.colors = patchTexture(QRhiTexture::RGBA16F, some, some.colors, updates);
+			if ( withNormals ) part.normals = patchTexture(QRhiTexture::RGBA16F, some, some.normals, updates);
+			if ( !part.points || !part.colors || (withNormals && !part.normals) ) return false;
+			const auto texture = [this](int binding, const std::unique_ptr<QRhiTexture>& t) {
+				return QRhiShaderResourceBinding::sampledTexture(binding, QRhiShaderResourceBinding::VertexStage, t ? t.get() : nothing.get(), sampler.get());
+			};
+			for ( auto *resources : { &part.colored, &part.lined, &part.dotted } ) resources->reset(rhi->newShaderResourceBindings());
+			part.colored->setBindings({ valuesBinding(), texture(5, part.points), texture(6, part.colors) });
+			part.lined->setBindings({ valuesBinding(), texture(5, part.points), texture(7, part.normals) });
+			part.dotted->setBindings({ valuesBinding(), texture(5, part.points) });
+			if ( !part.colored->create() || !part.lined->create() || !part.dotted->create() ) return false;
+			patchParts.push_back(std::move(part));
+		}
+		patchPrint = now;
+		patchesSent = true;
+		patchNormalsSent = withNormals;
+		return true;
+	}
+
 	// Lines or points of the model or of the selection: how to calculate the number of the items, and how to
 	// add them
 	template <class Data, class T, class AddPrint, class Add>
@@ -299,7 +372,7 @@ struct RhiDrawing::Graphics {
 		for ( int i = 0; i < 4; i++ ) missing |= needed[i] && pictureNumbers[i] != texture.number();
 		if ( !missing ) return true;
 		if ( !updates ) return false;
-		const QImage image = texture.picture(rhi->resourceLimit(QRhi::TextureSizeMax));
+		const QImage image = texture.picture(largestTexture);
 		std::vector<QRhiTextureUploadEntry> sizes = { QRhiTextureUploadEntry(0, 0, QRhiTextureSubresourceUploadDescription(image)) };
 		for ( const QImage& smaller : Texture::smallerSizes(image) ) sizes.emplace_back(0, int(sizes.size()), QRhiTextureSubresourceUploadDescription(smaller));
 		QRhiTextureUploadDescription upload;
@@ -316,7 +389,8 @@ struct RhiDrawing::Graphics {
 		return bindTexture();
 	}
 
-	static bool showsFaces(const ViewScene& scene) { return drawsModel(scene) && scene.renderer->surface() != DLFLRenderer::Nothing; }
+	static bool showsPatches(const ViewScene& scene) { return drawsModel(scene) && scene.renderer->surface() == DLFLRenderer::Patches && scene.patchObject; }
+	static bool showsFaces(const ViewScene& scene) { return drawsModel(scene) && scene.renderer->surface() == DLFLRenderer::Faces; }
 
 	// When only the camera has moved, only what wasn't needed before can be missing
 	bool update(const ViewScene& scene, QRhiResourceUpdateBatch *updates) {
@@ -334,7 +408,8 @@ struct RhiDrawing::Graphics {
 		const DLFLObject& model = *scene.object;
 		bool fine = true;
 		if ( showsFaces(scene) && (look || !facesSent) ) fine &= updateFaces(scene, updates);
-		if ( scene.renderer->surface() == DLFLRenderer::Faces && gr.useTexture ) fine &= updatePicture(updates);
+		if ( showsFaces(scene) && gr.useTexture ) fine &= updatePicture(updates);
+		if ( showsPatches(scene) && (look || !patchesSent || patchNormalsSent != gr.drawFaceNormals) ) fine &= updatePatches(scene, gr.drawFaceNormals, updates);
 		if ( (gr.drawWireframe || gr.drawSilhouette) && (look || !edges.sent) ) fine &= update<Line>(edges, itemsOf(model.getEdgeList()), updates, addEdgePrints, addEdges);
 		if ( gr.drawVertices && (look || !vertices.sent) ) fine &= update<Dot>(vertices, itemsOf(model.getVertexList()), updates, addVertexPrints, addVertices);
 		if ( gr.drawFaceNormals && (look || !normals.sent) ) {
@@ -381,11 +456,13 @@ struct RhiDrawing::Graphics {
 		return &calls.back();
 	}
 
+	static QRhiGraphicsPipeline::CullMode frontOnly() { return DLFLRenderer::isReversed() ? QRhiGraphicsPipeline::Front : QRhiGraphicsPipeline::Back; }
+
 	void drawFaces(const ViewScene& scene, const QMatrix4x4& matrix, bool smooth) {
 		const FaceColors colors = faceColors();
-		const bool texture = scene.renderer->surface() == DLFLRenderer::Faces && GeometryRenderer::instance()->useTexture;
+		const bool texture = GeometryRenderer::instance()->useTexture;
 		if ( triangleIndices )
-			if ( Call *call = add(texture ? TexturedFaces : Faces, matrix, colors.color, triangleIndices, 1, DLFLRenderer::isReversed() ? QRhiGraphicsPipeline::Front : QRhiGraphicsPipeline::Back) ) {
+			if ( Call *call = add(texture ? TexturedFaces : Faces, matrix, colors.color, triangleIndices, 1, frontOnly()) ) {
 				call->vertices = corners.get();
 				call->indices = triangles.get();
 				call->values.colors = colors.kind;
@@ -441,6 +518,34 @@ struct RhiDrawing::Graphics {
 			coloredDots.insert(coloredDots.end(), dots.begin(), dots.end());
 		}
 		return call;
+	}
+
+	// As ShaderDrawing::Graphics::drawPatches
+	void drawPatches(const QMatrix4x4& matrix, bool smooth) {
+		const GeometryRenderer& gr = *GeometryRenderer::instance();
+		for ( const PatchPart& part : patchParts )
+			if ( Call *call = add(Patches, matrix, QColor(), patchIndices, part.count, frontOnly()) ) {
+				call->resources = part.resourcesOf(Patches);
+				call->indices = patchTriangles.get();
+			}
+		const auto draw = [&](const PatchLines& l) {
+			for ( const PatchPart& part : patchParts )
+				if ( Call *call = add(LinesOfPatches, matrix, l.color, quint32(6*l.number), part.count) ) {
+					call->resources = part.resourcesOf(LinesOfPatches);
+					call->values.lines = l.which;
+					asLines(call, l.width, smooth);
+				}
+		};
+		for ( const PatchLines& l : patchLines() ) {
+			depthRange(0, l.depthTo);
+			draw(l);
+		}
+		if ( gr.drawVertices ) {
+			depthRange(0, patchPointDepth);
+			for ( const PatchPart& part : patchParts )
+				if ( Call *call = addDots(DotsOfPatches, matrix, patchPointColor(), 16*part.count, patchPointWidth) ) call->resources = part.resourcesOf(DotsOfPatches);
+		}
+		if ( gr.drawFaceNormals ) draw(patchNormals());
 	}
 
 	// As ShaderDrawing::Graphics::drawOverlays
@@ -528,6 +633,7 @@ struct RhiDrawing::Graphics {
 			else commands->setShaderResources(call.resources, 1, &offset);
 			const QRhiCommandBuffer::VertexInput input(call.vertices, call.from);
 			if ( call.vertices ) commands->setVertexInput(0, 1, &input, call.indices, 0, QRhiCommandBuffer::IndexUInt32);
+			else if ( call.indices ) commands->setVertexInput(0, 0, nullptr, call.indices, 0, QRhiCommandBuffer::IndexUInt32);
 			if ( call.indices ) commands->drawIndexed(call.count, call.instances);
 			else commands->draw(call.count, call.instances);
 		}
@@ -543,12 +649,15 @@ void RhiDrawing::start(QRhi *rhi, QRhiRenderTarget *target) {
 	g.reset(new Graphics(rhi, target));
 }
 
+int RhiDrawing::texturesOfPatches() const { return g ? int(g->patchParts.size()) : 0; }
+
 void RhiDrawing::release() { g.reset(); }
 
 bool RhiDrawing::isCurrent(const ViewScene& scene) { return !g || !g->works || g->update(scene, NULL); }
 
 bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhiRenderTarget *target, const QImage& overlay) {
 	if ( !g || !g->works ) return false;
+	g->largestTexture = largestTexture > 0 ? largestTexture : g->rhi->resourceLimit(QRhi::TextureSizeMax);
 	QRhiResourceUpdateBatch *updates = g->rhi->nextResourceUpdateBatch();
 	if ( !g->update(scene, updates) ) { updates->release(); return false; }
 
@@ -561,7 +670,8 @@ bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhi
 	if ( scene.showAxes ) g->drawLongAxes(matrices.all, smooth);
 	if ( drawsModel(scene) ) {
 		smooth = DLFLRenderer::isAntialiasing();
-		if ( Graphics::showsFaces(scene) ) g->drawFaces(scene, matrices.model, smooth);
+		if ( Graphics::showsPatches(scene) ) g->drawPatches(matrices.model, smooth);
+		else if ( Graphics::showsFaces(scene) ) g->drawFaces(scene, matrices.model, smooth);
 		g->drawOverlays(matrices.model, smooth);
 	}
 	g->drawSelected(scene, matrices.all, smooth);

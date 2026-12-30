@@ -20,9 +20,9 @@ class QRhiRenderTarget;
 	\file RhiDrawing.hh
 	\brief A trial: draws with QRhi of Qt, that is with Metal, Direct3D 11 or OpenGL
 
-	It draws the background, the faces with their colors, light and texture, the edges, points
-	and normals, the axes and what is selected, in the same way as ShaderDrawing. Curved
-	patches are left out.
+	It draws all that ShaderDrawing does, and in the same way: what the lines, points and
+	patches are comes from DrawingShapes.hh for both, and the shaders in shaders/ do what
+	those in ShaderDrawing.cc do.
 
 	RhiSurface calls start() and frame(). The mouse finds things as before:
 	CalculatedPicking uses no graphics at all.
@@ -49,11 +49,16 @@ public :
 	//! The smallest width of a line, and the steps of the widths: ShaderDrawing asks
 	//! OpenGL for them, and the other graphics APIs have none.
 	void setLineWidths(double least, double step) { leastWidth = least; widthStep = step; }
+	//! As if the graphics device allowed no larger textures, for what is sent from now on, or 0 for
+	//! what it does allow. For a test, as is the number of parts that the patches are sent in.
+	void setLargestTexture(int size) { largestTexture = size; }
+	int texturesOfPatches() const;
 
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g;
 	double leastWidth = 0.5, widthStep = 0.125;
+	int largestTexture = 0;
 };
 
 #endif /* _RHI_DRAWING_HH_ */

@@ -10,4 +10,5 @@ layout(std140, binding = 0) uniform Values {
 	int sides;          // of a point
 	int textured;       // whether the colors are multiplied by those of the texture
 	int within;         // of lines and points: in which directions they are PictureWithin
+	int lines;          // of the patches: 0 for a grid, 1 for the two borders at the outside, 2 for the first, 3 for normals
 };

@@ -93,13 +93,16 @@ if(topmod_qrhi)
   qt_add_shaders(topmodgui rhi_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
     PREFIX "" FILES
       shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag
-      shaders/dots.vert shaders/overlay.vert shaders/overlay.frag)
+      shaders/dots.vert shaders/patches.vert shaders/overlay.vert shaders/overlay.frag)
   # With a texture. Lines and points have their own colors then.
   qt_add_shaders(topmodgui rhi_textured_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
     PREFIX "" DEFINES TEXTURED FILES
       shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag shaders/dots.vert
     OUTPUTS shaders/faces_textured.vert.qsb shaders/faces_textured.frag.qsb
       shaders/lines_textured.vert.qsb shaders/lines_textured.frag.qsb shaders/dots_textured.vert.qsb)
+  qt_add_shaders(topmodgui rhi_patch_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" DEFINES PATCHES FILES shaders/lines.vert shaders/dots.vert
+    OUTPUTS shaders/lines_patches.vert.qsb shaders/dots_patches.vert.qsb)
 elseif(TOPMOD_QRHI STREQUAL "ON")
   message(FATAL_ERROR "TOPMOD_QRHI needs Qt 6.7 or newer with Qt Shader Tools; this is Qt ${Qt6_VERSION}")
 endif()

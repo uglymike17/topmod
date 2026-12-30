@@ -426,13 +426,7 @@ struct ShaderDrawing::Graphics {
 		attribute(1, 4, sizeof(ColoredDot), offsetof(ColoredDot, color));
 		attribute(2, 2, sizeof(ColoredDot), offsetof(ColoredDot, picture));
 
-		// The corners of a patch are counted from 0 to 12 in both directions
-		std::vector<quint16> grid;
-		for ( int row = 0; row < 12; row++ )
-			for ( int i = 0; i < 12; i++ ) {
-				const int a = 13*row + i, b = a + 13, c = b + 1, d = a + 1;
-				for ( int corner : { a, b, d, d, b, c } ) grid.push_back(quint16(corner));
-			}
+		const std::vector<quint16> grid = patchGrid();
 		gl->glGenVertexArrays(1, &patchArray);
 		gl->glGenBuffers(1, &patchTriangles);
 		gl->glBindVertexArray(patchArray);
@@ -590,43 +584,22 @@ struct ShaderDrawing::Graphics {
 	}
 
 	bool updatePatches(const ViewScene& scene, bool withNormals, bool send) {
-		std::vector<const TMPatch*> patches;
-		for ( const TMPatchFace *face : scene.patchObject->list() ) for ( const TMPatch& patch : face->patches() ) if ( patch.size() == 4 ) patches.push_back(&patch);
-		Print now;
-		now.add(quint64(patches.size()));
-		for ( const TMPatch *patch : patches ) {
-			for ( int i = 0; i < 48; i++ ) now.add(double(patch->glPoints()[i]));
-			for ( int i = 0; i < 64; i++ ) now.add(double(patch->glColors()[i]));
-			if ( withNormals ) for ( int i = 0; i < 16; i++ ) now.add(patch->glNormal(i/4, i % 4));
-		}
+		const std::vector<const TMPatch*> patches = patchesOf(scene);
+		const Print now = printOfPatches(patches, withNormals);
 		if ( patchesSent && withNormals == patchNormalsSent && !(now != patchPrint) ) return true;
 		if ( !send ) return false;
 		removePatches();
 		GLint most = 1024;
 		gl->glGetIntegerv(GL_MAX_TEXTURE_SIZE, &most);
-		const int across = std::min(most, 2048)/16;
 		gl->glActiveTexture(GL_TEXTURE0);
-		for ( size_t first = 0; first < patches.size(); ) {
-			const size_t some = std::min(patches.size() - first, size_t(across)*size_t(most));
-			const int height = int((some + size_t(across) - 1)/size_t(across));
-			std::vector<float> points(size_t(across)*16*4*size_t(height)), colors(points.size()), directions(withNormals ? points.size() : 0);
-			for ( size_t n = 0; n < some; n++ ) {
-				const TMPatch& patch = *patches[first + n];
-				for ( size_t i = 0; i < 16; i++ ) {
-					const size_t at = (16*n + i)*4;
-					for ( size_t k = 0; k < 3; k++ ) points[at + k] = float(patch.glPoints()[3*i + k]);
-					for ( size_t k = 0; k < 4; k++ ) colors[at + k] = float(patch.glColors()[4*i + k]);
-					if ( withNormals ) put(&directions[at], patch.glNormal(int(i/4), int(i % 4)));
-				}
-			}
+		for ( const PatchTexels& some : patchTexels(patches, withNormals, most) ) {
 			PatchPart part;
-			part.count = GLsizei(some);
-			part.points = patchTexture(GL_RGBA32F, across*16, height, points);
-			part.colors = patchTexture(GL_RGBA16F, across*16, height, colors);
-			if ( withNormals ) part.normals = patchTexture(GL_RGBA16F, across*16, height, directions);
+			part.count = GLsizei(some.count);
+			part.points = patchTexture(GL_RGBA32F, some.width, some.height, some.points);
+			part.colors = patchTexture(GL_RGBA16F, some.width, some.height, some.colors);
+			if ( withNormals ) part.normals = patchTexture(GL_RGBA16F, some.width, some.height, some.normals);
 			patchParts.push_back(part);
-			count.modelBytes += (long long)((points.size() + colors.size() + directions.size())*sizeof(float));
-			first += some;
+			count.modelBytes += (long long)((some.points.size() + some.colors.size() + some.normals.size())*sizeof(float));
 		}
 		gl->glBindTexture(GL_TEXTURE_2D, 0);
 		count.models++;
@@ -832,36 +805,27 @@ struct ShaderDrawing::Graphics {
 		}
 		gl->glDisable(GL_CULL_FACE);
 
-		const auto lines = [&](int which, int number, const QColor& color, double width) {
-			useShape(patchLineProgram, matrix, lineWidth(width), kindOf(smooth));
+		const auto draw = [&](const PatchLines& l) {
+			useShape(patchLineProgram, matrix, lineWidth(l.width), kindOf(smooth));
 			usePatches(patchLineProgram);
-			set(patchLineProgram, "lines", which);
-			set(patchLineProgram, "color", color);
+			set(patchLineProgram, "lines", l.which);
+			set(patchLineProgram, "color", l.color);
 			for ( const PatchPart& part : patchParts ) {
 				bindPatches(part);
-				gl->glDrawArraysInstanced(GL_TRIANGLES, 0, 6*number, part.count);
+				gl->glDrawArraysInstanced(GL_TRIANGLES, 0, 6*l.number, part.count);
 			}
 		};
-		// As PatchRenderer::drawPatchOverlays
-		if ( gr.drawWireframe ) {
-			gl->glDepthRange(0, 1 - 0.0005);
-			lines(0, 84, QColor::fromRgbF(0, 0, 0), 0.8);
-		}
-		if ( gr.drawSilhouette ) {
-			gl->glDepthRange(0, 1 - 0.00055);
-			lines(1, 24, QColor::fromRgbF(0.4f, 0.6f, 0.4f), 3);
-		}
-		if ( gr.drawSilhouette || gr.drawVertices ) {
-			gl->glDepthRange(0, 1 - 0.0006);
-			lines(2, 12, QColor::fromRgbF(0.2f, 0.2f, 0.3f), 3);
+		for ( const PatchLines& l : patchLines() ) {
+			gl->glDepthRange(0, l.depthTo);
+			draw(l);
 		}
 		if ( gr.drawVertices ) {
-			gl->glDepthRange(0, 1 - 0.00075);
-			const int kind = kindOf(false), sides = dotSides(5, kind);
-			useShape(patchDotProgram, matrix, 5, kind);
+			gl->glDepthRange(0, patchPointDepth);
+			const int kind = kindOf(false), sides = dotSides(patchPointWidth, kind);
+			useShape(patchDotProgram, matrix, patchPointWidth, kind);
 			usePatches(patchDotProgram);
 			set(patchDotProgram, "sides", sides);
-			set(patchDotProgram, "color", QColor::fromRgbF(0.5f, 1, 0));
+			set(patchDotProgram, "color", patchPointColor());
 			for ( const PatchPart& part : patchParts ) {
 				bindPatches(part);
 				for ( int i = 0; i < 16; i++ ) {
@@ -870,7 +834,7 @@ struct ShaderDrawing::Graphics {
 				}
 			}
 		}
-		if ( gr.drawFaceNormals ) lines(3, 16, QColor::fromRgbF(0.2f, 0.8f, 0.2f), 1);
+		if ( gr.drawFaceNormals ) draw(patchNormals());
 	}
 
 	// As DLFLRenderer::drawOverlays

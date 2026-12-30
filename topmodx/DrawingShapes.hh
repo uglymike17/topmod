@@ -11,6 +11,7 @@
 
 #include "DrawingData.hh"
 #include "GeometryRenderer.hh"
+#include "TMPatchObject.hh"
 #include "ViewDrawing.hh"
 #include "include/TexturedRenderer.hh"
 
@@ -155,6 +156,82 @@ inline void addMiddles(DLFLFacePtr *faces, int n, std::vector<Dot>& dots) {
 		dots.push_back(dot);
 	}
 }
+
+// ---- The curved patches
+
+inline std::vector<const TMPatch*> patchesOf(const ViewScene& scene) {
+	std::vector<const TMPatch*> patches;
+	for ( const TMPatchFace *face : scene.patchObject->list() ) for ( const TMPatch& patch : face->patches() ) if ( patch.size() == 4 ) patches.push_back(&patch);
+	return patches;
+}
+
+inline Print printOfPatches(const std::vector<const TMPatch*>& patches, bool withNormals) {
+	Print print;
+	print.add(quint64(patches.size()));
+	for ( const TMPatch *patch : patches ) {
+		for ( int i = 0; i < 48; i++ ) print.add(double(patch->glPoints()[i]));
+		for ( int i = 0; i < 64; i++ ) print.add(double(patch->glColors()[i]));
+		if ( withNormals ) for ( int i = 0; i < 16; i++ ) print.add(patch->glNormal(i/4, i % 4));
+	}
+	return print;
+}
+
+// Some of the patches: as many as fit into one texture, with 16 texels of four numbers each
+struct PatchTexels {
+	int width, height, count;
+	std::vector<float> points, colors, normals;
+};
+
+inline std::vector<PatchTexels> patchTexels(const std::vector<const TMPatch*>& patches, bool withNormals, int largestTexture) {
+	std::vector<PatchTexels> parts;
+	const size_t across = size_t(std::min(largestTexture, 2048)/16);
+	for ( size_t first = 0; first < patches.size(); ) {
+		const size_t some = std::min(patches.size() - first, across*size_t(largestTexture)), height = (some + across - 1)/across;
+		PatchTexels part = { int(across*16), int(height), int(some), std::vector<float>(across*16*4*height), std::vector<float>(across*16*4*height),
+			std::vector<float>(withNormals ? across*16*4*height : 0) };
+		for ( size_t n = 0; n < some; n++ ) {
+			const TMPatch& patch = *patches[first + n];
+			for ( size_t i = 0; i < 16; i++ ) {
+				const size_t at = (16*n + i)*4;
+				for ( size_t k = 0; k < 3; k++ ) part.points[at + k] = float(patch.glPoints()[3*i + k]);
+				for ( size_t k = 0; k < 4; k++ ) part.colors[at + k] = float(patch.glColors()[4*i + k]);
+				if ( withNormals ) put(&part.normals[at], patch.glNormal(int(i/4), int(i % 4)));
+			}
+		}
+		parts.push_back(std::move(part));
+		first += some;
+	}
+	return parts;
+}
+
+// Each patch is filled as a grid of 12 by 12, whose corners are counted from 0 to 12 in both
+// directions
+inline std::vector<quint16> patchGrid() {
+	std::vector<quint16> grid;
+	for ( int row = 0; row < 12; row++ )
+		for ( int i = 0; i < 12; i++ ) {
+			const int a = 13*row + i, b = a + 13, c = b + 1, d = a + 1;
+			for ( int corner : { a, b, d, d, b, c } ) grid.push_back(quint16(corner));
+		}
+	return grid;
+}
+
+// The lines on the patches that the Display menu asks for, as PatchRenderer::drawPatchOverlays
+// has them: what the shader calls them, how many each patch has, and the part of the depth
+struct PatchLines { int which, number; QColor color; double width, depthTo; };
+
+inline std::vector<PatchLines> patchLines() {
+	const GeometryRenderer& gr = *GeometryRenderer::instance();
+	std::vector<PatchLines> lines;
+	if ( gr.drawWireframe ) lines.push_back({ 0, 84, QColor::fromRgbF(0, 0, 0), 0.8, 1 - 0.0005 });
+	if ( gr.drawSilhouette ) lines.push_back({ 1, 24, QColor::fromRgbF(0.4f, 0.6f, 0.4f), 3, 1 - 0.00055 });
+	if ( gr.drawSilhouette || gr.drawVertices ) lines.push_back({ 2, 12, QColor::fromRgbF(0.2f, 0.2f, 0.3f), 3, 1 - 0.0006 });
+	return lines;
+}
+// After those, the points, and then the normals
+inline PatchLines patchNormals() { return { 3, 16, QColor::fromRgbF(0.2f, 0.8f, 0.2f), 1, 0 }; }
+const double patchPointWidth = 5, patchPointDepth = 1 - 0.00075;
+inline QColor patchPointColor() { return QColor::fromRgbF(0.5f, 1, 0); }
 
 // ---- What is selected
 
