@@ -349,14 +349,6 @@ Versatz</translation>
         <translation>Das Skript konnte nicht ausgeführt werden: %1</translation>
     </message>
     <message>
-        <source>load(&quot;</source>
-        <translation>load(&quot;</translation>
-    </message>
-    <message>
-        <source>&quot;)</source>
-        <translation>&quot;)</translation>
-    </message>
-    <message>
         <source>Can&apos;t read %1</source>
         <translation>%1 kann nicht gelesen werden</translation>
     </message>
@@ -2288,10 +2280,6 @@ Einige Werkzeuge sind für ein solches Modell nicht verwendbar, zum Beispiel das
         <translation>OFF-Dateien (*.off);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <source>/untitled.</source>
-        <translation>/untitled.</translation>
-    </message>
-    <message>
         <source>Save Viewport Screenshot As</source>
         <translation>Bild der Ansicht speichern unter</translation>
     </message>
@@ -2338,25 +2326,6 @@ Einige Werkzeuge sind für ein solches Modell nicht verwendbar, zum Beispiel das
     <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>Eine Fläche kann nicht allein gelöscht werden: Löschen Sie stattdessen ihre Kanten oder Punkte</translation>
-    </message>
-</context>
-<context>
-    <name>QShortcut</name>
-    <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <source>Meta</source>
-        <translation>Meta</translation>
     </message>
 </context>
 <context>

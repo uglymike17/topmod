@@ -349,14 +349,6 @@ valenza 2</translation>
         <translation>Impossibile eseguire lo script: %1</translation>
     </message>
     <message>
-        <source>load(&quot;</source>
-        <translation>load(&quot;</translation>
-    </message>
-    <message>
-        <source>&quot;)</source>
-        <translation>&quot;)</translation>
-    </message>
-    <message>
         <source>Can&apos;t read %1</source>
         <translation>Impossibile leggere %1</translation>
     </message>
@@ -2288,10 +2280,6 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
         <translation>File OFF (*.off);;Tutti i file (*)</translation>
     </message>
     <message>
-        <source>/untitled.</source>
-        <translation>/untitled.</translation>
-    </message>
-    <message>
         <source>Save Viewport Screenshot As</source>
         <translation>Salva schermata della vista con nome</translation>
     </message>
@@ -2338,25 +2326,6 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
     <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>Una faccia non può essere eliminata da sola: elimina invece i suoi spigoli o vertici</translation>
-    </message>
-</context>
-<context>
-    <name>QShortcut</name>
-    <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <source>Meta</source>
-        <translation>Meta</translation>
     </message>
 </context>
 <context>

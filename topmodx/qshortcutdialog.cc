@@ -236,18 +236,19 @@ static QString keyToString(int k)
 	return keyMap[k];
 }
 
+// Not translated: the text is what is saved, and what QKeySequence reads
 static QStringList modToString(Qt::KeyboardModifiers k)
 {
 	QStringList l;
 	
 	if ( k & Qt::ShiftModifier )
-		l << QShortcut::tr("Shift");
+		l << QString("Shift");
 	if ( k & Qt::ControlModifier )
-		l << QShortcut::tr("Ctrl");
+		l << QString("Ctrl");
 	if ( k & Qt::AltModifier )
-		l << QShortcut::tr("Alt");
+		l << QString("Alt");
 	if ( k & Qt::MetaModifier )
-		l << QShortcut::tr("Meta");
+		l << QString("Meta");
 	
 	return l;
 }
@@ -380,21 +381,21 @@ class ShortcutGetter : public QDialog {
 		{
 			QStringList seq;
 			
-			if ( lKeys.contains(QShortcut::tr("Shift")) )
-				seq << QShortcut::tr("Shift");
+			if ( lKeys.contains(QString("Shift")) )
+				seq << QString("Shift");
 			
-			if ( lKeys.contains(QShortcut::tr("Ctrl")) )
-				seq << QShortcut::tr("Ctrl");
+			if ( lKeys.contains(QString("Ctrl")) )
+				seq << QString("Ctrl");
 				
-			if ( lKeys.contains(QShortcut::tr("Alt")) )
-				seq << QShortcut::tr("Alt");
+			if ( lKeys.contains(QString("Alt")) )
+				seq << QString("Alt");
 			
-			if ( lKeys.contains(QShortcut::tr("Meta")) )
-				seq << QShortcut::tr("Meta");
+			if ( lKeys.contains(QString("Meta")) )
+				seq << QString("Meta");
 			
 			foreach ( QString s, lKeys )
-				if ( s != QShortcut::tr("Shift") && s != QShortcut::tr("Ctrl")
-					&& s != QShortcut::tr("Alt") && s != QShortcut::tr("Meta") )
+				if ( s != QString("Shift") && s != QString("Ctrl")
+					&& s != QString("Alt") && s != QString("Meta") )
 					seq << s;
 			
 			leKey->setText(seq.join("+"));

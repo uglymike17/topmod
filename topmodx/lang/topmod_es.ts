@@ -349,14 +349,6 @@ división valencia 2</translation>
         <translation>No se pudo ejecutar el script: %1</translation>
     </message>
     <message>
-        <source>load(&quot;</source>
-        <translation>load(&quot;</translation>
-    </message>
-    <message>
-        <source>&quot;)</source>
-        <translation>&quot;)</translation>
-    </message>
-    <message>
         <source>Can&apos;t read %1</source>
         <translation>No se puede leer %1</translation>
     </message>
@@ -2288,10 +2280,6 @@ Algunas herramientas no se pueden usar con un modelo así, por ejemplo el dual. 
         <translation>Archivos OFF (*.off);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <source>/untitled.</source>
-        <translation>/untitled.</translation>
-    </message>
-    <message>
         <source>Save Viewport Screenshot As</source>
         <translation>Guardar captura de la vista como</translation>
     </message>
@@ -2338,25 +2326,6 @@ Algunas herramientas no se pueden usar con un modelo así, por ejemplo el dual. 
     <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>Una cara no se puede eliminar por sí sola: elimine en su lugar sus aristas o vértices</translation>
-    </message>
-</context>
-<context>
-    <name>QShortcut</name>
-    <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <source>Meta</source>
-        <translation>Meta</translation>
     </message>
 </context>
 <context>

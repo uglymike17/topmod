@@ -392,7 +392,7 @@ void DLFLScriptEditor::loadObject( DLFLObject *obj, QString fileName ) {
 	mObject = obj;
 	PyDLFL::setObject( obj ); // pass the object pointer to currObj in DLFLModule.cc
   // Print out the equivalent command to loading an object
-  QString command = tr("load(\"")+fileName+tr("\")");
+  QString command = QString("load(\"")+fileName+"\")";
   mHistoryBox->insertPlainText( "\n" + command + "\n" );
 }
 

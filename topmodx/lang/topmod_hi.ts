@@ -349,14 +349,6 @@ Offset</source>
         <translation>स्क्रिप्ट नहीं चल सकी: %1</translation>
     </message>
     <message>
-        <source>load(&quot;</source>
-        <translation>load(&quot;</translation>
-    </message>
-    <message>
-        <source>&quot;)</source>
-        <translation>&quot;)</translation>
-    </message>
-    <message>
         <source>Can&apos;t read %1</source>
         <translation>%1 को पढ़ा नहीं जा सकता</translation>
     </message>
@@ -2288,10 +2280,6 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
         <translation>OFF फ़ाइलें (*.off);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <source>/untitled.</source>
-        <translation>/untitled.</translation>
-    </message>
-    <message>
         <source>Save Viewport Screenshot As</source>
         <translation>व्यूपोर्ट का स्क्रीनशॉट इस रूप में सहेजें</translation>
     </message>
@@ -2338,25 +2326,6 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
     <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>किसी फलक को अकेले नहीं हटाया जा सकता: उसके बजाय उसके कोर या शीर्ष हटाएँ</translation>
-    </message>
-</context>
-<context>
-    <name>QShortcut</name>
-    <message>
-        <source>Shift</source>
-        <translation>Shift</translation>
-    </message>
-    <message>
-        <source>Ctrl</source>
-        <translation>Ctrl</translation>
-    </message>
-    <message>
-        <source>Alt</source>
-        <translation>Alt</translation>
-    </message>
-    <message>
-        <source>Meta</source>
-        <translation>Meta</translation>
     </message>
 </context>
 <context>

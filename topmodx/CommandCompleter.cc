@@ -61,7 +61,7 @@
 		//this->setAttribute(Qt::WA_NoSystemBackground);
 		
 		// QStyle* plastiqueStyle = new QPlastiqueStyle;
-		mQuickCommandLabel = new QLabel(tr("<font color=\"white\">Type a command:</font>"));
+		mQuickCommandLabel = new QLabel;
 		
 		//this->setAutoFillBackground(true);
 		// this->setStyle(plastiqueStyle);
@@ -78,14 +78,11 @@
 	 
 		mLineEdit = new QLineEdit(this);
 		mCompleter = new QCompleter(this);
+		mCommands = m;
 
 		mCompleter->setCaseSensitivity(Qt::CaseInsensitive);
 		mCompleter->setCompletionMode(QCompleter::PopupCompletion);
-		//loop through the actions added to the widget *m, add the text to a word list for now
-		for (int i = 0; i < m->actions().count(); ++i)
-			mWordList << ((QAction*)(m->actions().at(i)))->toolTip();
-
-		mModel = new QStringListModel(mWordList,mCompleter);
+		mModel = new QStringListModel(words(),mCompleter);
 		mCompleter->setModel(mModel);
 		mLineEdit->setCompleter(mCompleter);
 		
@@ -98,6 +95,26 @@
 
 		// QShortcut *shortcut = new QShortcut(QKeySequence(tr("Enter")),this);
 		connect(mLineEdit, SIGNAL(editingFinished()), this, SLOT(accept()));
+	}
+
+	// The names of the commands, in the language of the program
+	QStringList CommandCompleter::words() const {
+		QStringList list;
+		for ( const QAction *command : mCommands->actions() )
+			list << command->toolTip();
+		return list;
+	}
+
+	int CommandCompleter::exec(){
+		// Each time anew, as the language can have changed. The place in the list is
+		// that of the command, so the list and the text must be of one language.
+		const QStringList list = words();
+		mModel->setStringList(list);
+		mQuickCommandLabel->setText(tr("<font color=\"white\">Type a command:</font>"));
+		mLineEdit->clear();
+		if ( QDialog::exec() == QDialog::Accepted )
+			return list.indexOf(mLineEdit->text());
+		return -2;
 	}
 
 #endif

@@ -111,9 +111,9 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		QDomElement node(QAction *a, const QString& cxt);
 		QDomElement node(const QString& n, const QString& cxt);
 		
-		// The two parts of context/name.
-		static QString contextOf(const QString& path) { return path.section('/', 0, -2); }
-		static QString nameOf(const QString& path) { return path.section('/', -1); }
+		// The two parts of context/name. A name can have a / itself: Add Hole/Handle.
+		static QString contextOf(const QString& path) { return path.section('/', 0, 0); }
+		static QString nameOf(const QString& path) { return path.section('/', 1); }
 		
 		QString holder(const QString& key, const QString& except) const;
 		QString shownName(const QString& path) const;

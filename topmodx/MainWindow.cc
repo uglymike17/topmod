@@ -4842,7 +4842,7 @@ bool MainWindow::viewportScreenshot( ) {
 	// viewportPixmap = QPixmap::grabWindow(active->winId(),/*mapToGlobal(active->pos()).x()*/0,/*mapToGlobal(active->pos()).y()*/0,active->width(),active->height());
 	QImage image = active->grabFramebuffer();
 	QString format = "png";
-	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
+	QString initialPath = mSaveDirectory + "/untitled." + format;
 
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save Viewport Screenshot As"),
 																									initialPath,
@@ -4861,7 +4861,7 @@ bool MainWindow::appScreenshot(){
 	appPixmap = this->grab();
 	
 	QString format = "png";
-	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
+	QString initialPath = mSaveDirectory + "/untitled." + format;
 
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save App Screenshot As"),
 																									initialPath,
