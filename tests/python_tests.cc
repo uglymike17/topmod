@@ -14,6 +14,7 @@
 #include <map>
 #include <memory>
 
+#include "GeneratorOptions.hh"
 #include "MainWindow.hh"
 #include "drawing_choice.hh"
 #include "DLFLScriptEditor.hh"
@@ -1320,6 +1321,88 @@ raise Exception('%d faces, %.0e apart' % (len(faces), max(abs(a - b) for p, q in
     QCOMPARE(faces(), 6);
     window->mToolOptionsDockWidget->hide();
     window->setGeneratorsFolder(QString());
+  }
+
+  // The generators of TopMod27 in every language; the script gets its own words
+  void generatorsInEveryLanguage() {
+    const auto back = qScopeGuard([this]() { window->setGeneratorsFolder(QString()); window->setLanguageEnglish(); });
+    const QDir folder(QString(TOPMOD_SCRIPTS) + "/generators");
+    const QStringList names = folder.entryList({ "*.py" }, QDir::Files);
+    QCOMPARE(names.size(), 5);
+    QSet<QString> used, known;
+    for ( const char *text : generatorTexts() ) known << text;
+    // Choosing each of them makes its page, which has its texts
+    window->setModified(false);
+    window->setGeneratorsFolder(folder.path());
+    QMenu *menu = nullptr;
+    for ( const QAction *a : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      if ( a->text().remove('&') == "Generators" ) menu = a->menu();
+    QVERIFY(menu);
+    const auto choices = [menu]() {
+      QList<QAction*> list;
+      for ( QMenu *m : menu->findChildren<QMenu*>(Qt::FindDirectChildrenOnly) ) list << m->actions();
+      return list;
+    };
+    QCOMPARE(choices().size(), 5);
+    QDockWidget *dock = nullptr;
+    GeneratorOptions *page = nullptr;
+    for ( const char *title : { "Branching", "Fractals", "Lattice", "Voronoi Frame", "Minimal Surfaces" } ) {
+      for ( QAction *a : choices() ) if ( a->text() == title ) { a->trigger(); break; }
+      page = nullptr;
+      for ( GeneratorOptions *p : window->findChildren<GeneratorOptions*>() ) if ( p->isVisible() ) page = p;
+      QVERIFY2(page && page->windowTitle() == title, title);
+      const Shapes::Description d = page->description();
+      std::vector<std::string> texts{ d.title, d.group, d.help };
+      for ( const Shapes::Value& v : d.values ) {
+        texts.insert(texts.end(), { v.label, v.help });
+        texts.insert(texts.end(), v.choices.begin(), v.choices.end());
+      }
+      for ( const std::string& text : texts ) if ( !text.empty() ) used << QString::fromStdString(text);
+    }
+    // GeneratorTexts.cc has these, and no others
+    QCOMPARE(QStringList((used - known).values()).join('\n'), QString());
+    QCOMPARE(QStringList((known - used).values()).join('\n'), QString());
+
+    for ( QWidget *w = page; w && !dock; w = w->parentWidget() ) dock = qobject_cast<QDockWidget*>(w);
+    QVERIFY(dock);
+    const struct { void (MainWindow::*choose)(); const char *surface, *shell; } languages[] = {
+      { &MainWindow::setLanguageGerman, "Minimalfl\xc3\xa4" "chen", "Schale" }, { &MainWindow::setLanguageSpanish, "Superficies m\xc3\xadnimas", "C\xc3\xa1scara" },
+      { &MainWindow::setLanguageFrench, "Surfaces minimales", "Coque" }, { &MainWindow::setLanguageItalian, "Superfici minime", "Guscio" },
+      { &MainWindow::setLanguageHindi, nullptr, nullptr } };
+    // The last page was made in English, and changes with the language
+    QComboBox *style = nullptr;
+    for ( QComboBox *box : page->findChildren<QComboBox*>() ) if ( box->findText("Shell") >= 0 ) style = box;
+    QVERIFY(style);
+    style->setCurrentIndex(1);
+    const auto settings = page->settings();
+    for ( const auto& language : languages ) {
+      (window->*language.choose)();
+      QCoreApplication::processEvents();
+      QStringList same;
+      for ( const QString& text : used ) if ( generatorText(text.toStdString()) == text ) same << text;
+      QVERIFY2(same.size() <= 10, qPrintable(same.join(" | ")));
+      for ( const QString& text : same ) QVERIFY2(text.size() < 12, qPrintable(text));
+      QCOMPARE(page->windowTitle(), generatorText("Minimal Surfaces"));
+      QVERIFY2(dock->windowTitle().endsWith(generatorText("Minimal Surfaces")), qPrintable(dock->windowTitle()));
+      QCOMPARE(style->itemText(0), generatorText("Shell"));
+      if ( language.surface ) { QCOMPARE(page->windowTitle(), QString::fromUtf8(language.surface)); QCOMPARE(style->itemText(0), QString::fromUtf8(language.shell)); }
+      QVERIFY(style->itemText(0) != "Shell");
+      // What is chosen, and what the script gets
+      QCOMPARE(style->currentIndex(), 1);
+      QVERIFY(page->settings() == settings);
+      // The menu, when it opens
+      emit menu->aboutToShow();
+      QStringList titles;
+      for ( QAction *a : choices() ) titles << a->text();
+      QCOMPARE(titles.size(), 5);
+      for ( const char *title : { "Minimal Surfaces", "Fractals", "Branching", "Lattice", "Voronoi Frame" } )
+        QVERIFY2(titles.contains(generatorText(title)), title);
+      QCOMPARE(menu->findChild<QMenu*>("Growth")->title(), generatorText("Growth"));
+    }
+    window->setLanguageEnglish();
+    QCoreApplication::processEvents();
+    QCOMPARE(page->windowTitle(), QString("Minimal Surfaces"));
+    QCOMPARE(style->itemText(0), QString("Shell"));
   }
 
   // The menu in groups, by what the scripts say: the known groups first, then

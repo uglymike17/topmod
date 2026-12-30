@@ -113,9 +113,14 @@ This version is being worked on and isn't released yet.
 **Languages**
 
 - TopMod27 speaks German, Spanish, Italian and Hindi now, besides English and
-  French: **Help > Language**. The Preferences window, and the names and
-  explanations of the generators, are still in English. If a text sounds wrong in
+  French: **Help > Language**. The Preferences window and the generators change
+  with the language too, and the French texts that were missing are there. No
+  native speaker has checked these translations yet: if a text sounds wrong in
   your language, please report it.
+- TopMod27 starts in the language that you chose the last time.
+- The quick command finds the commands by their names in your language.
+- A key that you gave to Add Hole/Handle, or to another entry with a / in its name,
+  is no longer lost at the next start.
 - Turkish and Catalan are no longer in the menu: they had no translation, and
   choosing them changed nothing.
 
