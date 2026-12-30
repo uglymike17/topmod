@@ -623,6 +623,309 @@ Color</source>
     </message>
 </context>
 <context>
+    <name>Generators</name>
+    <message>
+        <source>Branching</source>
+        <translation>शाखाएँ</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>वृद्धि</translation>
+    </message>
+    <message>
+        <source>Branches that grow from the bottom towards random points, thicker near their start.</source>
+        <translation>शाखाएँ जो नीचे से यादृच्छिक बिंदुओं की ओर बढ़ती हैं और शुरुआत के पास मोटी होती हैं।</translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation>सीड</translation>
+    </message>
+    <message>
+        <source>Another number gives other points</source>
+        <translation>दूसरी संख्या से दूसरे बिंदु बनते हैं</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>बिंदु</translation>
+    </message>
+    <message>
+        <source>How many points it grows towards: more give more branches</source>
+        <translation>कितने बिंदुओं की ओर बढ़ता है: ज़्यादा बिंदुओं से ज़्यादा शाखाएँ बनती हैं</translation>
+    </message>
+    <message>
+        <source>Branch length</source>
+        <translation>शाखा की लंबाई</translation>
+    </message>
+    <message>
+        <source>Of the straight pieces that it grows by: shorter ones bend more smoothly</source>
+        <translation>उन सीधे टुकड़ों की, जिनसे यह बढ़ता है: छोटे टुकड़े ज़्यादा सहजता से मुड़ते हैं</translation>
+    </message>
+    <message>
+        <source>Thickness at the start</source>
+        <translation>शुरुआत में मोटाई</translation>
+    </message>
+    <message>
+        <source>Of the stem at the bottom; the whole is about 2 high</source>
+        <translation>नीचे तने की; पूरी आकृति लगभग 2 ऊँची है</translation>
+    </message>
+    <message>
+        <source>Thickness at the tips</source>
+        <translation>सिरों पर मोटाई</translation>
+    </message>
+    <message>
+        <source>Of the last branches: thinner ones need a finer grid, and more time</source>
+        <translation>आख़िरी शाखाओं की: पतली शाखाओं को ज़्यादा महीन ग्रिड और ज़्यादा समय चाहिए</translation>
+    </message>
+    <message>
+        <source>Fractals</source>
+        <translation>फ़्रैक्टल</translation>
+    </message>
+    <message>
+        <source>Mathematical</source>
+        <translation>गणितीय</translation>
+    </message>
+    <message>
+        <source>The Menger sponge up to level 3, with its outer faces only, and the Sierpinski tetrahedron up to level 6. The parts of the Sierpinski tetrahedron touch only in points, so they fall apart in a 3D print: &quot;Joined&quot; makes one solid piece.</source>
+        <translation>मेंगर स्पंज स्तर 3 तक, केवल अपने बाहरी फलकों के साथ, और सिएरपिंस्की चतुष्फलक स्तर 6 तक। सिएरपिंस्की चतुष्फलक के भाग केवल बिंदुओं पर छूते हैं, इसलिए 3D प्रिंट में वे अलग हो जाते हैं: “जुड़ा हुआ” एक ठोस टुकड़ा बनाता है।</translation>
+    </message>
+    <message>
+        <source>Fractal</source>
+        <translation>फ़्रैक्टल</translation>
+    </message>
+    <message>
+        <source>Which one to make</source>
+        <translation>कौन-सा बनाना है</translation>
+    </message>
+    <message>
+        <source>Menger sponge</source>
+        <translation>मेंगर स्पंज</translation>
+    </message>
+    <message>
+        <source>Sierpinski tetrahedron</source>
+        <translation>सिएरपिंस्की चतुष्फलक</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>स्तर</translation>
+    </message>
+    <message>
+        <source>How often the parts are divided again: up to 3 for the sponge, up to 6 for the tetrahedron</source>
+        <translation>भागों को कितनी बार फिर बाँटा जाता है: स्पंज के लिए 3 तक, चतुष्फलक के लिए 6 तक</translation>
+    </message>
+    <message>
+        <source>Joined</source>
+        <translation>जुड़ा हुआ</translation>
+    </message>
+    <message>
+        <source>Joins the parts of the Sierpinski tetrahedron with small bridges into one solid piece, for 3D printing. The sponge always is one piece.</source>
+        <translation>3D प्रिंट के लिए सिएरपिंस्की चतुष्फलक के भागों को छोटे पुलों से जोड़कर एक ठोस टुकड़ा बनाता है। स्पंज हमेशा एक ही टुकड़ा होता है।</translation>
+    </message>
+    <message>
+        <source>Lattice</source>
+        <translation>जालक</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>संरचनात्मक</translation>
+    </message>
+    <message>
+        <source>Bars inside a box, in a pattern that repeats in each direction.</source>
+        <translation>एक बॉक्स के अंदर छड़ें, ऐसे पैटर्न में जो हर दिशा में दोहराता है।</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>पैटर्न</translation>
+    </message>
+    <message>
+        <source>Where the bars of a cell run: along its edges; from its middle to its corners; across its sides; across its sides and between their middles; or as in a roof, two square grids with sloping bars between them</source>
+        <translation>किसी सेल की छड़ें कहाँ चलती हैं: उसके कोरों के साथ; उसके केंद्र से उसके कोनों तक; उसकी भुजाओं के आर-पार; उसकी भुजाओं के आर-पार और उनके केंद्रों के बीच; या छत की तरह, दो वर्गाकार ग्रिड जिनके बीच तिरछी छड़ें हों</translation>
+    </message>
+    <message>
+        <source>Cubic</source>
+        <translation>घनीय</translation>
+    </message>
+    <message>
+        <source>Body-centred</source>
+        <translation>काय-केंद्रित</translation>
+    </message>
+    <message>
+        <source>Face-centred</source>
+        <translation>फलक-केंद्रित</translation>
+    </message>
+    <message>
+        <source>Octet</source>
+        <translation>ऑक्टेट</translation>
+    </message>
+    <message>
+        <source>Space frame</source>
+        <translation>स्पेस फ़्रेम</translation>
+    </message>
+    <message>
+        <source>Cells in x</source>
+        <translation>x में सेल</translation>
+    </message>
+    <message>
+        <source>How many cells side by side</source>
+        <translation>अगल-बगल कितने सेल</translation>
+    </message>
+    <message>
+        <source>Cells in y</source>
+        <translation>y में सेल</translation>
+    </message>
+    <message>
+        <source>How many cells on top of each other</source>
+        <translation>एक के ऊपर एक कितने सेल</translation>
+    </message>
+    <message>
+        <source>Cells in z</source>
+        <translation>z में सेल</translation>
+    </message>
+    <message>
+        <source>How many cells behind each other</source>
+        <translation>एक के पीछे एक कितने सेल</translation>
+    </message>
+    <message>
+        <source>Bar thickness</source>
+        <translation>छड़ की मोटाई</translation>
+    </message>
+    <message>
+        <source>Of a bar, as a part of the width of a cell</source>
+        <translation>एक छड़ की, सेल की चौड़ाई के अंश के रूप में</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>रिज़ॉल्यूशन</translation>
+    </message>
+    <message>
+        <source>Grid cells across one cell of the lattice: more is finer, and slower</source>
+        <translation>जालक के एक सेल में ग्रिड के सेल: ज़्यादा यानी महीन, और धीमा</translation>
+    </message>
+    <message>
+        <source>Minimal Surfaces</source>
+        <translation>न्यूनतम सतहें</translation>
+    </message>
+    <message>
+        <source>Surfaces that part space into two winding channels and repeat in all directions.</source>
+        <translation>सतहें जो स्थान को दो घुमावदार चैनलों में बाँटती हैं और हर दिशा में दोहराती हैं।</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>सतह</translation>
+    </message>
+    <message>
+        <source>Which of the surfaces</source>
+        <translation>कौन-सी सतह</translation>
+    </message>
+    <message>
+        <source>Gyroid</source>
+        <translation>जायरॉइड</translation>
+    </message>
+    <message>
+        <source>Schwarz P</source>
+        <translation>Schwarz P</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>डायमंड</translation>
+    </message>
+    <message>
+        <source>Neovius</source>
+        <translation>Neovius</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>शैली</translation>
+    </message>
+    <message>
+        <source>The surface with a thickness, or one of its two channels as a solid</source>
+        <translation>मोटाई वाली सतह, या उसके दो चैनलों में से एक ठोस रूप में</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>खोल</translation>
+    </message>
+    <message>
+        <source>One side filled</source>
+        <translation>एक ओर भरा हुआ</translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation>किसके अंदर</translation>
+    </message>
+    <message>
+        <source>What the surface is cut to</source>
+        <translation>सतह को किस आकार में काटा जाता है</translation>
+    </message>
+    <message>
+        <source>Cube</source>
+        <translation>घन</translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation>गोला</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>आकार</translation>
+    </message>
+    <message>
+        <source>The width of the cube or ball</source>
+        <translation>घन या गोले की चौड़ाई</translation>
+    </message>
+    <message>
+        <source>Periods</source>
+        <translation>आवर्त</translation>
+    </message>
+    <message>
+        <source>How often the pattern repeats across the width</source>
+        <translation>चौड़ाई में पैटर्न कितनी बार दोहराता है</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>मोटाई</translation>
+    </message>
+    <message>
+        <source>Of a shell, in the units of the size; not for a filled side</source>
+        <translation>खोल की, आकार की इकाइयों में; भरी हुई ओर के लिए नहीं</translation>
+    </message>
+    <message>
+        <source>Grid cells across the width: more is finer, and slower</source>
+        <translation>चौड़ाई में ग्रिड के सेल: ज़्यादा यानी महीन, और धीमा</translation>
+    </message>
+    <message>
+        <source>Voronoi Frame</source>
+        <translation>वोरोनोई फ़्रेम</translation>
+    </message>
+    <message>
+        <source>Round bars along the edges of the parts into which random points divide a cube.</source>
+        <translation>उन भागों के कोरों के साथ गोल छड़ें, जिनमें यादृच्छिक बिंदु एक घन को बाँटते हैं।</translation>
+    </message>
+    <message>
+        <source>The width of the cube</source>
+        <translation>घन की चौड़ाई</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>सेल</translation>
+    </message>
+    <message>
+        <source>How many points share the cube</source>
+        <translation>कितने बिंदु घन को आपस में बाँटते हैं</translation>
+    </message>
+    <message>
+        <source>Bar radius</source>
+        <translation>छड़ की त्रिज्या</translation>
+    </message>
+    <message>
+        <source>Of the bars, in the units of the size</source>
+        <translation>छड़ों की, आकार की इकाइयों में</translation>
+    </message>
+    <message>
+        <source>Another number gives another frame</source>
+        <translation>दूसरी संख्या से दूसरा फ़्रेम बनता है</translation>
+    </message>
+</context>
+<context>
     <name>HighgenusMode</name>
     <message>
         <source>Add Hole/Handle</source>
@@ -1920,18 +2223,6 @@ Do you want to save your changes?</source>
     <message>
         <source>This TopMod27 was built without Python: %1 can&apos;t run.</source>
         <translation>यह TopMod27 बिना Python के बनाया गया है: %1 नहीं चल सकता।</translation>
-    </message>
-    <message>
-        <source>Mathematical</source>
-        <translation>गणितीय</translation>
-    </message>
-    <message>
-        <source>Growth</source>
-        <translation>वृद्धि</translation>
-    </message>
-    <message>
-        <source>Structural</source>
-        <translation>संरचनात्मक</translation>
     </message>
     <message>
         <source>Replace the model with one that %1 makes</source>

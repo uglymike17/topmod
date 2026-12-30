@@ -623,6 +623,309 @@ de pintura</translation>
     </message>
 </context>
 <context>
+    <name>Generators</name>
+    <message>
+        <source>Branching</source>
+        <translation>Ramificación</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>Crecimiento</translation>
+    </message>
+    <message>
+        <source>Branches that grow from the bottom towards random points, thicker near their start.</source>
+        <translation>Ramas que crecen desde abajo hacia puntos aleatorios, más gruesas cerca de su inicio.</translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation>Semilla</translation>
+    </message>
+    <message>
+        <source>Another number gives other points</source>
+        <translation>Otro número da otros puntos</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Puntos</translation>
+    </message>
+    <message>
+        <source>How many points it grows towards: more give more branches</source>
+        <translation>Hacia cuántos puntos crece: más puntos dan más ramas</translation>
+    </message>
+    <message>
+        <source>Branch length</source>
+        <translation>Longitud de rama</translation>
+    </message>
+    <message>
+        <source>Of the straight pieces that it grows by: shorter ones bend more smoothly</source>
+        <translation>De los tramos rectos con los que crece: los más cortos se curvan con más suavidad</translation>
+    </message>
+    <message>
+        <source>Thickness at the start</source>
+        <translation>Grosor al inicio</translation>
+    </message>
+    <message>
+        <source>Of the stem at the bottom; the whole is about 2 high</source>
+        <translation>Del tronco en la base; el conjunto mide unos 2 de alto</translation>
+    </message>
+    <message>
+        <source>Thickness at the tips</source>
+        <translation>Grosor en las puntas</translation>
+    </message>
+    <message>
+        <source>Of the last branches: thinner ones need a finer grid, and more time</source>
+        <translation>De las últimas ramas: las más finas necesitan una cuadrícula más fina y más tiempo</translation>
+    </message>
+    <message>
+        <source>Fractals</source>
+        <translation>Fractales</translation>
+    </message>
+    <message>
+        <source>Mathematical</source>
+        <translation>Matemáticos</translation>
+    </message>
+    <message>
+        <source>The Menger sponge up to level 3, with its outer faces only, and the Sierpinski tetrahedron up to level 6. The parts of the Sierpinski tetrahedron touch only in points, so they fall apart in a 3D print: &quot;Joined&quot; makes one solid piece.</source>
+        <translation>La esponja de Menger hasta el nivel 3, solo con sus caras exteriores, y el tetraedro de Sierpinski hasta el nivel 6. Las partes del tetraedro de Sierpinski solo se tocan en puntos, así que se separan en una impresión 3D: «Unido» crea una sola pieza sólida.</translation>
+    </message>
+    <message>
+        <source>Fractal</source>
+        <translation>Fractal</translation>
+    </message>
+    <message>
+        <source>Which one to make</source>
+        <translation>Cuál crear</translation>
+    </message>
+    <message>
+        <source>Menger sponge</source>
+        <translation>Esponja de Menger</translation>
+    </message>
+    <message>
+        <source>Sierpinski tetrahedron</source>
+        <translation>Tetraedro de Sierpinski</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>How often the parts are divided again: up to 3 for the sponge, up to 6 for the tetrahedron</source>
+        <translation>Cuántas veces se vuelven a dividir las partes: hasta 3 en la esponja, hasta 6 en el tetraedro</translation>
+    </message>
+    <message>
+        <source>Joined</source>
+        <translation>Unido</translation>
+    </message>
+    <message>
+        <source>Joins the parts of the Sierpinski tetrahedron with small bridges into one solid piece, for 3D printing. The sponge always is one piece.</source>
+        <translation>Une las partes del tetraedro de Sierpinski con pequeños puentes en una sola pieza sólida, para la impresión 3D. La esponja siempre es una sola pieza.</translation>
+    </message>
+    <message>
+        <source>Lattice</source>
+        <translation>Celosía</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>Estructurales</translation>
+    </message>
+    <message>
+        <source>Bars inside a box, in a pattern that repeats in each direction.</source>
+        <translation>Barras dentro de una caja, en un patrón que se repite en cada dirección.</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Patrón</translation>
+    </message>
+    <message>
+        <source>Where the bars of a cell run: along its edges; from its middle to its corners; across its sides; across its sides and between their middles; or as in a roof, two square grids with sloping bars between them</source>
+        <translation>Por dónde van las barras de una celda: a lo largo de sus aristas; del centro a sus esquinas; a través de sus lados; a través de sus lados y entre los centros de estos; o como en un tejado, dos cuadrículas con barras inclinadas entre ellas</translation>
+    </message>
+    <message>
+        <source>Cubic</source>
+        <translation>Cúbico</translation>
+    </message>
+    <message>
+        <source>Body-centred</source>
+        <translation>Centrado en el cuerpo</translation>
+    </message>
+    <message>
+        <source>Face-centred</source>
+        <translation>Centrado en las caras</translation>
+    </message>
+    <message>
+        <source>Octet</source>
+        <translation>Octeto</translation>
+    </message>
+    <message>
+        <source>Space frame</source>
+        <translation>Estructura espacial</translation>
+    </message>
+    <message>
+        <source>Cells in x</source>
+        <translation>Celdas en x</translation>
+    </message>
+    <message>
+        <source>How many cells side by side</source>
+        <translation>Cuántas celdas una al lado de otra</translation>
+    </message>
+    <message>
+        <source>Cells in y</source>
+        <translation>Celdas en y</translation>
+    </message>
+    <message>
+        <source>How many cells on top of each other</source>
+        <translation>Cuántas celdas una encima de otra</translation>
+    </message>
+    <message>
+        <source>Cells in z</source>
+        <translation>Celdas en z</translation>
+    </message>
+    <message>
+        <source>How many cells behind each other</source>
+        <translation>Cuántas celdas una detrás de otra</translation>
+    </message>
+    <message>
+        <source>Bar thickness</source>
+        <translation>Grosor de las barras</translation>
+    </message>
+    <message>
+        <source>Of a bar, as a part of the width of a cell</source>
+        <translation>De una barra, como parte del ancho de una celda</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Resolución</translation>
+    </message>
+    <message>
+        <source>Grid cells across one cell of the lattice: more is finer, and slower</source>
+        <translation>Celdas de cuadrícula a lo ancho de una celda de la celosía: más es más fino y más lento</translation>
+    </message>
+    <message>
+        <source>Minimal Surfaces</source>
+        <translation>Superficies mínimas</translation>
+    </message>
+    <message>
+        <source>Surfaces that part space into two winding channels and repeat in all directions.</source>
+        <translation>Superficies que dividen el espacio en dos canales sinuosos y se repiten en todas las direcciones.</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <source>Which of the surfaces</source>
+        <translation>Cuál de las superficies</translation>
+    </message>
+    <message>
+        <source>Gyroid</source>
+        <translation>Giroide</translation>
+    </message>
+    <message>
+        <source>Schwarz P</source>
+        <translation>Schwarz P</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Diamante</translation>
+    </message>
+    <message>
+        <source>Neovius</source>
+        <translation>Neovius</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Estilo</translation>
+    </message>
+    <message>
+        <source>The surface with a thickness, or one of its two channels as a solid</source>
+        <translation>La superficie con un grosor, o uno de sus dos canales como sólido</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>Cáscara</translation>
+    </message>
+    <message>
+        <source>One side filled</source>
+        <translation>Un lado relleno</translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation>Dentro de</translation>
+    </message>
+    <message>
+        <source>What the surface is cut to</source>
+        <translation>La forma a la que se recorta la superficie</translation>
+    </message>
+    <message>
+        <source>Cube</source>
+        <translation>Cubo</translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation>Esfera</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>The width of the cube or ball</source>
+        <translation>El ancho del cubo o de la esfera</translation>
+    </message>
+    <message>
+        <source>Periods</source>
+        <translation>Periodos</translation>
+    </message>
+    <message>
+        <source>How often the pattern repeats across the width</source>
+        <translation>Cuántas veces se repite el patrón a lo ancho</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>Grosor</translation>
+    </message>
+    <message>
+        <source>Of a shell, in the units of the size; not for a filled side</source>
+        <translation>De una cáscara, en las unidades del tamaño; no para un lado relleno</translation>
+    </message>
+    <message>
+        <source>Grid cells across the width: more is finer, and slower</source>
+        <translation>Celdas de cuadrícula a lo ancho: más es más fino y más lento</translation>
+    </message>
+    <message>
+        <source>Voronoi Frame</source>
+        <translation>Estructura de Voronoi</translation>
+    </message>
+    <message>
+        <source>Round bars along the edges of the parts into which random points divide a cube.</source>
+        <translation>Barras redondas a lo largo de las aristas de las partes en que unos puntos aleatorios dividen un cubo.</translation>
+    </message>
+    <message>
+        <source>The width of the cube</source>
+        <translation>El ancho del cubo</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celdas</translation>
+    </message>
+    <message>
+        <source>How many points share the cube</source>
+        <translation>Cuántos puntos se reparten el cubo</translation>
+    </message>
+    <message>
+        <source>Bar radius</source>
+        <translation>Radio de las barras</translation>
+    </message>
+    <message>
+        <source>Of the bars, in the units of the size</source>
+        <translation>De las barras, en las unidades del tamaño</translation>
+    </message>
+    <message>
+        <source>Another number gives another frame</source>
+        <translation>Otro número da otra estructura</translation>
+    </message>
+</context>
+<context>
     <name>HighgenusMode</name>
     <message>
         <source>Add Hole/Handle</source>
@@ -1920,18 +2223,6 @@ Do you want to save your changes?</source>
     <message>
         <source>This TopMod27 was built without Python: %1 can&apos;t run.</source>
         <translation>Este TopMod27 se compiló sin Python: no se puede ejecutar %1.</translation>
-    </message>
-    <message>
-        <source>Mathematical</source>
-        <translation>Matemáticos</translation>
-    </message>
-    <message>
-        <source>Growth</source>
-        <translation>Crecimiento</translation>
-    </message>
-    <message>
-        <source>Structural</source>
-        <translation>Estructurales</translation>
     </message>
     <message>
         <source>Replace the model with one that %1 makes</source>

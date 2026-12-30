@@ -1857,7 +1857,7 @@ void MainWindow::runScript(const QString& fileName) {
 
 
 #ifdef WITH_PYTHON
-// my_shape.py is shown as My shape, if it has no title of its own
+// In English. my_shape.py is shown as My shape, if it has no title of its own
 static QString generatorTitle(const QString& fileName, const Shapes::Description& description) {
 	QString text = QString::fromStdString(description.title);
 	if ( text.isEmpty() ) {
@@ -1900,7 +1900,7 @@ void MainWindow::setGeneratorsFolder(const QString& folder) {
 		bool found;
 		QString error; // choosing it tells
 		const Shapes::Description description = describeGenerator(fileName, found, error);
-		groups[QString::fromStdString(description.group)] << Generator{ generatorTitle(fileName, description), fileName };
+		groups[QString::fromStdString(description.group)] << Generator{ generatorText(generatorTitle(fileName, description).toStdString()), fileName };
 	}
 	// The known groups first, in this order, then others, and at the end, under
 	// a line, those without one
@@ -1912,9 +1912,7 @@ void MainWindow::setGeneratorsFolder(const QString& folder) {
 		if ( !groups.contains(group) ) continue;
 		if ( group.isEmpty() && groups.size() > 1 ) mGeneratorsMenu->addSeparator();
 		QMenu *menu = generatorsMenu(group);
-		if ( group == "Mathematical" ) menu->setTitle(tr("Mathematical"));
-		if ( group == "Growth" ) menu->setTitle(tr("Growth"));
-		if ( group == "Structural" ) menu->setTitle(tr("Structural"));
+		if ( !group.isEmpty() ) menu->setTitle(generatorText(group.toStdString()).replace("&", "&&"));
 		QList<Generator>& list = groups[group];
 		std::stable_sort(list.begin(), list.end(), [](const Generator& a, const Generator& b) { return a.title.compare(b.title, Qt::CaseInsensitive) < 0; });
 		for ( const Generator& generator : list ) {
@@ -1952,6 +1950,10 @@ void MainWindow::showGenerator(const QString& fileName, const Shapes::Descriptio
 	if ( !old || old->description() != description ) {
 		page = new GeneratorOptions(generatorTitle(fileName, description), description);
 		connect(page, &GeneratorOptions::create, this, [this, fileName]() { createFromValues(fileName); });
+		// It can get its new title after the window, when the language changes
+		connect(page, &QWidget::windowTitleChanged, this, [this, page]() {
+			if ( mToolOptionsStackedWidget->currentWidget() == page ) mToolOptionsDockWidget->setWindowTitle(tr("Tool Options - ") + page->windowTitle());
+		});
 		if ( old ) page->setSettings(old->settings());
 		mToolOptionsStackedWidget->addWidget(page);
 	}
