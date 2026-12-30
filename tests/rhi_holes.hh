@@ -123,4 +123,22 @@ inline QImage withoutHoles(const QImage& a, const QImage& b, const SeenFaces& se
   return result;
 }
 
+// The first picture with the edges that it hides behind their own face: where the second
+// shows an edge, and the first the face that is nearest there. Nothing else is changed:
+// not where the second lacks an edge.
+inline QImage withHiddenEdges(const QImage& a, const QImage& b, const SeenFaces& seen, QRgb edge, int *filled) {
+  QImage result = a;
+  *filled = 0;
+  for ( int y = 0; y < a.height(); y++ )
+    for ( int x = 0; x < a.width(); x++ ) {
+      const QRgb p = a.pixel(x, y), q = b.pixel(x, y);
+      if ( (q & 0xffffff) != (edge & 0xffffff) || (p & 0xffffff) == (edge & 0xffffff) ) continue;
+      const std::vector<SeenFaces::Hit> hits = seen.at(x, y);
+      if ( hits.empty() || !SeenFaces::shows(p, hits[0]) ) continue;
+      result.setPixel(x, y, q);
+      ++*filled;
+    }
+  return result;
+}
+
 #endif

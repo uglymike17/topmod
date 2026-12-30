@@ -146,7 +146,7 @@ if(TOPMOD_GUI)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
     set(rhi_pictures shaders saysWhatIsUsed draws overlays overlayInEveryPicture picks
-      startsAsTheProgram tellsHoles)
+      startsAsTheProgram tellsHoles tellsHiddenEdges)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
     set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)

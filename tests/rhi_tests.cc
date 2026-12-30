@@ -262,6 +262,12 @@ class RhiTests : public QObject {
     return softwareApple && QByteArray(QTest::currentTestFunction()) == "draws"
       && (scenes.contains(row) || (row == "concave, lighted, from nearby" && view->devicePixelRatioF() == 1.5));
   }
+  // In one of them it also draws two edges dashed that the border of the view cuts, on
+  // faces that are seen. So few pixels may be hidden like that, and only there.
+  static const int hiddenEdges = 100;
+  bool appleHidesEdges() const {
+    return appleHasHoles() && QByteArray(QTest::currentDataTag()) == "generated, lighted, from inside" && view->devicePixelRatioF() == 1.5;
+  }
   SeenFaces seenFaces(QSize picture) { return SeenFaces(window->mesh(), *view->mCamera, view->width(), view->height(), picture); }
   void compare(const QImage& a, const QImage& b) {
     const Difference d = comparePictures(a, b);
@@ -270,8 +276,16 @@ class RhiTests : public QObject {
       // Only holes are expected: without them, both must be the same, as everywhere. A
       // face that QRhi leaves out isn't one.
       int filled = 0;
-      const Difference rest = comparePictures(withoutHoles(a, b, seenFaces(a.size()), view->mViewportColor.rgb(), &filled), b);
+      const SeenFaces seen = seenFaces(a.size());
+      const QImage whole = withoutHoles(a, b, seen, view->mViewportColor.rgb(), &filled);
+      Difference rest = comparePictures(whole, b);
       qInfo("HOLES %d pixels of the usual picture lack a face that QRhi has; without them: %s", filled, qPrintable(rest.text()));
+      if ( rest.tooMuch(box) && appleHidesEdges() ) {
+        int hidden = 0;
+        const Difference left = comparePictures(withHiddenEdges(whole, b, seen, DLFLRenderer::wireframeColor().rgb(), &hidden), b);
+        qInfo("HOLES %d pixels of edges (%d allowed) are hidden in the usual picture; without them: %s", hidden, hiddenEdges, qPrintable(left.text()));
+        if ( hidden <= hiddenEdges ) rest = left;
+      }
       if ( filled > d.allowed && !rest.tooMuch(box) ) {
         if ( appleHasHoles() ) QEXPECT_FAIL("", "faces that Apple's software OpenGL leaves out", Continue);
         else qInfo("HOLES this scene isn't one of those where they are expected");
@@ -545,6 +559,33 @@ private slots:
     }
     qInfo("%d faces left out", tried);
     QVERIFY(tried > 0);
+  }
+
+  // The same for withHiddenEdges(): an edge that is dashed in the usual picture gets its
+  // pixels back, and one that is dashed in the picture of QRhi doesn't
+  void tellsHiddenEdges() {
+    plain("generated");
+    for ( const Extra& e : std::as_const(extras) ) if ( QByteArray(e.name) == "from inside" ) e.show();
+    const QImage whole = rhiPicture();
+    const SeenFaces seen = seenFaces(whole.size());
+    const QRgb edge = DLFLRenderer::wireframeColor().rgb();
+    QImage dashed = whole;
+    int gone = 0;
+    for ( int y = 0; y < whole.height(); y++ )
+      for ( int x = 0; x < whole.width() && gone < hiddenEdges; x++ ) {
+        if ( (whole.pixel(x, y) & 0xffffff) != (edge & 0xffffff) ) continue;
+        const std::vector<SeenFaces::Hit> hits = seen.at(x, y);
+        if ( hits.empty() ) continue;
+        dashed.setPixel(x, y, qRgb(qRound(hits[0].color[0]), qRound(hits[0].color[1]), qRound(hits[0].color[2])));
+        gone++;
+      }
+    QCOMPARE(gone, int(hiddenEdges));
+    QVERIFY(comparePictures(dashed, whole).tooMuch());
+    int filled = 0;
+    QCOMPARE(withHiddenEdges(dashed, whole, seen, edge, &filled), whole);
+    QCOMPARE(filled, gone);
+    QCOMPARE(withHiddenEdges(whole, dashed, seen, edge, &filled), whole);
+    QCOMPARE(filled, 0);
   }
 
   // The selection box and the numbers, which QPainter draws: in the picture that Save
