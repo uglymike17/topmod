@@ -55,6 +55,7 @@
 
 #include "qshortcutdialog.hh"
 
+#include <QRegularExpression>
 #include <QTextStream>
 
 /*!
@@ -132,10 +133,7 @@ void QShortcutManager::apply(const QString& s, const QString& t)
 	//qDebug("target = %s;", qPrintable(t));
 	#endif
 	
-	QStringList l = t.split('/');
-	
-	QString name = l.takeAt(l.count() - 1);
-	QString context = l.join("/");
+	const QString name = nameOf(t), context = contextOf(t);
 	
 	if ( s.size() )
 	{
@@ -199,7 +197,7 @@ void QShortcutManager::languageChanged(const QString& lang)
 	
 	for ( i = m_actions.begin(); i != m_actions.end(); i++ )
 	{
-		QDomElement e = node(i.key().section('/', -1), i.key().section('/', 0, -2));
+		QDomElement e = node(nameOf(i.key()), contextOf(i.key()));
 		QString ks = e.attribute("shortcut");
 		
 		if ( ks.isEmpty() )
@@ -320,7 +318,7 @@ void QShortcutManager::registerAction(QAction *a, const QString& cxt, const QStr
 	const QString other = holder(sh, path);
 	if ( !other.isEmpty() )
 	{
-		QDomElement o = node(other.section('/', -1), other.section('/', 0, -2));
+		QDomElement o = node(nameOf(other), contextOf(other));
 		const auto chosen = [](const QDomElement& of, const QString& key) {
 			return QKeySequence(key) != QKeySequence(of.attribute("default"));
 		};
@@ -419,12 +417,30 @@ bool QShortcutManager::hasNews() const
 	return m_takenOver || !m_news.isEmpty();
 }
 
-// The name in the language of the menus
+// The name in the language of the menus, without what marks its letter: E&xit, or in
+// Hindi ...(&X)
 QString QShortcutManager::shownName(const QString& path) const
 {
+	static const QRegularExpression letterAtEnd("\\(&\\w\\)"), letter("&(.)");
 	const QList<QAction*> actions = m_actions.value(path);
-	QString name = actions.isEmpty() ? path.section('/', -1) : actions.first()->text();
-	return name.remove('&').remove("...");
+	QString name = actions.isEmpty() ? nameOf(path) : actions.first()->text();
+	return name.remove(letterAtEnd).replace(letter, "\\1").remove("...");
+}
+
+// The groups of the entries, as registerAction() gets them
+QString QShortcutManager::shownContext(const QString& cxt)
+{
+	static const char *const names[] = {
+		QT_TR_NOOP("Basics Modes"), QT_TR_NOOP("Conical Operations"), QT_TR_NOOP("Display"), QT_TR_NOOP("Display Menu"),
+		QT_TR_NOOP("Edit Menu"), QT_TR_NOOP("Experimental"), QT_TR_NOOP("Extrusion Operations"), QT_TR_NOOP("File Menu"),
+		QT_TR_NOOP("Help Menu"), QT_TR_NOOP("High Genus Operations"), QT_TR_NOOP("Languages"), QT_TR_NOOP("Primitives Menu"),
+		QT_TR_NOOP("Remeshing"), QT_TR_NOOP("Remeshing Menu"), QT_TR_NOOP("Renderer Menu"), QT_TR_NOOP("Selection"),
+		QT_TR_NOOP("Settings"), QT_TR_NOOP("Texturing Operations"), QT_TR_NOOP("Tools"), QT_TR_NOOP("Tools Menu"),
+		QT_TR_NOOP("View Menu"), QT_TR_NOOP("Window Menu") };
+	for ( const char *name : names )
+		if ( cxt == name )
+			return tr(name);
+	return cxt;
 }
 
 /*!

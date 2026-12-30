@@ -105,6 +105,9 @@ class QCUMBER_EXPORT QShortcutDialog : public QWidget, private Ui::ShortcutDialo
 		void retranslate();
 		void exec();
 		
+	protected:
+		void changeEvent(QEvent *event) override;
+		
 	private slots:
 		void on_twShortcuts_itemDoubleClicked(QTreeWidgetItem *i, int col);
 		

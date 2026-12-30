@@ -5283,6 +5283,7 @@ void MainWindow::retranslateUi() {
 	mShowSelectedIDsAct->setText(tr("Show &Selected IDs"));
 	showSilhouetteAct->setText(tr("Show &Silhouette"));
 	showWireframeAct->setText(tr("Show &Wireframe"));
+	showGridAct->setText(tr("Show &Grid"));
 	showCoordinateAxesAct->setText(tr("Show &Coordinate Axes"));
 	objectOrientationAct->setText(tr("Reverse Object"));
 	mShowNormalsAct->setText(tr("Show &Normals"));

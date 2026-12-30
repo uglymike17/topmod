@@ -1449,7 +1449,7 @@ Threshold Factor:</source>
     </message>
     <message>
         <source>Select &amp;Vertex</source>
-        <translation>शीर्ष चुनें(&amp;V)</translation>
+        <translation>एक शीर्ष चुनें(&amp;V)</translation>
     </message>
     <message>
         <source>Select a Vertex</source>
@@ -1481,7 +1481,7 @@ Threshold Factor:</source>
     </message>
     <message>
         <source>Select &amp;Face</source>
-        <translation>फलक चुनें(&amp;F)</translation>
+        <translation>एक फलक चुनें(&amp;F)</translation>
     </message>
     <message>
         <source>Select One Face. Just for practice. :)</source>
@@ -1537,7 +1537,7 @@ Threshold Factor:</source>
     </message>
     <message>
         <source>Select &amp;Edge</source>
-        <translation>कोर चुनें(&amp;E)</translation>
+        <translation>एक कोर चुनें(&amp;E)</translation>
     </message>
     <message>
         <source>Select one Edge</source>
@@ -2021,15 +2021,15 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
     </message>
     <message>
         <source>Select Vertex</source>
-        <translation>शीर्ष चुनें</translation>
+        <translation>एक शीर्ष चुनें</translation>
     </message>
     <message>
         <source>Select Edge</source>
-        <translation>कोर चुनें</translation>
+        <translation>एक कोर चुनें</translation>
     </message>
     <message>
         <source>Select Face</source>
-        <translation>फलक चुनें</translation>
+        <translation>एक फलक चुनें</translation>
     </message>
     <message>
         <source>Select Corner</source>
@@ -2304,6 +2304,10 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
         <translation>ऐप का स्क्रीनशॉट इस रूप में सहेजें</translation>
     </message>
     <message>
+        <source>TopMod27 Animated Help</source>
+        <translation>TopMod27 एनिमेटेड सहायता</translation>
+    </message>
+    <message>
         <source>Select and Move Vertices One at a time.</source>
         <translation>एक बार में एक शीर्ष चुनें और खिसकाएँ।</translation>
     </message>
@@ -2332,10 +2336,6 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
         <translation>कोई फ़िल्म लोड नहीं है</translation>
     </message>
     <message>
-        <source>TopMod27 Animated Help</source>
-        <translation>TopMod27 एनिमेटेड सहायता</translation>
-    </message>
-    <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>किसी फलक को अकेले नहीं हटाया जा सकता: उसके बजाय उसके कोर या शीर्ष हटाएँ</translation>
     </message>
@@ -2361,6 +2361,94 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
 </context>
 <context>
     <name>QShortcutManager</name>
+    <message>
+        <source>Basics Modes</source>
+        <translation>मूलभूत मोड</translation>
+    </message>
+    <message>
+        <source>Conical Operations</source>
+        <translation>शंक्वाकार क्रियाएँ</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>प्रदर्शन</translation>
+    </message>
+    <message>
+        <source>Display Menu</source>
+        <translation>प्रदर्शन मेनू</translation>
+    </message>
+    <message>
+        <source>Edit Menu</source>
+        <translation>संपादन मेनू</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>प्रायोगिक</translation>
+    </message>
+    <message>
+        <source>Extrusion Operations</source>
+        <translation>एक्सट्रूज़न क्रियाएँ</translation>
+    </message>
+    <message>
+        <source>File Menu</source>
+        <translation>फ़ाइल मेनू</translation>
+    </message>
+    <message>
+        <source>Help Menu</source>
+        <translation>सहायता मेनू</translation>
+    </message>
+    <message>
+        <source>High Genus Operations</source>
+        <translation>उच्च जीनस क्रियाएँ</translation>
+    </message>
+    <message>
+        <source>Languages</source>
+        <translation>भाषाएँ</translation>
+    </message>
+    <message>
+        <source>Primitives Menu</source>
+        <translation>मूल आकृतियाँ मेनू</translation>
+    </message>
+    <message>
+        <source>Remeshing</source>
+        <translation>रीमेशिंग</translation>
+    </message>
+    <message>
+        <source>Remeshing Menu</source>
+        <translation>रीमेशिंग मेनू</translation>
+    </message>
+    <message>
+        <source>Renderer Menu</source>
+        <translation>रेंडरर मेनू</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>चयन</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>सेटिंग</translation>
+    </message>
+    <message>
+        <source>Texturing Operations</source>
+        <translation>टेक्सचर क्रियाएँ</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>टूल</translation>
+    </message>
+    <message>
+        <source>Tools Menu</source>
+        <translation>टूल मेनू</translation>
+    </message>
+    <message>
+        <source>View Menu</source>
+        <translation>दृश्य मेनू</translation>
+    </message>
+    <message>
+        <source>Window Menu</source>
+        <translation>विंडो मेनू</translation>
+    </message>
     <message>
         <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
         <translation>%1 “%2” और “%3” दोनों की कुंजी थी। “%2” के पास यह रहेगी, और “%3” की अब कोई कुंजी नहीं है।</translation>

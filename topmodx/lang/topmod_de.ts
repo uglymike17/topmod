@@ -2304,6 +2304,10 @@ Einige Werkzeuge sind für ein solches Modell nicht verwendbar, zum Beispiel das
         <translation>Bild des Programms speichern unter</translation>
     </message>
     <message>
+        <source>TopMod27 Animated Help</source>
+        <translation>Animierte Hilfe von TopMod27</translation>
+    </message>
+    <message>
         <source>Select and Move Vertices One at a time.</source>
         <translation>Punkte einzeln auswählen und verschieben.</translation>
     </message>
@@ -2332,10 +2336,6 @@ Einige Werkzeuge sind für ein solches Modell nicht verwendbar, zum Beispiel das
         <translation>Kein Film geladen</translation>
     </message>
     <message>
-        <source>TopMod27 Animated Help</source>
-        <translation>Animierte Hilfe von TopMod27</translation>
-    </message>
-    <message>
         <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
         <translation>Eine Fläche kann nicht allein gelöscht werden: Löschen Sie stattdessen ihre Kanten oder Punkte</translation>
     </message>
@@ -2361,6 +2361,94 @@ Einige Werkzeuge sind für ein solches Modell nicht verwendbar, zum Beispiel das
 </context>
 <context>
     <name>QShortcutManager</name>
+    <message>
+        <source>Basics Modes</source>
+        <translation>Grundlagen</translation>
+    </message>
+    <message>
+        <source>Conical Operations</source>
+        <translation>Konische Werkzeuge</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Anzeige</translation>
+    </message>
+    <message>
+        <source>Display Menu</source>
+        <translation>Menü Anzeige</translation>
+    </message>
+    <message>
+        <source>Edit Menu</source>
+        <translation>Menü Bearbeiten</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimentell</translation>
+    </message>
+    <message>
+        <source>Extrusion Operations</source>
+        <translation>Extrusionen</translation>
+    </message>
+    <message>
+        <source>File Menu</source>
+        <translation>Menü Datei</translation>
+    </message>
+    <message>
+        <source>Help Menu</source>
+        <translation>Menü Hilfe</translation>
+    </message>
+    <message>
+        <source>High Genus Operations</source>
+        <translation>Höheres Geschlecht</translation>
+    </message>
+    <message>
+        <source>Languages</source>
+        <translation>Sprachen</translation>
+    </message>
+    <message>
+        <source>Primitives Menu</source>
+        <translation>Menü Grundkörper</translation>
+    </message>
+    <message>
+        <source>Remeshing</source>
+        <translation>Remeshing</translation>
+    </message>
+    <message>
+        <source>Remeshing Menu</source>
+        <translation>Menü Remeshing</translation>
+    </message>
+    <message>
+        <source>Renderer Menu</source>
+        <translation>Menü Renderer</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Auswahl</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Texturing Operations</source>
+        <translation>Texturwerkzeuge</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
+    <message>
+        <source>Tools Menu</source>
+        <translation>Menü Werkzeuge</translation>
+    </message>
+    <message>
+        <source>View Menu</source>
+        <translation>Menü Ansicht</translation>
+    </message>
+    <message>
+        <source>Window Menu</source>
+        <translation>Menü Fenster</translation>
+    </message>
     <message>
         <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
         <translation>%1 war die Taste für „%2“ und „%3“. „%2“ behält sie, und „%3“ hat jetzt keine Taste.</translation>
