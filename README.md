@@ -142,7 +142,8 @@ If the picture is wrong, start TopMod27 with the old code, and please report it:
 
     topmod27 --old-drawing model.obj
 
-`topmod27 --help` shows all options.
+`topmod27 --help` shows all options. If TopMod27 doesn't know an option, it says so in
+the terminal and starts without it.
 
 ### Light and dark
 

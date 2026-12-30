@@ -38,6 +38,71 @@
 #include <QFileOpenEvent>
 #include <QTimer>
 
+#include <cstdio>
+#include <string>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
+
+namespace {
+
+// Windows gives a program with windows no console of its own: this writes to the one
+// that it was started from, if there is one
+void sayInTerminal( const QString &text ) {
+#ifdef Q_OS_WIN
+	const DWORD kind = GetFileType( GetStdHandle( STD_ERROR_HANDLE ) );
+	if ( kind != FILE_TYPE_DISK && kind != FILE_TYPE_PIPE ) {
+		const bool attached = AttachConsole( ATTACH_PARENT_PROCESS );
+		const HANDLE console = CreateFileW( L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL );
+		if ( console != INVALID_HANDLE_VALUE ) {
+			const std::wstring line = ( "\n" + text + "\n" ).toStdWString();
+			DWORD written = 0;
+			WriteConsoleW( console, line.c_str(), DWORD( line.size() ), &written, NULL );
+			CloseHandle( console );
+		}
+		if ( attached )
+			FreeConsole();
+		return;
+	}
+#endif
+	fprintf( stderr, "%s\n", qPrintable( text ) );
+	fflush( stderr );
+}
+
+}
+
+QStringList TopMod::unknownOptions( const QCommandLineParser &known, const QStringList &arguments ){
+	// Those of Qt that it leaves in the command line, on one system or another
+	static const QStringList ofQt = { "platform", "platformpluginpath", "platformtheme", "plugin", "style", "stylesheet", "widgetcount",
+		"qwindowgeometry", "qwindowtitle", "qwindowicon", "geometry", "title", "icon", "display", "session", "reverse", "sync", "nograb",
+		"dograb", "qmljsdebugger", "fontengine", "dialogs" };
+	// What the Finder, Xcode and AppKit give to any program, such as -psn_0_12345,
+	// -NSDocumentRevisionsDebugMode YES and -AppleLanguages (fr)
+	static const QStringList ofMacOS = { "psn_", "NS", "Apple", "com.apple." };
+	QStringList unknown;
+	for ( int i = 1; i < arguments.size(); i++ ) {
+		const QString &argument = arguments[i];
+		if ( argument == "--" )
+			break; // what follows isn't an option
+		if ( argument == "--script" ) {
+			i++; // the file
+			continue;
+		}
+		if ( !argument.startsWith( '-' ) || argument == "-" )
+			continue;
+		const bool two = argument.startsWith( "--" );
+		const QString name = argument.mid( two ? 2 : 1 ).section( '=', 0, 0 );
+		if ( ofQt.contains( name ) || ( two ? !known.unknownOptionNames().contains( name ) : name == "h" ) )
+			continue;
+		bool passed = false;
+		for ( const QString &begin : ofMacOS )
+			passed = passed || ( !two && name.startsWith( begin ) );
+		if ( !passed )
+			unknown << ( two ? "--" : "-" ) + name;
+	}
+	return unknown;
+}
+
 TopMod::~TopMod(){
 	delete mainWindow;
 }
@@ -59,6 +124,8 @@ TopMod::TopMod(int & argc, char ** argv )
 	parser.addOption( QCommandLineOption( "new-drawing", tr( "Changes nothing: the new code draws the model unless you ask for the old one." ) ) );
 	parser.addPositionalArgument( "model", tr( "The model to open." ), "[model]" );
 	parser.parse( arguments() );
+	for ( const QString &option : unknownOptions( parser, arguments() ) )
+		sayInTerminal( tr( "TopMod27 doesn't know the option %1 and starts without it. --help shows all options." ).arg( option ) );
 	if ( parser.isSet( help ) )
 		parser.showHelp(); // and ends the program
 

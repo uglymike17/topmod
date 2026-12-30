@@ -60,6 +60,10 @@ if(TOPMOD_GUI)
   add_test(NAME program.help COMMAND TopMod27 --help)
   set_tests_properties(program.help PROPERTIES PASS_REGULAR_EXPRESSION "--old-drawing"
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
+  # An option that it doesn't know. With --help it ends by itself; gui.light starts it.
+  add_test(NAME program.option COMMAND TopMod27 --qhri --help)
+  set_tests_properties(program.option PROPERTIES PASS_REGULAR_EXPRESSION "doesn't know the option --qhri"
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
   # only, and CTest would show nothing when a test fails.
@@ -157,7 +161,7 @@ if(TOPMOD_GUI)
   # The tests with the new drawing
   set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing)
   set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing
-    gui.old ${nocore_tests} program.help drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+    gui.old ${nocore_tests} program.help program.option drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)

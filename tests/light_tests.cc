@@ -167,10 +167,11 @@ class LightTests : public QObject {
     QProcess program;
     QString picture;
     Said said;
+    QByteArray all;
   };
 
   // Not finished yet, so that two can run beside each other
-  static void start(Start& s, const QString& settings, const QString& model = QString(), const QString& steps = QString(), bool close = false) {
+  static void start(Start& s, const QString& settings, const QString& model = QString(), const QString& steps = QString(), bool close = false, const QStringList& options = {}) {
     static int n = 0;
     s.picture = settings + QString("/picture%1.png").arg(++n);
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
@@ -180,11 +181,11 @@ class LightTests : public QObject {
     if ( close ) environment.insert("TOPMOD_LIGHT_CLOSE", "1");
     s.program.setProcessEnvironment(environment);
     s.program.setProcessChannelMode(QProcess::MergedChannels);
-    s.program.start(QCoreApplication::applicationFilePath(), model.isEmpty() ? QStringList() : QStringList(model));
+    s.program.start(QCoreApplication::applicationFilePath(), options + (model.isEmpty() ? QStringList() : QStringList(model)));
   }
   static void finish(Start& s) {
     QVERIFY2(s.program.waitForFinished(120000), qPrintable(s.program.errorString()));
-    const QByteArray all = s.program.readAll();
+    const QByteArray all = s.all = s.program.readAll();
     QVERIFY2(s.program.exitStatus() == QProcess::NormalExit && s.program.exitCode() == 0, all.constData());
     for ( const QString& line : QString::fromUtf8(all).split('\n') )
       if ( line.startsWith("LIGHT ") ) s.said[line.mid(6).section(": ", 0, 0)] = line.section(": ", 1).trimmed();
@@ -250,6 +251,18 @@ private slots:
     }
     for ( Start& s : starts ) { finish(s); if ( QTest::currentTestFailed() ) return; }
     for ( Start& s : starts ) { hasLight(s.said, { warmLight, coolLight, lightIntensity }); if ( QTest::currentTestFailed() ) return; }
+  }
+
+  // It says so, and starts as usual, with the model
+  void unknownOption() {
+    QTemporaryDir folder;
+    Start s;
+    start(s, folder.path(), QString(TOPMOD_MODELS) + "/cube.obj", QString(), false, { "--qhri", "-psn_0_12345" });
+    finish(s);
+    if ( QTest::currentTestFailed() ) return;
+    QVERIFY2(s.all.contains("doesn't know the option --qhri and starts without it"), s.all.constData());
+    QCOMPARE(s.all.count("doesn't know the option"), 1);
+    hasLight(s.said, usual);
   }
 
   void keepsTheChoice_data() {

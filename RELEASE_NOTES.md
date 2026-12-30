@@ -72,7 +72,8 @@ This version is being worked on and isn't released yet.
   by itself.
 - `--new-drawing`, which turned the new code on in test versions, is still accepted
   and changes nothing.
-- `--help` lists the options of the command line.
+- `--help` lists the options of the command line. If TopMod27 doesn't know an option, it
+  says so in the terminal and starts without it.
 
 **The light**
 
