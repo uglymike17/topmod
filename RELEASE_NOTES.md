@@ -120,7 +120,9 @@ This version is being worked on and isn't released yet.
 - TopMod27 starts in the language that you chose the last time.
 - The quick command finds the commands by their names in your language.
 - A key that you gave to Add Hole/Handle, or to another entry with a / in its name,
-  is no longer lost at the next start.
+  is no longer lost at the next start. TopMod27 takes over the one that an older
+  version saved for it; if another entry has that key, it keeps it, and TopMod27
+  says so.
 - Turkish and Catalan are no longer in the menu: they had no translation, and
   choosing them changed nothing.
 

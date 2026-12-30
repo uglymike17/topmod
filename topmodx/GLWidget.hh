@@ -451,10 +451,12 @@ public :
 	
 	void setRenderingEnabled(bool b){ renderObject = b; };
 	
+	QString modeString() const { return mModeString; }
 	void setModeString(QString s){
 		mModeString = s;
 	}
 
+	QString extrusionModeString() const { return mExtrusionModeString; }
 	void setExtrusionModeString(QString s){
 		mExtrusionModeString = s;
 	}

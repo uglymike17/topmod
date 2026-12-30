@@ -93,6 +93,8 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		struct Renamed { const char *before, *now; };
 		void takeOver(const QString& cxt, const QString& mark, const QList<Renamed>& names);
 		
+		void takeOverMisnamed(const QString& cxt, const QString& name, const QString& path);
+		
 		bool hasNews() const;
 		QString news() const;
 		

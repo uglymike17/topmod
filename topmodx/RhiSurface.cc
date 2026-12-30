@@ -145,11 +145,22 @@ void RhiSurface::resizeEvent(QResizeEvent *event) {
 	if ( mFailure ) mFailure->setGeometry(rect());
 }
 
+void RhiSurface::changeEvent(QEvent *event) {
+	if ( mFailure && event->type() == QEvent::LanguageChange ) retranslateFailure();
+	QRhiWidget::changeEvent(event);
+}
+
+void RhiSurface::retranslateFailure() {
+	mFailure->setText(tr("TopMod27 can't show the model.") + "\n\n" + mWhy + "\n\n" + tr("Start it without --qrhi."));
+}
+
 // Instead of an empty view
 void RhiSurface::fail(const QString& why) {
 	if ( mFailure ) return;
 	qWarning("QRhi: %s", qPrintable(why));
-	mFailure = new QLabel(tr("TopMod27 can't show the model.") + "\n\n" + why + "\n\n" + tr("Start it without --qrhi."), this);
+	mWhy = why;
+	mFailure = new QLabel(this);
+	retranslateFailure();
 	mFailure->setObjectName("rhiFailure");
 	mFailure->setAlignment(Qt::AlignCenter);
 	mFailure->setWordWrap(true);

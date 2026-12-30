@@ -357,6 +357,9 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	mHighgenusMode = new HighgenusMode(this, sm, mActionListWidget);
 	mTexturingMode = new TexturingMode(this, sm, mActionListWidget);
 	mExperimentalMode = new ExperimentalMode(this, sm, mActionListWidget);
+	// Up to 1.1 a key for these was saved as if "Handle" were the name
+	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle", "High Genus Operations/Add Hole/Handle");
+	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle CV", "High Genus Operations/Add Hole/Handle CV");
 
 	
 	#ifdef QCOMPLETER
@@ -4265,8 +4268,13 @@ void MainWindow::setMode(Mode m) {
 		// active->hideBrush();
 	// else active->showBrush();	
 	
+	active->setModeString(modeName());
+	redraw();
+}
+
+// The names that the view shows, in the language of the program
+QString MainWindow::modeName() const {
 	QString s;
-	//this switch statement is for setting the string for the Heads up display
 	switch (mode){
 		case NormalMode: s = tr("Normal Mode");
 		break;
@@ -4365,36 +4373,58 @@ void MainWindow::setMode(Mode m) {
 		default:	s = tr("-");
 		break;
 	};
-	active->setModeString(s);
-	redraw();
+	return s;
 }
 
 void MainWindow::setExtrusionMode(ExtrusionMode m){
 	extrusionmode = m;
+	active->setExtrusionModeString(extrusionModeName());
+}
+
+QString MainWindow::extrusionModeName() const {
 	QString s;
-	switch(m){
-		case DooSabinExtrude: s = "Doo Sabin";
+	switch(extrusionmode){
+		case DooSabinExtrude: s = ExtrusionsMode::tr("Doo Sabin");
 		break;
-		case CubicalExtrude: s = "Cubical";
+		case CubicalExtrude: s = ExtrusionsMode::tr("Cubical");
 		break;
-		case DodecahedralExtrude: s = "Dodecahedral";
+		case DodecahedralExtrude: s = ExtrusionsMode::tr("Dodecahedral");
 		break;
-		case IcosahedralExtrude: s = "Icosahedral";
+		case IcosahedralExtrude: s = ExtrusionsMode::tr("Icosahedral");
 		break;
-		case OctahedralExtrude: s = "Octahedral";
+		case OctahedralExtrude: s = ExtrusionsMode::tr("Octahedral");
 		break;
 		// case Dual:
 		// break;
-		case StellateExtrude: s = "Stellate";
+		case StellateExtrude: s = ExtrusionsMode::tr("Stellate");
 		break;
-		case DoubleStellateExtrude: s = "Double Stellate";
+		case DoubleStellateExtrude: s = ExtrusionsMode::tr("Double Stellate");
 		break;
-		case DomeExtrude: s = "Dome";
+		case DomeExtrude: s = ExtrusionsMode::tr("Dome");
 		break;
 		default:
 		break;
 	};
-	active->setExtrusionModeString(s);
+	return s;
+}
+
+QString MainWindow::selectionMaskName() const {
+	switch ( selectionmask ) {
+		case MaskVertices : return tr("Vertices");
+		case MaskEdges : return tr("Edges");
+		case MaskFaces : return tr("Faces");
+		case MaskCorners : return tr("Corners");
+		default : return tr("None");
+	}
+}
+
+// After a change of the language
+void MainWindow::retranslateModeNames() {
+	active->setModeString(modeName());
+	active->setExtrusionModeString(extrusionModeName());
+	active->setSelectionMaskString(selectionMaskName());
+	active->setRemeshingSchemeString(RemeshingMode::nameOf(remeshingscheme));
+	active->redraw();
 }
 
 void MainWindow::setSelectionMask(SelectionMask m){
@@ -4414,7 +4444,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Vertices"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskEdges :	
 		active->clearSelectedVertices();
@@ -4425,7 +4455,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(true);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Edges"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskFaces :	
 		active->clearSelectedEdges();
@@ -4436,7 +4466,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(true);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Faces"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskCorners :	
 		active->clearSelectedEdges();
@@ -4447,7 +4477,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(true);
-		active->setSelectionMaskString(tr("Corners"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		default:
 		active->clearSelectedEdges();
@@ -4458,7 +4488,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("None"));
+		active->setSelectionMaskString(selectionMaskName());
 		
 		break;
 		}
