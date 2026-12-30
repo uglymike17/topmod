@@ -54,6 +54,7 @@ class RhiTests : public QObject {
   QTemporaryDir dir;
   int samplesOfProgram = 0;
   double usualVertices = 0, usualMiddles = 0; // how wide they are
+  struct { QColor vertex, edge, face; double vertexWidth = 0, edgeWidth = 0; } usualSelected;
   bool softwareApple = false;  // the usual drawing is on Apple's software OpenGL
   QString loaded, pictures;
   qint64 toFirstPicture = 0;   // from before the window was made, in ms
@@ -142,12 +143,34 @@ class RhiTests : public QObject {
     view->setVertexThickness(usualVertices);
     view->setFaceCentroidThickness(usualMiddles);
     window->mesh().tr.reset();
+    view->mSelectedVertexColor = usualSelected.vertex; view->mSelectedEdgeColor = usualSelected.edge; view->mSelectedFaceColor = usualSelected.face;
+    view->mSelectedVertexThickness = usualSelected.vertexWidth; view->mSelectedEdgeThickness = usualSelected.edgeWidth;
     load(model);
     lookFrom(Vector3d(10, 10, 10));
     useRenderer(2);
   }
 
   static void showAll() { GeometryRenderer *gr = GeometryRenderer::instance(); gr->drawVertices = gr->drawFaceNormals = gr->drawFaceCentroids = true; }
+  template <class List> static typename List::value_type nth(List list, int n) {
+    auto it = list.begin();
+    std::advance(it, n % int(list.size()));
+    return *it;
+  }
+  void select(bool vertices, bool edges, bool faces, bool corners) {
+    DLFLObject& o = window->mesh();
+    for ( int i : { 0, 3, 5 } ) {
+      if ( vertices ) view->setSelectedVertex(nth(o.getVertexList(), 2*i));
+      if ( edges ) view->setSelectedEdge(nth(o.getEdgeList(), 3*i));
+      if ( faces ) view->setSelectedFace(nth(o.getFaceList(), 7*i));
+      if ( corners ) view->setSelectedFaceVertex(nth(o.getFaceList(), 5*i)->front());
+    }
+  }
+  // The axes at a vertex. Both views have them.
+  void move(int axis) {
+    view->getLocatorPtr()->setActiveVertex(nth(window->mesh().getVertexList(), 0));
+    view->getLocatorPtr()->setSelectedAxis(axis);
+    view->addToSelection(view->getLocatorPtr());
+  }
   void stretch() {
     auto& m = window->mesh().tr.transform;
     m[0][3] = 0.3; m[1][3] = -0.4; m[0][0] = 1.3; m[2][2] = 0.6;
@@ -165,6 +188,7 @@ class RhiTests : public QObject {
     { "normals", []() { GeometryRenderer::instance()->drawFaceNormals = true; } },
     { "middles of faces", []() { GeometryRenderer::instance()->drawFaceCentroids = true; } },
     { "silhouette", []() { GeometryRenderer::instance()->drawSilhouette = true; GeometryRenderer::instance()->drawWireframe = false; } },
+    { "selected", [this]() { select(true, true, true, true); } },
     { "wide lines", [this]() { view->setWireframeThickness(3); } },
     // Edges and faces that the near plane cuts
     { "from nearby", [this]() { nearby(0.45); } },
@@ -187,6 +211,25 @@ class RhiTests : public QObject {
     { "all points, from inside", [this]() { showAll(); nearby(0.12); } },
     { "large points", [this]() { showAll(); view->setVertexThickness(23); view->setFaceCentroidThickness(12); } },
     { "inside out", [this]() { view->toggleObjectOrientation(); } },
+    { "selected vertices", [this]() { select(true, false, false, false); } },
+    { "selected edges", [this]() { select(false, true, false, false); } },
+    { "selected faces", [this]() { select(false, false, true, false); } },
+    { "selected corners", [this]() { select(false, false, false, true); } },
+    { "selected, smooth", [this]() { view->toggleAntialiasing(); select(true, true, true, true); } },
+    { "selected, all points and silhouette", [this]() { showAll(); GeometryRenderer::instance()->drawSilhouette = true; select(true, true, true, true); } },
+    { "selected, from nearby", [this]() { select(true, true, true, true); nearby(0.45); } },
+    { "selected, from inside", [this]() { select(true, true, true, true); nearby(0.12); } },
+    // What is selected stays where the points of the model are, in both drawings
+    { "selected, moved and stretched", [this]() { select(true, true, true, true); stretch(); } },
+    { "selected, wide and in other colors", [this]() {
+        select(true, true, true, true);
+        view->mSelectedVertexColor = QColor(20, 160, 60); view->mSelectedEdgeColor = QColor(250, 120, 0); view->mSelectedFaceColor = QColor(60, 90, 250, 120);
+        view->mSelectedVertexThickness = 17; view->mSelectedEdgeThickness = 6.3; } },
+    { "selected, without the model", [this]() { select(true, true, true, true); view->setRenderingEnabled(false); } },
+    { "a vertex that is moved", [this]() { move(1); } },
+    { "a vertex that is moved, no axis chosen", [this]() { move(-1); } },
+    { "a vertex that is moved, from inside", [this]() { move(2); nearby(0.12); } },
+    { "a vertex that is moved, smooth", [this]() { move(0); view->toggleAntialiasing(); } },
     { "another background", [this]() { view->setViewportColor(QColor(90, 100, 140)); } },
     { "moved and stretched", [this]() { stretch(); } },
     { "without the model", [this]() { view->setRenderingEnabled(false); } },
@@ -200,6 +243,11 @@ class RhiTests : public QObject {
     rhiView->renderObject = view->renderObject;
     rhiView->mAntialiasing = view->mAntialiasing;
     rhiView->renderer = view->renderer;
+    rhiView->mSelectedVertexColor = view->mSelectedVertexColor;
+    rhiView->mSelectedEdgeColor = view->mSelectedEdgeColor;
+    rhiView->mSelectedFaceColor = view->mSelectedFaceColor;
+    rhiView->mSelectedVertexThickness = view->mSelectedVertexThickness;
+    rhiView->mSelectedEdgeThickness = view->mSelectedEdgeThickness;
     rhiView->mShowHUD = view->mShowHUD;
     rhiView->mShowSelectionWindow = view->mShowSelectionWindow;
     rhiView->mSelectionWindowStartX = view->mSelectionWindowStartX;
@@ -350,6 +398,7 @@ private slots:
     }
     usualVertices = DLFLRenderer::vertexThickness();
     usualMiddles = DLFLRenderer::faceCentroidThickness();
+    usualSelected = { view->mSelectedVertexColor, view->mSelectedEdgeColor, view->mSelectedFaceColor, view->mSelectedVertexThickness, view->mSelectedEdgeThickness };
     window->mToolOptionsDockWidget->hide();
     // At 150% too, a whole number of pixels: OpenGL's view leaves out the part of a pixel
     // at the top, and QRhiWidget draws a whole one there
@@ -511,6 +560,48 @@ private slots:
     }
     useRenderer(renderer);
     drawsSame();
+    if ( QTest::currentTestFailed() ) return;
+    for ( auto f = o.beginFace(); f != o.endFace(); ++f ) if ( (*f)->size() < 3 ) view->setSelectedFace(*f);
+    drawsSame();
+    view->clearSelected();
+  }
+
+  // Each change of the selection is in the next picture, also when the view turns at the
+  // same time, and nothing of the old one stays
+  void selectionChanges() {
+    plain("colored");
+    DLFLObject& o = window->mesh();
+    QImage last = rhiPicture();
+    const QImage without = last;
+    const auto changed = [&](const char *what, bool turned = false) {
+      if ( QTest::currentTestFailed() ) return;
+      if ( turned ) { view->zoomIn(); rhiView->cameraMoved(); rhiView->mOnlyCameraMoved = false; }
+      const QImage now = rhiPicture();
+      QVERIFY2(now != last, what);
+      last = now;
+      drawsSame();
+      QVERIFY2(!QTest::currentTestFailed(), what);
+    };
+    // Those that are nearest to the eye, so that each is seen
+    const Vector3d eye = view->mCamera->getEye();
+    const auto nearest = [&eye](auto list, const auto& place, int n) {
+      list.sort([&](const auto& a, const auto& b) { return norm(place(a) - eye) < norm(place(b) - eye); });
+      return nth(list, n);
+    };
+    const auto vertex = [&](int n) { return nearest(o.getVertexList(), [](DLFLVertexPtr v) { return v->coords; }, n); };
+    const auto edge = [&](int n) { return nearest(o.getEdgeList(), [](DLFLEdgePtr e) { return e->getMidPoint(); }, n); };
+    const auto face = [&](int n) { return nearest(o.getFaceList(), [](DLFLFacePtr f) { return f->geomCentroid(); }, n); };
+    view->setSelectedVertex(vertex(0)); changed("a vertex");
+    view->setSelectedVertex(vertex(5)); changed("another vertex");
+    view->setSelectedEdge(edge(2)); changed("an edge", true);
+    for ( int i : { 1, 4, 7 } ) { view->setSelectedFace(face(i)); changed("a face"); }
+    view->setSelectedFaceVertex(face(9)->front()); changed("a corner", true);
+    vertex(0)->coords += Vector3d(0.6, 0.9, 0); changed("a vertex that has moved");
+    view->clearSelected(); changed("nothing");
+    loaded.clear();
+    plain("colored");
+    // As before, but for the order of the edges, which a loaded model doesn't keep
+    compare(without, rhiPicture());
   }
 
   // With several samples in each pixel, for a Mac whose OpenGL is Apple's software: the

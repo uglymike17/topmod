@@ -637,40 +637,13 @@ struct ShaderDrawing::Graphics {
 
 	// The triangles of the selected faces
 	bool updateChosenFaces(const std::vector<DLFLFacePtr>& faces, bool sending) {
-		const Print now = printOf(faces, [](DLFLFacePtr *some, int n, Print& print) {
-			std::vector<DLFLFaceVertexPtr> corners;
-			for ( int i = 0; i < n; i++ ) {
-				cornersOf(some[i], corners);
-				print.add(quint64(corners.size()));
-				for ( DLFLFaceVertexPtr corner : corners ) print.add(corner->vertex->coords);
-			}
-		});
+		const Print now = printOf(faces, addOutlinePrints);
 		if ( chosenFacesSent && !(now != chosenFacePrint) ) return true;
 		if ( !sending ) return false;
-		std::vector<std::vector<Dot>> triangles, dots;
-		std::vector<Line> lines;
-		std::vector<Dot> single;
-		for ( const FaceData& part : readInParts<FaceData>(faces, [](DLFLFacePtr *some, int n, FaceData& data) { addFaces(some, n, data, false); }) ) {
-			std::vector<Dot> places;
-			for ( quint32 i : part.triangles ) {
-				Dot dot;
-				std::copy(part.corners[i].place, part.corners[i].place + 3, dot.place);
-				places.push_back(dot);
-			}
-			triangles.push_back(places);
-			for ( const SmallFace& fewCorners : part.few ) {
-				Line line;
-				Dot dot;
-				std::copy(fewCorners.corners[0].place, fewCorners.corners[0].place + 3, line.from);
-				std::copy(fewCorners.corners[1].place, fewCorners.corners[1].place + 3, line.to);
-				std::copy(line.from, line.from + 3, dot.place);
-				if ( fewCorners.size == 2 ) lines.push_back(line);
-				else single.push_back(dot);
-			}
-		}
-		send(chosenFaces, joined(triangles), count.selectionBytes);
-		send(chosenLines, lines, count.selectionBytes);
-		send(chosenDots, single, count.selectionBytes);
+		const drawing_data::ChosenFaces chosen = drawing_data::chosenFaces(faces);
+		send(chosenFaces, chosen.triangles, count.selectionBytes);
+		send(chosenLines, chosen.lines, count.selectionBytes);
+		send(chosenDots, chosen.dots, count.selectionBytes);
 		count.selections++;
 		chosenFacePrint = now;
 		chosenFacesSent = true;
@@ -738,9 +711,7 @@ struct ShaderDrawing::Graphics {
 		same &= update<Dot>(chosenVertices, scene.object->sel_vptr_array, sending, false, addVertexPrints, addVertices);
 		same &= update<Line>(chosenEdges, scene.object->sel_eptr_array, sending, false, addEdgePrints, addEdges);
 		same &= updateChosenFaces(scene.object->sel_fptr_array, sending);
-		std::vector<DLFLVertexPtr> corners;
-		for ( DLFLFaceVertexPtr corner : scene.object->sel_fvptr_array ) if ( corner->vertex ) corners.push_back(corner->vertex);
-		same &= update<Dot>(chosenCorners, corners, sending, false, addVertexPrints, addVertices);
+		same &= update<Dot>(chosenCorners, verticesOfChosenCorners(*scene.object), sending, false, addVertexPrints, addVertices);
 		return same;
 	}
 
@@ -850,14 +821,6 @@ struct ShaderDrawing::Graphics {
 			}
 		}
 		return all;
-	}
-
-	static ColoredLine line(const Vector3d& from, const Vector3d& to, double r, double g, double b) {
-		ColoredLine l = {};
-		put(l.from, from);
-		put(l.to, to);
-		for ( float *c : { l.fromColor, l.toColor } ) { c[0] = float(r); c[1] = float(g); c[2] = float(b); c[3] = 1; }
-		return l;
 	}
 
 	void cullBack() {
@@ -973,16 +936,8 @@ struct ShaderDrawing::Graphics {
 
 	// Where the points of the model are, without the transformation of the object
 	void drawSelected(const ViewScene& scene, const QMatrix4x4& matrix, bool smooth) {
-		if ( scene.selectedLocator && scene.selectedLocator->vtx ) {
-			DLFLLocatorPtr locator = scene.selectedLocator;
-			locator->coords = locator->vtx->getCoords();
-			std::vector<ColoredLine> axes;
-			for ( int i = 0; i < 3; i++ ) {
-				Vector3d end = locator->coords;
-				end[i] += 2;
-				const bool chosen = locator->getSelectedAxis() == i;
-				axes.push_back(line(locator->coords, end, chosen || i == 0, chosen || i == 1, !chosen && i == 2));
-			}
+		const std::vector<ColoredLine> axes = locatorAxes(scene.selectedLocator);
+		if ( !axes.empty() ) {
 			gl->glDisable(GL_DEPTH_TEST);
 			drawLines(axes, matrix, 2, smooth);
 			gl->glEnable(GL_DEPTH_TEST);
@@ -1080,8 +1035,8 @@ void ShaderDrawing::draw(const ViewScene& scene) {
 			Vector3d end;
 			end[axis] = 10;
 			const auto shade = [axis](int k, double strong) { return k == axis ? strong : 0.25; };
-			dashed.push_back(Graphics::line(Vector3d(), -end, shade(0, 0.5), shade(1, 0.5), shade(2, 0.5)));
-			solid.push_back(Graphics::line(Vector3d(), end, shade(0, 0.6), shade(1, 0.6), shade(2, 0.6)));
+			dashed.push_back(coloredLine(Vector3d(), -end, shade(0, 0.5), shade(1, 0.5), shade(2, 0.5)));
+			solid.push_back(coloredLine(Vector3d(), end, shade(0, 0.6), shade(1, 0.6), shade(2, 0.6)));
 		}
 		// The colors of y and z are swapped
 		for ( auto *lines : { &dashed, &solid } )
@@ -1119,8 +1074,8 @@ void ShaderDrawing::drawAxisIndicator(const ViewScene& scene) {
 	QMatrix4x4 matrix;
 	matrix.perspective(10, 1, 1, 100);
 	matrix.lookAt(QVector3D(float(eye[0]), float(eye[1]), float(eye[2])), QVector3D(), QVector3D(float(up[0]), float(up[1]), float(up[2])));
-	g->drawLines({ Graphics::line(Vector3d(), Vector3d(1, 0, 0), 1, 0.25, 0.25), Graphics::line(Vector3d(), Vector3d(0, 0, 1), 0.25, 1, 0.25),
-		Graphics::line(Vector3d(), Vector3d(0, 1, 0), 0.25, 0.25, 1) }, matrix, 1.5, scene.smoothLines);
+	g->drawLines({ coloredLine(Vector3d(), Vector3d(1, 0, 0), 1, 0.25, 0.25), coloredLine(Vector3d(), Vector3d(0, 0, 1), 0.25, 1, 0.25),
+		coloredLine(Vector3d(), Vector3d(0, 1, 0), 0.25, 0.25, 1) }, matrix, 1.5, scene.smoothLines);
 	gl->glEnable(GL_BLEND);
 	gl->glViewport(before[0], before[1], before[2], before[3]);
 	g->end();

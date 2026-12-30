@@ -147,6 +147,76 @@ inline void addMiddles(DLFLFacePtr *faces, int n, std::vector<Dot>& dots) {
 	}
 }
 
+// ---- What is selected
+
+inline void addOutlinePrints(DLFLFacePtr *faces, int n, Print& print) {
+	std::vector<DLFLFaceVertexPtr> corners;
+	for ( int i = 0; i < n; i++ ) {
+		cornersOf(faces[i], corners);
+		print.add(quint64(corners.size()));
+		for ( DLFLFaceVertexPtr corner : corners ) print.add(corner->vertex->coords);
+	}
+}
+
+// Of the selected faces, the triangles, and the lines and points of those with two corners
+// and one
+struct ChosenFaces {
+	std::vector<Dot> triangles; // three each
+	std::vector<Line> lines;
+	std::vector<Dot> dots;
+};
+
+inline ChosenFaces chosenFaces(const std::vector<DLFLFacePtr>& faces) {
+	ChosenFaces chosen;
+	for ( const FaceData& part : readInParts<FaceData>(faces, [](DLFLFacePtr *some, int n, FaceData& data) { addFaces(some, n, data, false); }) ) {
+		for ( quint32 i : part.triangles ) {
+			Dot dot;
+			std::copy(part.corners[i].place, part.corners[i].place + 3, dot.place);
+			chosen.triangles.push_back(dot);
+		}
+		for ( const SmallFace& fewCorners : part.few ) {
+			Line line;
+			Dot dot;
+			std::copy(fewCorners.corners[0].place, fewCorners.corners[0].place + 3, line.from);
+			std::copy(fewCorners.corners[1].place, fewCorners.corners[1].place + 3, line.to);
+			std::copy(line.from, line.from + 3, dot.place);
+			if ( fewCorners.size == 2 ) chosen.lines.push_back(line);
+			else chosen.dots.push_back(dot);
+		}
+	}
+	return chosen;
+}
+
+inline std::vector<DLFLVertexPtr> verticesOfChosenCorners(const DLFLObject& object) {
+	std::vector<DLFLVertexPtr> vertices;
+	for ( DLFLFaceVertexPtr corner : object.sel_fvptr_array ) if ( corner->vertex ) vertices.push_back(corner->vertex);
+	return vertices;
+}
+
+// ---- Axes
+
+inline ColoredLine coloredLine(const Vector3d& from, const Vector3d& to, double r, double g, double b) {
+	ColoredLine l = {};
+	put(l.from, from);
+	put(l.to, to);
+	for ( float *c : { l.fromColor, l.toColor } ) { c[0] = float(r); c[1] = float(g); c[2] = float(b); c[3] = 1; }
+	return l;
+}
+
+// At a vertex that is being moved. None without one.
+inline std::vector<ColoredLine> locatorAxes(DLFLLocatorPtr locator) {
+	std::vector<ColoredLine> axes;
+	if ( !locator || !locator->vtx ) return axes;
+	locator->coords = locator->vtx->getCoords();
+	for ( int i = 0; i < 3; i++ ) {
+		Vector3d end = locator->coords;
+		end[i] += 2;
+		const bool chosen = locator->getSelectedAxis() == i;
+		axes.push_back(coloredLine(locator->coords, end, chosen || i == 0, chosen || i == 1, !chosen && i == 2));
+	}
+	return axes;
+}
+
 }
 
 #endif /* _DRAWING_SHAPES_HH_ */

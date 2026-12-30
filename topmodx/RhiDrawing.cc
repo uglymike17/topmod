@@ -28,9 +28,10 @@ struct Values {
 static_assert(sizeof(Values) == 112, "the shaders have another size");
 
 // The shaders, and what they get
-enum Pipe { Faces, Lines, ColoredLines, Dots, ColoredDots, Overlay };
+enum Pipe { Faces, FlatFaces, Lines, ColoredLines, Dots, ColoredDots, Overlay };
 struct PipeKind { const char *vertex, *fragment; QRhiGraphicsPipeline::Topology topology; };
 const PipeKind pipeKinds[] = {
+	{ "faces.vert", "faces.frag", QRhiGraphicsPipeline::Triangles },
 	{ "faces.vert", "faces.frag", QRhiGraphicsPipeline::Triangles },
 	{ "lines.vert", "lines.frag", QRhiGraphicsPipeline::TriangleStrip },
 	{ "lines_colored.vert", "lines.frag", QRhiGraphicsPipeline::TriangleStrip },
@@ -52,6 +53,8 @@ QRhiVertexInputLayout inputOf(Pipe pipe) {
 	};
 	switch ( pipe ) {
 	case Faces: set(sizeof(Corner), false, { { 0, 0, A::Float3, offsetof(Corner, place) }, { 0, 1, A::Float3, offsetof(Corner, light) }, { 0, 2, A::UNormByte4, offsetof(Corner, material) } }); break;
+	// Only places. The shader is the same, and doesn't look at the others with this color.
+	case FlatFaces: set(sizeof(Dot), false, { { 0, 0, A::Float3, 0 }, { 0, 1, A::Float3, 0 }, { 0, 2, A::UNormByte4, 0 } }); break;
 	case Lines: set(sizeof(Line), true, { { 0, 0, A::Float3, offsetof(Line, from) }, { 0, 1, A::Float3, offsetof(Line, to) } }); break;
 	case ColoredLines: set(sizeof(ColoredLine), true, { { 0, 0, A::Float3, offsetof(ColoredLine, from) }, { 0, 1, A::Float3, offsetof(ColoredLine, to) },
 		{ 0, 2, A::Float4, offsetof(ColoredLine, fromColor) }, { 0, 3, A::Float4, offsetof(ColoredLine, toColor) } }); break;
@@ -103,6 +106,9 @@ struct RhiDrawing::Graphics {
 	Print facePrint;
 	bool facesSent = false;
 	Shapes edges, vertices, middles, normals;
+	Shapes chosenVertices, chosenEdges, chosenFaces, chosenLines, chosenDots, chosenCorners;
+	Print chosenFacePrint;
+	bool chosenFacesSent = false;
 
 	std::unique_ptr<QRhiTexture> overlayPicture;
 	std::unique_ptr<QRhiSampler> sampler;
@@ -222,7 +228,7 @@ struct RhiDrawing::Graphics {
 		return true;
 	}
 
-	// Lines or points of the model: how to calculate the number of the items, and how to
+	// Lines or points of the model or of the selection: how to calculate the number of the items, and how to
 	// add them
 	template <class Data, class T, class AddPrint, class Add>
 	bool update(Shapes& shapes, const std::vector<T>& items, QRhiResourceUpdateBatch *updates, const AddPrint& addPrint, const Add& add) {
@@ -234,14 +240,33 @@ struct RhiDrawing::Graphics {
 		return true;
 	}
 
+	bool updateChosenFaces(const std::vector<DLFLFacePtr>& faces, QRhiResourceUpdateBatch *updates) {
+		const Print now = printOf(faces, addOutlinePrints);
+		if ( chosenFacesSent && !(now != chosenFacePrint) ) return true;
+		if ( !updates ) return false;
+		const drawing_data::ChosenFaces chosen = drawing_data::chosenFaces(faces);
+		if ( !send(chosenFaces, chosen.triangles, updates) || !send(chosenLines, chosen.lines, updates) || !send(chosenDots, chosen.dots, updates) ) return false;
+		chosenFacePrint = now;
+		chosenFacesSent = true;
+		return true;
+	}
+
 	static bool drawsModel(const ViewScene& scene) { return scene.showObject && scene.renderer; }
 	static bool showsFaces(const ViewScene& scene) { return drawsModel(scene) && scene.renderer->surface() != DLFLRenderer::Nothing; }
 
 	// When only the camera has moved, only what wasn't needed before can be missing
 	bool update(const ViewScene& scene, QRhiResourceUpdateBatch *updates) {
-		const GeometryRenderer& gr = *GeometryRenderer::instance();
 		const bool look = !(updates && scene.onlyCameraMoved);
-		if ( !drawsModel(scene) ) return true;
+		return (!drawsModel(scene) || updateModel(scene, look, updates)) && ((!look && chosenFacesSent) || updateSelection(*scene.object, updates));
+	}
+	bool updateSelection(const DLFLObject& object, QRhiResourceUpdateBatch *updates) {
+		return update<Dot>(chosenVertices, object.sel_vptr_array, updates, addVertexPrints, addVertices)
+			&& update<Line>(chosenEdges, object.sel_eptr_array, updates, addEdgePrints, addEdges)
+			&& updateChosenFaces(object.sel_fptr_array, updates)
+			&& update<Dot>(chosenCorners, verticesOfChosenCorners(object), updates, addVertexPrints, addVertices);
+	}
+	bool updateModel(const ViewScene& scene, bool look, QRhiResourceUpdateBatch *updates) {
+		const GeometryRenderer& gr = *GeometryRenderer::instance();
 		const DLFLObject& model = *scene.object;
 		bool fine = true;
 		if ( showsFaces(scene) && (look || !facesSent) ) fine &= updateFaces(scene, updates);
@@ -314,9 +339,9 @@ struct RhiDrawing::Graphics {
 			asLines(call, width, smooth);
 		}
 	}
-	void drawLines(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, double width, bool smooth) {
+	void drawLines(const std::vector<ColoredLine>& lines, const QMatrix4x4& matrix, double width, bool smooth, bool depth = true) {
 		if ( lines.empty() ) return;
-		if ( Call *call = add(ColoredLines, matrix, QColor(), 4, quint32(lines.size())) ) {
+		if ( Call *call = add(ColoredLines, matrix, QColor(), 4, quint32(lines.size()), QRhiGraphicsPipeline::None, depth) ) {
 			call->vertices = coloredLineBuffer.get();
 			call->from = quint32(coloredLines.size()*sizeof(ColoredLine));
 			coloredLines.insert(coloredLines.end(), lines.begin(), lines.end());
@@ -360,6 +385,20 @@ struct RhiDrawing::Graphics {
 		if ( gr.drawVertices ) drawDots(vertices, matrix, DLFLRenderer::vertexColor(), DLFLRenderer::vertexThickness());
 		if ( gr.drawFaceNormals ) drawLines(normals, matrix, DLFLRenderer::normalColor(), DLFLRenderer::normalThickness(), smooth);
 		if ( gr.drawFaceCentroids ) drawDots(middles, matrix, DLFLRenderer::faceCentroidColor(), DLFLRenderer::faceCentroidThickness());
+	}
+
+	// As ShaderDrawing::Graphics::drawSelected
+	void drawSelected(const ViewScene& scene, const QMatrix4x4& matrix, bool smooth) {
+		// In front of the faces, edges and vertices at the same place
+		depthRange(0, 1 - 0.0005 - 0.0005);
+		drawLines(locatorAxes(scene.selectedLocator), matrix, 2, smooth, false);
+		drawDots(chosenVertices, matrix, scene.selectedVertexColor, scene.selectedVertexThickness);
+		drawLines(chosenEdges, matrix, scene.selectedEdgeColor, scene.selectedEdgeThickness, smooth);
+		if ( chosenFaces.count )
+			if ( Call *call = add(FlatFaces, matrix, scene.selectedFaceColor, chosenFaces.count, 1) ) call->vertices = chosenFaces.buffer.get();
+		drawLines(chosenLines, matrix, scene.selectedFaceColor, scene.selectedEdgeThickness, smooth);
+		drawDots(chosenDots, matrix, scene.selectedFaceColor, 1);
+		drawDots(chosenCorners, matrix, scene.selectedVertexColor, scene.selectedVertexThickness);
 	}
 
 	// What QPainter has painted
@@ -430,11 +469,13 @@ bool RhiDrawing::frame(const ViewScene& scene, QRhiCommandBuffer *commands, QRhi
 	g->widthStep = widthStep;
 	g->begin(target);
 	const Matrices matrices = matricesOf(scene);
+	bool smooth = scene.smoothLines;
 	if ( Graphics::drawsModel(scene) ) {
-		const bool smooth = DLFLRenderer::isAntialiasing();
+		smooth = DLFLRenderer::isAntialiasing();
 		if ( Graphics::showsFaces(scene) ) g->drawFaces(scene, matrices.model, smooth);
 		g->drawOverlays(matrices.model, smooth);
 	}
+	g->drawSelected(scene, matrices.all, smooth);
 	if ( (!overlay.isNull() && !g->drawPicture(overlay, updates)) || !g->send(updates) ) { updates->release(); return false; }
 
 	QColor background = scene.background;
