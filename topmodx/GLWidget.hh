@@ -31,7 +31,9 @@
 
 #include <vector>
 
-#include <QOpenGLWidget>
+#include <memory>
+
+#include <QWidget>
 #include <QPainter>
 #include <QCursor>
 
@@ -58,6 +60,7 @@
 
 #include "Camera3.hh"
 #include "ShaderDrawing.hh"
+#include "ViewSurface.hh"
 
 
 using namespace DLFL;
@@ -74,10 +77,18 @@ class QImage;
 //extern DLFLFaceVertexPtrArray DLFLObject::sel_fvptr_array; // List of selected DLFLFaceVertex pointers
 
 class DrawingTests;
+class RhiTests;
+class QOpenGLContext;
 
-class GLWidget : public QOpenGLWidget {
+// The 3D view: the camera, the mouse, the picking and what QPainter draws on top of the
+// model. It draws on a ViewSurface, a widget that covers all of it and leaves the mouse
+// to it: that is a QOpenGLWidget, or with QRhi a QRhiWidget.
+class GLWidget : public QWidget {
 	Q_OBJECT        // must include this if you use Qt signals/slots
 	friend class ::DrawingTests; // which shows the same in two views
+	friend class ::RhiTests;
+	friend class GLSurface;
+	friend class RhiSurface;
 
 public :
 	
@@ -95,6 +106,8 @@ public :
 
 	// void toggleFullScreen( ); //not needed anymore... moved to main window
 	void update() { repaint(); };
+	// At once
+	void repaint() { mSurface->widget()->repaint(); }
 	// void switchTo(VPView view);
 
 		//set lighting colors... warm and cool
@@ -355,7 +368,10 @@ public :
 	void drawHUD(QPainter *painter);
 	void drawBrush(QPainter *painter);
 	void drawSelectionWindow(QPainter *painter);
-	void resizeGL( int width, int height );
+	// What QPainter draws on top of the model, and whether that is anything
+	void drawOverlays(QPainter *painter);
+	bool hasOverlays() const;
+	void resizeEvent(QResizeEvent *event) override;
 
 	void setupViewport(int width, int height);
 
@@ -435,10 +451,12 @@ public :
 	
 	void setRenderingEnabled(bool b){ renderObject = b; };
 	
+	QString modeString() const { return mModeString; }
 	void setModeString(QString s){
 		mModeString = s;
 	}
 
+	QString extrusionModeString() const { return mExtrusionModeString; }
 	void setExtrusionModeString(QString s){
 		mExtrusionModeString = s;
 	}
@@ -852,10 +870,28 @@ static QSurfaceFormat surfaceFormat(bool newDrawing);
 // functions that FixedDrawing uses: on Linux it can be a core profile of an older
 // version, and on macOS only the legacy profile has them.
 static void settleFormat();
+
+// The usual drawing on macOS, and elsewhere that of --qrhi: the views that are made from
+// now on draw with QRhi, that is with Metal, Direct3D 11 or OpenGL. A window can only use one of them, so this is chosen once, for
+// all views, instead of settleFormat(). Returns false if this computer or this build of
+// TopMod27 can't, and says why; the views then draw with OpenGL itself.
+static bool useRhi(QString *why);
+static bool usesRhi() { return sUsesRhi; }
+
+// The surface that the view draws on. Without OpenGL the first four do nothing.
+bool isValid() const { return mSurface->isValid(); }
+void makeCurrent() { mSurface->makeCurrent(); }
+void doneCurrent() { mSurface->doneCurrent(); }
+QOpenGLContext *context() const { return mSurface->context(); }
+// The view as it looks now, with everything on top of the model
+QImage grabFramebuffer() { return mSurface->grab(); }
+
 // What is shown now, for the drawing and the picking
 ViewScene scene() const;
 
 private :
+static bool sUsesRhi;
+std::unique_ptr<ViewSurface> mSurface;
 CalculatedPicking mFixedDrawing;
 ShaderDrawing mShaderDrawing;
 ViewDrawing *mUsualDrawing = &mFixedDrawing; // the one of these two that suits the context
@@ -882,11 +918,11 @@ DLFLFaceVertexPtrArray selectFaceVertices(DLFLFacePtr fp, int mx, int my, int w=
 
 	// Event handler for the viewport. handles only mouse events when glwidget has focus
 	// which relate to navigational controls (the middle button, or ALT + push/drag/release)
-void mouseMoveEvent(QMouseEvent *event);
-void mousePressEvent(QMouseEvent *event);
-void mouseReleaseEvent(QMouseEvent *event);
-void wheelEvent(QWheelEvent *event);
-bool eventFilter(QObject *watched, QEvent *event);
+void mouseMoveEvent(QMouseEvent *event) override;
+void mousePressEvent(QMouseEvent *event) override;
+void mouseReleaseEvent(QMouseEvent *event) override;
+void wheelEvent(QWheelEvent *event) override;
+bool eventFilter(QObject *watched, QEvent *event) override;
 
 // void keyPressEvent(QKeyEvent *event);
 // void keyReleaseEvent(QKeyEvent *event);

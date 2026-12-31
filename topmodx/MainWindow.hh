@@ -500,11 +500,16 @@ public :
 	void changeEvent ( QEvent * event ) {
 		if (event->type() == QEvent::LanguageChange) {
 		    retranslateUi();
+		    retranslateModeNames();
 		}
 		QMainWindow::changeEvent(event);
 	}
 	
 	void retranslateUi();
+	void retranslateModeNames();
+	QString modeName() const;
+	QString extrusionModeName() const;
+	QString selectionMaskName() const;
 
 	/**
 	* \brief clears all currently selected vertices, edges, faces, whatever is selected
@@ -834,8 +839,6 @@ private:
 	QAction *frenchAct;
 	QAction *hindiAct;
 	QAction *italianAct;
-	QAction *turkishAct;
-	QAction *catalanAct;
 			
 	//help menu
 	QAction *mAboutQtAct;
@@ -911,13 +914,9 @@ private:
 	QDoubleSpinBox *mSpinBoxOne,*mSpinBoxTwo,*mSpinBoxThree,*mSpinBoxFour,*mSpinBoxFive,*mSpinBoxSix;
 			
 	//translation stuff for future
-	QTranslator *translator_es;							//!< \todo translation widget spanish
-  QTranslator *translator_fr;							//!< \todo translation widget french
-  QTranslator *translator_de;							//!< \todo translation widget german
-  QTranslator *translator_tr;							//!< \todo translation widget turkish
-	QTranslator *translator_ca;							//!< \todo translation widget catalan
-  QTranslator *translator_it;							//!< \todo translation widget italian
-  QTranslator *translator_hi;							//!< \todo translation widget hindi
+	QTranslator *mTranslator;	// of the language that is shown; none for English
+	QList<std::pair<QString, QAction*>> languages() const;
+	void showLanguage(const QString& language);
 
 	//for screenshots
 	QPixmap viewportPixmap;
@@ -943,13 +942,11 @@ public slots:
 	
 	
 	// i18n stuff
-	void changeLanguage(const QString &string);
+	void changeLanguage(const QString &language);
 	void setLanguageSpanish();
 	void setLanguageFrench();
 	void setLanguageGerman();
-	void setLanguageTurkish();
 	void setLanguageItalian();
-	void setLanguageCatalan();
 	void setLanguageHindi();
 	void setLanguageEnglish();	
 	

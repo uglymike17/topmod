@@ -65,11 +65,12 @@ class CommandCompleter : public QDialog {
 public:
 
 	CommandCompleter ( QWidget *m, QWidget * parent = 0, Qt::WindowFlags f = Qt::WindowFlags() );
+	QStringList words() const;
 	
 private:
 	
 	QLineEdit *mLineEdit;								//!< single line input widget
-	QStringList mWordList;							//!< array of strings to feed to the AutoCompleter class
+	QWidget *mCommands;									//!< has the actions
 	QCompleter *mCompleter;							//!< the autoCompletion widget
 	QLabel *mQuickCommandLabel;					//!< short instructions displayed in the popup window
 	QStringListModel *mModel;						//!< the completion model for the AutoCompleter widget
@@ -83,13 +84,7 @@ public slots:
 	* the user can hit escape to hide the window if they do not want to input anything, or simply hit enter.
 	* 
 	*/
-	int exec(){
-		mLineEdit->clear();
-		if ( QDialog::exec() == QDialog::Accepted )
-			return mWordList.indexOf(mLineEdit->text());
-		// else hide();
-		return -2;
-	}
+	int exec();
 
 };
 	

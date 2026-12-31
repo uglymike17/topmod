@@ -10,6 +10,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <vector>
+
 #include <Graphics/OpenGL.hh>
 
 /*!
@@ -32,10 +34,15 @@ public :
 	//! The picture, with four bytes for each pixel, and not larger than this many
 	//! pixels in each direction
 	QImage picture(int most) const;
+	//! The same in half the size, a quarter and so on, down to a single pixel: each pixel is
+	//! the mean of those that it stands for, also where the size isn't a power of two. The
+	//! graphics APIs make those in different ways.
+	static std::vector<QImage> smallerSizes(const QImage& picture);
 	//! Another number for each picture
 	int number() const { return pictures; }
 
-	// These are called with the OpenGL context of the view current
+	// These are called with the OpenGL context of the view current. Without bind(), as with
+	// QRhi and ShaderDrawing, they don't call OpenGL and need none.
 
 	void setImage(const QImage& picture);
 	void bind();

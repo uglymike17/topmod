@@ -152,7 +152,7 @@ class ModeTests : public QObject {
     QStringList wrong;
     // The focus selects the text of a field, which then has other colors
     for ( QLineEdit *e : page->findChildren<QLineEdit*>() ) e->deselect();
-    const QImage all = picture(page);
+    QImage all = picture(page);
     const QRgb back = background(all);
     if ( dark ? !isDarkColor(back) : !isLight(back) ) wrong << "the background is " + QColor(back).name();
     // In Light the system colors what is active: macOS writes white on its blue
@@ -169,6 +169,16 @@ class ModeTests : public QObject {
     for ( QWidget *w : page->findChildren<QWidget*>() ) {
       if ( !w->isVisible() || !w->isEnabled() || w->width() < 4 || w->height() < 4 ) continue;
       const QRect r = w->rect();
+      // A page that is higher than the window scrolls
+      for ( QWidget *p = w->parentWidget(); p && p != page; p = p->parentWidget() )
+        if ( QScrollArea *area = qobject_cast<QScrollArea*>(p) ) {
+          if ( w == area->viewport() || w == area->widget() || !area->widget()->isAncestorOf(w) ) break;
+          if ( area->viewport()->rect().contains(QRect(w->mapTo(area->viewport(), QPoint()), w->size())) ) break;
+          area->ensureWidgetVisible(w, 0, 0);
+          settle();
+          all = picture(page);
+          break;
+        }
       if ( QLabel *label = qobject_cast<QLabel*>(w) ) {
         if ( !label->text().trimmed().isEmpty() ) check(w, r, "the label " + label->text());
       } else if ( qobject_cast<QCheckBox*>(w) || qobject_cast<QRadioButton*>(w) ) {
@@ -750,7 +760,7 @@ int main(int argc, char **argv) {
   QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
   if ( !start.isEmpty() ) return startOnce(argc, argv);
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   ModeTests tests;
   return QTest::qExec(&tests, argc, argv);
 }

@@ -35,7 +35,10 @@ if(TOPMOD_GUI)
   set_target_properties(gui_tests PROPERTIES AUTOMOC ON)
   target_link_libraries(gui_tests PRIVATE topmodgui Qt6::Test)
   target_compile_definitions(gui_tests PRIVATE TOPMOD_MODELS="${models}")
-  qt_add_translations(gui_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
+  set(lang "${PROJECT_SOURCE_DIR}/topmodx/lang")
+  set(languages "${lang}/topmod_de.ts" "${lang}/topmod_es.ts" "${lang}/topmod_fr.ts"
+    "${lang}/topmod_hi.ts" "${lang}/topmod_it.ts")
+  qt_add_translations(gui_tests TS_FILES ${languages}
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET gui_tests_lupdate LRELEASE_TARGET gui_tests_lrelease)
   add_test(NAME gui COMMAND gui_tests)
   # The same on a display that is scaled to 150%
@@ -63,6 +66,10 @@ if(TOPMOD_GUI)
   # An option that it doesn't know. With --help it ends by itself; gui.light starts it.
   add_test(NAME program.option COMMAND TopMod27 --qhri --help)
   set_tests_properties(program.option PROPERTIES PASS_REGULAR_EXPRESSION "doesn't know the option --qhri"
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
+  # Options that contradict each other
+  add_test(NAME program.contradiction COMMAND TopMod27 --qrhi --opengl --help)
+  set_tests_properties(program.contradiction PROPERTIES PASS_REGULAR_EXPRESSION "contradict each other: --opengl, --qrhi. TopMod27 uses --opengl"
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
@@ -104,6 +111,15 @@ if(TOPMOD_GUI)
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 900 RUN_SERIAL ON)
 
+  # What draws the model, by the options and by what the computer can
+  add_executable(start_tests start_tests.cc)
+  set_target_properties(start_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(start_tests PRIVATE topmodgui Qt6::Test)
+  add_test(NAME gui.start COMMAND start_tests)
+  set_tests_properties(gui.start PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 600 RUN_SERIAL ON)
+
   # The Remeshing menu: its names, what its entries make, and the keys of the old names
   add_executable(remeshing_tests remeshing_tests.cc)
   set_target_properties(remeshing_tests PROPERTIES AUTOMOC ON)
@@ -113,6 +129,20 @@ if(TOPMOD_GUI)
   qt_add_translations(remeshing_tests TS_FILES "${PROJECT_SOURCE_DIR}/topmodx/lang/topmod_fr.ts"
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET remeshing_tests_lupdate LRELEASE_TARGET remeshing_tests_lrelease)
   add_test(NAME gui.remeshing COMMAND remeshing_tests)
+
+  # The languages: the Preferences, and what is kept for the next start
+  add_executable(language_tests language_tests.cc)
+  set_target_properties(language_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(language_tests PRIVATE topmodgui Qt6::Test)
+  target_compile_definitions(language_tests PRIVATE TOPMOD_LANG="${lang}"
+    TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+  qt_add_translations(language_tests TS_FILES ${languages}
+    RESOURCE_PREFIX "/lang" LUPDATE_TARGET language_tests_lupdate LRELEASE_TARGET language_tests_lrelease)
+  add_test(NAME gui.languages COMMAND language_tests preferences preferencesInAWideFont preferencesOnASmallScreen
+    isKept keysAreKept oldKeys oldKeyOfAddHole namesInTheView quickCommand quickCommandRuns everyText)
+  set_tests_properties(gui.languages PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
+    TIMEOUT 900 RUN_SERIAL ON)
   set_tests_properties(gui.remeshing PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 1200 RUN_SERIAL ON)
@@ -159,9 +189,65 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing)
-  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing
-    gui.old ${nocore_tests} program.help program.option drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.start gui.remeshing gui.languages)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.start gui.remeshing gui.languages
+    gui.old ${nocore_tests} program.help program.option program.contradiction drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+
+  # QRhi, the usual drawing on macOS: compares its pictures with those of OpenGL, and
+  # measures all three. The tools are for the mouse on a view that isn't OpenGL's.
+  if(topmod_qrhi)
+    find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate) # a package of its own since Qt 6.10
+    add_executable(rhi_tests rhi_tests.cc)
+    set_target_properties(rhi_tests PROPERTIES AUTOMOC ON)
+    target_link_libraries(rhi_tests PRIVATE topmodgui Qt6::GuiPrivate Qt6::Test)
+    target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
+      TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
+    set(rhi_pictures shaders saysWhatIsUsed withoutTexture draws patchChanges showsPictures pictureBorders pictureSizes calculatesSmallerSizes smallerSizes textureChanges hugePicture fewCorners selectionChanges smallAxes overlays painted sizes overlayInEveryPicture picks
+      startsAsTheProgram tellsMissingLines)
+    add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
+    add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
+    set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 3600)
+    set_tests_properties(qrhi.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 3600)
+    # Each renderer with each choice of the Display menu
+    add_test(NAME qrhi.menu COMMAND rhi_tests displayMenu)
+    add_test(NAME qrhi.menu.scaled COMMAND rhi_tests displayMenu)
+    set_tests_properties(qrhi.menu PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
+    set_tests_properties(qrhi.menu.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+    # That what Apple's software OpenGL leaves out is told from what QRhi leaves out: with a
+    # single sample in each pixel, as the pictures are compared there
+    add_test(NAME qrhi.missing COMMAND rhi_tests tellsWhatIsMissing)
+    set_tests_properties(qrhi.missing PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0" TIMEOUT 1800)
+    if(NOT APPLE) # it calculates the same everywhere, and GitHub's Mac is slow
+      add_test(NAME qrhi.missing.scaled COMMAND rhi_tests tellsWhatIsMissing)
+      set_tests_properties(qrhi.missing.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0;QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+      list(APPEND window_tests qrhi.missing.scaled)
+      list(APPEND new_tests qrhi.missing.scaled)
+    endif()
+    # By itself: if Qt crashes without a graphics API, the pictures are still compared
+    add_test(NAME qrhi.nographics COMMAND rhi_tests noGraphics)
+    set_tests_properties(qrhi.nographics PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
+    add_test(NAME qrhi.nographics.languages COMMAND language_tests qrhiFailure)
+    set_tests_properties(qrhi.nographics.languages PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
+    # The edges with the four samples of the program, where draws() has to do with one
+    add_test(NAME qrhi.edges COMMAND rhi_tests edgesInTotal)
+    add_test(NAME qrhi.edges.scaled COMMAND rhi_tests edgesInTotal)
+    set_tests_properties(qrhi.edges PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4" TIMEOUT 300)
+    set_tests_properties(qrhi.edges.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4;QT_SCALE_FACTOR=1.5" TIMEOUT 300)
+    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.nographics.languages qrhi.edges qrhi.edges.scaled)
+    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.nographics.languages qrhi.edges qrhi.edges.scaled)
+    foreach(drawing old new qrhi)
+      add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
+      set_tests_properties(qrhi.times.${drawing} PROPERTIES
+        ENVIRONMENT "${drawing_env};TOPMOD_DRAWING=${drawing}" TIMEOUT 600 RUN_SERIAL ON)
+      list(APPEND window_tests qrhi.times.${drawing})
+    endforeach()
+    list(APPEND new_tests qrhi.times.new)
+    add_test(NAME qrhi.tools COMMAND gui_tools)
+    set_tests_properties(qrhi.tools PROPERTIES
+      ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_DRAWING=qrhi"
+      TIMEOUT 1800 RUN_SERIAL ON)
+    list(APPEND window_tests qrhi.tools)
+  endif()
 
   # The script editor and the dlfl module
   if(TOPMOD_PYTHON)
@@ -173,6 +259,8 @@ if(TOPMOD_GUI)
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data"
       TOPMOD_PACKAGE_CHECK="${PROJECT_SOURCE_DIR}/tests/package/check.py"
       TOPMOD_REFERENCE="${PROJECT_SOURCE_DIR}/topmodx/include/pydlfl/CommandReference.html")
+    qt_add_translations(python_tests TS_FILES ${languages}
+      RESOURCE_PREFIX "/lang" LUPDATE_TARGET python_tests_lupdate LRELEASE_TARGET python_tests_lrelease)
     add_test(NAME python COMMAND python_tests)
     set_tests_properties(python PROPERTIES
       ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
@@ -217,5 +305,8 @@ if(TOPMOD_GUI)
   if(APPLE)
     set_tests_properties(gui gui.scaled gui.old PROPERTIES TIMEOUT 900)
     set_tests_properties(gui.tools PROPERTIES TIMEOUT 1800)
+    if(topmod_qrhi)
+      set_tests_properties(qrhi.tools PROPERTIES TIMEOUT 2700)
+    endif()
   endif()
 endif()

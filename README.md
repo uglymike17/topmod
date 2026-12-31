@@ -138,9 +138,20 @@ Point at an entry, and the status bar says what it makes.
 Version 1.2 has new code that draws the model. It is much faster with large
 models, and needs OpenGL 3.3. Without that, TopMod27 uses the old code by itself.
 
-If the picture is wrong, start TopMod27 with the old code, and please report it:
+On a Mac, TopMod27 draws with Metal, and needs no OpenGL. If Metal isn't possible, it
+uses OpenGL by itself and says why in the terminal.
+
+If the picture is wrong, start TopMod27 with another drawing, and please report it. On a
+Mac, start it with OpenGL:
+
+    /Applications/TopMod27.app/Contents/MacOS/TopMod27 --opengl model.obj
+
+On Windows and Linux, or if the picture is still wrong on a Mac, start it with the old code:
 
     topmod27 --old-drawing model.obj
+
+On Windows and Linux, `--opengl` changes nothing, as OpenGL is the usual one there. If two
+of these options contradict each other, TopMod27 says in the terminal which one it uses.
 
 `topmod27 --help` shows all options. If TopMod27 doesn't know an option, it says so in
 the terminal and starts without it.
@@ -152,6 +163,21 @@ yourself, open Edit > Preferences, page Mode: Default (follows the system),
 Light or Dark. A click shows the choice at once; OK keeps it and Cancel takes it
 back. The colors of the model and its background, on the page Colors, and those
 of the script editor are the same in both.
+
+### Languages
+
+**Help > Language** has English, Spanish, German, French, Italian and Hindi.
+TopMod27 starts in English until you choose one, and then in the language of the
+last time. The keys that you set in the Preferences are the same in all of them.
+
+The translations into Spanish, German, Italian and Hindi, and the newer texts of the
+French one, **have not been checked by a native speaker**. If a text sounds wrong,
+please report it, or correct it in the files `topmodx/lang/topmod_*.ts`, with Qt
+Linguist for instance.
+
+Some texts are in English in every language: the numbers in the corner of the view,
+the messages of Python and of the scripts, `--help`, and buttons that Qt makes,
+such as Yes and No.
 
 ### Files of other programs
 
@@ -255,13 +281,27 @@ the [Qt online installer](https://www.qt.io/download-qt-installer-oss): the
     ctest --preset macos
 
 The program is `build/macos/topmodx/TopMod27.app`. The tests open its window, so
-run them while you are logged in. TopMod27 draws with OpenGL 3.3, and with
-`--old-drawing` with OpenGL 2.1. macOS still has both, although Apple calls OpenGL
-deprecated.
+run them while you are logged in. TopMod27 draws with Metal, with `--opengl` with
+OpenGL 3.3, and with `--old-drawing` with OpenGL 2.1. macOS still has both, although Apple
+calls OpenGL deprecated.
 
 To choose a Python, add `-DPython3_ROOT_DIR=<its prefix>`; with
 `-DPython3_FIND_FRAMEWORK=NEVER`, CMake doesn't look for a Python.framework
 first.
+
+### Metal, and the trial of Direct3D
+
+TopMod27 draws with Metal through QRhi of Qt. That is the usual drawing on macOS. On
+Windows and Linux it is a trial:
+
+    topmod27 --qrhi model.obj
+
+draws with Direct3D 11 on Windows and with OpenGL on Linux, and shows all that TopMod27
+shows without it. On macOS, `--qrhi` changes nothing.
+
+It is built if Qt is 6.7 or newer and has the component "Qt Shader Tools"; CMake says
+whether it is. `-DTOPMOD_QRHI=ON` makes a missing part an error. `-DTOPMOD_QRHI=OFF` leaves
+it out, and TopMod27 then draws with OpenGL on macOS too.
 
 ### Without Python
 

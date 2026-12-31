@@ -2078,6 +2078,54 @@ private slots:
     QVERIFY2(opensLinks, "the links don't open in the browser");
   }
 
+  // The other languages of the menu: each has its texts, and the ones before are gone
+  void languages() {
+    // Not the File menu: that is File in Italian too
+    const auto edit = [this]() { return static_cast<QMainWindow*>(window)->menuBar()->actions().at(1)->text().remove('&'); };
+    const auto inMainWindow = [](const char *text) { return QCoreApplication::translate("MainWindow", text); };
+    QStringList names;
+    for ( QAction *top : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+      for ( QAction *item : top->menu() ? top->menu()->actions() : QList<QAction*>() )
+        if ( item->menu() && item->text() == "&Language" )
+          for ( QAction *entry : item->menu()->actions() ) names << entry->text();
+    QCOMPARE(names, QStringList({ "English", "Spanish", "German", "French", "Italian", "Hindi" }));
+
+    const struct { const char *name; QString edit, vertices; } languages[] = {
+      { "Spanish", QString::fromUtf8("Edici\xc3\xb3n"), QString::fromUtf8("V\xc3\xa9rtices") }, { "German", "Bearbeiten", "Punkte" },
+      { "Italian", "Modifica", "Vertici" },
+      { "Hindi", QString::fromUtf8("\xe0\xa4\xb8\xe0\xa4\x82\xe0\xa4\xaa\xe0\xa4\xbe\xe0\xa4\xa6\xe0\xa4\xa8(E)"),
+        QString::fromUtf8("\xe0\xa4\xb6\xe0\xa5\x80\xe0\xa4\xb0\xe0\xa5\x8d\xe0\xa4\xb7") } };
+    for ( const auto& language : languages ) {
+      // By the menu entry, from English
+      QAction *entry = action(language.name);
+      QVERIFY2(entry, language.name);
+      entry->trigger();
+      QTRY_COMPARE(edit(), language.edit);
+      // No entry of the menus stays in English, except names
+      for ( QAction *top : static_cast<QMainWindow*>(window)->menuBar()->actions() )
+        for ( QAction *item : top->menu() ? top->menu()->actions() : QList<QAction*>() )
+          for ( const char *english : { "Export", "Select Multiple", "Select Similar", "Select Edges from Faces",
+                  "Select Vertices from Edges", "Tool Options - Insert Edge", "TopMod27 Animated Help" } )
+            QVERIFY2(item->text().remove('&') != english, english);
+      QCOMPARE(inMainWindow("Vertices"), language.vertices);
+      // lupdate doesn't find this one
+      QVERIFY2(inMainWindow(DLFL::needsClosedModelText) != DLFL::needsClosedModelText, language.name);
+      QVERIFY2(inMainWindow(DLFL::needsClosedModelText).contains("%1"), language.name);
+      // The script editor puts these around a file name
+      QCOMPARE(QCoreApplication::translate("DLFLScriptEditor", "load(\""), QString("load(\""));
+      window->setLanguageEnglish();
+      QTRY_COMPARE(edit(), QString("Edit"));
+      QCOMPARE(inMainWindow("Vertices"), QString("Vertices"));
+    }
+    // From one to the other: nothing stays of the one before
+    window->setLanguageHindi();
+    window->setLanguageGerman();
+    QTRY_COMPARE(edit(), QString("Bearbeiten"));
+    window->setLanguageEnglish();
+    QTRY_COMPARE(edit(), QString("Edit"));
+    QCOMPARE(inMainWindow("Vertices"), QString("Vertices"));
+  }
+
   void french() {
     window->setLanguageFrench();
     window->retranslateUi();
@@ -2124,7 +2172,7 @@ int main(int argc, char **argv) {
   QTemporaryDir work;
   QDir::setCurrent(work.path());
   QApplication app(argc, argv);
-  GLWidget::settleFormat();
+  settleDrawing();
   GuiTests tests;
   const int result = QTest::qExec(&tests, argc, argv);
   QDir::setCurrent(start);

@@ -35,30 +35,19 @@ jobs:
           # server lays out 6.12 ("Failed to locate XML data"); this commit
           # of it does. Back to a release once there is one that does.
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+          # Compiles the shaders of --qrhi while building
+          modules: qtshadertools
       # For the script editor: a Python from python.org, which has no debug
       # library. The Debug build must do without it.
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # Compiler warnings fail the build here only, not on your own machine.
-      - run: cmake --preset msvc -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPython3_ROOT_DIR=$env:pythonLocation"
+      - run: cmake --preset msvc -DTOPMOD_QRHI=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON "-DPython3_ROOT_DIR=$env:pythonLocation"
       - run: cmake --build --preset msvc-${{ matrix.config }} --parallel
-      # This machine has no graphics card, so the tests use the software OpenGL
-      # that comes with Qt. The program itself doesn't need this step. It has the
-      # core profile that the new drawing needs only with MESA_GL_VERSION_OVERRIDE,
-      # which tests/CMakeLists.txt sets.
-      - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
-      - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
-      - name: How long drawing takes
-        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "PICKS ", "OpenGL [0-9]" | ForEach-Object Line
-      # What light and dark look like here, to look at
-      - if: always() && matrix.config == 'release'
-        uses: actions/upload-artifact@v7
-        with:
-          name: pictures-windows
-          path: build/msvc/pictures/*.png
-          if-no-files-found: ignore
-      # The installer and the zip, from the Release build
+      # The installer and the zip, from the Release build. Before the tests, so that
+      # there are packages to try by hand when a test fails; the job that tests them
+      # still waits for all of this one.
       - name: Install NSIS
         if: matrix.config == 'release'
         run: |
@@ -84,6 +73,21 @@ jobs:
           path: build/msvc/packages/older/*-setup.exe
           if-no-files-found: error
           compression-level: 0
+      # This machine has no graphics card, so the tests use the software OpenGL
+      # that comes with Qt. The program itself doesn't need this step. It has the
+      # core profile that the new drawing needs only with MESA_GL_VERSION_OVERRIDE,
+      # which tests/CMakeLists.txt sets.
+      - run: Copy-Item "$env:QT_ROOT_DIR/bin/opengl32sw.dll" build/msvc/tests/${{ matrix.config }}/opengl32.dll
+      - run: ctest --preset msvc-${{ matrix.config }} --parallel 4
+      - name: How long drawing takes
+        run: Select-String -Path build/msvc/Testing/Temporary/LastTest.log -Pattern "TIME ", "QRHI ", "PICKS ", "OpenGL [0-9]", "wide, in steps of", "CUBE ", "EDGES " | ForEach-Object Line
+      # What light and dark look like here, to look at
+      - if: always() && matrix.config == 'release'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-windows
+          path: build/msvc/pictures/*.png
+          if-no-files-found: ignore
 
   # The packages on a Windows without Qt and without a Python set up for it
   # (the runner's own Python stays, and must not be the one TopMod27 runs)
@@ -134,35 +138,56 @@ jobs:
           -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod27 zip old"
 
   linux:
-    name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }})
+    name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }}${{ matrix.qt && format(', Qt {0}', matrix.qt) || '' }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { preset: linux, python: "ON" }
+          # With a font for Hindi, which Ubuntu doesn't have here by itself
+          - { preset: linux, python: "ON", hindi: true }
           - { preset: linux-check, python: "ON" }
           # Without the script editor, and without Python installed
           - { preset: linux, python: "OFF" }
+          # A newer Qt than Ubuntu's: --qrhi needs Qt 6.7
+          - { preset: linux, python: "ON", qt: "6.12.1" }
     steps:
       - uses: actions/checkout@v5
+      - if: matrix.qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.qt }}
+          cache: true
+          # As in the Windows jobs
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+          modules: qtshadertools
+      # What Qt's own build needs of the system: OpenGL, and its plugin for X11
+      - if: matrix.qt
+        run: >
+          sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0
+          libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0
+          libxcb-xinerama0 libxcb-randr0 libxcb-xfixes0
       # Ubuntu's own Qt, older than the one of the Windows jobs: a check that
       # TopMod27 still builds and works with it
       - run: >
           sudo apt-get update && sudo apt-get install -y libgl-dev libglu1-mesa-dev
-          qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools
+          ${{ !matrix.qt && 'qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools' || '' }}
           xvfb libgl1-mesa-dri ${{ matrix.python == 'ON' && 'python3-dev' || '' }}
+          ${{ matrix.hindi && 'fonts-lohit-deva fontconfig' || '' }}
+      # Or the test of the languages would leave a part of Hindi out
+      - if: matrix.hindi
+        run: fc-list :lang=hi family | grep .
       # Compiler warnings fail the build here only, not on your own machine.
-      - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_PYTHON=${{ matrix.python }}
+      - run: cmake --preset ${{ matrix.preset }} -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_PYTHON=${{ matrix.python }} -DTOPMOD_QRHI=${{ matrix.qt && 'ON' || 'AUTO' }}
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: xvfb-run -a -s "-screen 0 1920x1400x24" ctest --preset ${{ matrix.preset }} --parallel 4
       - name: How long drawing takes
-        run: grep -E "TIME |PICKS |OpenGL [0-9]" build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE |EDGES |HOLES " build/${{ matrix.preset }}/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
       - if: always() && matrix.preset == 'linux' && matrix.python == 'ON'
         uses: actions/upload-artifact@v7
         with:
-          name: pictures-linux
+          name: pictures-linux${{ matrix.qt && '-qrhi' || '' }}
           path: build/linux/pictures/*.png
           if-no-files-found: ignore
 
@@ -181,6 +206,8 @@ jobs:
           cache: true
           # As in the Windows jobs
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+          # Compiles the shaders of --qrhi while building
+          modules: qtshadertools
       # OpenGL and Qt's plugin for X11, which linuxdeploy copies from here;
       # and the libraries of Python's modules
       - run: >
@@ -196,7 +223,7 @@ jobs:
       - if: steps.python-cache.outputs.cache-hit != 'true'
         run: packaging/unix/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
       - run: >
-          cmake --preset linux -DBUILD_TESTING=OFF -DTOPMOD_BUNDLE_PYTHON=ON
+          cmake --preset linux -DTOPMOD_QRHI=ON -DBUILD_TESTING=OFF -DTOPMOD_BUNDLE_PYTHON=ON
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python"
       - run: cmake --build --preset linux --parallel
       - run: cmake --build --preset linux --target packages
@@ -233,8 +260,9 @@ jobs:
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
 
   # Apple Silicon only, with Qt 6.12.1 from Qt, for macOS 14.4 or newer.
-  # TopMod27 draws with the core profile of OpenGL 3.3, and with --old-drawing
-  # with the fixed functions of OpenGL 2.1. macOS still has both, the second as
+  # TopMod27 draws with Metal here. With --opengl it draws with the core profile of
+  # OpenGL 3.3, and with --old-drawing with the fixed functions of OpenGL 2.1: the tests
+  # compare the pictures of Metal and OpenGL. macOS still has both, the second as
   # the legacy profile of its OpenGL (on Apple Silicon, on top of Metal), but
   # never in one context. The runner is a virtual machine; the tests that draw and pick
   # run in its window session. Then the .dmg, with Qt and a Python built
@@ -257,6 +285,8 @@ jobs:
           cache: true
           # As in the Windows jobs
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
+          # Compiles the shaders for Metal while building
+          modules: qtshadertools
       - id: python-cache
         uses: actions/cache@v6
         with:
@@ -266,7 +296,7 @@ jobs:
         run: packaging/unix/build-python.sh "$PYTHON_VERSION" "$RUNNER_TEMP/python"
       # Compiler warnings fail the build here only, not on your own machine.
       - run: >
-          cmake --preset macos -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_BUNDLE_PYTHON=ON
+          cmake --preset macos -DTOPMOD_QRHI=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DTOPMOD_BUNDLE_PYTHON=ON
           -DPython3_ROOT_DIR="$RUNNER_TEMP/python" -DPython3_FIND_FRAMEWORK=NEVER
       - run: cmake --build --preset macos --parallel
       - name: Default program for .obj files, after the build
@@ -279,13 +309,23 @@ jobs:
           ctest --preset macos -R '^program\.help$'
           sleep 5
           osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after one start"
-      - run: ctest --preset macos --parallel 4
+      # Before the tests, so that there is a .dmg to try by hand when a test fails
+      - id: dmg
+        run: cmake --build --preset macos --target packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-dmg
+          path: build/macos/packages/*.dmg
+          if-no-files-found: error
+          compression-level: 0
+      - id: tests
+        run: ctest --preset macos --parallel 4
       - name: Default program for .obj files, after the tests
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after the tests"
       - name: How long drawing takes
-        run: grep -E "TIME |PICKS |OpenGL [0-9]" build/macos/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE |EDGES |HOLES |APPLE |LINES |MISSING " build/macos/Testing/Temporary/LastTest.log
       # Whether this machine let the test change its light or dark setting
       - run: grep -A1 "followsTheRealSystem" build/macos/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
@@ -295,18 +335,11 @@ jobs:
           name: pictures-macos
           path: build/macos/pictures/*.png
           if-no-files-found: ignore
-      - run: cmake --build --preset macos --target packages
-      - id: dmg
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-dmg
-          path: build/macos/packages/*.dmg
-          if-no-files-found: error
-          compression-level: 0
-      # The package test here too, for its drawing: the software OpenGL of the
-      # macOS 26 machine below is one that Qt refuses. The app must not find the
-      # plugins of the Qt that is installed here.
+      # The package test here too, for its drawing with --opengl: the software OpenGL of
+      # the macOS 26 machine below is one that Qt refuses. The app must not find the
+      # plugins of the Qt that is installed here. Also when a test failed.
       - name: .dmg, app copied out and run
+        if: ${{ !cancelled() && steps.dmg.outcome == 'success' }}
         run: >
           env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH
           pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
@@ -316,7 +349,8 @@ jobs:
   # runner's own Python stays, and must not be the one TopMod27 runs): the app
   # copied out of it, its signature, the libraries it loads, and opening
   # models as from the Finder
-  # Also when only the package test above failed: it is another macOS
+  # After the tests above, and also when one of them failed: it is another macOS, and
+  # the only place where the app starts with Metal on macOS 26
   macos-package-test:
     name: macOS .dmg, installed and run
     needs: macos

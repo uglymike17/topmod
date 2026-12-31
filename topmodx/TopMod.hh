@@ -54,6 +54,19 @@ public:
 	// The options in a command line that neither TopMod27 nor, as far as we know, Qt
 	// and macOS have
 	static QStringList unknownOptions( const QCommandLineParser &known, const QStringList &arguments );
+
+	// What draws the model. Metal through QRhi is the usual one on macOS, and OpenGL elsewhere.
+	enum Drawing { OpenGL, OldOpenGL, Rhi };
+#ifdef Q_OS_MACOS
+	static constexpr Drawing usualDrawing = Rhi;
+#else
+	static constexpr Drawing usualDrawing = OpenGL;
+#endif
+	// The one that a command line asks for. main() needs it before there is an application
+	// object. If its options contradict each other, OpenGL wins over QRhi, and the old
+	// code over the new one, because they are there for a picture that is wrong. Then
+	// contradiction gets all of these options, first the one that is used.
+	static Drawing drawingFor( const QStringList &arguments, QStringList *contradiction = nullptr, Drawing usual = usualDrawing );
 	
 	// #ifdef __APPLE__
 	// bool macEventFilter( EventHandlerCallRef caller, EventRef event );

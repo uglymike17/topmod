@@ -18,13 +18,20 @@
 
 #include <QWidget>
 
+class QLabel;
 class QPushButton;
+
+// A text of a generator in the language of the program; as it is if there is no
+// translation. Only to show it: the script gets its own words.
+QString generatorText(const std::string& text);
+// All that can be translated, in English
+const QList<const char*>& generatorTexts();
 
 class GeneratorOptions : public QWidget {
 	Q_OBJECT
 
 public:
-	// The page keeps its values as long as it lives
+	// The page keeps its values as long as it lives. The title is in English.
 	GeneratorOptions(const QString& title, const Shapes::Description& description, QWidget *parent = nullptr);
 
 	const Shapes::Description& description() const { return mDescription; }
@@ -44,8 +51,11 @@ protected:
 private:
 	void retranslateUi();
 
+	QString mTitle;
 	Shapes::Description mDescription;
+	QLabel *mHelp = nullptr;
 	QList<QWidget*> mFields; // one for each value, with the name of the value
+	QList<QLabel*> mLabels; // and its label; none for yes or no
 	QPushButton *mCreate, *mDefaults;
 };
 

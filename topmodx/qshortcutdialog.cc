@@ -236,24 +236,26 @@ static QString keyToString(int k)
 	return keyMap[k];
 }
 
+// Not translated: the text is what is saved, and what QKeySequence reads
 static QStringList modToString(Qt::KeyboardModifiers k)
 {
 	QStringList l;
 	
 	if ( k & Qt::ShiftModifier )
-		l << QShortcut::tr("Shift");
+		l << QString("Shift");
 	if ( k & Qt::ControlModifier )
-		l << QShortcut::tr("Ctrl");
+		l << QString("Ctrl");
 	if ( k & Qt::AltModifier )
-		l << QShortcut::tr("Alt");
+		l << QString("Alt");
 	if ( k & Qt::MetaModifier )
-		l << QShortcut::tr("Meta");
+		l << QString("Meta");
 	
 	return l;
 }
 
 class ShortcutGetter : public QDialog {
-	// Q_OBJECT
+	// Not Q_OBJECT, so it needs this for its texts
+	Q_DECLARE_TR_FUNCTIONS(ShortcutGetter)
 	public:
 		ShortcutGetter(QWidget *p = 0)
 		 : QDialog(p)
@@ -379,21 +381,21 @@ class ShortcutGetter : public QDialog {
 		{
 			QStringList seq;
 			
-			if ( lKeys.contains(QShortcut::tr("Shift")) )
-				seq << QShortcut::tr("Shift");
+			if ( lKeys.contains(QString("Shift")) )
+				seq << QString("Shift");
 			
-			if ( lKeys.contains(QShortcut::tr("Ctrl")) )
-				seq << QShortcut::tr("Ctrl");
+			if ( lKeys.contains(QString("Ctrl")) )
+				seq << QString("Ctrl");
 				
-			if ( lKeys.contains(QShortcut::tr("Alt")) )
-				seq << QShortcut::tr("Alt");
+			if ( lKeys.contains(QString("Alt")) )
+				seq << QString("Alt");
 			
-			if ( lKeys.contains(QShortcut::tr("Meta")) )
-				seq << QShortcut::tr("Meta");
+			if ( lKeys.contains(QString("Meta")) )
+				seq << QString("Meta");
 			
 			foreach ( QString s, lKeys )
-				if ( s != QShortcut::tr("Shift") && s != QShortcut::tr("Ctrl")
-					&& s != QShortcut::tr("Alt") && s != QShortcut::tr("Meta") )
+				if ( s != QString("Shift") && s != QString("Ctrl")
+					&& s != QString("Alt") && s != QString("Meta") )
 					seq << s;
 			
 			leKey->setText(seq.join("+"));
@@ -423,138 +425,56 @@ void QShortcutDialog::retranslate()
 	retranslateUi(this);
 }
 
+void QShortcutDialog::changeEvent(QEvent *event)
+{
+	if ( event->type() == QEvent::LanguageChange )
+		retranslate();
+	QWidget::changeEvent(event);
+}
+
 void QShortcutDialog::exec()
 {
 	twShortcuts->clear();
 	
-	/*
-	QMultiHash<QString, DevShortcutManager::Shortcut> map;
-	map = pManager->shortcuts();
-	
-	QMultiHash<QString, DevShortcutManager::Shortcut>::const_iterator i;
-	
-	for ( i = map.begin(); i != map.end(); i++ )
+	// The texts are for the user, in the language of the program. The entry itself is
+	// known by its context/name in English.
+	QHash<QString, QTreeWidgetItem*> groups;
+	for ( auto i = pManager->m_actions.begin(); i != pManager->m_actions.end(); i++ )
 	{
-		QStringList cxt = QString(i.key()).split("/");
-		
-		if ( cxt.isEmpty() )
+		if ( i->isEmpty() )
 			continue;
 		
-		QString name = i->name(),
-				shortcut = i->shortcut();
-		
-		QList<QTreeWidgetItem*> l;
-		l = twShortcuts->findItems(cxt.at(0), Qt::MatchExactly, 0);
-		
-		QTreeWidgetItem *child, *item;
-		
-		if ( l.count() )
+		const QString cxt = QShortcutManager::contextOf(i.key());
+		QTreeWidgetItem *&group = groups[cxt];
+		if ( !group )
 		{
-			item = l.at(0);
-		} else {
-			item = new QTreeWidgetItem(QStringList(cxt.at(0)), Menu);
-			twShortcuts->addTopLevelItem(item);
+			group = new QTreeWidgetItem(QStringList(QShortcutManager::shownContext(cxt)), Menu);
+			twShortcuts->addTopLevelItem(group);
+			twShortcuts->expandItem(group);
 		}
 		
-		cxt.removeAt(0);
-		
-		foreach ( QString s, cxt )
-		{
-			if ( !item->childCount() )
-			{
-				child = new QTreeWidgetItem(QStringList(s), Menu);
-				item->addChild(child);
-				item = child;
-				continue;
-			}
-			
-			for ( int j = 0; j < item->childCount(); j++ )
-			{
-				child = item->child(j);
-				
-				if ( child->text(0) == s )
-				{
-					item = child;
-					break;
-				} else if ( j == (item->childCount() - 1) ) {
-					child = new QTreeWidgetItem(QStringList(s), Menu);
-					item->addChild(child);
-					item = child;
-					break;
-				}
-			}
-		}
-		
-		child = new QTreeWidgetItem(QStringList(name) << shortcut, Action);
-		
-		item->addChild(child);
-	}
-	*/
-	
-	QHash<QString, QList<QAction*> >::iterator i;
-	
-	for ( i = pManager->m_actions.begin(); i != pManager->m_actions.end(); i++ )
-	{
-		QStringList cxt = QString(i.key()).split("/");
-		
-		if ( cxt.isEmpty() || i->isEmpty() )
-			continue;
-		
-		QString name = cxt.takeAt(cxt.count() - 1),
-				shortcut = i->at(0)->shortcut().toString();
-		
-		QList<QTreeWidgetItem*> l;
-		l = twShortcuts->findItems(cxt.at(0), Qt::MatchExactly, 0);
-		
-		QTreeWidgetItem *child, *item;
-		
-		if ( l.count() )
-		{
-			item = l.at(0);
-		} else {
-			item = new QTreeWidgetItem(QStringList(cxt.at(0)), Menu);
-			twShortcuts->addTopLevelItem(item);
-			twShortcuts->expandItem(item);
-		}
-		
-		cxt.removeAt(0);
-		
-		foreach ( QString s, cxt )
-		{
-			if ( !item->childCount() )
-			{
-				child = new QTreeWidgetItem(QStringList(s), Menu);
-				item->addChild(child);
-				item = child;
-				continue;
-			}
-			
-			for ( int j = 0; j < item->childCount(); j++ )
-			{
-				child = item->child(j);
-				
-				if ( child->text(0) == s )
-				{
-					item = child;
-					break;
-				} else if ( j == (item->childCount() - 1) ) {
-					child = new QTreeWidgetItem(QStringList(s), Menu);
-					item->addChild(child);
-					item = child;
-					break;
-				}
-			}
-		}
-		
-		child = new QTreeWidgetItem(QStringList(name) << shortcut, Action);
-		
-		item->addChild(child);
+		QTreeWidgetItem *item = new QTreeWidgetItem(QStringList(pManager->shownName(i.key())) << i->at(0)->shortcut().toString(), Action);
+		item->setData(0, Qt::UserRole, i.key());
+		group->addChild(item);
 	}
 	
 	// QDialog::exec();
-	twShortcuts->resizeColumnToContents(0);
+	fitTexts();
 	
 	pManager->writeXml();
+}
+
+// The list is wide enough for its names and keys, so that it only scrolls down
+void QShortcutDialog::fitTexts()
+{
+	twShortcuts->resizeColumnToContents(0);
+	
+	int keys = 0;
+	for ( QTreeWidgetItemIterator i(twShortcuts); *i; ++i )
+		keys = qMax(keys, twShortcuts->fontMetrics().horizontalAdvance((*i)->text(1)));
+	const int margins = 2*(style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, twShortcuts) + 1);
+	twShortcuts->setMinimumWidth(twShortcuts->columnWidth(0) + keys + margins
+		+ twShortcuts->verticalScrollBar()->sizeHint().width() + 2*twShortcuts->frameWidth());
 }
 
 void QShortcutDialog::on_twShortcuts_itemDoubleClicked(QTreeWidgetItem *i, int col)
@@ -566,27 +486,16 @@ void QShortcutDialog::on_twShortcuts_itemDoubleClicked(QTreeWidgetItem *i, int c
 		return;
 	
 	
-	QStringList cxt;
-	QString name = i->text(0);
-	
-	QTreeWidgetItem *p = i->parent();
-	
-	while ( p )
-	{
-		cxt.prepend(p->text(0));
-		
-		p = p->parent();
-	}
-	
-	QString ns;
-	
-	ns = ShortcutGetter().exec( pManager->node(name,cxt.join("/")).attribute("shortcut")		);
+	const QString path = i->data(0, Qt::UserRole).toString();
+	const QString ns = ShortcutGetter().exec( pManager->node(QShortcutManager::nameOf(path), QShortcutManager::contextOf(path)).attribute("shortcut") );
 	
 	if ( ns.isNull() )
 		return;
 	
 	i->setText(1, ns);
-	pManager->apply(ns, cxt.join("/") + "/" + name);
+	pManager->apply(ns, path);
+	// At once: nothing else writes it before the program ends
+	pManager->writeXml();
 }
 
 /*! @} */

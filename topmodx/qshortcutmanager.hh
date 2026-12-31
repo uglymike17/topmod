@@ -93,6 +93,8 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		struct Renamed { const char *before, *now; };
 		void takeOver(const QString& cxt, const QString& mark, const QList<Renamed>& names);
 		
+		void takeOverMisnamed(const QString& cxt, const QString& name, const QString& path);
+		
 		bool hasNews() const;
 		QString news() const;
 		
@@ -111,8 +113,13 @@ class QCUMBER_EXPORT QShortcutManager : public QObject
 		QDomElement node(QAction *a, const QString& cxt);
 		QDomElement node(const QString& n, const QString& cxt);
 		
+		// The two parts of context/name. A name can have a / itself: Add Hole/Handle.
+		static QString contextOf(const QString& path) { return path.section('/', 0, 0); }
+		static QString nameOf(const QString& path) { return path.section('/', 1); }
+		
 		QString holder(const QString& key, const QString& except) const;
 		QString shownName(const QString& path) const;
+		static QString shownContext(const QString& cxt);
 		
 		// What the user is told about a key that two entries had
 		struct News {

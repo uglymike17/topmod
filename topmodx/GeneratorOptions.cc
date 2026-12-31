@@ -23,20 +23,18 @@ static int decimalsOf(std::initializer_list<double> numbers) {
 }
 
 GeneratorOptions::GeneratorOptions(const QString& title, const Shapes::Description& description, QWidget *parent)
-		: QWidget(parent), mDescription(description) {
-	setWindowTitle(title);
+		: QWidget(parent), mTitle(title), mDescription(description) {
 	QGridLayout *layout = new QGridLayout(this);
 	layout->setVerticalSpacing(2);
 	int row = 0;
 	if ( !description.help.empty() ) {
-		QLabel *help = new QLabel(QString::fromStdString(description.help), this);
-		help->setTextFormat(Qt::PlainText);
-		help->setWordWrap(true);
-		help->setMinimumWidth(240);
-		layout->addWidget(help, row++, 0, 1, 2);
+		mHelp = new QLabel(this);
+		mHelp->setTextFormat(Qt::PlainText);
+		mHelp->setWordWrap(true);
+		mHelp->setMinimumWidth(240);
+		layout->addWidget(mHelp, row++, 0, 1, 2);
 	}
 	for ( const Shapes::Value& value : description.values ) {
-		const QString text = QString::fromStdString(value.label);
 		QWidget *field = nullptr;
 		switch ( value.type ) {
 			case Shapes::Value::Number: {
@@ -55,29 +53,25 @@ GeneratorOptions::GeneratorOptions(const QString& title, const Shapes::Descripti
 			}
 			case Shapes::Value::Choice: {
 				QComboBox *box = new QComboBox(this);
-				for ( const std::string& choice : value.choices ) box->addItem(QString::fromStdString(choice));
+				for ( const std::string& choice : value.choices ) box->addItem(generatorText(choice));
 				field = box;
 				break;
 			}
 			case Shapes::Value::YesNo:
-				field = new QCheckBox(QString(text).replace("&", "&&"), this);
+				field = new QCheckBox(this);
 				break;
 		}
 		field->setObjectName(QString::fromStdString(value.name));
-		// The explanation, and what the number can be
-		QString help = QString::fromStdString(value.help).toHtmlEscaped();
-		if ( value.type == Shapes::Value::Number || value.type == Shapes::Value::WholeNumber )
-			help += QString(help.isEmpty() ? "" : "<br>") + QLocale().toString(value.least, 'g', 10) + " – " + QLocale().toString(value.most, 'g', 10);
-		field->setToolTip("<qt>" + help + "</qt>");
+		QLabel *label = nullptr;
 		if ( value.type == Shapes::Value::YesNo )
 			layout->addWidget(field, row, 0, 1, 2);
 		else {
-			QLabel *label = new QLabel(QString(text).replace("&", "&&") + ":", this);
+			label = new QLabel(this);
 			label->setBuddy(field);
-			label->setToolTip(field->toolTip());
 			layout->addWidget(label, row, 0);
 			layout->addWidget(field, row, 1);
 		}
+		mLabels << label;
 		mFields << field;
 		row++;
 	}
@@ -136,6 +130,27 @@ void GeneratorOptions::changeEvent(QEvent *event) {
 }
 
 void GeneratorOptions::retranslateUi() {
+	setWindowTitle(generatorText(mTitle.toStdString()));
+	if ( mHelp ) mHelp->setText(generatorText(mDescription.help));
+	for ( int i = 0; i < mFields.size(); i++ ) {
+		const Shapes::Value& value = mDescription.values[size_t(i)];
+		const QString text = generatorText(value.label).replace("&", "&&");
+		// The explanation, and what the number can be
+		QString help = generatorText(value.help).toHtmlEscaped();
+		if ( value.type == Shapes::Value::Number || value.type == Shapes::Value::WholeNumber )
+			help += QString(help.isEmpty() ? "" : "<br>") + QLocale().toString(value.least, 'g', 10) + " – " + QLocale().toString(value.most, 'g', 10);
+		mFields[i]->setToolTip("<qt>" + help + "</qt>");
+		if ( mLabels[i] ) {
+			mLabels[i]->setText(text + ":");
+			mLabels[i]->setToolTip(mFields[i]->toolTip());
+		}
+		else
+			static_cast<QCheckBox*>(mFields[i])->setText(text);
+		// The script gets the choice by its place, so only the shown text changes
+		if ( value.type == Shapes::Value::Choice )
+			for ( int k = 0; k < int(value.choices.size()); k++ )
+				static_cast<QComboBox*>(mFields[i])->setItemText(k, generatorText(value.choices[size_t(k)]));
+	}
 	mCreate->setText(tr("Create"));
 	mCreate->setToolTip(tr("Replace the model with one that has these values"));
 	mDefaults->setText(tr("Defaults"));

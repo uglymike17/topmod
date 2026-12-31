@@ -238,13 +238,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	ColorMode::instance();
 
 	// i18n stuff
-	translator_es = new QTranslator(this);
-	translator_fr = new QTranslator(this);
-	translator_de = new QTranslator(this);
-	translator_tr = new QTranslator(this);
-	translator_it = new QTranslator(this);
-	translator_hi = new QTranslator(this);
-	translator_ca = new QTranslator(this);
+	mTranslator = new QTranslator(this);
 
 	//for auto save
 	//auto save timer // and connect it to the saveFile slot
@@ -363,6 +357,9 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	mHighgenusMode = new HighgenusMode(this, sm, mActionListWidget);
 	mTexturingMode = new TexturingMode(this, sm, mActionListWidget);
 	mExperimentalMode = new ExperimentalMode(this, sm, mActionListWidget);
+	// Up to 1.1 a key for these was saved as if "Handle" were the name
+	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle", "High Genus Operations/Add Hole/Handle");
+	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle CV", "High Genus Operations/Add Hole/Handle CV");
 
 	
 	#ifdef QCOMPLETER
@@ -388,6 +385,13 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	retranslateUi();
 	setExtrusionMode(CubicalExtrude);
 	setMode(MainWindow::NormalMode);
+
+	// The language of the last time. Not earlier: everything above is made in English,
+	// and the shortcut manager keeps the user's keys by the English names that the
+	// entries have while they are registered.
+	const QString language = mSettings->value("Language").toString();
+	for ( const auto& known : languages() )
+		if ( known.first == language ) showLanguage(language);
 	
 	
 	// std::cout << QT_VER << "\n"; 
@@ -1180,18 +1184,6 @@ void MainWindow::createActions() {
 	sm->registerAction(italianAct, "Languages", "CTRL+ALT+5");
 	mActionListWidget->addAction(italianAct);
 
-	turkishAct = new QAction(tr("Turkish"),this);
-	turkishAct->setCheckable(true);
-	connect( turkishAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageTurkish() ) );
-	sm->registerAction(turkishAct, "Languages", "CTRL+ALT+6");
-	mActionListWidget->addAction(turkishAct);
-
-	catalanAct = new QAction(tr("Catalan"),this);
-	catalanAct->setCheckable(true);
-	connect( catalanAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageCatalan() ) );
-	sm->registerAction(catalanAct, "Languages", "CTRL+ALT+7");
-	mActionListWidget->addAction(catalanAct);
-
 	hindiAct = new QAction(tr("Hindi"),this);
 	hindiAct->setCheckable(true);
 	connect( hindiAct , SIGNAL( triggered() ), this, SLOT  ( setLanguageHindi() ) );
@@ -1205,8 +1197,6 @@ void MainWindow::createActions() {
 	mLanguageActionGroup->addAction(germanAct);
 	mLanguageActionGroup->addAction(frenchAct);
 	mLanguageActionGroup->addAction(italianAct);
-	mLanguageActionGroup->addAction(turkishAct);
-	mLanguageActionGroup->addAction(catalanAct);
 	mLanguageActionGroup->addAction(hindiAct);
 	englishAct->setChecked(true);
 
@@ -1590,8 +1580,6 @@ void MainWindow::createMenus(){
 	mLanguageMenu->addAction(germanAct);
 	mLanguageMenu->addAction(frenchAct);
 	mLanguageMenu->addAction(italianAct);
-	mLanguageMenu->addAction(turkishAct);
-	mLanguageMenu->addAction(catalanAct);
 	mLanguageMenu->addAction(hindiAct);
 	mHelpMenu->addSeparator();
 	mHelpMenu->addAction(mAboutAct);
@@ -1872,7 +1860,7 @@ void MainWindow::runScript(const QString& fileName) {
 
 
 #ifdef WITH_PYTHON
-// my_shape.py is shown as My shape, if it has no title of its own
+// In English. my_shape.py is shown as My shape, if it has no title of its own
 static QString generatorTitle(const QString& fileName, const Shapes::Description& description) {
 	QString text = QString::fromStdString(description.title);
 	if ( text.isEmpty() ) {
@@ -1915,7 +1903,7 @@ void MainWindow::setGeneratorsFolder(const QString& folder) {
 		bool found;
 		QString error; // choosing it tells
 		const Shapes::Description description = describeGenerator(fileName, found, error);
-		groups[QString::fromStdString(description.group)] << Generator{ generatorTitle(fileName, description), fileName };
+		groups[QString::fromStdString(description.group)] << Generator{ generatorText(generatorTitle(fileName, description).toStdString()), fileName };
 	}
 	// The known groups first, in this order, then others, and at the end, under
 	// a line, those without one
@@ -1927,9 +1915,7 @@ void MainWindow::setGeneratorsFolder(const QString& folder) {
 		if ( !groups.contains(group) ) continue;
 		if ( group.isEmpty() && groups.size() > 1 ) mGeneratorsMenu->addSeparator();
 		QMenu *menu = generatorsMenu(group);
-		if ( group == "Mathematical" ) menu->setTitle(tr("Mathematical"));
-		if ( group == "Growth" ) menu->setTitle(tr("Growth"));
-		if ( group == "Structural" ) menu->setTitle(tr("Structural"));
+		if ( !group.isEmpty() ) menu->setTitle(generatorText(group.toStdString()).replace("&", "&&"));
 		QList<Generator>& list = groups[group];
 		std::stable_sort(list.begin(), list.end(), [](const Generator& a, const Generator& b) { return a.title.compare(b.title, Qt::CaseInsensitive) < 0; });
 		for ( const Generator& generator : list ) {
@@ -1967,6 +1953,10 @@ void MainWindow::showGenerator(const QString& fileName, const Shapes::Descriptio
 	if ( !old || old->description() != description ) {
 		page = new GeneratorOptions(generatorTitle(fileName, description), description);
 		connect(page, &GeneratorOptions::create, this, [this, fileName]() { createFromValues(fileName); });
+		// It can get its new title after the window, when the language changes
+		connect(page, &QWidget::windowTitleChanged, this, [this, page]() {
+			if ( mToolOptionsStackedWidget->currentWidget() == page ) mToolOptionsDockWidget->setWindowTitle(tr("Tool Options - ") + page->windowTitle());
+		});
 		if ( old ) page->setSettings(old->settings());
 		mToolOptionsStackedWidget->addWidget(page);
 	}
@@ -4278,8 +4268,13 @@ void MainWindow::setMode(Mode m) {
 		// active->hideBrush();
 	// else active->showBrush();	
 	
+	active->setModeString(modeName());
+	redraw();
+}
+
+// The names that the view shows, in the language of the program
+QString MainWindow::modeName() const {
 	QString s;
-	//this switch statement is for setting the string for the Heads up display
 	switch (mode){
 		case NormalMode: s = tr("Normal Mode");
 		break;
@@ -4378,36 +4373,58 @@ void MainWindow::setMode(Mode m) {
 		default:	s = tr("-");
 		break;
 	};
-	active->setModeString(s);
-	redraw();
+	return s;
 }
 
 void MainWindow::setExtrusionMode(ExtrusionMode m){
 	extrusionmode = m;
+	active->setExtrusionModeString(extrusionModeName());
+}
+
+QString MainWindow::extrusionModeName() const {
 	QString s;
-	switch(m){
-		case DooSabinExtrude: s = "Doo Sabin";
+	switch(extrusionmode){
+		case DooSabinExtrude: s = ExtrusionsMode::tr("Doo Sabin");
 		break;
-		case CubicalExtrude: s = "Cubical";
+		case CubicalExtrude: s = ExtrusionsMode::tr("Cubical");
 		break;
-		case DodecahedralExtrude: s = "Dodecahedral";
+		case DodecahedralExtrude: s = ExtrusionsMode::tr("Dodecahedral");
 		break;
-		case IcosahedralExtrude: s = "Icosahedral";
+		case IcosahedralExtrude: s = ExtrusionsMode::tr("Icosahedral");
 		break;
-		case OctahedralExtrude: s = "Octahedral";
+		case OctahedralExtrude: s = ExtrusionsMode::tr("Octahedral");
 		break;
 		// case Dual:
 		// break;
-		case StellateExtrude: s = "Stellate";
+		case StellateExtrude: s = ExtrusionsMode::tr("Stellate");
 		break;
-		case DoubleStellateExtrude: s = "Double Stellate";
+		case DoubleStellateExtrude: s = ExtrusionsMode::tr("Double Stellate");
 		break;
-		case DomeExtrude: s = "Dome";
+		case DomeExtrude: s = ExtrusionsMode::tr("Dome");
 		break;
 		default:
 		break;
 	};
-	active->setExtrusionModeString(s);
+	return s;
+}
+
+QString MainWindow::selectionMaskName() const {
+	switch ( selectionmask ) {
+		case MaskVertices : return tr("Vertices");
+		case MaskEdges : return tr("Edges");
+		case MaskFaces : return tr("Faces");
+		case MaskCorners : return tr("Corners");
+		default : return tr("None");
+	}
+}
+
+// After a change of the language
+void MainWindow::retranslateModeNames() {
+	active->setModeString(modeName());
+	active->setExtrusionModeString(extrusionModeName());
+	active->setSelectionMaskString(selectionMaskName());
+	active->setRemeshingSchemeString(RemeshingMode::nameOf(remeshingscheme));
+	active->redraw();
 }
 
 void MainWindow::setSelectionMask(SelectionMask m){
@@ -4427,7 +4444,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Vertices"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskEdges :	
 		active->clearSelectedVertices();
@@ -4438,7 +4455,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(true);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Edges"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskFaces :	
 		active->clearSelectedEdges();
@@ -4449,7 +4466,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(true);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("Faces"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		case MaskCorners :	
 		active->clearSelectedEdges();
@@ -4460,7 +4477,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(true);
-		active->setSelectionMaskString(tr("Corners"));
+		active->setSelectionMaskString(selectionMaskName());
 		break;
 		default:
 		active->clearSelectedEdges();
@@ -4471,7 +4488,7 @@ void MainWindow::setSelectionMask(SelectionMask m){
 		mSelectEdgesMaskAct->setChecked(false);
 		mSelectFacesMaskAct->setChecked(false);
 		mSelectCornersMaskAct->setChecked(false);
-		active->setSelectionMaskString(tr("None"));
+		active->setSelectionMaskString(selectionMaskName());
 		
 		break;
 		}
@@ -4857,7 +4874,7 @@ bool MainWindow::viewportScreenshot( ) {
 	// viewportPixmap = QPixmap::grabWindow(active->winId(),/*mapToGlobal(active->pos()).x()*/0,/*mapToGlobal(active->pos()).y()*/0,active->width(),active->height());
 	QImage image = active->grabFramebuffer();
 	QString format = "png";
-	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
+	QString initialPath = mSaveDirectory + "/untitled." + format;
 
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save Viewport Screenshot As"),
 																									initialPath,
@@ -4876,7 +4893,7 @@ bool MainWindow::appScreenshot(){
 	appPixmap = this->grab();
 	
 	QString format = "png";
-	QString initialPath = mSaveDirectory + tr("/untitled.") + format;
+	QString initialPath = mSaveDirectory + "/untitled." + format;
 
 	QString fileName = QFileDialog::getSaveFileName(this, tr("Save App Screenshot As"),
 																									initialPath,
@@ -5153,10 +5170,6 @@ void MainWindow::setLanguageGerman(){
 	changeLanguage("de");
 }
 
-void MainWindow::setLanguageTurkish(){
-	changeLanguage("tr");
-}
-
 void MainWindow::setLanguageItalian(){
 	changeLanguage("it");
 }
@@ -5165,53 +5178,29 @@ void MainWindow::setLanguageHindi(){
 	changeLanguage("hi");
 }
 
-void MainWindow::setLanguageCatalan(){
-	changeLanguage("ca");
-}
-
 void MainWindow::setLanguageEnglish(){
 	changeLanguage("en");
 }
 
-void MainWindow::changeLanguage(const QString & string){
-	
-	if(string == QString("es")) {
-		if ( translator_es->load(QString(":/lang/topmod_es")) )
-			QCoreApplication::installTranslator(translator_es);
-	}
-	if(string == QString("fr")) {
-		if ( translator_fr->load(QString(":/lang/topmod_fr")) )
-			QCoreApplication::installTranslator(translator_fr);
-	}
-	if(string == QString("de")) {
-		if ( translator_de->load(QString(":/lang/topmod_de")) )
-			QCoreApplication::installTranslator(translator_de);
-	}
-	if(string == QString("tr")) {
-		if ( translator_tr->load(QString(":/lang/topmod_tr")) )
-			QCoreApplication::installTranslator(translator_tr);
-	}
-	if(string == QString("it")) {
-		if ( translator_it->load(QString(":/lang/topmod_it")) )
-			QCoreApplication::installTranslator(translator_it);
-	}
-	if(string == QString("hi")) {
-		if ( translator_hi->load(QString(":/lang/topmod_hi")) )
-			QCoreApplication::installTranslator(translator_hi);
-	}
-	if(string == QString("ca")) {
-		if ( translator_ca->load(QString(":/lang/topmod_ca")) )
-			QCoreApplication::installTranslator(translator_ca);
-	}
-	if(string == QString("en")){
-    QCoreApplication::removeTranslator(translator_es);
-    QCoreApplication::removeTranslator(translator_fr);
-    QCoreApplication::removeTranslator(translator_de);
-    QCoreApplication::removeTranslator(translator_tr);
-    QCoreApplication::removeTranslator(translator_it);
-    QCoreApplication::removeTranslator(translator_hi);
-    QCoreApplication::removeTranslator(translator_ca);
-	}
+// The languages of the menu, as topmod_de.ts names them, and what their entries are
+QList<std::pair<QString, QAction*>> MainWindow::languages() const {
+	return { { "en", englishAct }, { "es", spanishAct }, { "de", germanAct }, { "fr", frenchAct }, { "it", italianAct }, { "hi", hindiAct } };
+}
+
+void MainWindow::showLanguage(const QString& language) {
+	// Only one language at a time: a text that is missing in the new one is shown
+	// in English then, and not in the language before
+	QCoreApplication::removeTranslator(mTranslator);
+	if ( language != "en" && mTranslator->load(":/lang/topmod_" + language) )
+		QCoreApplication::installTranslator(mTranslator);
+	for ( const auto& [name, entry] : languages() )
+		if ( name == language ) entry->setChecked(true);
+}
+
+// The user's choice, which is kept for the next start
+void MainWindow::changeLanguage(const QString& language) {
+	showLanguage(language);
+	mSettings->setValue("Language", language);
 }
 
 /**
@@ -5235,7 +5224,9 @@ void MainWindow::retranslateUi() {
 	mConicalMode->retranslateUi();
 	mExperimentalMode->retranslateUi();
 	
-	mToolOptionsDockWidget->setWindowTitle(mToolOptionsDockWidget->windowTitle());
+	if ( QWidget *options = mToolOptionsStackedWidget->currentWidget() )
+		mToolOptionsDockWidget->setWindowTitle(tr("Tool Options - ") + options->windowTitle());
+	mAnimatedHelpDockWidget->setWindowTitle(tr("TopMod27 Animated Help"));
 
 	#ifdef WITH_PYTHON
 	mScriptEditor->retranslateUi();
@@ -5250,6 +5241,7 @@ void MainWindow::retranslateUi() {
 	mRendererMenu->setTitle(tr("&Renderer"));
 	mShowIDsMenu->setTitle(tr("&Show IDs"));
 	mNewMenu->setTitle(tr("&New"));
+	mExportMenu->setTitle(tr("&Export"));
 	mPrimitivesMenu->setTitle(tr("&Primitives"));
 	if ( mGeneratorsMenu ) mGeneratorsMenu->setTitle(tr("&Generators"));
 	mSelectionMenu->setTitle(tr("&Selection"));
@@ -5334,6 +5326,7 @@ void MainWindow::retranslateUi() {
 	mShowSelectedIDsAct->setText(tr("Show &Selected IDs"));
 	showSilhouetteAct->setText(tr("Show &Silhouette"));
 	showWireframeAct->setText(tr("Show &Wireframe"));
+	showGridAct->setText(tr("Show &Grid"));
 	showCoordinateAxesAct->setText(tr("Show &Coordinate Axes"));
 	objectOrientationAct->setText(tr("Reverse Object"));
 	mShowNormalsAct->setText(tr("Show &Normals"));
@@ -5464,8 +5457,6 @@ void MainWindow::retranslateUi() {
 	germanAct->setText(tr("German"));
 	frenchAct->setText(tr("French"));
 	italianAct->setText(tr("Italian"));
-	turkishAct->setText(tr("Turkish"));
-	catalanAct->setText(tr("Catalan"));
 	hindiAct->setText(tr("Hindi"));
 
 
@@ -5518,5 +5509,21 @@ void MainWindow::retranslateUi() {
 	mTexturingToolBar->setWindowTitle(tr("Texturing Tools"));
 	mRemeshingToolBar->setWindowTitle(tr("Remeshing Tools"));
 	mExperimentalToolBar->setWindowTitle(tr("Experimental Tools"));
+
+	mUndoAct->setStatusTip(tr("Undo the last operation"));
+	mRedoAct->setStatusTip(tr("Redo the last operation"));
+	mClearUndoListAct->setStatusTip(tr("Clear the Undo List to free up some memory"));
+	mPerspViewAct->setStatusTip(tr("Reset Camera Position to default"));
+	mZoomInAct->setStatusTip(tr("Zoom in on the Model"));
+	mZoomOutAct->setStatusTip(tr("Zoom in on the Model"));
+	mSelectMultipleAct->setText(tr("Select Multiple"));
+	mSelectMultipleAct->setStatusTip(tr("Select multiple"));
+	mSelectSimilarAct->setText(tr("Select Similar"));
+	selectEdgesFromFacesAct->setText(tr("Select Edges from Faces"));
+	selectEdgesFromVerticesAct->setText(tr("Select Edges from Vertices"));
+	selectFacesFromEdgesAct->setText(tr("Select Faces from Edges"));
+	selectFacesFromVerticesAct->setText(tr("Select Faces from Vertices"));
+	selectVerticesFromEdgesAct->setText(tr("Select Vertices from Edges"));
+	selectVerticesFromFacesAct->setText(tr("Select Vertices from Faces"));
 
 }//end retranslateUi

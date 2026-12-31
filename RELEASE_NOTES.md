@@ -66,9 +66,18 @@ This version is being worked on and isn't released yet.
 - New code draws the model. With 200,000 faces and their edges, a picture took
   230 ms on our computer while the view turns, and takes 3 ms now. It also draws
   concave faces and faces with holes right.
-- **If the picture is wrong, start TopMod27 with `--old-drawing`**, which draws with
-  the old code, **and please report it**, with your system and graphics card.
-- The new code needs OpenGL 3.3. On a computer without it, TopMod27 uses the old code
+- **On macOS, TopMod27 draws with Metal** instead of OpenGL, which Apple calls
+  deprecated. The picture is the same. If Metal isn't possible, TopMod27 uses OpenGL and
+  says why in the terminal.
+- **If the picture is wrong on macOS, start TopMod27 with `--opengl`**, which draws with
+  OpenGL, **and please report it**, with your Mac and the version of macOS:
+  `/Applications/TopMod27.app/Contents/MacOS/TopMod27 --opengl`
+- **If the picture is wrong on Windows or Linux, start TopMod27 with `--old-drawing`**,
+  which draws with the old code, **and please report it**, with your system and graphics
+  card. On macOS, `--old-drawing` works too.
+- If options contradict each other, such as `--opengl` and `--old-drawing`, TopMod27 says
+  in the terminal which one it uses.
+- With OpenGL, the new code needs version 3.3. On a computer without it, TopMod27 uses the old code
   by itself.
 - `--new-drawing`, which turned the new code on in test versions, is still accepted
   and changes nothing.
@@ -109,6 +118,22 @@ This version is being worked on and isn't released yet.
   face ends at the border of the texture.
 - A large texture on a small face is smooth instead of speckled. Shown larger than
   it is, a texture keeps its sharp pixels.
+
+**Languages**
+
+- TopMod27 speaks German, Spanish, Italian and Hindi now, besides English and
+  French: **Help > Language**. The Preferences window and the generators change
+  with the language too, and the French texts that were missing are there. No
+  native speaker has checked these translations yet: if a text sounds wrong in
+  your language, please report it.
+- TopMod27 starts in the language that you chose the last time.
+- The quick command finds the commands by their names in your language.
+- A key that you gave to Add Hole/Handle, or to another entry with a / in its name,
+  is no longer lost at the next start. TopMod27 takes over the one that an older
+  version saved for it; if another entry has that key, it keeps it, and TopMod27
+  says so.
+- Turkish and Catalan are no longer in the menu: they had no translation, and
+  choosing them changed nothing.
 
 The notes of 1.1.0-beta2 follow.
 

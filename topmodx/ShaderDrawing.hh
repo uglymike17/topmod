@@ -51,11 +51,25 @@ public :
 	//! OpenGL has another one. 0: as initialize() finds it. Set it before the first picture.
 	void setLeastWidth(double width) { leastWidth = width; }
 
+	//! Draws upside down, for a comparison with a graphics API that counts y downwards: the
+	//! places in each pixel where it takes its samples are mirrored
+	void setUpsideDown(bool on) { upsideDown = on; }
+
+	//! Takes the smaller sizes of the next texture from Texture::smallerSizes(), as RhiDrawing
+	//! does, and not from OpenGL: for a comparison, as each driver makes them in its own way
+	//! where the width or height isn't a power of two
+	void setSmallerSizes(bool on) { smallerSizes = on; }
+
+	//! Takes each pixel of a texture from its full size, also where it is shown smaller: for a
+	//! comparison on software renderers, which choose among the sizes in different ways
+	void setOnlyFullSize(bool on) { onlyFullSize = on; }
+
 private :
 	struct Graphics;
 	std::unique_ptr<Graphics> g; //!< NULL without a context
 	Sent count;
 	double leastWidth = 0;
+	bool upsideDown = false, smallerSizes = false, onlyFullSize = false;
 };
 
 #endif /* _SHADER_DRAWING_HH_ */

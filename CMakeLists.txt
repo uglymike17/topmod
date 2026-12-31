@@ -37,7 +37,8 @@ endif()
 if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)
 endif()
-# Apple keeps OpenGL, which TopMod27 draws with, but calls it deprecated
+# Apple keeps OpenGL, which TopMod27 draws with if Metal isn't possible or the user
+# asks for it, but calls it deprecated
 if(APPLE)
   add_compile_definitions(GL_SILENCE_DEPRECATION)
 endif()
@@ -75,4 +76,37 @@ endif()
 
 if(BUILD_TESTING)
   add_subdirectory(tests)
+endif()
+
+# TopMod27 and four of the test programs take in the language files, and qt_add_translations()
+# gives each of them, and two more targets of its own for each, the rule that makes these
+# files. In a parallel build with make, one could take in a file that another had only half
+# written, and the program then lacks a language. So one target makes them for topmodx and one
+# for tests, before all others. Qt from 6.7 makes its targets at the end of this file, so
+# this comes after them.
+function(topmod_languages_first)
+  set(all "")
+  get_property(dirs DIRECTORY "${PROJECT_SOURCE_DIR}" PROPERTY SUBDIRECTORIES)
+  foreach(dir IN LISTS PROJECT_SOURCE_DIR dirs)
+    get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)
+    list(APPEND all ${targets})
+  endforeach()
+  foreach(program TopMod27 gui_tests remeshing_tests language_tests python_tests)
+    set(first gui_tests_lrelease)
+    if(program STREQUAL "TopMod27")
+      set(first TopMod27_lrelease)
+    endif()
+    if(NOT TARGET ${program} OR NOT TARGET ${first})
+      continue()
+    endif()
+    set(users ${all})
+    list(FILTER users INCLUDE REGEX "^${program}(_lrelease|_.*translations.*)?$")
+    list(REMOVE_ITEM users ${first})
+    foreach(user IN LISTS users)
+      add_dependencies(${user} ${first})
+    endforeach()
+  endforeach()
+endfunction()
+if(TOPMOD_GUI)
+  cmake_language(DEFER CALL topmod_languages_first)
 endif()

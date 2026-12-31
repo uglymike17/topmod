@@ -1,5067 +1,3447 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.0">
+<TS version="2.1" language="es" sourcelanguage="en">
 <context>
     <name>BasicsMode</name>
     <message>
-        <location filename="../BasicsMode.cc" line="91"/>
-        <location filename="../BasicsMode.cc" line="285"/>
-        <location filename="../BasicsMode.cc" line="468"/>
-        <location filename="../BasicsMode.cc" line="496"/>
         <source>Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar arista</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="96"/>
-        <location filename="../BasicsMode.cc" line="469"/>
         <source>Enter Insert Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Insertar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="97"/>
-        <location filename="../BasicsMode.cc" line="470"/>
         <source>Insert Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Insertar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="102"/>
-        <location filename="../BasicsMode.cc" line="471"/>
         <source>Delete Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar arista</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="106"/>
-        <location filename="../BasicsMode.cc" line="472"/>
         <source>Enter Delete Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Eliminar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="107"/>
-        <location filename="../BasicsMode.cc" line="302"/>
-        <location filename="../BasicsMode.cc" line="473"/>
-        <location filename="../BasicsMode.cc" line="498"/>
         <source>Delete Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Eliminar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="111"/>
-        <location filename="../BasicsMode.cc" line="315"/>
-        <location filename="../BasicsMode.cc" line="474"/>
-        <location filename="../BasicsMode.cc" line="500"/>
         <source>Collapse Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Colapsar arista</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="115"/>
-        <location filename="../BasicsMode.cc" line="475"/>
         <source>Enter Collapse Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Colapsar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="116"/>
-        <location filename="../BasicsMode.cc" line="476"/>
         <source>Collapse Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Colapsar arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="120"/>
-        <location filename="../BasicsMode.cc" line="477"/>
         <source>Subdivide Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir arista</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="124"/>
-        <location filename="../BasicsMode.cc" line="478"/>
         <source>Enter Subdivide Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Subdividir arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="125"/>
-        <location filename="../BasicsMode.cc" line="332"/>
-        <location filename="../BasicsMode.cc" line="479"/>
-        <location filename="../BasicsMode.cc" line="502"/>
         <source>Subdivide Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Subdividir arista»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="129"/>
-        <location filename="../BasicsMode.cc" line="345"/>
-        <location filename="../BasicsMode.cc" line="480"/>
-        <location filename="../BasicsMode.cc" line="504"/>
         <source>Connect Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar aristas</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="133"/>
-        <location filename="../BasicsMode.cc" line="481"/>
         <source>Enter Connect Edges Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Conectar aristas»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="134"/>
-        <location filename="../BasicsMode.cc" line="482"/>
         <source>Connect Edges Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Conectar aristas»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="138"/>
-        <location filename="../BasicsMode.cc" line="360"/>
-        <location filename="../BasicsMode.cc" line="483"/>
-        <location filename="../BasicsMode.cc" line="506"/>
         <source>Splice Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>Empalmar esquinas</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="142"/>
-        <location filename="../BasicsMode.cc" line="484"/>
         <source>Enter Splice Corners Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Empalmar esquinas»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="143"/>
-        <location filename="../BasicsMode.cc" line="485"/>
         <source>Splice Corners Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Empalmar esquinas»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="147"/>
-        <location filename="../BasicsMode.cc" line="486"/>
         <source>Transforms</source>
-        <translation type="unfinished"></translation>
+        <translation>Transformaciones</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="151"/>
-        <location filename="../BasicsMode.cc" line="487"/>
         <source>Enter Transforms Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Transformaciones»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="152"/>
-        <location filename="../BasicsMode.cc" line="409"/>
-        <location filename="../BasicsMode.cc" line="488"/>
-        <location filename="../BasicsMode.cc" line="514"/>
         <source>Transforms Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Transformaciones»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="156"/>
-        <location filename="../BasicsMode.cc" line="489"/>
         <source>Selection Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones de selección</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="159"/>
-        <location filename="../BasicsMode.cc" line="490"/>
         <source>Enter Selection Options Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Opciones de selección»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="160"/>
-        <location filename="../BasicsMode.cc" line="463"/>
-        <location filename="../BasicsMode.cc" line="491"/>
         <source>Selection Options Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Opciones de selección»</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="167"/>
-        <location filename="../BasicsMode.cc" line="492"/>
         <source>Basics</source>
-        <translation type="unfinished"></translation>
+        <translation>Básico</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="280"/>
-        <location filename="../BasicsMode.cc" line="310"/>
-        <location filename="../BasicsMode.cc" line="340"/>
-        <location filename="../BasicsMode.cc" line="357"/>
-        <location filename="../BasicsMode.cc" line="495"/>
-        <location filename="../BasicsMode.cc" line="499"/>
-        <location filename="../BasicsMode.cc" line="503"/>
-        <location filename="../BasicsMode.cc" line="505"/>
         <source>No Options for this tool.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta herramienta no tiene opciones.</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="295"/>
-        <location filename="../BasicsMode.cc" line="497"/>
         <source>Cleanup</source>
-        <translation type="unfinished"></translation>
+        <translation>Limpiar</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="326"/>
-        <location filename="../BasicsMode.cc" line="501"/>
         <source># Subdivisions</source>
-        <translation type="unfinished"></translation>
+        <translation>N.º de subdivisiones</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="376"/>
-        <location filename="../BasicsMode.cc" line="507"/>
         <source>X-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Traslación X</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="380"/>
-        <location filename="../BasicsMode.cc" line="508"/>
         <source>Y-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Traslación Y</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="384"/>
-        <location filename="../BasicsMode.cc" line="509"/>
         <source>Z-translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Traslación Z</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="392"/>
-        <location filename="../BasicsMode.cc" line="510"/>
         <source>X-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala X</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="396"/>
-        <location filename="../BasicsMode.cc" line="511"/>
         <source>Y-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala Y</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="400"/>
-        <location filename="../BasicsMode.cc" line="512"/>
         <source>Z-scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala Z</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="403"/>
-        <location filename="../BasicsMode.cc" line="513"/>
         <source>&amp;Freeze Transforms</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Fijar transformaciones</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="431"/>
-        <location filename="../BasicsMode.cc" line="515"/>
         <source>Face Area Sel.
 Tolerance</source>
-        <translation type="unfinished"></translation>
+        <translation>Tolerancia sel.
+por área</translation>
     </message>
     <message>
-        <location filename="../BasicsMode.cc" line="435"/>
-        <location filename="../BasicsMode.cc" line="516"/>
         <source>Valence-2 Split
 Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazamiento
+división valencia 2</translation>
     </message>
 </context>
 <context>
     <name>CommandCompleter</name>
     <message>
-        <location filename="../CommandCompleter.cc" line="64"/>
         <source>&lt;font color=&quot;white&quot;&gt;Type a command:&lt;/font&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;font color=&quot;white&quot;&gt;Escriba un comando:&lt;/font&gt;</translation>
     </message>
 </context>
 <context>
     <name>ConicalMode</name>
     <message>
-        <location filename="../ConicalMode.cc" line="77"/>
-        <location filename="../ConicalMode.cc" line="685"/>
         <source>Cut by Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por arista</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="80"/>
-        <location filename="../ConicalMode.cc" line="686"/>
         <source>Enter Cut by Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Cortar por arista»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="81"/>
-        <location filename="../ConicalMode.cc" line="687"/>
         <source>Cut by Edge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Cortar por arista»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="84"/>
-        <location filename="../ConicalMode.cc" line="689"/>
         <source>Cut by Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por vértice</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="87"/>
-        <location filename="../ConicalMode.cc" line="690"/>
         <source>Enter Cut by Vertex Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Cortar por vértice»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="88"/>
-        <location filename="../ConicalMode.cc" line="691"/>
         <source>Cut by Vertex Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Cortar por vértice»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="98"/>
-        <location filename="../ConicalMode.cc" line="693"/>
         <source>Cut by Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por cara</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="101"/>
-        <location filename="../ConicalMode.cc" line="694"/>
         <source>Enter Cut by Face Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Cortar por cara»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="102"/>
-        <location filename="../ConicalMode.cc" line="695"/>
         <source>Cut by Face Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Cortar por cara»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="119"/>
-        <location filename="../ConicalMode.cc" line="700"/>
         <source>Dual Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>Envolvente convexa dual</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="122"/>
-        <location filename="../ConicalMode.cc" line="701"/>
         <source>Enter Dual Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Envolvente convexa dual»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="123"/>
-        <location filename="../ConicalMode.cc" line="702"/>
         <source>Dual Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Envolvente convexa dual»</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="130"/>
-        <location filename="../ConicalMode.cc" line="683"/>
         <source>Conical</source>
-        <translation type="unfinished"></translation>
+        <translation>Cónico</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="294"/>
-        <location filename="../ConicalMode.cc" line="363"/>
-        <location filename="../ConicalMode.cc" line="506"/>
-        <location filename="../ConicalMode.cc" line="671"/>
-        <location filename="../ConicalMode.cc" line="675"/>
-        <location filename="../ConicalMode.cc" line="679"/>
         <source>Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazamiento:</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="297"/>
-        <location filename="../ConicalMode.cc" line="366"/>
-        <location filename="../ConicalMode.cc" line="509"/>
         <source>Global Cut</source>
-        <translation type="unfinished"></translation>
+        <translation>Corte global</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="302"/>
-        <location filename="../ConicalMode.cc" line="371"/>
-        <location filename="../ConicalMode.cc" line="514"/>
-        <location filename="../ConicalMode.cc" line="672"/>
-        <location filename="../ConicalMode.cc" line="676"/>
-        <location filename="../ConicalMode.cc" line="680"/>
         <source>Perform Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="309"/>
-        <location filename="../ConicalMode.cc" line="681"/>
         <source>Cut By Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por arista</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="377"/>
-        <location filename="../ConicalMode.cc" line="677"/>
         <source>Cut By Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por vértice</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="520"/>
-        <location filename="../ConicalMode.cc" line="673"/>
         <source>Cut By Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar por cara</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="653"/>
-        <location filename="../ConicalMode.cc" line="698"/>
         <source>Create Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear envolvente convexa</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="657"/>
-        <location filename="../ConicalMode.cc" line="699"/>
         <source>Create Dual Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear envolvente convexa dual</translation>
     </message>
     <message>
-        <location filename="../ConicalMode.cc" line="664"/>
-        <location filename="../ConicalMode.cc" line="697"/>
         <source>Convex Hull</source>
-        <translation type="unfinished"></translation>
+        <translation>Envolvente convexa</translation>
     </message>
 </context>
 <context>
     <name>DLFLScriptEditor</name>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="56"/>
         <source>&amp;Script</source>
-        <translation type="unfinished"></translation>
+        <translation>S&amp;cript</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="58"/>
         <source>&amp;Execute File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Ejecutar archivo</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="59"/>
         <source>Execute an existing Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecutar un script de Python existente</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="63"/>
         <source>&amp;Open File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Abrir archivo</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="64"/>
         <source>Open the input window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir un script de Python en la ventana de entrada</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="68"/>
         <source>&amp;Save File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Guardar archivo</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="69"/>
         <source>Save the input window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar la ventana de entrada como script de Python</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="73"/>
         <source>Save Out&amp;put</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar &amp;salida</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="74"/>
         <source>Save the output window to a Python script</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar la ventana de salida como script de Python</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="78"/>
         <source>Clear &amp;History</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar &amp;historial</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="79"/>
         <source>Clears both output window and history</source>
-        <translation type="unfinished"></translation>
+        <translation>Borra la ventana de salida y el historial</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="83"/>
         <source>&amp;Clear Input</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Borrar entrada</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="84"/>
         <source>Clears everythin in the input window</source>
-        <translation type="unfinished"></translation>
+        <translation>Borra todo el contenido de la ventana de entrada</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="88"/>
         <source>&amp;Toggle Echoing</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar e&amp;co</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="89"/>
         <source>Turn on/off command echoing</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar o desactivar el eco de los comandos</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="340"/>
-        <source>load(&quot;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="340"/>
-        <source>&quot;)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="381"/>
-        <source>Exec File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="383"/>
-        <location filename="../DLFLScriptEditor.cc" line="415"/>
-        <location filename="../DLFLScriptEditor.cc" line="433"/>
-        <location filename="../DLFLScriptEditor.cc" line="448"/>
-        <source>Python Files (*.py);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="413"/>
-        <source>Open Python File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="431"/>
-        <location filename="../DLFLScriptEditor.cc" line="446"/>
-        <source>Save Python File</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../DLFLScriptEditor.cc" line="93"/>
         <source>&amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Formato</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="95"/>
         <source>&amp;Convert Spaces To Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Convertir espacios en tabuladores</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="96"/>
         <source>Convert each set of spaces into a TAB character</source>
-        <translation type="unfinished"></translation>
+        <translation>Convertir cada grupo de espacios en un tabulador</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="100"/>
         <source>&amp;Set Tab Width</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Definir ancho de tabulación</translation>
     </message>
     <message>
-        <location filename="../DLFLScriptEditor.cc" line="101"/>
         <source>Will affect conversion of spaces to Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Afecta a la conversión de espacios en tabuladores</translation>
+    </message>
+    <message>
+        <source>Python is not running</source>
+        <translation>Python no se está ejecutando</translation>
+    </message>
+    <message>
+        <source>This window can&apos;t load a file</source>
+        <translation>Esta ventana no puede cargar un archivo</translation>
+    </message>
+    <message>
+        <source>The script could not run: %1</source>
+        <translation>No se pudo ejecutar el script: %1</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1</source>
+        <translation>No se puede leer %1</translation>
+    </message>
+    <message>
+        <source>Exec File</source>
+        <translation>Ejecutar archivo</translation>
+    </message>
+    <message>
+        <source>Python Files (*.py);;All Files (*)</source>
+        <translation>Archivos Python (*.py);;Todos los archivos (*)</translation>
+    </message>
+    <message>
+        <source>Open Python File</source>
+        <translation>Abrir archivo de Python</translation>
+    </message>
+    <message>
+        <source>Save Python File</source>
+        <translation>Guardar archivo de Python</translation>
     </message>
 </context>
 <context>
     <name>ExperimentalMode</name>
     <message>
-        <location filename="../ExperimentalModes.cc" line="70"/>
-        <location filename="../ExperimentalModes.cc" line="162"/>
-        <location filename="../ExperimentalModes.cc" line="188"/>
-        <location filename="../ExperimentalModes.cc" line="200"/>
         <source>Paint Bucket</source>
-        <translation type="unfinished"></translation>
+        <translation>Bote de pintura</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="73"/>
-        <location filename="../ExperimentalModes.cc" line="189"/>
         <source>Enter Paint Bucket Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Bote de pintura»</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="74"/>
-        <location filename="../ExperimentalModes.cc" line="190"/>
         <source>Paint Bucket Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Bote de pintura»</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="81"/>
-        <location filename="../ExperimentalModes.cc" line="193"/>
         <source>Experimental</source>
-        <translation type="unfinished"></translation>
+        <translation>Experimental</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="147"/>
         <source>Paint Bucket
 Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del bote
+de pintura:</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="151"/>
-        <location filename="../ExperimentalModes.cc" line="198"/>
         <source>Paint Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Pintar caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="156"/>
         <source>Reset Materials</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer materiales</translation>
     </message>
     <message>
-        <location filename="../ExperimentalModes.cc" line="199"/>
         <source>Paint Bucket
 Color</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del bote
+de pintura</translation>
     </message>
 </context>
 <context>
     <name>ExtrusionsMode</name>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="85"/>
-        <location filename="../ExtrusionsMode.cc" line="635"/>
         <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
+        <translation>Doo Sabin</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="88"/>
-        <location filename="../ExtrusionsMode.cc" line="636"/>
         <source>Enter Doo Sabin Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Doo Sabin»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="89"/>
-        <location filename="../ExtrusionsMode.cc" line="637"/>
         <source>Doo Sabin Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Doo Sabin»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="93"/>
-        <location filename="../ExtrusionsMode.cc" line="639"/>
         <source>Cubical</source>
-        <translation type="unfinished"></translation>
+        <translation>Cúbica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="96"/>
-        <location filename="../ExtrusionsMode.cc" line="640"/>
         <source>Enter Cubical Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Cúbica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="97"/>
-        <location filename="../ExtrusionsMode.cc" line="641"/>
         <source>Cubical Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Cúbica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="101"/>
-        <location filename="../ExtrusionsMode.cc" line="643"/>
         <source>Dodecahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodecaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="105"/>
-        <location filename="../ExtrusionsMode.cc" line="644"/>
         <source>Enter Dodecahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Dodecaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="106"/>
-        <location filename="../ExtrusionsMode.cc" line="645"/>
         <source>Dodecahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Dodecaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="110"/>
-        <location filename="../ExtrusionsMode.cc" line="647"/>
         <source>Icosahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>Icosaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="114"/>
-        <location filename="../ExtrusionsMode.cc" line="648"/>
         <source>Enter Icosahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Icosaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="115"/>
-        <location filename="../ExtrusionsMode.cc" line="649"/>
         <source>Icosahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Icosaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="119"/>
-        <location filename="../ExtrusionsMode.cc" line="651"/>
         <source>Octahedral</source>
-        <translation type="unfinished"></translation>
+        <translation>Octaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="123"/>
-        <location filename="../ExtrusionsMode.cc" line="652"/>
         <source>Enter Octahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Octaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="124"/>
-        <location filename="../ExtrusionsMode.cc" line="653"/>
         <source>Octahedral Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Octaédrica»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="128"/>
-        <location filename="../ExtrusionsMode.cc" line="655"/>
         <source>Stellate</source>
-        <translation type="unfinished"></translation>
+        <translation>Estrellado</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="131"/>
-        <location filename="../ExtrusionsMode.cc" line="656"/>
         <source>Enter Stellate Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Estrellado»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="132"/>
-        <location filename="../ExtrusionsMode.cc" line="657"/>
         <source>Stellate Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Estrellado»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="136"/>
-        <location filename="../ExtrusionsMode.cc" line="659"/>
         <source>Double Stellate</source>
-        <translation type="unfinished"></translation>
+        <translation>Estrellado doble</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="139"/>
-        <location filename="../ExtrusionsMode.cc" line="660"/>
         <source>Enter Double Stellate Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Estrellado doble»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="140"/>
-        <location filename="../ExtrusionsMode.cc" line="661"/>
         <source>Double Stellate Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Estrellado doble»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="144"/>
-        <location filename="../ExtrusionsMode.cc" line="663"/>
         <source>Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>Cúpula</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="147"/>
-        <location filename="../ExtrusionsMode.cc" line="664"/>
         <source>Enter Dome Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo de extrusión «Cúpula»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="148"/>
-        <location filename="../ExtrusionsMode.cc" line="665"/>
         <source>Dome Extrude Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo de extrusión «Cúpula»</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="155"/>
-        <location filename="../ExtrusionsMode.cc" line="667"/>
         <source>Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="386"/>
-        <location filename="../ExtrusionsMode.cc" line="418"/>
-        <location filename="../ExtrusionsMode.cc" line="540"/>
-        <location filename="../ExtrusionsMode.cc" line="577"/>
-        <location filename="../ExtrusionsMode.cc" line="597"/>
-        <location filename="../ExtrusionsMode.cc" line="670"/>
-        <location filename="../ExtrusionsMode.cc" line="676"/>
-        <location filename="../ExtrusionsMode.cc" line="697"/>
-        <location filename="../ExtrusionsMode.cc" line="704"/>
-        <location filename="../ExtrusionsMode.cc" line="707"/>
         <source>Length</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="390"/>
-        <location filename="../ExtrusionsMode.cc" line="672"/>
         <source>Twist</source>
-        <translation type="unfinished"></translation>
+        <translation>Torsión</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="394"/>
-        <location filename="../ExtrusionsMode.cc" line="426"/>
-        <location filename="../ExtrusionsMode.cc" line="548"/>
-        <location filename="../ExtrusionsMode.cc" line="671"/>
-        <location filename="../ExtrusionsMode.cc" line="678"/>
-        <location filename="../ExtrusionsMode.cc" line="699"/>
         <source>Scale</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="398"/>
-        <location filename="../ExtrusionsMode.cc" line="430"/>
-        <location filename="../ExtrusionsMode.cc" line="472"/>
-        <location filename="../ExtrusionsMode.cc" line="520"/>
-        <location filename="../ExtrusionsMode.cc" line="552"/>
-        <location filename="../ExtrusionsMode.cc" line="673"/>
-        <location filename="../ExtrusionsMode.cc" line="679"/>
-        <location filename="../ExtrusionsMode.cc" line="686"/>
-        <location filename="../ExtrusionsMode.cc" line="694"/>
-        <location filename="../ExtrusionsMode.cc" line="700"/>
         <source>Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>Segmentos</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="401"/>
-        <location filename="../ExtrusionsMode.cc" line="433"/>
-        <location filename="../ExtrusionsMode.cc" line="480"/>
-        <location filename="../ExtrusionsMode.cc" line="523"/>
-        <location filename="../ExtrusionsMode.cc" line="560"/>
-        <location filename="../ExtrusionsMode.cc" line="580"/>
-        <location filename="../ExtrusionsMode.cc" line="600"/>
-        <location filename="../ExtrusionsMode.cc" line="674"/>
-        <location filename="../ExtrusionsMode.cc" line="680"/>
-        <location filename="../ExtrusionsMode.cc" line="688"/>
-        <location filename="../ExtrusionsMode.cc" line="695"/>
-        <location filename="../ExtrusionsMode.cc" line="702"/>
-        <location filename="../ExtrusionsMode.cc" line="705"/>
-        <location filename="../ExtrusionsMode.cc" line="708"/>
         <source>Extrude Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Extruir caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="407"/>
-        <location filename="../ExtrusionsMode.cc" line="675"/>
         <source>Doo Sabin Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión Doo Sabin</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="422"/>
-        <location filename="../ExtrusionsMode.cc" line="544"/>
-        <location filename="../ExtrusionsMode.cc" line="677"/>
-        <location filename="../ExtrusionsMode.cc" line="698"/>
         <source>Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation>Rotación</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="439"/>
-        <location filename="../ExtrusionsMode.cc" line="681"/>
         <source>Cubical Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión cúbica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="453"/>
-        <location filename="../ExtrusionsMode.cc" line="504"/>
-        <location filename="../ExtrusionsMode.cc" line="682"/>
-        <location filename="../ExtrusionsMode.cc" line="690"/>
         <source>Length 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud 1</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="457"/>
-        <location filename="../ExtrusionsMode.cc" line="508"/>
-        <location filename="../ExtrusionsMode.cc" line="683"/>
-        <location filename="../ExtrusionsMode.cc" line="691"/>
         <source>Length 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud 2</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="461"/>
-        <location filename="../ExtrusionsMode.cc" line="512"/>
-        <location filename="../ExtrusionsMode.cc" line="684"/>
-        <location filename="../ExtrusionsMode.cc" line="692"/>
         <source>Length 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud 3</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="465"/>
-        <location filename="../ExtrusionsMode.cc" line="516"/>
-        <location filename="../ExtrusionsMode.cc" line="685"/>
-        <location filename="../ExtrusionsMode.cc" line="693"/>
         <source>Angle</source>
-        <translation type="unfinished"></translation>
+        <translation>Ángulo</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="475"/>
-        <location filename="../ExtrusionsMode.cc" line="687"/>
         <source>Hexagonalize</source>
-        <translation type="unfinished"></translation>
+        <translation>Hexagonalizar</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="486"/>
-        <location filename="../ExtrusionsMode.cc" line="689"/>
         <source>Dodecahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión dodecaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="529"/>
-        <location filename="../ExtrusionsMode.cc" line="696"/>
         <source>Icosahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión icosaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="555"/>
-        <location filename="../ExtrusionsMode.cc" line="701"/>
         <source>Mesh Flat Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Mallar aristas planas</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="566"/>
-        <location filename="../ExtrusionsMode.cc" line="703"/>
         <source>Octahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión octaédrica</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="586"/>
-        <location filename="../ExtrusionsMode.cc" line="706"/>
         <source>Stellate Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión estrellada</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="606"/>
-        <location filename="../ExtrusionsMode.cc" line="709"/>
         <source>Double Stellate Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión estrellada doble</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="616"/>
-        <location filename="../ExtrusionsMode.cc" line="710"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>Altura:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="619"/>
-        <location filename="../ExtrusionsMode.cc" line="711"/>
         <source>Twist:</source>
-        <translation type="unfinished"></translation>
+        <translation>Torsión:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="622"/>
-        <location filename="../ExtrusionsMode.cc" line="712"/>
         <source>Scale:</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala:</translation>
     </message>
     <message>
-        <location filename="../ExtrusionsMode.cc" line="624"/>
-        <location filename="../ExtrusionsMode.cc" line="713"/>
         <source>Perform Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Realizar extrusión</translation>
+    </message>
+</context>
+<context>
+    <name>GeneratorOptions</name>
+    <message>
+        <source>Create</source>
+        <translation>Crear</translation>
+    </message>
+    <message>
+        <source>Replace the model with one that has these values</source>
+        <translation>Sustituir el modelo por uno con estos valores</translation>
+    </message>
+    <message>
+        <source>Defaults</source>
+        <translation>Valores predeterminados</translation>
+    </message>
+    <message>
+        <source>Set all values back; the model stays as it is</source>
+        <translation>Restablecer todos los valores; el modelo no cambia</translation>
+    </message>
+</context>
+<context>
+    <name>Generators</name>
+    <message>
+        <source>Branching</source>
+        <translation>Ramificación</translation>
+    </message>
+    <message>
+        <source>Growth</source>
+        <translation>Crecimiento</translation>
+    </message>
+    <message>
+        <source>Branches that grow from the bottom towards random points, thicker near their start.</source>
+        <translation>Ramas que crecen desde abajo hacia puntos aleatorios, más gruesas cerca de su inicio.</translation>
+    </message>
+    <message>
+        <source>Seed</source>
+        <translation>Semilla</translation>
+    </message>
+    <message>
+        <source>Another number gives other points</source>
+        <translation>Otro número da otros puntos</translation>
+    </message>
+    <message>
+        <source>Points</source>
+        <translation>Puntos</translation>
+    </message>
+    <message>
+        <source>How many points it grows towards: more give more branches</source>
+        <translation>Hacia cuántos puntos crece: más puntos dan más ramas</translation>
+    </message>
+    <message>
+        <source>Branch length</source>
+        <translation>Longitud de rama</translation>
+    </message>
+    <message>
+        <source>Of the straight pieces that it grows by: shorter ones bend more smoothly</source>
+        <translation>De los tramos rectos con los que crece: los más cortos se curvan con más suavidad</translation>
+    </message>
+    <message>
+        <source>Thickness at the start</source>
+        <translation>Grosor al inicio</translation>
+    </message>
+    <message>
+        <source>Of the stem at the bottom; the whole is about 2 high</source>
+        <translation>Del tronco en la base; el conjunto mide unos 2 de alto</translation>
+    </message>
+    <message>
+        <source>Thickness at the tips</source>
+        <translation>Grosor en las puntas</translation>
+    </message>
+    <message>
+        <source>Of the last branches: thinner ones need a finer grid, and more time</source>
+        <translation>De las últimas ramas: las más finas necesitan una cuadrícula más fina y más tiempo</translation>
+    </message>
+    <message>
+        <source>Fractals</source>
+        <translation>Fractales</translation>
+    </message>
+    <message>
+        <source>Mathematical</source>
+        <translation>Matemáticos</translation>
+    </message>
+    <message>
+        <source>The Menger sponge up to level 3, with its outer faces only, and the Sierpinski tetrahedron up to level 6. The parts of the Sierpinski tetrahedron touch only in points, so they fall apart in a 3D print: &quot;Joined&quot; makes one solid piece.</source>
+        <translation>La esponja de Menger hasta el nivel 3, solo con sus caras exteriores, y el tetraedro de Sierpinski hasta el nivel 6. Las partes del tetraedro de Sierpinski solo se tocan en puntos, así que se separan en una impresión 3D: «Unido» crea una sola pieza sólida.</translation>
+    </message>
+    <message>
+        <source>Fractal</source>
+        <translation>Fractal</translation>
+    </message>
+    <message>
+        <source>Which one to make</source>
+        <translation>Cuál crear</translation>
+    </message>
+    <message>
+        <source>Menger sponge</source>
+        <translation>Esponja de Menger</translation>
+    </message>
+    <message>
+        <source>Sierpinski tetrahedron</source>
+        <translation>Tetraedro de Sierpinski</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>How often the parts are divided again: up to 3 for the sponge, up to 6 for the tetrahedron</source>
+        <translation>Cuántas veces se vuelven a dividir las partes: hasta 3 en la esponja, hasta 6 en el tetraedro</translation>
+    </message>
+    <message>
+        <source>Joined</source>
+        <translation>Unido</translation>
+    </message>
+    <message>
+        <source>Joins the parts of the Sierpinski tetrahedron with small bridges into one solid piece, for 3D printing. The sponge always is one piece.</source>
+        <translation>Une las partes del tetraedro de Sierpinski con pequeños puentes en una sola pieza sólida, para la impresión 3D. La esponja siempre es una sola pieza.</translation>
+    </message>
+    <message>
+        <source>Lattice</source>
+        <translation>Celosía</translation>
+    </message>
+    <message>
+        <source>Structural</source>
+        <translation>Estructurales</translation>
+    </message>
+    <message>
+        <source>Bars inside a box, in a pattern that repeats in each direction.</source>
+        <translation>Barras dentro de una caja, en un patrón que se repite en cada dirección.</translation>
+    </message>
+    <message>
+        <source>Pattern</source>
+        <translation>Patrón</translation>
+    </message>
+    <message>
+        <source>Where the bars of a cell run: along its edges; from its middle to its corners; across its sides; across its sides and between their middles; or as in a roof, two square grids with sloping bars between them</source>
+        <translation>Por dónde van las barras de una celda: a lo largo de sus aristas; del centro a sus esquinas; a través de sus lados; a través de sus lados y entre los centros de estos; o como en un tejado, dos cuadrículas con barras inclinadas entre ellas</translation>
+    </message>
+    <message>
+        <source>Cubic</source>
+        <translation>Cúbico</translation>
+    </message>
+    <message>
+        <source>Body-centred</source>
+        <translation>Centrado en el cuerpo</translation>
+    </message>
+    <message>
+        <source>Face-centred</source>
+        <translation>Centrado en las caras</translation>
+    </message>
+    <message>
+        <source>Octet</source>
+        <translation>Octeto</translation>
+    </message>
+    <message>
+        <source>Space frame</source>
+        <translation>Estructura espacial</translation>
+    </message>
+    <message>
+        <source>Cells in x</source>
+        <translation>Celdas en x</translation>
+    </message>
+    <message>
+        <source>How many cells side by side</source>
+        <translation>Cuántas celdas una al lado de otra</translation>
+    </message>
+    <message>
+        <source>Cells in y</source>
+        <translation>Celdas en y</translation>
+    </message>
+    <message>
+        <source>How many cells on top of each other</source>
+        <translation>Cuántas celdas una encima de otra</translation>
+    </message>
+    <message>
+        <source>Cells in z</source>
+        <translation>Celdas en z</translation>
+    </message>
+    <message>
+        <source>How many cells behind each other</source>
+        <translation>Cuántas celdas una detrás de otra</translation>
+    </message>
+    <message>
+        <source>Bar thickness</source>
+        <translation>Grosor de las barras</translation>
+    </message>
+    <message>
+        <source>Of a bar, as a part of the width of a cell</source>
+        <translation>De una barra, como parte del ancho de una celda</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Resolución</translation>
+    </message>
+    <message>
+        <source>Grid cells across one cell of the lattice: more is finer, and slower</source>
+        <translation>Celdas de cuadrícula a lo ancho de una celda de la celosía: más es más fino y más lento</translation>
+    </message>
+    <message>
+        <source>Minimal Surfaces</source>
+        <translation>Superficies mínimas</translation>
+    </message>
+    <message>
+        <source>Surfaces that part space into two winding channels and repeat in all directions.</source>
+        <translation>Superficies que dividen el espacio en dos canales sinuosos y se repiten en todas las direcciones.</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Superficie</translation>
+    </message>
+    <message>
+        <source>Which of the surfaces</source>
+        <translation>Cuál de las superficies</translation>
+    </message>
+    <message>
+        <source>Gyroid</source>
+        <translation>Giroide</translation>
+    </message>
+    <message>
+        <source>Schwarz P</source>
+        <translation>Schwarz P</translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation>Diamante</translation>
+    </message>
+    <message>
+        <source>Neovius</source>
+        <translation>Neovius</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Estilo</translation>
+    </message>
+    <message>
+        <source>The surface with a thickness, or one of its two channels as a solid</source>
+        <translation>La superficie con un grosor, o uno de sus dos canales como sólido</translation>
+    </message>
+    <message>
+        <source>Shell</source>
+        <translation>Cáscara</translation>
+    </message>
+    <message>
+        <source>One side filled</source>
+        <translation>Un lado relleno</translation>
+    </message>
+    <message>
+        <source>Inside</source>
+        <translation>Dentro de</translation>
+    </message>
+    <message>
+        <source>What the surface is cut to</source>
+        <translation>La forma a la que se recorta la superficie</translation>
+    </message>
+    <message>
+        <source>Cube</source>
+        <translation>Cubo</translation>
+    </message>
+    <message>
+        <source>Ball</source>
+        <translation>Esfera</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamaño</translation>
+    </message>
+    <message>
+        <source>The width of the cube or ball</source>
+        <translation>El ancho del cubo o de la esfera</translation>
+    </message>
+    <message>
+        <source>Periods</source>
+        <translation>Periodos</translation>
+    </message>
+    <message>
+        <source>How often the pattern repeats across the width</source>
+        <translation>Cuántas veces se repite el patrón a lo ancho</translation>
+    </message>
+    <message>
+        <source>Thickness</source>
+        <translation>Grosor</translation>
+    </message>
+    <message>
+        <source>Of a shell, in the units of the size; not for a filled side</source>
+        <translation>De una cáscara, en las unidades del tamaño; no para un lado relleno</translation>
+    </message>
+    <message>
+        <source>Grid cells across the width: more is finer, and slower</source>
+        <translation>Celdas de cuadrícula a lo ancho: más es más fino y más lento</translation>
+    </message>
+    <message>
+        <source>Voronoi Frame</source>
+        <translation>Estructura de Voronoi</translation>
+    </message>
+    <message>
+        <source>Round bars along the edges of the parts into which random points divide a cube.</source>
+        <translation>Barras redondas a lo largo de las aristas de las partes en que unos puntos aleatorios dividen un cubo.</translation>
+    </message>
+    <message>
+        <source>The width of the cube</source>
+        <translation>El ancho del cubo</translation>
+    </message>
+    <message>
+        <source>Cells</source>
+        <translation>Celdas</translation>
+    </message>
+    <message>
+        <source>How many points share the cube</source>
+        <translation>Cuántos puntos se reparten el cubo</translation>
+    </message>
+    <message>
+        <source>Bar radius</source>
+        <translation>Radio de las barras</translation>
+    </message>
+    <message>
+        <source>Of the bars, in the units of the size</source>
+        <translation>De las barras, en las unidades del tamaño</translation>
+    </message>
+    <message>
+        <source>Another number gives another frame</source>
+        <translation>Otro número da otra estructura</translation>
     </message>
 </context>
 <context>
     <name>HighgenusMode</name>
     <message>
-        <location filename="../HighgenusMode.cc" line="89"/>
-        <location filename="../HighgenusMode.cc" line="364"/>
-        <location filename="../HighgenusMode.cc" line="800"/>
-        <location filename="../HighgenusMode.cc" line="839"/>
         <source>Add Hole/Handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir agujero/asa</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="92"/>
-        <location filename="../HighgenusMode.cc" line="801"/>
         <source>Enter Add Hole/Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Añadir agujero/asa»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="93"/>
-        <location filename="../HighgenusMode.cc" line="802"/>
         <source>Add Hole/Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Añadir agujero/asa»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="97"/>
-        <location filename="../HighgenusMode.cc" line="803"/>
         <source>Add Hole/Handle CV</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir agujero/asa (CV)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="100"/>
-        <location filename="../HighgenusMode.cc" line="804"/>
         <source>Enter Add Hole/Handle CV Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Añadir agujero/asa (CV)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="101"/>
-        <location filename="../HighgenusMode.cc" line="805"/>
         <source>Add Hole/Handle CV Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Añadir agujero/asa (CV)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="105"/>
-        <location filename="../HighgenusMode.cc" line="806"/>
         <source>Add Handle SI</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir asa (SI)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="108"/>
-        <location filename="../HighgenusMode.cc" line="807"/>
         <source>Enter Add Handle (Shape Interpolation) Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Añadir asa (interpolación de forma)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="109"/>
-        <location filename="../HighgenusMode.cc" line="808"/>
         <source>Add Handle (Shape Interpolation) Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Añadir asa (interpolación de forma)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="113"/>
-        <location filename="../HighgenusMode.cc" line="809"/>
         <source>Rind Modeling Scaling</source>
-        <translation type="unfinished"></translation>
+        <translation>Cáscara (escala)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="116"/>
-        <location filename="../HighgenusMode.cc" line="810"/>
         <source>Enter Rind Modeling Scaling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Cáscara (escala)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="117"/>
-        <location filename="../HighgenusMode.cc" line="811"/>
         <source>Rind Modeling Scaling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Cáscara (escala)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="121"/>
-        <location filename="../HighgenusMode.cc" line="812"/>
         <source>Rind Modeling Thickness</source>
-        <translation type="unfinished"></translation>
+        <translation>Cáscara (grosor)</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="124"/>
-        <location filename="../HighgenusMode.cc" line="813"/>
         <source>Enter Rind Modeling Thickness Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Cáscara (grosor)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="125"/>
-        <location filename="../HighgenusMode.cc" line="814"/>
         <source>Rind Modeling Thickness Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Cáscara (grosor)»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="129"/>
-        <location filename="../HighgenusMode.cc" line="584"/>
-        <location filename="../HighgenusMode.cc" line="815"/>
-        <location filename="../HighgenusMode.cc" line="860"/>
         <source>Wireframe Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelado alámbrico</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="132"/>
-        <location filename="../HighgenusMode.cc" line="816"/>
         <source>Enter Wireframe Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Modelado alámbrico»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="133"/>
-        <location filename="../HighgenusMode.cc" line="817"/>
         <source>Wireframe Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Modelado alámbrico»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="137"/>
-        <location filename="../HighgenusMode.cc" line="615"/>
-        <location filename="../HighgenusMode.cc" line="818"/>
-        <location filename="../HighgenusMode.cc" line="864"/>
         <source>Wireframe Modeling 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelado alámbrico 2</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="140"/>
-        <location filename="../HighgenusMode.cc" line="819"/>
         <source>Enter Wireframe Modeling 2 Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Modelado alámbrico 2»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="141"/>
-        <location filename="../HighgenusMode.cc" line="820"/>
         <source>Wireframe Modeling 2 Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Modelado alámbrico 2»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="145"/>
-        <location filename="../HighgenusMode.cc" line="641"/>
-        <location filename="../HighgenusMode.cc" line="821"/>
-        <location filename="../HighgenusMode.cc" line="868"/>
         <source>Column Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelado de columnas</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="148"/>
-        <location filename="../HighgenusMode.cc" line="822"/>
         <source>Enter Column Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Modelado de columnas»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="149"/>
-        <location filename="../HighgenusMode.cc" line="823"/>
         <source>Column Modeling Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Modelado de columnas»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="153"/>
-        <location filename="../HighgenusMode.cc" line="824"/>
         <source>Sierpinsky</source>
-        <translation type="unfinished"></translation>
+        <translation>Sierpinski</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="156"/>
-        <location filename="../HighgenusMode.cc" line="825"/>
         <source>Enter Sierpinsky Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Sierpinski»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="157"/>
-        <location filename="../HighgenusMode.cc" line="826"/>
         <source>Sierpinsky Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Sierpinski»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="161"/>
-        <location filename="../HighgenusMode.cc" line="827"/>
         <source>Multi-face Handle</source>
-        <translation type="unfinished"></translation>
+        <translation>Asa multicara</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="164"/>
-        <location filename="../HighgenusMode.cc" line="828"/>
         <source>Enter Multi-face Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Asa multicara»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="165"/>
-        <location filename="../HighgenusMode.cc" line="829"/>
         <source>Multi-face Handle Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Asa multicara»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="169"/>
-        <location filename="../HighgenusMode.cc" line="794"/>
-        <location filename="../HighgenusMode.cc" line="830"/>
-        <location filename="../HighgenusMode.cc" line="883"/>
         <source>Menger Sponge</source>
-        <translation type="unfinished"></translation>
+        <translation>Esponja de Menger</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="172"/>
-        <location filename="../HighgenusMode.cc" line="831"/>
         <source>Enter Menger Sponge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Esponja de Menger»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="173"/>
-        <location filename="../HighgenusMode.cc" line="832"/>
         <source>Menger Sponge Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Esponja de Menger»</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="179"/>
-        <location filename="../HighgenusMode.cc" line="834"/>
         <source>High Genus</source>
-        <translation type="unfinished"></translation>
+        <translation>Género alto</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="343"/>
-        <location filename="../HighgenusMode.cc" line="426"/>
-        <location filename="../HighgenusMode.cc" line="448"/>
-        <location filename="../HighgenusMode.cc" line="837"/>
-        <location filename="../HighgenusMode.cc" line="840"/>
-        <location filename="../HighgenusMode.cc" line="843"/>
         <source># Segments</source>
-        <translation type="unfinished"></translation>
+        <translation>N.º de segmentos</translation>
     </message>
     <message>
-        <location filename="../HighgenusMode.cc" line="351"/>
-        <location filename="../HighgenusMode.cc" line="476"/>
-        <source>Pinching</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="355"/>
-        <location filename="../HighgenusMode.cc" line="481"/>
-        <source>Pinch Center</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="359"/>
-        <location filename="../HighgenusMode.cc" line="486"/>
-        <source>Pinch Width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="435"/>
-        <location filename="../HighgenusMode.cc" line="842"/>
-        <source>Add Hole/Handle (Closest Vertex)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="456"/>
-        <location filename="../HighgenusMode.cc" line="845"/>
-        <source>Weight 1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="459"/>
-        <location filename="../HighgenusMode.cc" line="846"/>
-        <source>Symmetric Weights</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="465"/>
-        <location filename="../HighgenusMode.cc" line="847"/>
-        <source>Weight 2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="471"/>
-        <location filename="../HighgenusMode.cc" line="848"/>
-        <source>Extra Twists</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="492"/>
-        <location filename="../HighgenusMode.cc" line="849"/>
-        <source>Add Handle (Shape Interpolation)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="514"/>
-        <location filename="../HighgenusMode.cc" line="850"/>
-        <source>Scale</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="517"/>
-        <location filename="../HighgenusMode.cc" line="544"/>
-        <location filename="../HighgenusMode.cc" line="851"/>
-        <location filename="../HighgenusMode.cc" line="855"/>
-        <source>Cleanup when peeling</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="522"/>
-        <location filename="../HighgenusMode.cc" line="549"/>
-        <location filename="../HighgenusMode.cc" line="852"/>
-        <location filename="../HighgenusMode.cc" line="856"/>
-        <source>Create Crust</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="528"/>
-        <location filename="../HighgenusMode.cc" line="853"/>
-        <source>Rind Modeling (Scaling)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="541"/>
-        <location filename="../HighgenusMode.cc" line="568"/>
-        <location filename="../HighgenusMode.cc" line="596"/>
-        <location filename="../HighgenusMode.cc" line="628"/>
-        <location filename="../HighgenusMode.cc" line="777"/>
-        <location filename="../HighgenusMode.cc" line="854"/>
-        <location filename="../HighgenusMode.cc" line="858"/>
-        <location filename="../HighgenusMode.cc" line="861"/>
-        <location filename="../HighgenusMode.cc" line="865"/>
-        <location filename="../HighgenusMode.cc" line="878"/>
-        <source>Thickness:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="555"/>
-        <location filename="../HighgenusMode.cc" line="857"/>
-        <source>Rind Modeling (Thickness)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="572"/>
-        <location filename="../HighgenusMode.cc" line="603"/>
-        <source>Split Valence-2 Vertices</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="578"/>
-        <location filename="../HighgenusMode.cc" line="859"/>
-        <source>Create Wireframe</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="599"/>
-        <location filename="../HighgenusMode.cc" line="862"/>
-        <source>Width:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="609"/>
-        <location filename="../HighgenusMode.cc" line="863"/>
-        <source>Create Wireframe 2</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="632"/>
-        <location filename="../HighgenusMode.cc" line="866"/>
-        <source># Segments:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="635"/>
-        <location filename="../HighgenusMode.cc" line="867"/>
-        <source>Create Columns</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="652"/>
-        <location filename="../HighgenusMode.cc" line="869"/>
-        <source>Create Sierpinsky
-Tetrahedra</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="658"/>
-        <location filename="../HighgenusMode.cc" line="870"/>
-        <source>Sierpinsky Tetrahedra</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="669"/>
-        <location filename="../HighgenusMode.cc" line="871"/>
-        <source>Use Convex Hull Algorithm</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="693"/>
-        <location filename="../HighgenusMode.cc" line="872"/>
-        <source>Scale Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="707"/>
-        <location filename="../HighgenusMode.cc" line="873"/>
-        <source>Extrude Dist.
-Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="711"/>
-        <location filename="../HighgenusMode.cc" line="874"/>
-        <source>Use max offsets</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="718"/>
-        <location filename="../HighgenusMode.cc" line="875"/>
-        <source>Connect Selected Faces</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="724"/>
-        <location filename="../HighgenusMode.cc" line="876"/>
-        <source>Multi-Face Handle</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="781"/>
-        <location filename="../HighgenusMode.cc" line="879"/>
-        <source>Edge Collapse
-Threshold Factor:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="784"/>
-        <location filename="../HighgenusMode.cc" line="881"/>
-        <source>Fractional Thickness</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="788"/>
-        <location filename="../HighgenusMode.cc" line="882"/>
-        <source>Create Menger Sponge</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../HighgenusMode.cc" line="347"/>
-        <location filename="../HighgenusMode.cc" line="430"/>
-        <location filename="../HighgenusMode.cc" line="452"/>
-        <location filename="../HighgenusMode.cc" line="838"/>
-        <location filename="../HighgenusMode.cc" line="841"/>
-        <location filename="../HighgenusMode.cc" line="844"/>
         <source># Segments to
 Connect (-1=all)</source>
-        <translation type="unfinished"></translation>
+        <translation>N.º de segmentos a
+conectar (-1=todos)</translation>
+    </message>
+    <message>
+        <source>Pinching</source>
+        <translation>Estrechamiento</translation>
+    </message>
+    <message>
+        <source>Pinch Center</source>
+        <translation>Centro del estrechamiento</translation>
+    </message>
+    <message>
+        <source>Pinch Width</source>
+        <translation>Ancho del estrechamiento</translation>
+    </message>
+    <message>
+        <source>Add Hole/Handle (Closest Vertex)</source>
+        <translation>Añadir agujero/asa (vértice más cercano)</translation>
+    </message>
+    <message>
+        <source>Weight 1</source>
+        <translation>Peso 1</translation>
+    </message>
+    <message>
+        <source>Symmetric Weights</source>
+        <translation>Pesos simétricos</translation>
+    </message>
+    <message>
+        <source>Weight 2</source>
+        <translation>Peso 2</translation>
+    </message>
+    <message>
+        <source>Extra Twists</source>
+        <translation>Torsiones adicionales</translation>
+    </message>
+    <message>
+        <source>Add Handle (Shape Interpolation)</source>
+        <translation>Añadir asa (interpolación de forma)</translation>
+    </message>
+    <message>
+        <source>Scale</source>
+        <translation>Escala</translation>
+    </message>
+    <message>
+        <source>Cleanup when peeling</source>
+        <translation>Limpiar al pelar</translation>
+    </message>
+    <message>
+        <source>Create Crust</source>
+        <translation>Crear corteza</translation>
+    </message>
+    <message>
+        <source>Rind Modeling (Scaling)</source>
+        <translation>Modelado de cáscara (escala)</translation>
+    </message>
+    <message>
+        <source>Thickness:</source>
+        <translation>Grosor:</translation>
+    </message>
+    <message>
+        <source>Rind Modeling (Thickness)</source>
+        <translation>Modelado de cáscara (grosor)</translation>
+    </message>
+    <message>
+        <source>Split Valence-2 Vertices</source>
+        <translation>Dividir vértices de valencia 2</translation>
+    </message>
+    <message>
+        <source>Create Wireframe</source>
+        <translation>Crear malla alámbrica</translation>
+    </message>
+    <message>
+        <source>Width:</source>
+        <translation>Ancho:</translation>
+    </message>
+    <message>
+        <source>Create Wireframe 2</source>
+        <translation>Crear malla alámbrica 2</translation>
+    </message>
+    <message>
+        <source># Segments:</source>
+        <translation>N.º de segmentos:</translation>
+    </message>
+    <message>
+        <source>Create Columns</source>
+        <translation>Crear columnas</translation>
+    </message>
+    <message>
+        <source>Create Sierpinsky
+Tetrahedra</source>
+        <translation>Crear tetraedro
+de Sierpinski</translation>
+    </message>
+    <message>
+        <source>Sierpinsky Tetrahedra</source>
+        <translation>Tetraedro de Sierpinski</translation>
+    </message>
+    <message>
+        <source>Use Convex Hull Algorithm</source>
+        <translation>Usar algoritmo de envolvente convexa</translation>
+    </message>
+    <message>
+        <source>Scale Factor:</source>
+        <translation>Factor de escala:</translation>
+    </message>
+    <message>
+        <source>Extrude Dist.
+Factor:</source>
+        <translation>Factor de distancia
+de extrusión:</translation>
+    </message>
+    <message>
+        <source>Use max offsets</source>
+        <translation>Usar desplazamientos máximos</translation>
+    </message>
+    <message>
+        <source>Connect Selected Faces</source>
+        <translation>Conectar caras seleccionadas</translation>
+    </message>
+    <message>
+        <source>Multi-Face Handle</source>
+        <translation>Asa multicara</translation>
+    </message>
+    <message>
+        <source>Edge Collapse
+Threshold Factor:</source>
+        <translation>Factor de umbral para
+colapsar aristas:</translation>
+    </message>
+    <message>
+        <source>Fractional Thickness</source>
+        <translation>Grosor fraccionario</translation>
+    </message>
+    <message>
+        <source>Create Menger Sponge</source>
+        <translation>Crear esponja de Menger</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../MainWindow.cc" line="279"/>
+        <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
+        <translation>Esta herramienta necesita un modelo cerrado, y este tiene aristas abiertas: %1. Una arista abierta tiene una cara en un solo lado.</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>nuevoarchivo[*] - TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="303"/>
-        <location filename="../MainWindow.cc" line="5236"/>
         <source>Script Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor de scripts</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="325"/>
-        <source>Verse-TopMod27</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="335"/>
         <source>Tool Options - Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones de herramienta - Insertar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="362"/>
-        <location filename="../MainWindow.cc" line="5231"/>
-        <source>Learning Movies</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="415"/>
-        <location filename="../MainWindow.cc" line="5261"/>
         <source>&amp;New File...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Nuevo archivo...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="417"/>
-        <location filename="../MainWindow.cc" line="5262"/>
         <source>Open a blank file and clear the undo list</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir un archivo vacío y borrar la lista de deshacer</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="421"/>
-        <location filename="../MainWindow.cc" line="5263"/>
         <source>&amp;Open...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Abrir...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="423"/>
-        <location filename="../MainWindow.cc" line="5264"/>
         <source>Open an existing file</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir un archivo existente</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="427"/>
-        <location filename="../MainWindow.cc" line="5265"/>
         <source>&amp;Save</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Guardar</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="429"/>
-        <location filename="../MainWindow.cc" line="5266"/>
         <source>Save the document to disk</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el documento en el disco</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="433"/>
-        <location filename="../MainWindow.cc" line="5267"/>
         <source>Save &amp;As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar &amp;como...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="435"/>
-        <location filename="../MainWindow.cc" line="495"/>
-        <location filename="../MainWindow.cc" line="5268"/>
-        <location filename="../MainWindow.cc" line="5288"/>
         <source>Save the document under a new name</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el documento con otro nombre</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="439"/>
-        <location filename="../MainWindow.cc" line="5269"/>
         <source>Save &amp;Patch OBJ...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar OBJ de &amp;parches...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="441"/>
-        <location filename="../MainWindow.cc" line="5270"/>
         <source>Save a bezier patch .obj file</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar un archivo .obj de parches de Bézier</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="445"/>
-        <location filename="../MainWindow.cc" line="5271"/>
         <source>Export LiveGrahpics3D...</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar LiveGraphics3D...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="447"/>
-        <location filename="../MainWindow.cc" line="5272"/>
         <source>Export a LiveGraphics3D (*.m) file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar un archivo LiveGraphics3D (*.m) para insertarlo en la wiki de TopMod. Atención: este archivo no se puede volver a importar en TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="451"/>
-        <location filename="../MainWindow.cc" line="5273"/>
         <source>Export LG3d (Sel. Faces)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar LG3d (caras sel.)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="453"/>
-        <location filename="../MainWindow.cc" line="5274"/>
         <source>Export a LiveGraphics3D (*.m) of the current selected faces file for embedding into the TopMod Wiki, Warning: you cannot import this file back into TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar un archivo LiveGraphics3D (*.m) de las caras seleccionadas para insertarlo en la wiki de TopMod. Atención: este archivo no se puede volver a importar en TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="457"/>
-        <location filename="../MainWindow.cc" line="4777"/>
-        <location filename="../MainWindow.cc" line="5275"/>
         <source>Export STL...</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar STL...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="459"/>
-        <location filename="../MainWindow.cc" line="5276"/>
         <source>Export a stereolithography (*.stl) file for use with various rapid prototyping software and hardware</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar un archivo de estereolitografía (*.stl) para programas y equipos de prototipado rápido</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="463"/>
-        <location filename="../MainWindow.cc" line="5279"/>
+        <source>Export PLY...</source>
+        <translation>Exportar PLY...</translation>
+    </message>
+    <message>
+        <source>Export a polygon (*.ply) file, which keeps faces with more than 3 sides</source>
+        <translation>Exportar un archivo de polígonos (*.ply), que conserva las caras de más de 3 lados</translation>
+    </message>
+    <message>
+        <source>Export OFF...</source>
+        <translation>Exportar OFF...</translation>
+    </message>
+    <message>
+        <source>Export an object file format (*.off) file, which keeps faces with more than 3 sides</source>
+        <translation>Exportar un archivo Object File Format (*.off), que conserva las caras de más de 3 lados</translation>
+    </message>
+    <message>
         <source>Save Viewport Screenshot...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar captura de la vista...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="465"/>
-        <location filename="../MainWindow.cc" line="5280"/>
         <source>Save a screenshot of the contents of the OpenGL viewport (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar una captura del contenido de la vista OpenGL (*.png)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="469"/>
-        <location filename="../MainWindow.cc" line="5277"/>
         <source>Save App Screenshot...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar captura de la aplicación...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="471"/>
-        <location filename="../MainWindow.cc" line="5278"/>
         <source>Save a screenshot of the entire main application window (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar una captura de toda la ventana principal (*.png)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="475"/>
-        <location filename="../MainWindow.cc" line="5281"/>
         <source>Load &amp;Texture...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar &amp;textura...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="477"/>
-        <location filename="../MainWindow.cc" line="5282"/>
         <source>Load Texture from file</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar una textura desde un archivo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="481"/>
-        <location filename="../MainWindow.cc" line="5283"/>
         <source>Print &amp;Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir &amp;información</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="483"/>
-        <location filename="../MainWindow.cc" line="5284"/>
         <source>Print Information to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir la información en la consola</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="487"/>
-        <location filename="../MainWindow.cc" line="5285"/>
         <source>Print &amp;Face List</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir lista de ca&amp;ras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="489"/>
-        <location filename="../MainWindow.cc" line="5286"/>
         <source>Print Face List to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir la lista de caras en la consola</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="493"/>
-        <location filename="../MainWindow.cc" line="5287"/>
         <source>Print &amp;Vertex List</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir lista de &amp;vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="499"/>
-        <location filename="../MainWindow.cc" line="5289"/>
         <source>Print &amp;Edge List</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir lista de ari&amp;stas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="501"/>
-        <location filename="../MainWindow.cc" line="5290"/>
         <source>Print Edge list to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir la lista de aristas en la consola</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="505"/>
-        <location filename="../MainWindow.cc" line="5291"/>
         <source>Print &amp;CV List</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir lista de C&amp;V</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="507"/>
-        <location filename="../MainWindow.cc" line="5292"/>
         <source>Print CV list to the console</source>
-        <translation type="unfinished"></translation>
+        <translation>Imprimir la lista de CV en la consola</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="511"/>
-        <location filename="../MainWindow.cc" line="5293"/>
         <source>E&amp;xit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Salir</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="513"/>
-        <location filename="../MainWindow.cc" line="5294"/>
         <source>Exit the application</source>
-        <translation type="unfinished"></translation>
+        <translation>Salir de la aplicación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="519"/>
-        <location filename="../MainWindow.cc" line="5299"/>
         <source>Quick Command</source>
-        <translation type="unfinished"></translation>
+        <translation>Comando rápido</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="522"/>
-        <location filename="../MainWindow.cc" line="5300"/>
         <source>Quick Command Access with Autocompletion</source>
-        <translation type="unfinished"></translation>
+        <translation>Acceso rápido a comandos con autocompletado</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="527"/>
-        <location filename="../MainWindow.cc" line="5303"/>
         <source>&amp;Delete Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Eliminar selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="529"/>
-        <location filename="../MainWindow.cc" line="5304"/>
         <source>Delete Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="533"/>
-        <location filename="../MainWindow.cc" line="5305"/>
         <source>&amp;Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Deshacer</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="535"/>
         <source>Undo the last operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer la última operación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="539"/>
-        <location filename="../MainWindow.cc" line="5306"/>
         <source>&amp;Redo</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Rehacer</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="541"/>
         <source>Redo the last operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Rehacer la última operación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="545"/>
-        <location filename="../MainWindow.cc" line="5307"/>
         <source>&amp;Clear Undo List</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Borrar lista de deshacer</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="547"/>
         <source>Clear the Undo List to free up some memory</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar la lista de deshacer para liberar memoria</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="552"/>
-        <location filename="../MainWindow.cc" line="5309"/>
         <source>&amp;Reset Camera</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Restablecer cámara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="554"/>
         <source>Reset Camera Position to default</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer la posición predeterminada de la cámara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="559"/>
-        <location filename="../MainWindow.cc" line="5311"/>
         <source>Zoom In</source>
-        <translation type="unfinished"></translation>
+        <translation>Acercar</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="561"/>
-        <location filename="../MainWindow.cc" line="567"/>
         <source>Zoom in on the Model</source>
-        <translation type="unfinished"></translation>
+        <translation>Acercar el modelo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="565"/>
-        <location filename="../MainWindow.cc" line="5310"/>
         <source>Zoom Out</source>
-        <translation type="unfinished"></translation>
+        <translation>Alejar</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="607"/>
-        <location filename="../MainWindow.cc" line="5320"/>
         <source>&amp;Full Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantalla &amp;completa</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="610"/>
-        <location filename="../MainWindow.cc" line="5321"/>
         <source>Toggle Full Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar o desactivar la pantalla completa</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="614"/>
-        <location filename="../MainWindow.cc" line="5322"/>
         <source>Show &amp;Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar &amp;vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="620"/>
-        <location filename="../MainWindow.cc" line="5323"/>
         <source>Show &amp;Face IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ID de &amp;caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="626"/>
-        <location filename="../MainWindow.cc" line="5324"/>
         <source>Show &amp;Edge IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ID de &amp;aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="632"/>
-        <location filename="../MainWindow.cc" line="5325"/>
         <source>Show &amp;Vertex IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ID de &amp;vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="638"/>
-        <location filename="../MainWindow.cc" line="5326"/>
         <source>Show &amp;Selected IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar ID &amp;seleccionados</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="644"/>
-        <location filename="../MainWindow.cc" line="5327"/>
         <source>Show &amp;Silhouette</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar &amp;silueta</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="650"/>
-        <location filename="../MainWindow.cc" line="5328"/>
         <source>Show &amp;Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar malla &amp;alámbrica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="657"/>
-        <location filename="../MainWindow.cc" line="5329"/>
         <source>Show &amp;Coordinate Axes</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar &amp;ejes de coordenadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="663"/>
-        <location filename="../MainWindow.cc" line="5330"/>
         <source>Reverse Object</source>
-        <translation type="unfinished"></translation>
+        <translation>Invertir objeto</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="669"/>
-        <location filename="../MainWindow.cc" line="5331"/>
         <source>Show &amp;Normals</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar &amp;normales</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="675"/>
-        <location filename="../MainWindow.cc" line="5332"/>
         <source>Show &amp;Face Centroids</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar centroides de las c&amp;aras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="682"/>
         <source>Show &amp;Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar c&amp;uadrícula</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="690"/>
-        <location filename="../MainWindow.cc" line="5333"/>
         <source>Show &amp;Heads Up Display</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar &amp;información en pantalla</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="693"/>
-        <location filename="../MainWindow.cc" line="5334"/>
         <source>Show the Heads Up Display</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar información en pantalla</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="698"/>
-        <location filename="../MainWindow.cc" line="5336"/>
-        <source>&amp;Use GPU Shading</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="702"/>
-        <location filename="../MainWindow.cc" line="5337"/>
-        <source>Use GPU Shading</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="707"/>
-        <location filename="../MainWindow.cc" line="5339"/>
         <source>Toggle &amp;Antialiasing</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar an&amp;tialiasing</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="711"/>
-        <location filename="../MainWindow.cc" line="5340"/>
         <source>Toggle Antialiasing</source>
-        <translation type="unfinished"></translation>
+        <translation>Alternar antialiasing</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="717"/>
-        <location filename="../MainWindow.cc" line="5237"/>
-        <location filename="../MainWindow.cc" line="5343"/>
         <source>Show the script editor to execute DLFL commands</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar el editor de scripts para ejecutar comandos DLFL</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="725"/>
-        <location filename="../MainWindow.cc" line="5346"/>
-        <source>Show the verse dialog to view verse server connection status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="732"/>
-        <location filename="../MainWindow.cc" line="5349"/>
         <source>Show the tool options window</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar la ventana de opciones de herramienta</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="737"/>
-        <location filename="../MainWindow.cc" line="5350"/>
-        <source>Show the startup screen with links to video tutorials</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="743"/>
-        <location filename="../MainWindow.cc" line="5351"/>
         <source>Show/Hide the animated help window</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar la ventana de ayuda animada</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="749"/>
-        <location filename="../MainWindow.cc" line="5354"/>
         <source>&amp;Wireframe Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador &amp;alámbrico</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="752"/>
-        <location filename="../MainWindow.cc" line="5355"/>
         <source>Switch the current renderer to Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador alámbrico</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="756"/>
-        <location filename="../MainWindow.cc" line="5356"/>
         <source>&amp;Normal Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador &amp;normal</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="759"/>
-        <location filename="../MainWindow.cc" line="5357"/>
         <source>Switch the current renderer to Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador normal</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="763"/>
-        <location filename="../MainWindow.cc" line="5358"/>
         <source>&amp;Lighted Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador con &amp;iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="766"/>
-        <location filename="../MainWindow.cc" line="5359"/>
         <source>Switch the current renderer to Lighted</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador con iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="770"/>
-        <location filename="../MainWindow.cc" line="5360"/>
         <source>&amp;Textured Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador con &amp;textura</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="773"/>
-        <location filename="../MainWindow.cc" line="5361"/>
         <source>Switch the current renderer to Textured</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador con textura</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="777"/>
-        <location filename="../MainWindow.cc" line="5362"/>
         <source>Te&amp;xtured Lighted Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador con te&amp;xtura e iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="780"/>
-        <location filename="../MainWindow.cc" line="5363"/>
         <source>Switch the current renderer to Textured Lit</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador con textura e iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="784"/>
-        <location filename="../MainWindow.cc" line="5364"/>
         <source>&amp;Patch Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Renderizador de &amp;parches</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="787"/>
-        <location filename="../MainWindow.cc" line="5365"/>
         <source>Switch the current renderer to Patch</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar al renderizador de parches</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="810"/>
-        <location filename="../MainWindow.cc" line="5370"/>
+        <source>&amp;Colorable Renderer</source>
+        <translation>Renderizador de &amp;colores</translation>
+    </message>
+    <message>
+        <source>Switch the current renderer to Colorable</source>
+        <translation>Cambiar al renderizador de colores</translation>
+    </message>
+    <message>
         <source>&amp;Cube</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Cubo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="812"/>
-        <location filename="../MainWindow.cc" line="5371"/>
         <source>Load a Cube</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un cubo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="816"/>
-        <location filename="../MainWindow.cc" line="5372"/>
         <source>&amp;Octahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Octaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="818"/>
-        <location filename="../MainWindow.cc" line="5373"/>
         <source>Load an octahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un octaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="822"/>
-        <location filename="../MainWindow.cc" line="5374"/>
         <source>&amp;Tetrahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Tetraedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="824"/>
-        <location filename="../MainWindow.cc" line="5375"/>
         <source>Load a tetrahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un tetraedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="828"/>
-        <location filename="../MainWindow.cc" line="5376"/>
         <source>&amp;Dodecahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Dodecaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="830"/>
-        <location filename="../MainWindow.cc" line="5377"/>
         <source>Load a dodecahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un dodecaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="834"/>
-        <location filename="../MainWindow.cc" line="5378"/>
         <source>&amp;Icosahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Icosaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="836"/>
-        <location filename="../MainWindow.cc" line="5379"/>
         <source>Load an icosahedron</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un icosaedro</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="840"/>
-        <location filename="../MainWindow.cc" line="5380"/>
         <source>&amp;Soccer ball</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Balón de fútbol</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="842"/>
-        <location filename="../MainWindow.cc" line="5381"/>
         <source>Load a soccer ball</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar un balón de fútbol</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="846"/>
-        <location filename="../MainWindow.cc" line="5382"/>
         <source>&amp;Geodesic Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>Cúpula &amp;geodésica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="848"/>
-        <location filename="../MainWindow.cc" line="5383"/>
         <source>Load a geodesic dome</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar una cúpula geodésica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="853"/>
-        <location filename="../MainWindow.cc" line="5385"/>
         <source>Subdivide All &amp;Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir todas las &amp;aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="859"/>
-        <location filename="../MainWindow.cc" line="5386"/>
         <source>Planarize All &amp;Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplanar todas las &amp;caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="865"/>
-        <location filename="../MainWindow.cc" line="5387"/>
         <source>Make &amp;Object Spherical</source>
-        <translation type="unfinished"></translation>
+        <translation>Hacer &amp;esférico el objeto</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="871"/>
-        <location filename="../MainWindow.cc" line="5388"/>
         <source>Cleanup 2-gons</source>
-        <translation type="unfinished"></translation>
+        <translation>Limpiar polígonos de 2 lados</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="877"/>
-        <location filename="../MainWindow.cc" line="5389"/>
         <source>Remove valence-2 vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar vértices de valencia 2</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="882"/>
-        <location filename="../MainWindow.cc" line="5390"/>
         <source>Split valence-2 vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Dividir vértices de valencia 2</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="887"/>
-        <location filename="../MainWindow.cc" line="5391"/>
         <source>Make Object &amp;Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Suavizar objeto</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="893"/>
-        <location filename="../MainWindow.cc" line="5392"/>
         <source>Perform Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="895"/>
-        <location filename="../MainWindow.cc" line="5393"/>
         <source>Cut selected faces, edges, or vertices based on the current selection mask</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar las caras, aristas o vértices seleccionados según la máscara de selección actual</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="899"/>
-        <location filename="../MainWindow.cc" line="5394"/>
         <source>&amp;Create Crust (Scaling)</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Crear corteza (escala)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="901"/>
-        <location filename="../MainWindow.cc" line="5395"/>
         <source>Create a crust using the currently selected faces with scaling mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear una corteza con las caras seleccionadas en modo de escala</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="905"/>
-        <location filename="../MainWindow.cc" line="5396"/>
         <source>Create Crust (&amp;Thickness)</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear corteza (&amp;grosor)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="907"/>
-        <location filename="../MainWindow.cc" line="5397"/>
         <source>Create a crust using the currently selected faces with thickness mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear una corteza con las caras seleccionadas en modo de grosor</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="911"/>
-        <location filename="../MainWindow.cc" line="5398"/>
         <source>Create Wireframe</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear malla alámbrica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="913"/>
-        <location filename="../MainWindow.cc" line="5399"/>
         <source>Create a wireframe model using the current options</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear un modelo alámbrico con las opciones actuales</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="917"/>
-        <location filename="../MainWindow.cc" line="5400"/>
         <source>Create Columns</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear columnas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="919"/>
-        <location filename="../MainWindow.cc" line="5401"/>
         <source>Create a column model using the current options</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear un modelo de columnas con las opciones actuales</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="923"/>
-        <location filename="../MainWindow.cc" line="5402"/>
         <source>Create Sierpinski</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear Sierpinski</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="925"/>
-        <location filename="../MainWindow.cc" line="5403"/>
         <source>Create a sierpinski tetrahedra</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear un tetraedro de Sierpinski</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="929"/>
-        <location filename="../MainWindow.cc" line="5404"/>
         <source>Compute &amp;Lighting</source>
-        <translation type="unfinished"></translation>
+        <translation>Calcular &amp;iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="935"/>
-        <location filename="../MainWindow.cc" line="5405"/>
         <source>Compute &amp;Normals and Lighting</source>
-        <translation type="unfinished"></translation>
+        <translation>Calcular &amp;normales e iluminación</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="941"/>
-        <location filename="../MainWindow.cc" line="5406"/>
-        <source>Assign &amp;Texture Coordinates</source>
-        <translation type="unfinished"></translation>
+        <source>&amp;Whole Picture on Each Face</source>
+        <translation>Imagen &amp;completa en cada cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="948"/>
-        <location filename="../MainWindow.cc" line="4201"/>
-        <location filename="../MainWindow.cc" line="5424"/>
+        <source>Texture coordinates that show the whole texture upright on every face</source>
+        <translation>Coordenadas de textura que muestran la textura completa y derecha en cada cara</translation>
+    </message>
+    <message>
+        <source>&amp;Around the Model</source>
+        <translation>&amp;Alrededor del modelo</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that lay the texture on the model from six sides</source>
+        <translation>Coordenadas de textura que aplican la textura al modelo desde seis lados</translation>
+    </message>
+    <message>
+        <source>&amp;Random Tiles</source>
+        <translation>Mosaicos a&amp;leatorios</translation>
+    </message>
+    <message>
+        <source>Texture coordinates that show a random tile of the texture on every face</source>
+        <translation>Coordenadas de textura que muestran un mosaico aleatorio de la textura en cada cara</translation>
+    </message>
+    <message>
         <source>Selection Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventana de selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="953"/>
-        <location filename="../MainWindow.cc" line="5408"/>
         <source>Select &amp;Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="955"/>
-        <location filename="../MainWindow.cc" line="5409"/>
         <source>Select a Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar un vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="959"/>
-        <location filename="../MainWindow.cc" line="5410"/>
         <source>Select Multiple Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varios vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="961"/>
-        <location filename="../MainWindow.cc" line="5411"/>
         <source>Select multiple vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varios vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="965"/>
         <source>Select Multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varios</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="967"/>
         <source>Select multiple</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varios</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="971"/>
-        <location filename="../MainWindow.cc" line="5412"/>
         <source>Edit Verte&amp;x</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Editar vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="973"/>
         <source>Select and Move Vertices one at a time.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar y mover vértices de uno en uno.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="977"/>
-        <location filename="../MainWindow.cc" line="5414"/>
         <source>Select &amp;Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="979"/>
-        <location filename="../MainWindow.cc" line="5415"/>
         <source>Select One Face. Just for practice. :)</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar una cara. Solo para practicar. :)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="983"/>
-        <location filename="../MainWindow.cc" line="5416"/>
         <source>Select Face Loo&amp;p</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;bucle de caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="985"/>
-        <location filename="../MainWindow.cc" line="5417"/>
         <source>Select a Face Loop.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar un bucle de caras.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="989"/>
-        <location filename="../MainWindow.cc" line="5420"/>
         <source>Select &amp;Multiple Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;varias caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="994"/>
-        <location filename="../MainWindow.cc" line="5421"/>
         <source>Select &amp;Similar Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar caras &amp;similares</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="999"/>
-        <location filename="../MainWindow.cc" line="4197"/>
         <source>Select Similar</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar similares</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1004"/>
-        <location filename="../MainWindow.cc" line="4199"/>
-        <location filename="../MainWindow.cc" line="5422"/>
         <source>Select Faces By Surf. Area</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar caras por área</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1014"/>
-        <location filename="../MainWindow.cc" line="5425"/>
+        <source>Select Faces By Color</source>
+        <translation>Seleccionar caras por color</translation>
+    </message>
+    <message>
         <source>C&amp;heckerboard Select Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar caras en &amp;tablero de ajedrez</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1019"/>
-        <location filename="../MainWindow.cc" line="5426"/>
         <source>Select &amp;All</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;todo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1024"/>
-        <location filename="../MainWindow.cc" line="5427"/>
         <source>Grow Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Ampliar selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1029"/>
-        <location filename="../MainWindow.cc" line="5428"/>
         <source>Shrink Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Reducir selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1034"/>
-        <location filename="../MainWindow.cc" line="5429"/>
         <source>Select &amp;Inverse</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Invertir selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1039"/>
-        <location filename="../MainWindow.cc" line="5430"/>
         <source>Select &amp;Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1041"/>
-        <location filename="../MainWindow.cc" line="5431"/>
         <source>Select one Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar una arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1045"/>
-        <location filename="../MainWindow.cc" line="5434"/>
         <source>Select Multiple Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varias aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1047"/>
-        <location filename="../MainWindow.cc" line="5435"/>
         <source>Select multiple edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar varias aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1051"/>
-        <location filename="../MainWindow.cc" line="1053"/>
-        <location filename="../MainWindow.cc" line="5432"/>
-        <location filename="../MainWindow.cc" line="5433"/>
         <source>Collapse Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Colapsar aristas seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1057"/>
-        <location filename="../MainWindow.cc" line="5436"/>
         <source>Select Edge &amp;Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar bu&amp;cle de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1059"/>
-        <location filename="../MainWindow.cc" line="5437"/>
         <source>Select an Edge Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar un bucle de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1063"/>
-        <location filename="../MainWindow.cc" line="5418"/>
         <source>Select Edge &amp;Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar a&amp;nillo de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1065"/>
         <source>Select an edge ring.</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar un anillo de aristas.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1069"/>
-        <location filename="../MainWindow.cc" line="1137"/>
-        <location filename="../MainWindow.cc" line="5438"/>
-        <location filename="../MainWindow.cc" line="5448"/>
         <source>Select &amp;Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar es&amp;quina</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1071"/>
-        <location filename="../MainWindow.cc" line="5439"/>
         <source>Select a Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar una esquina</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1075"/>
-        <location filename="../MainWindow.cc" line="5440"/>
         <source>E&amp;xit Selection Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Salir del modo de selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1080"/>
-        <location filename="../MainWindow.cc" line="5441"/>
         <source>&amp;Clear Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Quitar selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1085"/>
         <source>Select Edges from Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar aristas a partir de caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1090"/>
         <source>Select Edges from Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar aristas a partir de vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1095"/>
         <source>Select Faces from Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar caras a partir de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1100"/>
         <source>Select Faces from Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar caras a partir de vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1105"/>
         <source>Select Vertices from Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar vértices a partir de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1110"/>
         <source>Select Vertices from Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar vértices a partir de caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1116"/>
-        <location filename="../MainWindow.cc" line="5442"/>
         <source>Select &amp;Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1119"/>
-        <location filename="../MainWindow.cc" line="5443"/>
         <source>Select by Component type: Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar por tipo de componente: vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1123"/>
-        <location filename="../MainWindow.cc" line="5444"/>
         <source>Select &amp;Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1126"/>
-        <location filename="../MainWindow.cc" line="5445"/>
         <source>Select by Component type: Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar por tipo de componente: aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1130"/>
-        <location filename="../MainWindow.cc" line="5446"/>
         <source>Select &amp;Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar &amp;caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1133"/>
-        <location filename="../MainWindow.cc" line="5447"/>
         <source>Select by Component type: Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar por tipo de componente: caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1140"/>
-        <location filename="../MainWindow.cc" line="5449"/>
+        <source>Select &amp;Corners</source>
+        <translation>Seleccionar es&amp;quinas</translation>
+    </message>
+    <message>
         <source>Select by Component type: Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar por tipo de componente: esquinas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1153"/>
-        <location filename="../MainWindow.cc" line="5452"/>
         <source>&amp;Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Preferencias</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1155"/>
-        <location filename="../MainWindow.cc" line="5453"/>
         <source>Open the Preferences Dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir el cuadro de preferencias</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1160"/>
-        <location filename="../MainWindow.cc" line="5456"/>
         <source>English</source>
-        <translation type="unfinished"></translation>
+        <translation>Inglés</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1166"/>
-        <location filename="../MainWindow.cc" line="5457"/>
         <source>Spanish</source>
-        <translation type="unfinished"></translation>
+        <translation>Español</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1172"/>
-        <location filename="../MainWindow.cc" line="5458"/>
         <source>German</source>
-        <translation type="unfinished"></translation>
+        <translation>Alemán</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1178"/>
-        <location filename="../MainWindow.cc" line="5459"/>
         <source>French</source>
-        <translation type="unfinished"></translation>
+        <translation>Francés</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1184"/>
-        <location filename="../MainWindow.cc" line="5460"/>
         <source>Italian</source>
-        <translation type="unfinished"></translation>
+        <translation>Italiano</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1190"/>
-        <location filename="../MainWindow.cc" line="5461"/>
-        <source>Turkish</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1196"/>
-        <location filename="../MainWindow.cc" line="5462"/>
-        <source>Catalan</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1202"/>
-        <location filename="../MainWindow.cc" line="5463"/>
         <source>Hindi</source>
-        <translation type="unfinished"></translation>
+        <translation>Hindi</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1222"/>
-        <location filename="../MainWindow.cc" line="5467"/>
-        <source>Connect to localhost...</source>
-        <translation type="unfinished"></translation>
+        <source>Paint Selected Faces</source>
+        <translation>Pintar caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1223"/>
-        <location filename="../MainWindow.cc" line="5468"/>
-        <source>Connect to localhost</source>
-        <translation type="unfinished"></translation>
+        <source>Paint all Selected Faces</source>
+        <translation>Pintar todas las caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1228"/>
-        <location filename="../MainWindow.cc" line="1229"/>
-        <location filename="../MainWindow.cc" line="5469"/>
-        <location filename="../MainWindow.cc" line="5470"/>
-        <source>Connect to host...</source>
-        <translation type="unfinished"></translation>
+        <source>Clear Materials</source>
+        <translation>Borrar materiales</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1234"/>
-        <location filename="../MainWindow.cc" line="5471"/>
-        <source>Disconnect session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1235"/>
-        <location filename="../MainWindow.cc" line="5472"/>
-        <source>Disconnect Verse Session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1240"/>
-        <location filename="../MainWindow.cc" line="1241"/>
-        <location filename="../MainWindow.cc" line="5473"/>
-        <location filename="../MainWindow.cc" line="5474"/>
-        <source>Disconnect All Sessions</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1246"/>
-        <location filename="../MainWindow.cc" line="5475"/>
-        <source>Start Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1247"/>
-        <location filename="../MainWindow.cc" line="5476"/>
-        <source>Disconnect All Nodes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1252"/>
-        <location filename="../MainWindow.cc" line="5477"/>
-        <source>Kill Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1253"/>
-        <location filename="../MainWindow.cc" line="5478"/>
-        <source>Kill the Local Verse server process</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1271"/>
-        <location filename="../MainWindow.cc" line="5481"/>
         <source>Subdivide Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1272"/>
-        <location filename="../MainWindow.cc" line="5482"/>
         <source>Subdivide all Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir todas las caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1277"/>
-        <location filename="../MainWindow.cc" line="5487"/>
         <source>Subdivide Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir aristas seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1278"/>
-        <location filename="../MainWindow.cc" line="5488"/>
         <source>Subdivide all Selected Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir todas las aristas seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1283"/>
-        <location filename="../MainWindow.cc" line="5489"/>
         <source>Perform Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>Realizar remallado</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1284"/>
-        <location filename="../MainWindow.cc" line="5490"/>
         <source>Perform the current remeshing scheme</source>
-        <translation type="unfinished"></translation>
+        <translation>Realizar el esquema de remallado actual</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1289"/>
-        <location filename="../MainWindow.cc" line="5491"/>
         <source>Perform Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Realizar extrusión</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1290"/>
-        <location filename="../MainWindow.cc" line="5492"/>
         <source>Perform the current extrusion operator on the selected faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar el operador de extrusión actual a las caras seleccionadas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1295"/>
-        <location filename="../MainWindow.cc" line="4151"/>
-        <location filename="../MainWindow.cc" line="5493"/>
         <source>Extrude Multiple Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Extruir varias caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1298"/>
-        <location filename="../MainWindow.cc" line="5494"/>
         <source>Check this if you want to be able to select multiple faces and then hit CTRL+X to extrude the selected faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Marque esta opción para poder seleccionar varias caras y luego pulsar CTRL+X para extruirlas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1304"/>
-        <location filename="../MainWindow.cc" line="5497"/>
-        <source>&amp;Online User Manual</source>
-        <translation type="unfinished"></translation>
+        <source>&amp;Online Help</source>
+        <translation>&amp;Ayuda en línea</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1305"/>
-        <location filename="../MainWindow.cc" line="5498"/>
-        <source>View the User Manual on the TopMod Wiki</source>
-        <translation type="unfinished"></translation>
+        <source>Read about TopMod27 and its keys on GitHub</source>
+        <translation>Leer sobre TopMod27 y sus teclas en GitHub</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1310"/>
-        <location filename="../MainWindow.cc" line="5501"/>
-        <source>&amp;TopMod27 Video Tutorials on blip.tv</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1311"/>
-        <location filename="../MainWindow.cc" line="5502"/>
-        <source>Go to http://topmod.blip.tv</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1316"/>
-        <location filename="../MainWindow.cc" line="5499"/>
         <source>&amp;TopMod27 on the Web</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;TopMod27 en la web</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1317"/>
-        <location filename="../MainWindow.cc" line="5500"/>
-        <source>Go to the TopMod27 web page</source>
-        <translation type="unfinished"></translation>
+        <source>Go to the page of TopMod27 on GitHub</source>
+        <translation>Ir a la página de TopMod27 en GitHub</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1322"/>
-        <location filename="../MainWindow.cc" line="5503"/>
-        <source>&amp;TopMod27 Research Papers</source>
-        <translation type="unfinished"></translation>
+        <source>Topological Mesh Modeling (Texas A&amp;&amp;M)</source>
+        <translation>Modelado topológico de mallas (Texas A&amp;&amp;M)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1323"/>
-        <location filename="../MainWindow.cc" line="5504"/>
-        <source>Go to the TopMod27 Research web page</source>
-        <translation type="unfinished"></translation>
+        <source>Go to the page of the research behind TopMod</source>
+        <translation>Ir a la página de la investigación en la que se basa TopMod</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1328"/>
-        <location filename="../MainWindow.cc" line="5505"/>
+        <source>TopMod 3D by AMAXIMAL (separate project)</source>
+        <translation>TopMod 3D de AMAXIMAL (proyecto independiente)</translation>
+    </message>
+    <message>
+        <source>Go to the page of TopMod 3D on GitHub, a new program inspired by TopMod</source>
+        <translation>Ir a la página en GitHub de TopMod 3D, un programa nuevo inspirado en TopMod</translation>
+    </message>
+    <message>
         <source>&amp;Check for Updates</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Buscar actualizaciones</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1329"/>
-        <location filename="../MainWindow.cc" line="5506"/>
-        <source>Check for updates to TopMod27 Online</source>
-        <translation type="unfinished"></translation>
+        <source>See the versions of TopMod27 on GitHub</source>
+        <translation>Ver las versiones de TopMod27 en GitHub</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1334"/>
-        <location filename="../MainWindow.cc" line="5507"/>
         <source>&amp;About TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>A&amp;cerca de TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1335"/>
-        <location filename="../MainWindow.cc" line="2013"/>
-        <location filename="../MainWindow.cc" line="5508"/>
         <source>About TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1340"/>
-        <location filename="../MainWindow.cc" line="5509"/>
         <source>About &amp;Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de &amp;Qt</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1341"/>
-        <location filename="../MainWindow.cc" line="5510"/>
         <source>About Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de Qt</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1346"/>
-        <location filename="../MainWindow.cc" line="1347"/>
-        <location filename="../MainWindow.cc" line="5511"/>
-        <location filename="../MainWindow.cc" line="5512"/>
         <source>Hide All ToolBars</source>
-        <translation type="unfinished"></translation>
+        <translation>Ocultar todas las barras de herramientas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1352"/>
-        <location filename="../MainWindow.cc" line="1353"/>
-        <location filename="../MainWindow.cc" line="5513"/>
-        <location filename="../MainWindow.cc" line="5514"/>
         <source>Show All ToolBars</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todas las barras de herramientas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1370"/>
-        <location filename="../MainWindow.cc" line="5241"/>
         <source>&amp;File</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Archivo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1374"/>
-        <location filename="../MainWindow.cc" line="5249"/>
         <source>&amp;New</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Nuevo</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1387"/>
         <source>&amp;Export</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Exportar</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1402"/>
-        <location filename="../MainWindow.cc" line="5243"/>
-        <source>&amp;Verse</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1424"/>
-        <location filename="../MainWindow.cc" line="5245"/>
         <source>&amp;Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Edición</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1447"/>
-        <location filename="../MainWindow.cc" line="5246"/>
         <source>&amp;Display</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Visualización</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1451"/>
-        <location filename="../MainWindow.cc" line="5247"/>
         <source>&amp;Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Renderizador</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1462"/>
         <source>Special Mode??</source>
-        <translation type="unfinished"></translation>
+        <translation>¿¿Modo especial??</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1469"/>
-        <location filename="../MainWindow.cc" line="5248"/>
         <source>&amp;Show IDs</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Mostrar ID</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1493"/>
-        <location filename="../MainWindow.cc" line="5250"/>
         <source>&amp;Primitives</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Primitivas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1504"/>
-        <location filename="../MainWindow.cc" line="5251"/>
+        <source>&amp;Generators</source>
+        <translation>&amp;Generadores</translation>
+    </message>
+    <message>
         <source>&amp;Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1543"/>
-        <location filename="../MainWindow.cc" line="5252"/>
         <source>&amp;Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Herramientas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1566"/>
-        <location filename="../MainWindow.cc" line="5253"/>
         <source>&amp;Object</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Objeto</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1590"/>
-        <location filename="../MainWindow.cc" line="5254"/>
+        <source>Assign &amp;Texture Coordinates</source>
+        <translation>Asignar coordenadas de &amp;textura</translation>
+    </message>
+    <message>
         <source>Selection &amp;Masks</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Máscaras de selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1597"/>
-        <location filename="../MainWindow.cc" line="5255"/>
         <source>&amp;Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Ve&amp;ntana</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1622"/>
-        <location filename="../MainWindow.cc" line="5256"/>
         <source>&amp;Help</source>
-        <translation type="unfinished"></translation>
+        <translation>A&amp;yuda</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1630"/>
-        <location filename="../MainWindow.cc" line="5257"/>
         <source>&amp;Language</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Idioma</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1651"/>
-        <location filename="../MainWindow.cc" line="5520"/>
         <source>Edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Edición</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1665"/>
-        <location filename="../MainWindow.cc" line="5521"/>
         <source>Selection Masks</source>
-        <translation type="unfinished"></translation>
+        <translation>Máscaras de selección</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1675"/>
-        <location filename="../MainWindow.cc" line="5522"/>
         <source>Primitives</source>
-        <translation type="unfinished"></translation>
+        <translation>Primitivas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1688"/>
-        <location filename="../MainWindow.cc" line="5523"/>
         <source>Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1695"/>
-        <location filename="../MainWindow.cc" line="5524"/>
         <source>Extrusion Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de extrusión</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1700"/>
-        <location filename="../MainWindow.cc" line="5525"/>
         <source>Conical Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas cónicas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1704"/>
-        <location filename="../MainWindow.cc" line="5526"/>
         <source>High Genus Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de género alto</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1714"/>
-        <location filename="../MainWindow.cc" line="5527"/>
+        <source>Experimental Tools</source>
+        <translation>Herramientas experimentales</translation>
+    </message>
+    <message>
         <source>Texturing Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de textura</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1719"/>
-        <location filename="../MainWindow.cc" line="5528"/>
         <source>Remeshing Tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de remallado</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1770"/>
-        <location filename="../MainWindow.cc" line="5532"/>
-        <source>Navigation Basics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1779"/>
-        <location filename="../MainWindow.cc" line="5533"/>
-        <source>Interface Basics</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1788"/>
-        <location filename="../MainWindow.cc" line="5534"/>
-        <source>Basic Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1797"/>
-        <location filename="../MainWindow.cc" line="5535"/>
-        <source>Extrusion Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1806"/>
-        <location filename="../MainWindow.cc" line="5536"/>
-        <source>Remeshing Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1815"/>
-        <location filename="../MainWindow.cc" line="5537"/>
-        <source>High genus Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1824"/>
-        <location filename="../MainWindow.cc" line="5538"/>
-        <source>Texturing Operations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1834"/>
-        <location filename="../MainWindow.cc" line="5539"/>
-        <source>Show this dialog at startup</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1840"/>
-        <location filename="../MainWindow.cc" line="5540"/>
-        <source>Quicktime 7.2 or greater recommended.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1841"/>
-        <location filename="../MainWindow.cc" line="5541"/>
-        <source>&lt;h5&gt;Quicktime 7.2 or greater recommended.&lt;br /&gt;&lt;a href=&quot;http://apple.com/quicktime/&quot;&gt;Download now.&lt;/a&gt;&lt;/h5&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="1920"/>
         <source>Tool Options - </source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones de herramienta - </translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1930"/>
         <source>Welcome to TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>Bienvenido a TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1958"/>
-        <location filename="../MainWindow.cc" line="4715"/>
         <source>TopMod27</source>
-        <translation type="unfinished"></translation>
+        <translation>TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1959"/>
         <source>The document has been modified.
 Do you want to save your changes?</source>
-        <translation type="unfinished"></translation>
+        <translation>El documento se ha modificado.
+¿Desea guardar los cambios?</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1975"/>
         <source>File loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo cargado</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1981"/>
-        <source>File saved</source>
-        <translation type="unfinished"></translation>
+        <source>This TopMod27 was built without Python: %1 can&apos;t run.</source>
+        <translation>Este TopMod27 se compiló sin Python: no se puede ejecutar %1.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4109"/>
+        <source>Replace the model with one that %1 makes</source>
+        <translation>Sustituir el modelo por uno creado por %1</translation>
+    </message>
+    <message>
+        <source>No generators found</source>
+        <translation>No se encontraron generadores</translation>
+    </message>
+    <message>
+        <source>The list of values in %1 is wrong.</source>
+        <translation>La lista de valores de %1 es incorrecta.</translation>
+    </message>
+    <message>
+        <source>The model will have %1 faces. That many can make TopMod27 slow.
+Do you want to make it?</source>
+        <translation>El modelo tendrá %1 caras. Tantas pueden ralentizar TopMod27.
+¿Desea crearlo?</translation>
+    </message>
+    <message>
+        <source>These values give no surface. Change them, for instance make the parts thicker or larger, or go back to the defaults.</source>
+        <translation>Estos valores no producen ninguna superficie. Cámbielos, por ejemplo haciendo las partes más gruesas o más grandes, o vuelva a los valores predeterminados.</translation>
+    </message>
+    <message>
+        <source>The model has %1 faces</source>
+        <translation>El modelo tiene %1 caras</translation>
+    </message>
+    <message>
+        <source>. %1 hides the edges</source>
+        <translation>. %1 oculta las aristas</translation>
+    </message>
+    <message>
+        <source>. %1 shows the edges</source>
+        <translation>. %1 muestra las aristas</translation>
+    </message>
+    <message>
+        <source>Can&apos;t open %1</source>
+        <translation>No se puede abrir %1</translation>
+    </message>
+    <message>
+        <source>Can&apos;t read %1: %2</source>
+        <translation>No se puede leer %1: %2</translation>
+    </message>
+    <message>
+        <source>TopMod27 opens only .obj, .dlfl, .stl, .ply and .off files, not %1</source>
+        <translation>TopMod27 solo abre archivos .obj, .dlfl, .stl, .ply y .off, no %1</translation>
+    </message>
+    <message>
+        <source>%1 holds only curved surfaces, such as the patches TopMod27 exports. TopMod27 can open only models made of polygons.</source>
+        <translation>%1 solo contiene superficies curvas, como los parches que exporta TopMod27. TopMod27 solo puede abrir modelos hechos de polígonos.</translation>
+    </message>
+    <message>
+        <source>This model has open edges (%1): some tools can&apos;t be used on it, and some give wrong results</source>
+        <translation>Este modelo tiene aristas abiertas (%1): algunas herramientas no se pueden usar con él y otras dan resultados incorrectos</translation>
+    </message>
+    <message>
+        <source>This model has open edges: %1. An open edge has a face on one side only.
+
+Some tools can&apos;t be used on such a model, for example the dual. Some others give wrong results: Catmull-Clark subdivision, for example, makes too many faces.</source>
+        <translation>Este modelo tiene aristas abiertas: %1. Una arista abierta tiene una cara en un solo lado.
+
+Algunas herramientas no se pueden usar con un modelo así, por ejemplo el dual. Otras dan resultados incorrectos: la subdivisión de Catmull-Clark, por ejemplo, crea demasiadas caras.</translation>
+    </message>
+    <message>
+        <source>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Topological mesh modeler&lt;/p&gt;&lt;p&gt;Original TopMod by Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License, version 2.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;TopMod27 %1&lt;/h3&gt;&lt;p&gt;Modelador topológico de mallas&lt;/p&gt;&lt;p&gt;TopMod original de Ergun Akleman, Vinod Srinivasan y Jianer Chen, Texas A&amp;amp;M University.&lt;/p&gt;&lt;p&gt;Software libre bajo la Licencia Pública General de GNU, versión 2.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>See also</source>
+        <translation>Véase también</translation>
+    </message>
+    <message>
+        <source>Connect Faces: click a face, then hold Shift and click the second face</source>
+        <translation>Conectar caras: haga clic en una cara, luego mantenga pulsada la tecla Mayús y haga clic en la segunda cara</translation>
+    </message>
+    <message>
         <source>Normal Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo normal</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4111"/>
         <source>Select Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4113"/>
         <source>Select Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4115"/>
         <source>Select Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4117"/>
         <source>Select Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar esquina</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4119"/>
         <source>Multi-Select Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección múltiple: vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4121"/>
         <source>Multi-Select Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección múltiple: aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4123"/>
         <source>Multi-Select Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección múltiple: caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4125"/>
         <source>Multi-Select Corner</source>
-        <translation type="unfinished"></translation>
+        <translation>Selección múltiple: esquinas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4127"/>
         <source>Select Checkerboard</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar tablero de ajedrez</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4129"/>
         <source>Insert Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Insertar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4131"/>
         <source>Delete Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4133"/>
         <source>Subdivide Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4135"/>
         <source>Collapse Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Colapsar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4137"/>
         <source>Splice Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>Empalmar esquinas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4139"/>
         <source>Connect Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4141"/>
         <source>Cubical Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión cúbica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4143"/>
         <source>Doo Sabin Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión Doo Sabin</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4145"/>
         <source>Dual Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión dual</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4147"/>
         <source>Dodecahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión dodecaédrica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4149"/>
         <source>Icosahedral Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión icosaédrica</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4153"/>
         <source>Stellate Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Estrellar cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4155"/>
         <source>Double Stellate Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Estrellar cara doblemente</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4157"/>
         <source>Dome Extrusion</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusión en cúpula</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4159"/>
         <source>Connect Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar esquinas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4161"/>
         <source>Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4163"/>
         <source>Bezier Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar caras con Bézier</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4165"/>
         <source>Hermite Connect Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar caras con Hermite</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4167"/>
         <source>Reorder Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Reordenar cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4169"/>
         <source>Subdivide Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4171"/>
         <source>Crust Modeling</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelado de corteza</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4173"/>
         <source>Cut Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4175"/>
         <source>Cut Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4177"/>
         <source>Cut Edge and Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar arista y vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4179"/>
         <source>Cut Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Cortar cara</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4181"/>
         <source>Truncate Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Truncar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4183"/>
         <source>Mark Edge</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcar arista</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4185"/>
         <source>Mark Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcar vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4187"/>
         <source>Convex Hull Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Envolvente convexa»</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4189"/>
         <source>Edit Vertex</source>
-        <translation type="unfinished"></translation>
+        <translation>Editar vértice</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4191"/>
         <source>Select Edge Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar bucle de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4193"/>
         <source>Select Edge Ring</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar anillo de aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4195"/>
         <source>Select Face Loop</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleccionar bucle de caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4203"/>
         <source>-</source>
-        <translation type="unfinished"></translation>
+        <translation>-</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4255"/>
         <source>Vertices</source>
-        <translation type="unfinished"></translation>
+        <translation>Vértices</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4266"/>
         <source>Edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Aristas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4277"/>
         <source>Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Caras</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4288"/>
         <source>Corners</source>
-        <translation type="unfinished"></translation>
+        <translation>Esquinas</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4299"/>
-        <location filename="../MainWindow.cc" line="4386"/>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Ninguno</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4314"/>
-        <source>Dual</source>
-        <translation type="unfinished"></translation>
+        <source>Shortcuts</source>
+        <translation>Atajos</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4316"/>
-        <source>Root-3</source>
-        <translation type="unfinished"></translation>
+        <source>You can change the keys in the Preferences, on the page Shortcuts.</source>
+        <translation>Puede cambiar las teclas en las Preferencias, en la página Atajos.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4318"/>
-        <source>Dual Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4320"/>
-        <source>Global Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4322"/>
-        <source>Star</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4324"/>
-        <source>Generic 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4326"/>
-        <source>Honeycomb</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4328"/>
-        <source>Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4330"/>
-        <source>Dual Generic 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4332"/>
-        <source>Linear Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4334"/>
-        <source>Catmull-Clark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4336"/>
-        <source>Modified Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4338"/>
-        <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4340"/>
-        <source>Corner Cutting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4342"/>
-        <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4344"/>
-        <source>Simplest</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4346"/>
-        <source>Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4348"/>
-        <source>Cubic Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4350"/>
-        <source>Dual Pentagonal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4352"/>
-        <source>Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4354"/>
-        <source>Loop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4356"/>
-        <source>Root4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4358"/>
-        <source>Dual Loop</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4360"/>
-        <source>Global Cubic Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4362"/>
-        <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4364"/>
-        <source>Dual Global Cubic Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4366"/>
-        <source>Dual Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4368"/>
-        <source>Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4370"/>
-        <source>Dual Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4372"/>
-        <source>Hexagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4374"/>
-        <source>Dual Hexagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4376"/>
-        <source>Fractal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4378"/>
-        <source>Modified Double Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4380"/>
-        <source>Dome</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4382"/>
-        <source>Doo Sabin BC</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4384"/>
-        <source>Doo Sabin BC New</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4510"/>
-        <location filename="../MainWindowCallbacks.cc" line="43"/>
         <source>Open File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir archivo...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4511"/>
-        <location filename="../MainWindow.cc" line="4599"/>
-        <location filename="../MainWindow.cc" line="4652"/>
-        <source>All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>All Supported Files (*.obj *.dlfl *.stl *.ply *.off);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;STL Files (*.stl);;PLY Files (*.ply);;OFF Files (*.off);;All Files (*)</source>
+        <translation>Todos los archivos compatibles (*.obj *.dlfl *.stl *.ply *.off);;Archivos Wavefront OBJ (*.obj);;Archivos DLFL (*.dlfl);;Archivos STL (*.stl);;Archivos PLY (*.ply);;Archivos OFF (*.off);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4551"/>
-        <location filename="../MainWindow.cc" line="4647"/>
         <source>Saving File...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardando archivo...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4597"/>
-        <location filename="../MainWindow.cc" line="4650"/>
+        <source>Can&apos;t save %1</source>
+        <translation>No se puede guardar %1</translation>
+    </message>
+    <message>
+        <source>File saved</source>
+        <translation>Archivo guardado</translation>
+    </message>
+    <message>
         <source>Save File As...</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar archivo como...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4723"/>
-        <source>Save Bezier Patch (OBJ)...</source>
-        <translation type="unfinished"></translation>
+        <source>All Supported Files (*.obj *.dlfl);;Wavefront OBJ Files (*.obj);;DLFL Files (*.dlfl);;All Files (*)</source>
+        <translation>Todos los archivos compatibles (*.obj *.dlfl);;Archivos Wavefront OBJ (*.obj);;Archivos DLFL (*.dlfl);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4725"/>
-        <source>Wavefront OBJ Files (*.obj);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>%1 already exists. Do you want to replace it?</source>
+        <translation>%1 ya existe. ¿Desea reemplazarlo?</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4739"/>
-        <source>Export to LiveGraphics3D  (M)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4741"/>
-        <location filename="../MainWindow.cc" line="4757"/>
-        <source>Mathematica Graphics3D Files (*.m);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4755"/>
-        <source>Export Selected Faces to LiveGraphics3D  (M)...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4779"/>
-        <source>STL Files (*.stl);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4797"/>
-        <location filename="../MainWindow.cc" line="4817"/>
-        <source>/untitled.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4799"/>
-        <source>Save Viewport Screenshot As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4801"/>
-        <location filename="../MainWindow.cc" line="4821"/>
-        <source>%1 Files (*.%2);;All Files (*)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4819"/>
-        <source>Save App Screenshot As</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindow.cc" line="4715"/>
         <source>%1[*] - %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1[*] - %2</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4838"/>
-        <source>cube.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Save Bezier Patch (OBJ)...</source>
+        <translation>Guardar parche de Bézier (OBJ)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4863"/>
-        <source>octahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Wavefront OBJ Files (*.obj);;All Files (*)</source>
+        <translation>Archivos Wavefront OBJ (*.obj);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4876"/>
-        <source>tetrahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Export to LiveGraphics3D  (M)...</source>
+        <translation>Exportar a LiveGraphics3D (M)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4889"/>
-        <source>dodecahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Mathematica Graphics3D Files (*.m);;All Files (*)</source>
+        <translation>Archivos Mathematica Graphics3D (*.m);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4902"/>
-        <source>icosahedron.obj</source>
-        <translation type="unfinished"></translation>
+        <source>Export Selected Faces to LiveGraphics3D  (M)...</source>
+        <translation>Exportar caras seleccionadas a LiveGraphics3D (M)...</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4915"/>
-        <source>soccerball.obj</source>
-        <translation type="unfinished"></translation>
+        <source>STL Files (*.stl);;All Files (*)</source>
+        <translation>Archivos STL (*.stl);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="4928"/>
-        <source>geodesic.obj</source>
-        <translation type="unfinished"></translation>
+        <source>PLY Files (*.ply);;All Files (*)</source>
+        <translation>Archivos PLY (*.ply);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="5413"/>
-        <source>Select and Move Vertices One at a time.</source>
-        <translation type="unfinished"></translation>
+        <source>OFF Files (*.off);;All Files (*)</source>
+        <translation>Archivos OFF (*.off);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="5419"/>
-        <source>Select an Edge Ring.</source>
-        <translation type="unfinished"></translation>
+        <source>Save Viewport Screenshot As</source>
+        <translation>Guardar captura de la vista como</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="45"/>
-        <source>All Supported Files (*.jpg *.png);;JPEG Files (*.jpg);;PNG Files (*.png);;All Files (*)</source>
-        <translation type="unfinished"></translation>
+        <source>%1 Files (*.%2);;All Files (*)</source>
+        <translation>Archivos %1 (*.%2);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="154"/>
-        <source>TopMod27 Error</source>
-        <translation type="unfinished"></translation>
+        <source>Save App Screenshot As</source>
+        <translation>Guardar captura de la aplicación como</translation>
     </message>
     <message>
-        <location filename="../MainWindowCallbacks.cc" line="1686"/>
-        <source>No movie loaded</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../MainWindowCallbacks.cc" line="1704"/>
         <source>TopMod27 Animated Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayuda animada de TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="791"/>
-        <location filename="../MainWindow.cc" line="5366"/>
-        <source>&amp;Colorable Renderer</source>
-        <translation type="unfinished"></translation>
+        <source>Select and Move Vertices One at a time.</source>
+        <translation>Seleccionar y mover vértices de uno en uno.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="794"/>
-        <location filename="../MainWindow.cc" line="5367"/>
-        <source>Switch the current renderer to Colorable</source>
-        <translation type="unfinished"></translation>
+        <source>Select an Edge Ring.</source>
+        <translation>Seleccionar un anillo de aristas.</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1009"/>
-        <location filename="../MainWindow.cc" line="5423"/>
-        <source>Select Faces By Color</source>
-        <translation type="unfinished"></translation>
+        <source>Load Texture</source>
+        <translation>Cargar textura</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1259"/>
-        <location filename="../MainWindow.cc" line="5483"/>
-        <source>Paint Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <source>Pictures (%1);;All Files (*)</source>
+        <translation>Imágenes (%1);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1260"/>
-        <location filename="../MainWindow.cc" line="5484"/>
-        <source>Paint all Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <source>Can&apos;t read the picture %1</source>
+        <translation>No se puede leer la imagen %1</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1265"/>
-        <location filename="../MainWindow.cc" line="1266"/>
-        <location filename="../MainWindow.cc" line="5485"/>
-        <location filename="../MainWindow.cc" line="5486"/>
-        <source>Clear Materials</source>
-        <translation type="unfinished"></translation>
+        <source>TopMod27 Error</source>
+        <translation>Error de TopMod27</translation>
     </message>
     <message>
-        <location filename="../MainWindow.cc" line="1709"/>
-        <location filename="../MainWindow.cc" line="5529"/>
-        <source>Experimental Tools</source>
-        <translation type="unfinished"></translation>
+        <source>No movie loaded</source>
+        <translation>No hay ninguna película cargada</translation>
+    </message>
+    <message>
+        <source>A face can&apos;t be deleted on its own: delete its edges or vertices instead</source>
+        <translation>Una cara no se puede eliminar por sí sola: elimine en su lugar sus aristas o vértices</translation>
     </message>
 </context>
 <context>
-    <name>QShortcut</name>
+    <name>QShortcutManager</name>
     <message>
-        <location filename="../qshortcutdialog.cc" line="244"/>
-        <location filename="../qshortcutdialog.cc" line="382"/>
-        <location filename="../qshortcutdialog.cc" line="383"/>
-        <location filename="../qshortcutdialog.cc" line="395"/>
-        <source>Shift</source>
-        <translation type="unfinished"></translation>
+        <source>Basics Modes</source>
+        <translation>Modos básicos</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="246"/>
-        <location filename="../qshortcutdialog.cc" line="385"/>
-        <location filename="../qshortcutdialog.cc" line="386"/>
-        <location filename="../qshortcutdialog.cc" line="395"/>
-        <source>Ctrl</source>
-        <translation type="unfinished"></translation>
+        <source>Conical Operations</source>
+        <translation>Operaciones cónicas</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="248"/>
-        <location filename="../qshortcutdialog.cc" line="388"/>
-        <location filename="../qshortcutdialog.cc" line="389"/>
-        <location filename="../qshortcutdialog.cc" line="396"/>
-        <source>Alt</source>
-        <translation type="unfinished"></translation>
+        <source>Display</source>
+        <translation>Visualización</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="250"/>
-        <location filename="../qshortcutdialog.cc" line="391"/>
-        <location filename="../qshortcutdialog.cc" line="392"/>
-        <location filename="../qshortcutdialog.cc" line="396"/>
-        <source>Meta</source>
-        <translation type="unfinished"></translation>
+        <source>Display Menu</source>
+        <translation>Menú Visualización</translation>
+    </message>
+    <message>
+        <source>Edit Menu</source>
+        <translation>Menú Edición</translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation>Experimental</translation>
+    </message>
+    <message>
+        <source>Extrusion Operations</source>
+        <translation>Operaciones de extrusión</translation>
+    </message>
+    <message>
+        <source>File Menu</source>
+        <translation>Menú Archivo</translation>
+    </message>
+    <message>
+        <source>Help Menu</source>
+        <translation>Menú Ayuda</translation>
+    </message>
+    <message>
+        <source>High Genus Operations</source>
+        <translation>Operaciones de género alto</translation>
+    </message>
+    <message>
+        <source>Languages</source>
+        <translation>Idiomas</translation>
+    </message>
+    <message>
+        <source>Primitives Menu</source>
+        <translation>Menú Primitivas</translation>
+    </message>
+    <message>
+        <source>Remeshing</source>
+        <translation>Remallado</translation>
+    </message>
+    <message>
+        <source>Remeshing Menu</source>
+        <translation>Menú Remallado</translation>
+    </message>
+    <message>
+        <source>Renderer Menu</source>
+        <translation>Menú Renderizador</translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation>Selección</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Ajustes</translation>
+    </message>
+    <message>
+        <source>Texturing Operations</source>
+        <translation>Operaciones de textura</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
+    </message>
+    <message>
+        <source>Tools Menu</source>
+        <translation>Menú Herramientas</translation>
+    </message>
+    <message>
+        <source>View Menu</source>
+        <translation>Menú Vista</translation>
+    </message>
+    <message>
+        <source>Window Menu</source>
+        <translation>Menú Ventana</translation>
+    </message>
+    <message>
+        <source>%1 was the key of both &quot;%2&quot; and &quot;%3&quot;. &quot;%2&quot; keeps it, and &quot;%3&quot; has no key now.</source>
+        <translation>%1 era la tecla tanto de «%2» como de «%3». «%2» la conserva y «%3» ya no tiene tecla.</translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; and &quot;%2&quot; are one entry now, &quot;%1&quot;. It keeps the key %3, and %4 is free.</source>
+        <translation>«%1» y «%2» son ahora una sola entrada, «%1». Conserva la tecla %3, y %4 queda libre.</translation>
     </message>
 </context>
 <context>
     <name>RemeshingMode</name>
     <message>
-        <location filename="../RemeshingMode.cc" line="77"/>
-        <location filename="../RemeshingMode.cc" line="1515"/>
+        <source>Smooth</source>
+        <translation>Suavizar</translation>
+    </message>
+    <message>
+        <source>Make All Triangles</source>
+        <translation>Convertir todo en triángulos</translation>
+    </message>
+    <message>
+        <source>Make All Quads</source>
+        <translation>Convertir todo en cuadriláteros</translation>
+    </message>
+    <message>
+        <source>Make All Pentagons</source>
+        <translation>Convertir todo en pentágonos</translation>
+    </message>
+    <message>
+        <source>Refine, Keep Face Type</source>
+        <translation>Refinar conservando el tipo de cara</translation>
+    </message>
+    <message>
+        <source>Same Edges at Every Vertex</source>
+        <translation>Mismas aristas en cada vértice</translation>
+    </message>
+    <message>
+        <source>Special</source>
+        <translation>Especial</translation>
+    </message>
+    <message>
         <source>Dual</source>
-        <translation type="unfinished"></translation>
+        <translation>Dual</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="80"/>
-        <location filename="../RemeshingMode.cc" line="1516"/>
-        <source>Enter Dual Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>A corner in the middle of each face, and a face around each old corner.</source>
+        <translation>Una esquina en el centro de cada cara y una cara alrededor de cada esquina antigua.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="81"/>
-        <location filename="../RemeshingMode.cc" line="1517"/>
-        <source>Dual Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Catmull-Clark</source>
+        <translation>Catmull-Clark</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="85"/>
-        <location filename="../RemeshingMode.cc" line="1518"/>
-        <source>Root-3</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. It gets only quads: one at each corner of each face.</source>
+        <translation>Redondea el modelo. Solo obtiene cuadriláteros: uno en cada esquina de cada cara.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="88"/>
-        <location filename="../RemeshingMode.cc" line="1519"/>
-        <source>Enter Root-3 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Loop</source>
+        <translation>Loop</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="89"/>
-        <location filename="../RemeshingMode.cc" line="1520"/>
-        <source>Root-3 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. Each face gets a triangle at each corner and keeps its number of sides in the middle.</source>
+        <translation>Redondea el modelo. Cada cara obtiene un triángulo en cada esquina y conserva su número de lados en el centro.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="93"/>
-        <location filename="../RemeshingMode.cc" line="1521"/>
-        <source>Triangulate</source>
-        <translation type="unfinished"></translation>
+        <source>Doo-Sabin</source>
+        <translation>Doo-Sabin</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="96"/>
-        <location filename="../RemeshingMode.cc" line="1522"/>
-        <source>Enter Triangulate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model. The faces get smaller, with a quad at each old edge and a face at each old corner.</source>
+        <translation>Redondea el modelo. Las caras se hacen más pequeñas, con un cuadrilátero en cada arista antigua y una cara en cada esquina antigua.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="97"/>
-        <location filename="../RemeshingMode.cc" line="1523"/>
-        <source>Triangulate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="101"/>
-        <location filename="../RemeshingMode.cc" line="696"/>
-        <location filename="../RemeshingMode.cc" line="1524"/>
-        <location filename="../RemeshingMode.cc" line="1650"/>
-        <source>Dual Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="104"/>
-        <location filename="../RemeshingMode.cc" line="1525"/>
-        <source>Enter Dual Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="105"/>
-        <location filename="../RemeshingMode.cc" line="1526"/>
-        <source>Dual Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="109"/>
-        <location filename="../RemeshingMode.cc" line="1527"/>
-        <source>Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="112"/>
-        <location filename="../RemeshingMode.cc" line="1528"/>
-        <source>Enter Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="113"/>
-        <location filename="../RemeshingMode.cc" line="1529"/>
-        <source>Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="117"/>
-        <location filename="../RemeshingMode.cc" line="341"/>
-        <location filename="../RemeshingMode.cc" line="1530"/>
-        <location filename="../RemeshingMode.cc" line="1614"/>
-        <source>Double Stellate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="120"/>
-        <location filename="../RemeshingMode.cc" line="344"/>
-        <location filename="../RemeshingMode.cc" line="1531"/>
-        <location filename="../RemeshingMode.cc" line="1615"/>
-        <source>Enter Double Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="121"/>
-        <location filename="../RemeshingMode.cc" line="345"/>
-        <location filename="../RemeshingMode.cc" line="1532"/>
-        <location filename="../RemeshingMode.cc" line="1616"/>
-        <source>Double Stellate Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="125"/>
-        <location filename="../RemeshingMode.cc" line="747"/>
-        <location filename="../RemeshingMode.cc" line="1533"/>
-        <source>12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="128"/>
-        <location filename="../RemeshingMode.cc" line="1534"/>
-        <source>Enter 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="129"/>
-        <location filename="../RemeshingMode.cc" line="1535"/>
-        <source>12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="133"/>
-        <location filename="../RemeshingMode.cc" line="1536"/>
-        <source>Honeycomb</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="136"/>
-        <location filename="../RemeshingMode.cc" line="1537"/>
-        <source>Enter Honeycomb Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="137"/>
-        <location filename="../RemeshingMode.cc" line="1538"/>
-        <source>Honeycomb Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="141"/>
-        <location filename="../RemeshingMode.cc" line="1539"/>
-        <source>Vertex Truncation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="144"/>
-        <location filename="../RemeshingMode.cc" line="1540"/>
-        <source>Enter Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="145"/>
-        <location filename="../RemeshingMode.cc" line="1541"/>
-        <source>Vertex Truncation Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="149"/>
-        <location filename="../RemeshingMode.cc" line="1542"/>
-        <source>Dual 12.6.4</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="152"/>
-        <location filename="../RemeshingMode.cc" line="1543"/>
-        <source>Enter Dual 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="153"/>
-        <location filename="../RemeshingMode.cc" line="1544"/>
-        <source>Dual 12.6.4 Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="157"/>
-        <location filename="../RemeshingMode.cc" line="1545"/>
-        <source>Linear Vertex Insertion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="160"/>
-        <location filename="../RemeshingMode.cc" line="1546"/>
-        <source>Enter Linear Vertex Insertion Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="161"/>
-        <location filename="../RemeshingMode.cc" line="1547"/>
-        <source>Linear Vertex Insertion Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="165"/>
-        <location filename="../RemeshingMode.cc" line="1548"/>
-        <source>Catmull Clark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="168"/>
-        <location filename="../RemeshingMode.cc" line="1549"/>
-        <source>Enter Catmull Clark Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="169"/>
-        <location filename="../RemeshingMode.cc" line="1550"/>
-        <source>Catmull Clark Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="173"/>
-        <location filename="../RemeshingMode.cc" line="1551"/>
-        <source>Stellate with Edge Removal</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="176"/>
-        <location filename="../RemeshingMode.cc" line="1552"/>
-        <source>Enter Stellate with Edge Removal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="177"/>
-        <location filename="../RemeshingMode.cc" line="1553"/>
-        <source>Stellate with Edge Removal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="181"/>
-        <location filename="../RemeshingMode.cc" line="1554"/>
-        <source>Doo Sabin</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="184"/>
-        <location filename="../RemeshingMode.cc" line="1555"/>
-        <source>Enter Doo Sabin Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="185"/>
-        <location filename="../RemeshingMode.cc" line="1556"/>
-        <source>Doo Sabin Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="189"/>
-        <location filename="../RemeshingMode.cc" line="1557"/>
         <source>Corner Cutting</source>
-        <translation type="unfinished"></translation>
+        <translation>Corte de esquinas</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="192"/>
-        <location filename="../RemeshingMode.cc" line="1558"/>
-        <source>Enter Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Rounds the model, with the faces of Doo-Sabin. A smaller Alpha cuts off more.</source>
+        <translation>Redondea el modelo, con las caras de Doo-Sabin. Un Alfa menor recorta más.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="193"/>
-        <location filename="../RemeshingMode.cc" line="1559"/>
-        <source>Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Root-3</source>
+        <translation>Raíz 3</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="197"/>
-        <location filename="../RemeshingMode.cc" line="1560"/>
-        <source>Modified Corner Cutting</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: two across each old edge, between the middles of its two faces.</source>
+        <translation>Solo triángulos: dos a través de cada arista antigua, entre los centros de sus dos caras.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="200"/>
-        <location filename="../RemeshingMode.cc" line="1561"/>
-        <source>Enter Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Triangulate</source>
+        <translation>Triangular</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="201"/>
-        <location filename="../RemeshingMode.cc" line="1562"/>
-        <source>Modified Corner Cutting Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: joins the middle of each face to its corners. Triangles stay as they are.</source>
+        <translation>Solo triángulos: une el centro de cada cara con sus esquinas. Los triángulos no cambian.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="205"/>
-        <location filename="../RemeshingMode.cc" line="1563"/>
-        <source>Simplest</source>
-        <translation type="unfinished"></translation>
+        <source>Dual Vertex Truncation</source>
+        <translation>Truncamiento de vértices dual</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="208"/>
-        <location filename="../RemeshingMode.cc" line="1564"/>
-        <source>Enter Simplest Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: those of Root-3, with the old corners where they were.</source>
+        <translation>Solo triángulos: los de Raíz 3, con las esquinas antiguas donde estaban.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="209"/>
-        <location filename="../RemeshingMode.cc" line="1565"/>
-        <source>Simplest Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Stellate</source>
+        <translation>Estrellado</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="213"/>
-        <location filename="../RemeshingMode.cc" line="1566"/>
-        <source>Pentagonalization</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: joins the middle of every face to its corners.</source>
+        <translation>Solo triángulos: une el centro de todas las caras con sus esquinas.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="216"/>
-        <location filename="../RemeshingMode.cc" line="1567"/>
-        <source>Enter Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Double Stellate</source>
+        <translation>Estrellado doble</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="217"/>
-        <location filename="../RemeshingMode.cc" line="1568"/>
-        <source>Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: Stellate done twice, which makes six for each old edge.</source>
+        <translation>Solo triángulos: Estrellado aplicado dos veces, lo que da seis por cada arista antigua.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="221"/>
-        <location filename="../RemeshingMode.cc" line="1569"/>
-        <source>Cubic Pentagonalization</source>
-        <translation type="unfinished"></translation>
+        <source>12.6.4</source>
+        <translation>12.6.4</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="224"/>
-        <location filename="../RemeshingMode.cc" line="1570"/>
-        <source>Enter Cubic Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: four around a point on each old edge.</source>
+        <translation>Solo triángulos: cuatro alrededor de un punto en cada arista antigua.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="225"/>
-        <location filename="../RemeshingMode.cc" line="1571"/>
-        <source>Cubic Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="229"/>
-        <location filename="../RemeshingMode.cc" line="1572"/>
-        <source>Dual Pentagonalization</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="232"/>
-        <location filename="../RemeshingMode.cc" line="1573"/>
-        <source>Enter Dual Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="233"/>
-        <location filename="../RemeshingMode.cc" line="1574"/>
-        <source>Dual Pentagonalization Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="237"/>
-        <location filename="../RemeshingMode.cc" line="1107"/>
-        <location filename="../RemeshingMode.cc" line="1575"/>
-        <location filename="../RemeshingMode.cc" line="1692"/>
-        <source>Loop Style Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="240"/>
-        <location filename="../RemeshingMode.cc" line="320"/>
-        <location filename="../RemeshingMode.cc" line="328"/>
-        <location filename="../RemeshingMode.cc" line="1576"/>
-        <location filename="../RemeshingMode.cc" line="1606"/>
-        <location filename="../RemeshingMode.cc" line="1609"/>
-        <source>Enter Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="241"/>
-        <location filename="../RemeshingMode.cc" line="329"/>
-        <location filename="../RemeshingMode.cc" line="1577"/>
-        <location filename="../RemeshingMode.cc" line="1610"/>
-        <source>Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="245"/>
-        <location filename="../RemeshingMode.cc" line="1578"/>
-        <source>Loop Subdivision</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="248"/>
-        <location filename="../RemeshingMode.cc" line="1579"/>
-        <source>Enter Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="249"/>
-        <location filename="../RemeshingMode.cc" line="1580"/>
-        <source>Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="253"/>
-        <location filename="../RemeshingMode.cc" line="1139"/>
-        <location filename="../RemeshingMode.cc" line="1581"/>
-        <location filename="../RemeshingMode.cc" line="1698"/>
-        <source>Dual Loop Style Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="256"/>
-        <location filename="../RemeshingMode.cc" line="1582"/>
-        <source>Enter Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="257"/>
-        <location filename="../RemeshingMode.cc" line="321"/>
-        <location filename="../RemeshingMode.cc" line="1583"/>
-        <location filename="../RemeshingMode.cc" line="1607"/>
-        <source>Dual Loop Style Remeshing Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="261"/>
-        <location filename="../RemeshingMode.cc" line="1584"/>
-        <source>Dual Loop Subdivision</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="264"/>
-        <location filename="../RemeshingMode.cc" line="1585"/>
-        <source>Enter Dual Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="265"/>
-        <location filename="../RemeshingMode.cc" line="1586"/>
-        <source>Dual Loop Subdivision Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="269"/>
-        <location filename="../RemeshingMode.cc" line="1587"/>
-        <source>Global Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="272"/>
-        <location filename="../RemeshingMode.cc" line="1588"/>
-        <source>Enter Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="273"/>
-        <location filename="../RemeshingMode.cc" line="1589"/>
-        <source>Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="277"/>
-        <location filename="../RemeshingMode.cc" line="1590"/>
-        <source>Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="280"/>
-        <location filename="../RemeshingMode.cc" line="1591"/>
-        <source>Enter Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="281"/>
-        <location filename="../RemeshingMode.cc" line="1592"/>
-        <source>Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="285"/>
-        <location filename="../RemeshingMode.cc" line="1593"/>
-        <source>Dual Global Extrude</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="288"/>
-        <location filename="../RemeshingMode.cc" line="1594"/>
-        <source>Enter Dual Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="289"/>
-        <location filename="../RemeshingMode.cc" line="1595"/>
-        <source>Dual Global Extrude Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="293"/>
-        <location filename="../RemeshingMode.cc" line="1596"/>
-        <source>Dual Checkerboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="296"/>
-        <location filename="../RemeshingMode.cc" line="1597"/>
-        <source>Enter Dual Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="297"/>
-        <location filename="../RemeshingMode.cc" line="1598"/>
-        <source>Dual Checkerboard Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="301"/>
-        <location filename="../RemeshingMode.cc" line="1599"/>
-        <source>Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="304"/>
-        <location filename="../RemeshingMode.cc" line="1600"/>
-        <source>Enter Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="305"/>
-        <location filename="../RemeshingMode.cc" line="1601"/>
-        <source>Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="309"/>
-        <location filename="../RemeshingMode.cc" line="1602"/>
-        <source>Dual Pentagon Preserving</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="312"/>
-        <location filename="../RemeshingMode.cc" line="1603"/>
-        <source>Enter Dual Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="313"/>
-        <location filename="../RemeshingMode.cc" line="1604"/>
-        <source>Dual Pentagon Preserving Remeshing Mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="317"/>
-        <location filename="../RemeshingMode.cc" line="1605"/>
-        <source>Dual Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="325"/>
-        <location filename="../RemeshingMode.cc" line="1608"/>
-        <source>Loop Style</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="333"/>
-        <location filename="../RemeshingMode.cc" line="1611"/>
         <source>Fractal</source>
-        <translation type="unfinished"></translation>
+        <translation>Fractal</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="336"/>
-        <location filename="../RemeshingMode.cc" line="1612"/>
-        <source>Enter Fractal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only triangles: one at each corner of each face, and a pyramid on the rest of it.</source>
+        <translation>Solo triángulos: uno en cada esquina de cada cara y una pirámide sobre el resto.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="337"/>
-        <location filename="../RemeshingMode.cc" line="1613"/>
-        <source>Fractal Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Linear Vertex Insertion</source>
+        <translation>Inserción lineal de vértices</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="349"/>
-        <location filename="../RemeshingMode.cc" line="1617"/>
-        <source>Doo Sabin BC</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: one at each corner of each face, as Catmull-Clark, but without rounding.</source>
+        <translation>Solo cuadriláteros: uno en cada esquina de cada cara, como Catmull-Clark, pero sin redondear.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="352"/>
-        <location filename="../RemeshingMode.cc" line="1618"/>
-        <source>Enter Doo Sabin BC Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Stellate with Edge Removal</source>
+        <translation>Estrellado con eliminación de aristas</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="353"/>
-        <location filename="../RemeshingMode.cc" line="1619"/>
-        <source>Doo Sabin BC Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: one for each old edge, between its ends and the middles of its two faces.</source>
+        <translation>Solo cuadriláteros: uno por cada arista antigua, entre sus extremos y los centros de sus dos caras.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="357"/>
-        <location filename="../RemeshingMode.cc" line="1620"/>
-        <source>Doo Sabin BC New</source>
-        <translation type="unfinished"></translation>
+        <source>Double Stellate (Quads)</source>
+        <translation>Estrellado doble (cuadriláteros)</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="360"/>
-        <location filename="../RemeshingMode.cc" line="1621"/>
-        <source>Enter Doo Sabin BC New Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Only quads: three for each old edge.</source>
+        <translation>Solo cuadriláteros: tres por cada arista antigua.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="361"/>
-        <location filename="../RemeshingMode.cc" line="1622"/>
-        <source>Doo Sabin BC New Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Pentagonalization</source>
+        <translation>Pentagonalización</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="365"/>
-        <location filename="../RemeshingMode.cc" line="1623"/>
+        <source>Only pentagons: one at each corner of each face.</source>
+        <translation>Solo pentágonos: uno en cada esquina de cada cara.</translation>
+    </message>
+    <message>
+        <source>Cubic Pentagonalization</source>
+        <translation>Pentagonalización cúbica</translation>
+    </message>
+    <message>
+        <source>Only pentagons: those of Pentagonalization, with the model rounded.</source>
+        <translation>Solo pentágonos: los de Pentagonalización, con el modelo redondeado.</translation>
+    </message>
+    <message>
+        <source>Loop Style</source>
+        <translation>Estilo Loop</translation>
+    </message>
+    <message>
+        <source>A triangle at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>Un triángulo en cada esquina de cada cara. Lo que queda en el centro conserva su número de lados.</translation>
+    </message>
+    <message>
+        <source>Loop Style with Twist</source>
+        <translation>Estilo Loop con torsión</translation>
+    </message>
+    <message>
+        <source>The faces of Loop Style. Twist turns those in the middle.</source>
+        <translation>Las caras de Estilo Loop. Torsión gira las del centro.</translation>
+    </message>
+    <message>
+        <source>Checkerboard</source>
+        <translation>Tablero de ajedrez</translation>
+    </message>
+    <message>
+        <source>The old faces get smaller and keep their number of sides, with four quads for each old edge around them.</source>
+        <translation>Las caras antiguas se hacen más pequeñas y conservan su número de lados, rodeadas de cuatro cuadriláteros por cada arista antigua.</translation>
+    </message>
+    <message>
+        <source>Dual Checkerboard</source>
+        <translation>Tablero de ajedrez dual</translation>
+    </message>
+    <message>
+        <source>The faces of Checkerboard, made on the dual of the model.</source>
+        <translation>Las caras de Tablero de ajedrez, creadas sobre el dual del modelo.</translation>
+    </message>
+    <message>
+        <source>Pentagon Preserving</source>
+        <translation>Conservación de pentágonos</translation>
+    </message>
+    <message>
+        <source>A pentagon at each corner of each face. What is left in the middle keeps its number of sides.</source>
+        <translation>Un pentágono en cada esquina de cada cara. Lo que queda en el centro conserva su número de lados.</translation>
+    </message>
+    <message>
+        <source>Dual Loop Style</source>
+        <translation>Estilo Loop dual</translation>
+    </message>
+    <message>
+        <source>A hexagon at each old edge. The old faces keep their number of sides.</source>
+        <translation>Un hexágono en cada arista antigua. Las caras antiguas conservan su número de lados.</translation>
+    </message>
+    <message>
+        <source>Dual Loop</source>
+        <translation>Loop dual</translation>
+    </message>
+    <message>
+        <source>Rounds the model, with the faces of Dual Loop Style: a hexagon at each old edge.</source>
+        <translation>Redondea el modelo, con las caras de Estilo Loop dual: un hexágono en cada arista antigua.</translation>
+    </message>
+    <message>
+        <source>Honeycomb</source>
+        <translation>Panal</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A new face at each old corner: a hexagon where 3 edges met. The old faces keep their number of sides.</source>
+        <translation>3 aristas en cada vértice. Una cara nueva en cada esquina antigua: un hexágono donde se unían 3 aristas. Las caras antiguas conservan su número de lados.</translation>
+    </message>
+    <message>
+        <source>Vertex Truncation</source>
+        <translation>Truncamiento de vértices</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. Cuts off each corner, so the old faces get twice as many sides.</source>
+        <translation>3 aristas en cada vértice. Recorta cada esquina, de modo que las caras antiguas tienen el doble de lados.</translation>
+    </message>
+    <message>
+        <source>Dual 12.6.4</source>
+        <translation>12.6.4 dual</translation>
+    </message>
+    <message>
+        <source>3 edges at every vertex. A quad at each old edge, and the old faces get twice as many sides.</source>
+        <translation>3 aristas en cada vértice. Un cuadrilátero en cada arista antigua, y las caras antiguas tienen el doble de lados.</translation>
+    </message>
+    <message>
+        <source>Modified Corner Cutting</source>
+        <translation>Corte de esquinas modificado</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. The faces of Doo-Sabin; a larger Thickness cuts off more.</source>
+        <translation>4 aristas en cada vértice. Las caras de Doo-Sabin; un Grosor mayor recorta más.</translation>
+    </message>
+    <message>
+        <source>Simplest</source>
+        <translation>Más simple</translation>
+    </message>
+    <message>
+        <source>4 edges at every vertex. Cuts off each corner at the middle of its edges; the old faces keep their number of sides.</source>
+        <translation>4 aristas en cada vértice. Recorta cada esquina por la mitad de sus aristas; las caras antiguas conservan su número de lados.</translation>
+    </message>
+    <message>
+        <source>Dual Pentagonalization</source>
+        <translation>Pentagonalización dual</translation>
+    </message>
+    <message>
+        <source>5 edges at every vertex. Two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>5 aristas en cada vértice. Dos triángulos en cada arista antigua; las caras antiguas conservan su número de lados.</translation>
+    </message>
+    <message>
         <source>Dome</source>
-        <translation type="unfinished"></translation>
+        <translation>Cúpula</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="368"/>
-        <location filename="../RemeshingMode.cc" line="1624"/>
-        <source>Enter Dome Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Raises a dome of quads on each face.</source>
+        <translation>Levanta una cúpula de cuadriláteros en cada cara.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="369"/>
-        <location filename="../RemeshingMode.cc" line="1625"/>
-        <source>Dome Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Doo-Sabin BC</source>
+        <translation>Doo-Sabin BC</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="373"/>
-        <location filename="../RemeshingMode.cc" line="1626"/>
+        <source>Two quads at each old edge and a face at each old corner; the old faces get twice as many sides.</source>
+        <translation>Dos cuadriláteros en cada arista antigua y una cara en cada esquina antigua; las caras antiguas tienen el doble de lados.</translation>
+    </message>
+    <message>
+        <source>Doo-Sabin BC New</source>
+        <translation>Doo-Sabin BC nuevo</translation>
+    </message>
+    <message>
+        <source>Two pentagons at each old edge; the old faces get twice as many sides.</source>
+        <translation>Dos pentágonos en cada arista antigua; las caras antiguas tienen el doble de lados.</translation>
+    </message>
+    <message>
+        <source>Dual Pentagon Preserving</source>
+        <translation>Conservación de pentágonos dual</translation>
+    </message>
+    <message>
+        <source>A quad and two triangles at each old edge; the old faces keep their number of sides.</source>
+        <translation>Un cuadrilátero y dos triángulos en cada arista antigua; las caras antiguas conservan su número de lados.</translation>
+    </message>
+    <message>
         <source>Subdivide Face</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir cara</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="376"/>
-        <location filename="../RemeshingMode.cc" line="1627"/>
-        <source>Enter Subdivide Face Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>Divides only the faces that you select, into quads or triangles.</source>
+        <translation>Divide solo las caras que seleccione, en cuadriláteros o triángulos.</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="377"/>
-        <location filename="../RemeshingMode.cc" line="1628"/>
-        <source>Subdivide Face Remeshing Mode</source>
-        <translation type="unfinished"></translation>
+        <source>%1: %2</source>
+        <extracomment>A command and what it makes, such as &quot;Dual: A corner in the middle of each face&quot;</extracomment>
+        <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="385"/>
-        <location filename="../RemeshingMode.cc" line="1630"/>
         <source>Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>Remallado</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="389"/>
-        <location filename="../RemeshingMode.cc" line="1631"/>
-        <source>3-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="403"/>
-        <location filename="../RemeshingMode.cc" line="1632"/>
-        <source>4-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="415"/>
-        <location filename="../RemeshingMode.cc" line="1633"/>
-        <source>5-Conversion</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="423"/>
-        <location filename="../RemeshingMode.cc" line="1634"/>
-        <source>3-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="432"/>
-        <location filename="../RemeshingMode.cc" line="1635"/>
-        <source>4-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="441"/>
-        <location filename="../RemeshingMode.cc" line="1636"/>
-        <source>5-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="448"/>
-        <location filename="../RemeshingMode.cc" line="1637"/>
-        <source>6-Preservation</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="455"/>
-        <location filename="../RemeshingMode.cc" line="1638"/>
-        <source>Miscellaneous</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="624"/>
-        <location filename="../RemeshingMode.cc" line="1642"/>
         <source>Use Faster Method</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar método más rápido</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="628"/>
-        <location filename="../RemeshingMode.cc" line="1643"/>
         <source>Create Dual</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear dual</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="634"/>
-        <location filename="../RemeshingMode.cc" line="1644"/>
-        <source>Dual Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="663"/>
-        <location filename="../RemeshingMode.cc" line="676"/>
-        <location filename="../RemeshingMode.cc" line="690"/>
-        <location filename="../RemeshingMode.cc" line="704"/>
-        <location filename="../RemeshingMode.cc" line="723"/>
-        <location filename="../RemeshingMode.cc" line="741"/>
-        <location filename="../RemeshingMode.cc" line="756"/>
-        <location filename="../RemeshingMode.cc" line="774"/>
-        <location filename="../RemeshingMode.cc" line="792"/>
-        <location filename="../RemeshingMode.cc" line="870"/>
-        <location filename="../RemeshingMode.cc" line="883"/>
-        <location filename="../RemeshingMode.cc" line="896"/>
-        <location filename="../RemeshingMode.cc" line="913"/>
-        <location filename="../RemeshingMode.cc" line="929"/>
-        <location filename="../RemeshingMode.cc" line="946"/>
-        <location filename="../RemeshingMode.cc" line="959"/>
-        <location filename="../RemeshingMode.cc" line="1028"/>
-        <location filename="../RemeshingMode.cc" line="1045"/>
-        <location filename="../RemeshingMode.cc" line="1058"/>
-        <location filename="../RemeshingMode.cc" line="1102"/>
-        <location filename="../RemeshingMode.cc" line="1115"/>
-        <location filename="../RemeshingMode.cc" line="1134"/>
-        <location filename="../RemeshingMode.cc" line="1147"/>
-        <location filename="../RemeshingMode.cc" line="1193"/>
-        <location filename="../RemeshingMode.cc" line="1206"/>
-        <location filename="../RemeshingMode.cc" line="1219"/>
-        <location filename="../RemeshingMode.cc" line="1232"/>
-        <location filename="../RemeshingMode.cc" line="1279"/>
-        <location filename="../RemeshingMode.cc" line="1292"/>
-        <location filename="../RemeshingMode.cc" line="1329"/>
-        <location filename="../RemeshingMode.cc" line="1345"/>
-        <location filename="../RemeshingMode.cc" line="1381"/>
-        <location filename="../RemeshingMode.cc" line="1400"/>
-        <location filename="../RemeshingMode.cc" line="1413"/>
-        <location filename="../RemeshingMode.cc" line="1432"/>
-        <location filename="../RemeshingMode.cc" line="1451"/>
-        <location filename="../RemeshingMode.cc" line="1645"/>
-        <location filename="../RemeshingMode.cc" line="1647"/>
-        <location filename="../RemeshingMode.cc" line="1649"/>
-        <location filename="../RemeshingMode.cc" line="1651"/>
-        <location filename="../RemeshingMode.cc" line="1654"/>
-        <location filename="../RemeshingMode.cc" line="1657"/>
-        <location filename="../RemeshingMode.cc" line="1658"/>
-        <location filename="../RemeshingMode.cc" line="1661"/>
-        <location filename="../RemeshingMode.cc" line="1664"/>
-        <location filename="../RemeshingMode.cc" line="1666"/>
-        <location filename="../RemeshingMode.cc" line="1668"/>
-        <location filename="../RemeshingMode.cc" line="1670"/>
-        <location filename="../RemeshingMode.cc" line="1673"/>
-        <location filename="../RemeshingMode.cc" line="1675"/>
-        <location filename="../RemeshingMode.cc" line="1678"/>
-        <location filename="../RemeshingMode.cc" line="1680"/>
-        <location filename="../RemeshingMode.cc" line="1683"/>
-        <location filename="../RemeshingMode.cc" line="1686"/>
-        <location filename="../RemeshingMode.cc" line="1688"/>
-        <location filename="../RemeshingMode.cc" line="1691"/>
-        <location filename="../RemeshingMode.cc" line="1693"/>
-        <location filename="../RemeshingMode.cc" line="1697"/>
-        <location filename="../RemeshingMode.cc" line="1699"/>
-        <location filename="../RemeshingMode.cc" line="1701"/>
-        <location filename="../RemeshingMode.cc" line="1703"/>
-        <location filename="../RemeshingMode.cc" line="1705"/>
-        <location filename="../RemeshingMode.cc" line="1707"/>
-        <location filename="../RemeshingMode.cc" line="1710"/>
-        <location filename="../RemeshingMode.cc" line="1712"/>
-        <location filename="../RemeshingMode.cc" line="1716"/>
-        <location filename="../RemeshingMode.cc" line="1719"/>
-        <location filename="../RemeshingMode.cc" line="1722"/>
-        <location filename="../RemeshingMode.cc" line="1726"/>
-        <location filename="../RemeshingMode.cc" line="1728"/>
-        <location filename="../RemeshingMode.cc" line="1732"/>
-        <location filename="../RemeshingMode.cc" line="1736"/>
         <source>Perform Remeshing</source>
-        <translation type="unfinished"></translation>
+        <translation>Realizar remallado</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="669"/>
-        <location filename="../RemeshingMode.cc" line="1646"/>
-        <source>Root-3 Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="682"/>
-        <location filename="../RemeshingMode.cc" line="1648"/>
-        <source>Triangulate Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="710"/>
-        <location filename="../RemeshingMode.cc" line="1652"/>
-        <source>Stellation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="720"/>
-        <location filename="../RemeshingMode.cc" line="738"/>
-        <location filename="../RemeshingMode.cc" line="772"/>
-        <location filename="../RemeshingMode.cc" line="789"/>
-        <location filename="../RemeshingMode.cc" line="1025"/>
-        <location filename="../RemeshingMode.cc" line="1043"/>
-        <location filename="../RemeshingMode.cc" line="1653"/>
-        <location filename="../RemeshingMode.cc" line="1656"/>
-        <location filename="../RemeshingMode.cc" line="1660"/>
-        <location filename="../RemeshingMode.cc" line="1663"/>
-        <location filename="../RemeshingMode.cc" line="1682"/>
-        <location filename="../RemeshingMode.cc" line="1685"/>
         <source>Offset:</source>
-        <translation type="unfinished"></translation>
+        <translation>Desplazamiento:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="729"/>
-        <location filename="../RemeshingMode.cc" line="1655"/>
-        <source>Double Stellation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="762"/>
-        <location filename="../RemeshingMode.cc" line="1659"/>
-        <source>Honeycomb Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="779"/>
-        <location filename="../RemeshingMode.cc" line="1662"/>
-        <source>Vertex Truncation Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="797"/>
-        <location filename="../RemeshingMode.cc" line="1665"/>
-        <source>Dual 12.6.4 Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="875"/>
-        <location filename="../RemeshingMode.cc" line="1667"/>
-        <source>Linear Vertex Insertion Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="888"/>
-        <location filename="../RemeshingMode.cc" line="1669"/>
-        <source>Catmull-Clark Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="901"/>
-        <location filename="../RemeshingMode.cc" line="1671"/>
-        <source>Stellate with Edge Removal Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="909"/>
-        <location filename="../RemeshingMode.cc" line="1672"/>
         <source>Check for multiple edges</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprobar aristas múltiples</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="918"/>
-        <location filename="../RemeshingMode.cc" line="1674"/>
-        <source>Doo Sabin Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="927"/>
         <source>Alpha:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alfa:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="934"/>
-        <location filename="../RemeshingMode.cc" line="1676"/>
-        <source>Corner Cutting Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="944"/>
-        <location filename="../RemeshingMode.cc" line="1677"/>
         <source>Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="951"/>
-        <location filename="../RemeshingMode.cc" line="1679"/>
-        <source>Modified Corner Cutting Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="965"/>
-        <location filename="../RemeshingMode.cc" line="1681"/>
-        <source>Simplest Remeshing Scheme</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1033"/>
-        <location filename="../RemeshingMode.cc" line="1684"/>
-        <source>Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1050"/>
-        <location filename="../RemeshingMode.cc" line="1687"/>
-        <source>Cubic Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1063"/>
-        <location filename="../RemeshingMode.cc" line="1689"/>
-        <source>Dual Pentagonalization Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1100"/>
-        <location filename="../RemeshingMode.cc" line="1343"/>
-        <location filename="../RemeshingMode.cc" line="1430"/>
-        <location filename="../RemeshingMode.cc" line="1690"/>
-        <location filename="../RemeshingMode.cc" line="1718"/>
-        <location filename="../RemeshingMode.cc" line="1731"/>
         <source>Length:</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1120"/>
-        <location filename="../RemeshingMode.cc" line="1694"/>
-        <source>Loop Subdivision Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1129"/>
-        <location filename="../RemeshingMode.cc" line="1324"/>
-        <location filename="../RemeshingMode.cc" line="1695"/>
-        <location filename="../RemeshingMode.cc" line="1714"/>
         <source>Twist:</source>
-        <translation type="unfinished"></translation>
+        <translation>Torsión:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1132"/>
-        <location filename="../RemeshingMode.cc" line="1327"/>
-        <location filename="../RemeshingMode.cc" line="1696"/>
-        <location filename="../RemeshingMode.cc" line="1715"/>
         <source>Weight:</source>
-        <translation type="unfinished"></translation>
+        <translation>Peso:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1152"/>
-        <location filename="../RemeshingMode.cc" line="1700"/>
-        <source>Dual Loop Subdivision Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1198"/>
-        <location filename="../RemeshingMode.cc" line="1702"/>
-        <source>Global Extrude Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1211"/>
-        <location filename="../RemeshingMode.cc" line="1704"/>
-        <source>Checkerboard Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1224"/>
-        <location filename="../RemeshingMode.cc" line="1706"/>
-        <source>Dual Global Extrude Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1237"/>
-        <location filename="../RemeshingMode.cc" line="1708"/>
-        <source>Dual Checkerboard Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1277"/>
-        <location filename="../RemeshingMode.cc" line="1709"/>
         <source>Scale Factor:</source>
-        <translation type="unfinished"></translation>
+        <translation>Factor de escala:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1284"/>
-        <location filename="../RemeshingMode.cc" line="1711"/>
-        <source>Pentagon Preserving Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1297"/>
-        <location filename="../RemeshingMode.cc" line="1713"/>
-        <source>Dual Pentagon Preserving Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1334"/>
-        <location filename="../RemeshingMode.cc" line="1717"/>
-        <source>Dual Loop Style Six Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1350"/>
-        <location filename="../RemeshingMode.cc" line="1720"/>
-        <source>Loop Style Six Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1379"/>
-        <location filename="../RemeshingMode.cc" line="1721"/>
         <source>Multiplier:</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiplicador:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1386"/>
-        <location filename="../RemeshingMode.cc" line="1723"/>
-        <source>Fractal Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1395"/>
-        <location filename="../RemeshingMode.cc" line="1446"/>
-        <location filename="../RemeshingMode.cc" line="1724"/>
-        <location filename="../RemeshingMode.cc" line="1734"/>
         <source>Height:</source>
-        <translation type="unfinished"></translation>
+        <translation>Altura:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1398"/>
-        <location filename="../RemeshingMode.cc" line="1725"/>
         <source>Curve:</source>
-        <translation type="unfinished"></translation>
+        <translation>Curva:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1405"/>
-        <location filename="../RemeshingMode.cc" line="1727"/>
-        <source>Double Stellate (Misc.)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1418"/>
-        <location filename="../RemeshingMode.cc" line="1729"/>
-        <source>Doo Sabin BC Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1427"/>
-        <location filename="../RemeshingMode.cc" line="1449"/>
-        <location filename="../RemeshingMode.cc" line="1730"/>
-        <location filename="../RemeshingMode.cc" line="1735"/>
         <source>Scale:</source>
-        <translation type="unfinished"></translation>
+        <translation>Escala:</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1437"/>
-        <location filename="../RemeshingMode.cc" line="1733"/>
-        <source>Doo Sabin BC New Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1456"/>
-        <location filename="../RemeshingMode.cc" line="1737"/>
-        <source>Dome Remeshing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../RemeshingMode.cc" line="1464"/>
-        <location filename="../RemeshingMode.cc" line="1738"/>
         <source>Use Quads (off -&gt; triangles)</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar cuadriláteros (no -&gt; triángulos)</translation>
     </message>
     <message>
-        <location filename="../RemeshingMode.cc" line="1468"/>
-        <location filename="../RemeshingMode.cc" line="1473"/>
-        <location filename="../RemeshingMode.cc" line="1739"/>
-        <location filename="../RemeshingMode.cc" line="1740"/>
         <source>Subdivide Selected Faces</source>
-        <translation type="unfinished"></translation>
+        <translation>Subdividir caras seleccionadas</translation>
+    </message>
+</context>
+<context>
+    <name>RhiSurface</name>
+    <message>
+        <source>TopMod27 can&apos;t show the model.</source>
+        <translation>TopMod27 no puede mostrar el modelo.</translation>
+    </message>
+    <message>
+        <source>Start it without --qrhi.</source>
+        <translation>Inícielo sin --qrhi.</translation>
+    </message>
+    <message>
+        <source>Start it with --opengl.</source>
+        <translation>Inícielo con --opengl.</translation>
     </message>
 </context>
 <context>
     <name>ShortcutDialog</name>
     <message>
-        <location filename="../shortcutdialog.ui" line="13"/>
-        <location filename="../ui_shortcutdialog.h" line="51"/>
         <source>Set shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Definir atajos</translation>
     </message>
     <message>
-        <location filename="../shortcutdialog.ui" line="23"/>
-        <location filename="../ui_shortcutdialog.h" line="54"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>Acción</translation>
     </message>
     <message>
-        <location filename="../shortcutdialog.ui" line="28"/>
-        <location filename="../ui_shortcutdialog.h" line="53"/>
         <source>Shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Atajo</translation>
     </message>
 </context>
 <context>
     <name>ShortcutGetter</name>
     <message>
-        <location filename="../qshortcutdialog.cc" line="263"/>
         <source>Shortcut getter</source>
-        <translation type="unfinished"></translation>
+        <translation>Capturar atajo</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="270"/>
         <source>Press the key combination
 you want to assign.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulse la combinación de teclas
+que desea asignar.</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="284"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar</translation>
     </message>
     <message>
-        <location filename="../qshortcutdialog.cc" line="289"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
 </context>
 <context>
     <name>TexturingMode</name>
     <message>
-        <location filename="../TexturingMode.cc" line="71"/>
-        <location filename="../TexturingMode.cc" line="139"/>
-        <location filename="../TexturingMode.cc" line="147"/>
-        <location filename="../TexturingMode.cc" line="152"/>
         <source>Tile Texturing</source>
-        <translation type="unfinished"></translation>
+        <translation>Texturizado en mosaico</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="75"/>
-        <location filename="../TexturingMode.cc" line="148"/>
         <source>Enter Tile Texturing Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar el modo «Texturizado en mosaico»</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="76"/>
-        <location filename="../TexturingMode.cc" line="149"/>
         <source>Tile Texturing Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo «Texturizado en mosaico»</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="84"/>
-        <location filename="../TexturingMode.cc" line="146"/>
         <source>Texturing</source>
-        <translation type="unfinished"></translation>
+        <translation>Texturizado</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="130"/>
         <source>Tiling Number</source>
-        <translation type="unfinished"></translation>
+        <translation>Número de mosaicos</translation>
     </message>
     <message>
-        <location filename="../TexturingMode.cc" line="133"/>
-        <location filename="../TexturingMode.cc" line="151"/>
         <source>Assign Texture
 Coordinates</source>
-        <translation type="unfinished"></translation>
+        <translation>Asignar coordenadas
+de textura</translation>
+    </message>
+</context>
+<context>
+    <name>TopMod</name>
+    <message>
+        <source>Shows this help.</source>
+        <translation>Muestra esta ayuda.</translation>
+    </message>
+    <message>
+        <source>Runs a Python script, after opening the model.</source>
+        <translation>Ejecuta un script de Python después de abrir el modelo.</translation>
+    </message>
+    <message>
+        <source>Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that.</source>
+        <translation>Dibuja el modelo con el código antiguo, para OpenGL 2.1. Úselo si la imagen es incorrecta e informe de ello, por favor.</translation>
+    </message>
+    <message>
+        <source>Changes nothing: the new code draws the model unless you ask for the old one.</source>
+        <translation>No cambia nada: el código nuevo dibuja el modelo salvo que se pida el antiguo.</translation>
+    </message>
+    <message>
+        <source>Draws the model with OpenGL instead of Metal. Use it if the picture is wrong, and please report that.</source>
+        <translation>Dibuja el modelo con OpenGL en lugar de Metal. Úselo si la imagen es incorrecta e informe de ello, por favor.</translation>
+    </message>
+    <message>
+        <source>Changes nothing here, where OpenGL is the usual one. On macOS, it draws the model with OpenGL instead of Metal.</source>
+        <translation>Aquí no cambia nada, porque OpenGL es lo habitual. En macOS dibuja el modelo con OpenGL en lugar de Metal.</translation>
+    </message>
+    <message>
+        <source>Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong with --opengl too, and please report that.</source>
+        <translation>Dibuja el modelo con el código antiguo, para OpenGL 2.1. Úselo si la imagen también es incorrecta con --opengl e informe de ello, por favor.</translation>
+    </message>
+    <message>
+        <source>Changes nothing: Metal draws the model unless you ask for OpenGL.</source>
+        <translation>No cambia nada: Metal dibuja el modelo salvo que pida OpenGL.</translation>
+    </message>
+    <message>
+        <source>A trial: draws the model with Direct3D 11 on Windows and with OpenGL on Linux, through QRhi of Qt.</source>
+        <translation>Una prueba: dibuja el modelo con Direct3D 11 en Windows y con OpenGL en Linux, mediante QRhi de Qt.</translation>
+    </message>
+    <message>
+        <source>These options contradict each other: %1. TopMod27 uses %2.</source>
+        <translation>Estas opciones se contradicen: %1. TopMod27 usa %2.</translation>
+    </message>
+    <message>
+        <source>TopMod27 draws with OpenGL instead of Metal: %1.</source>
+        <translation>TopMod27 dibuja con OpenGL en lugar de Metal: %1.</translation>
+    </message>
+    <message>
+        <source>The model to open.</source>
+        <translation>El modelo que se abrirá.</translation>
+    </message>
+    <message>
+        <source>TopMod27 doesn&apos;t know the option %1 and starts without it. --help shows all options.</source>
+        <translation>TopMod27 no conoce la opción %1 y se inicia sin ella. --help muestra todas las opciones.</translation>
+    </message>
+    <message>
+        <source>TopMod27</source>
+        <translation>TopMod27</translation>
+    </message>
+    <message>
+        <source>--qrhi isn&apos;t possible: %1.
+
+The model is drawn with OpenGL, as without it.</source>
+        <translation>--qrhi no es posible: %1.
+
+El modelo se dibuja con OpenGL, como sin esta opción.</translation>
     </message>
 </context>
 <context>
     <name>TopModPreferences</name>
     <message>
-        <location filename="../TopModPreferences.cc" line="44"/>
         <source>TopMod27 Preferences</source>
-        <translation type="unfinished"></translation>
+        <translation>Preferencias de TopMod27</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="60"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="63"/>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="91"/>
         <source>Main</source>
-        <translation type="unfinished"></translation>
+        <translation>General</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="92"/>
         <source>Colors</source>
-        <translation type="unfinished"></translation>
+        <translation>Colores</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="93"/>
         <source>Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>Atajos</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="99"/>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="552"/>
-        <source>Default (follows the system)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="553"/>
-        <source>Light</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="554"/>
-        <source>Dark</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../TopModPreferences.cc" line="97"/>
         <source>Script Editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Editor de scripts</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="465"/>
         <source>Near Plane:</source>
-        <translation type="unfinished"></translation>
+        <translation>Plano cercano:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="469"/>
         <source>Far Plane:</source>
-        <translation type="unfinished"></translation>
+        <translation>Plano lejano:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="473"/>
         <source>Field of View:</source>
-        <translation type="unfinished"></translation>
+        <translation>Campo de visión:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="477"/>
         <source>Auto Save:</source>
-        <translation type="unfinished"></translation>
+        <translation>Autoguardado:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="483"/>
         <source>Auto Save Delay
 (in minutes):</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervalo de autoguardado
+(en minutos):</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="487"/>
         <source>Incremental Save:</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardado incremental:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="493"/>
         <source>Max Incremental Saves:</source>
-        <translation type="unfinished"></translation>
+        <translation>Máx. de guardados incrementales:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="497"/>
         <source>Default Save Directory</source>
-        <translation type="unfinished"></translation>
+        <translation>Carpeta de guardado predeterminada</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="507"/>
         <source>Command Completer
 Single Word Completion</source>
-        <translation type="unfinished"></translation>
+        <translation>Completar comandos
+por palabras sueltas</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="513"/>
         <source>Single Click Extrusions</source>
-        <translation type="unfinished"></translation>
+        <translation>Extrusiones con un solo clic</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="564"/>
+        <source>Default (follows the system)</source>
+        <translation>Predeterminado (según el sistema)</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Oscuro</translation>
+    </message>
+    <message>
         <source>Viewport Background:</source>
-        <translation type="unfinished"></translation>
+        <translation>Fondo de la vista:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="567"/>
         <source>Object Render Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del objeto:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="570"/>
         <source>Cool Light Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de luz fría:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="573"/>
         <source>Warm Light Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de luz cálida:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="576"/>
         <source>Wireframe Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de la malla alámbrica:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="579"/>
         <source>Silhouette Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de la silueta:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="582"/>
         <source>Patch Boundary Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del borde de los parches:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="585"/>
         <source>Selected Vertex Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de vértices seleccionados:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="588"/>
         <source>Selected Edge Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de aristas seleccionadas:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="591"/>
         <source>Selected Face Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de caras seleccionadas:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="594"/>
         <source>Vertex ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de fondo de ID de vértice:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="597"/>
         <source>Face ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de fondo de ID de cara:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="600"/>
         <source>Edge ID Bg Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de fondo de ID de arista:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="603"/>
         <source>Normal Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de las normales:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="606"/>
         <source>Face Centroid Color:</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de los centroides de cara:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="612"/>
         <source>Light Intensity:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intensidad de la luz:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="615"/>
         <source>Wireframe Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor de la malla alámbrica:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="618"/>
         <source>Vertex Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño de los vértices:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="621"/>
         <source>Silhouette Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor de la silueta:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="624"/>
         <source>Selected Vertex Size:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño de vértices seleccionados:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="627"/>
         <source>Selected Edge Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor de aristas seleccionadas:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="630"/>
         <source>Normal Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor de las normales:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="633"/>
         <source>Normal Length:</source>
-        <translation type="unfinished"></translation>
+        <translation>Longitud de las normales:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="636"/>
         <source>Face Centroid Thickness:</source>
-        <translation type="unfinished"></translation>
+        <translation>Grosor de los centroides de cara:</translation>
     </message>
     <message>
-        <location filename="../TopModPreferences.cc" line="640"/>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>VerseTopMod</name>
-    <message>
-        <location filename="../VerseTopMod.cc" line="141"/>
-        <source>Connecting to localhost!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="159"/>
-        <source>Connect to Verse Server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="160"/>
-        <source>Server Address:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="161"/>
-        <source>localhost</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="163"/>
-        <source>Connecting to %1!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="176"/>
-        <source>Disconnecting session %1!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../VerseTopMod.cc" line="185"/>
-        <source>Disconnecting all sessions!</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer</translation>
     </message>
 </context>
 </TS>

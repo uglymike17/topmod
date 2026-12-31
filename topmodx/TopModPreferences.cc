@@ -35,14 +35,52 @@
 #include "ColorDialog.hh"
 #include "ColorMode.hh"
 
+namespace {
+
+// On one line where there is room, and on more where there isn't. QLabel itself would
+// wrap a long text also with room beside it.
+class WrappingLabel : public QLabel {
+public:
+	WrappingLabel(){ setWordWrap(true); }
+	QSize sizeHint() const override {
+		const QMargins m = contentsMargins();
+		return fontMetrics().size(0, text()) + QSize(m.left() + m.right() + 2*margin() + 4, m.top() + m.bottom() + 2*margin());
+	}
+};
+
+// Scrolls down when the window is lower than what is in it, and never sideways
+class ScrollingPage : public QScrollArea {
+public:
+	explicit ScrollingPage(QWidget *contents){
+		setFrameShape(NoFrame);
+		setWidgetResizable(true);
+		setWidget(contents);
+		// The background of the tabs, as without scrolling
+		contents->setAutoFillBackground(false);
+		viewport()->setAutoFillBackground(false);
+	}
+	QSize sizeHint() const override { return widget()->sizeHint(); }
+	QSize minimumSizeHint() const override {
+		return QSize(widget()->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width(), 100);
+	}
+};
+
+}
+
+// In English first: the text is put into the language of the program each time that
+// changes, by retranslateUi()
+template <class T> T *TopModPreferences::inLanguage(T *widget, const char *text){
+	widget->setText(tr(text));
+	mTexts.append({ widget, text });
+	return widget;
+}
+
 TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, QWidget *parent) 
 :	QDialog(parent) {
 	
 	mSettings = settings;
 	mParent = parent;
 	setSizeGripEnabled(false);
-	resize(700,600);
-	setFixedSize(700,600);
 	setWindowTitle(tr("TopMod27 Preferences"));
 	// setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
 		
@@ -53,15 +91,15 @@ TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, 
 	mPrefTabs = new QTabWidget;
 	//setup layouts
 	QVBoxLayout *mainLayout = new QVBoxLayout;
-	mainLayout->addWidget(mPrefTabs);
+	mainLayout->addWidget(mPrefTabs,1);
 	QHBoxLayout *lowLayout = new QHBoxLayout;
-	mainLayout->addLayout(lowLayout,1);
+	mainLayout->addLayout(lowLayout);
 	lowLayout->addStretch(1);
 	
-	mOkButton = new QPushButton(tr("OK"));
+	mOkButton = inLanguage(new QPushButton, QT_TR_NOOP("OK"));
 	// mOkButton->setDefault(true);
 	connect(mOkButton, SIGNAL(clicked()), this, SLOT(saveSettings()));
-	mCancelButton = new QPushButton(tr("Cancel"));
+	mCancelButton = inLanguage(new QPushButton, QT_TR_NOOP("Cancel"));
 	connect(mCancelButton, SIGNAL(clicked()), this, SLOT(discardSettings()));
 	lowLayout->addWidget(mOkButton);
 	lowLayout->addWidget(mCancelButton);
@@ -75,6 +113,49 @@ TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, 
 
 }
 
+void TopModPreferences::retranslateUi(){
+	setWindowTitle(tr("TopMod27 Preferences"));
+	for ( const auto& [widget, text] : mTexts )
+		widget->setProperty("text", tr(text));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mMainTab)), tr("Main"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mColorsTab)), tr("Colors"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf((QWidget*)mShortcutsTab), tr("Shortcuts"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mModeTab)), tr("Mode"));
+#ifdef WITH_PYTHON
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mScriptEditTab)), tr("Script Editor"));
+#endif
+}
+
+// The page of the tabs that scrolls these contents
+QWidget *TopModPreferences::pageOf(const QWidget *contents) const {
+	for ( int i = 0; i < mPrefTabs->count(); i++ )
+		if ( mPrefTabs->widget(i)->isAncestorOf(contents) ) return mPrefTabs->widget(i);
+	return nullptr;
+}
+
+// The texts are longer in some languages, and wider in the fonts of some systems. The
+// window grows with them as far as the screen allows; then labels wrap and pages scroll.
+void TopModPreferences::fitTexts(){
+	ensurePolished();
+	for ( QWidget *w : findChildren<QWidget*>() ) w->ensurePolished();
+	for ( QDoubleSpinBox *box : findChildren<QDoubleSpinBox*>() ) box->setMaximumSize(box->sizeHint().expandedTo(QSize(100,25)));
+	mShortcutsTab->fitTexts();
+	layout()->invalidate();
+	QSize room = mRoom;
+	if ( room.isEmpty() )
+		// The frame of this window is only known when it is shown: that of the main window
+		room = mParent->screen()->availableGeometry().size() - (mParent->frameGeometry().size() - mParent->size());
+	setFixedSize(layout()->totalSizeHint().expandedTo(QSize(700,600)).boundedTo(room));
+}
+
+void TopModPreferences::changeEvent(QEvent *event){
+	if ( event->type() == QEvent::LanguageChange ) {
+		retranslateUi();
+		if ( isVisible() ) fitTexts();
+	}
+	QDialog::changeEvent(event);
+}
+
 TopModPreferences::~TopModPreferences(){
 
 }
@@ -84,6 +165,7 @@ int TopModPreferences::display(){
 	mShortcutsTab->exec();
 	mModeBefore = ColorMode::instance()->choice();
 	mModeButtons->button(mModeBefore)->setChecked(true);
+	fitTexts();
 	return exec();
 }
 
@@ -93,13 +175,13 @@ void TopModPreferences::createTabs(){
 	mColorsTab = new QWidget;
 	mModeTab = new QWidget;
 	 
-	mPrefTabs->addTab(mMainTab,tr("Main"));
-	mPrefTabs->addTab(mColorsTab,tr("Colors"));
+	mPrefTabs->addTab(new ScrollingPage(mMainTab),tr("Main"));
+	mPrefTabs->addTab(new ScrollingPage(mColorsTab),tr("Colors"));
 	mPrefTabs->addTab(((QWidget*)mShortcutsTab),tr("Shortcuts"));
-	mPrefTabs->addTab(mModeTab,tr("Mode"));
+	mPrefTabs->addTab(new ScrollingPage(mModeTab),tr("Mode"));
 #ifdef WITH_PYTHON
 	mScriptEditTab = new QWidget;
-	mPrefTabs->addTab(mScriptEditTab,tr("Script Editor"));
+	mPrefTabs->addTab(new ScrollingPage(mScriptEditTab),tr("Script Editor"));
 #endif
 }
 
@@ -474,39 +556,39 @@ void TopModPreferences::setupMain(){
 	QPalette p;
 
 	//camera nearplane
-	mCameraNearPlaneSpinBox = addSpinBoxPreference(mCameraNearPlaneLabel, tr("Near Plane:"), 0.0, 100, 0.1, mCameraNearPlane, 1, mMainLayout, 0, 0);
+	mCameraNearPlaneSpinBox = addSpinBoxPreference(QT_TR_NOOP("Near Plane:"), 0.0, 100, 0.1, mCameraNearPlane, 1, mMainLayout, 0, 0);
 	connect(mCameraNearPlaneSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setNearPlane(double)));
 
 	//camera farplane
-	mCameraFarPlaneSpinBox = addSpinBoxPreference(mCameraFarPlaneLabel, tr("Far Plane:"), 10, 1000, 0.1, mCameraFarPlane, 1, mMainLayout, 1, 0);
+	mCameraFarPlaneSpinBox = addSpinBoxPreference(QT_TR_NOOP("Far Plane:"), 10, 1000, 0.1, mCameraFarPlane, 1, mMainLayout, 1, 0);
 	connect(mCameraFarPlaneSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setFarPlane(double)));
 
 	//camera nearplane
-	mCameraFovSpinBox = addSpinBoxPreference(mCameraFovLabel, tr("Field of View:"), 15, 100, 1, mCameraFov, 0, mMainLayout, 2, 0);
+	mCameraFovSpinBox = addSpinBoxPreference(QT_TR_NOOP("Field of View:"), 15, 100, 1, mCameraFov, 0, mMainLayout, 2, 0);
 	connect(mCameraFovSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setFOV(double)));
 	
 	//auto save toggle
-	mAutoSaveCheckBox = new QCheckBox(tr("Auto Save:"), this);
+	mAutoSaveCheckBox = inLanguage(new QCheckBox(this), QT_TR_NOOP("Auto Save:"));
 	mAutoSaveCheckBox->setChecked(mAutoSave);
 	connectCheckState(mAutoSaveCheckBox, ((MainWindow*)mParent), &MainWindow::setAutoSave);
 	mMainLayout->addWidget(mAutoSaveCheckBox,3,0);
 	
 	//auto save delay in minutes
-	mAutoSaveDelaySpinBox = addSpinBoxPreference(mAutoSaveDelayLabel, tr("Auto Save Delay\n(in minutes):"), 1, 30, 1, mAutoSaveDelay, 0, mMainLayout, 4, 0);
+	mAutoSaveDelaySpinBox = addSpinBoxPreference(QT_TR_NOOP("Auto Save Delay\n(in minutes):"), 1, 30, 1, mAutoSaveDelay, 0, mMainLayout, 4, 0);
 	connect(mAutoSaveDelaySpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent), SLOT(setAutoSaveDelay(double)));
 
 	//incremental save toggle
-	mIncrementalSaveCheckBox = new QCheckBox(tr("Incremental Save:"), this);
+	mIncrementalSaveCheckBox = inLanguage(new QCheckBox(this), QT_TR_NOOP("Incremental Save:"));
 	mIncrementalSaveCheckBox->setChecked(mIncrementalSave);
 	connectCheckState(mIncrementalSaveCheckBox, ((MainWindow*)mParent), &MainWindow::setIncrementalSave);
 	mMainLayout->addWidget(mIncrementalSaveCheckBox,5,0);
 
 	//max incremental save files on disk
-	mIncrementalSaveMaxSpinBox = addSpinBoxPreference(mIncrementalSaveMaxLabel, tr("Max Incremental Saves:"), 2, 50, 1, mIncrementalSaveMax, 0, mMainLayout, 6, 0);
+	mIncrementalSaveMaxSpinBox = addSpinBoxPreference(QT_TR_NOOP("Max Incremental Saves:"), 2, 50, 1, mIncrementalSaveMax, 0, mMainLayout, 6, 0);
 	connect(mIncrementalSaveMaxSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent), SLOT(setIncrementalSaveMax(double)));
 	
 	//default save directory
-	mSaveDirectoryLabel = new QLabel(tr("Default Save Directory"),this);
+	mSaveDirectoryLabel = inLanguage(new WrappingLabel, QT_TR_NOOP("Default Save Directory"));
 	mSaveDirectoryLineEdit = new QLineEdit(this);
 	mSaveDirectoryLineEdit->setText(mSaveDirectory);
 	connect(mSaveDirectoryLineEdit, SIGNAL(textEdited(QString)),((MainWindow*)mParent), SLOT(setSaveDirectory(QString)));
@@ -515,13 +597,13 @@ void TopModPreferences::setupMain(){
 	mMainLayout->addWidget(mSaveDirectoryLineEdit,8,0,1,3);
 	
 	//command completer word typing toggle
-	mCommandCompleterIndexToggle  = new QCheckBox(tr("Command Completer\nSingle Word Completion"), this);
+	mCommandCompleterIndexToggle  = inLanguage(new QCheckBox(this), QT_TR_NOOP("Command Completer\nSingle Word Completion"));
 	mCommandCompleterIndexToggle->setChecked(mCommandCompleterIndex);
 	connectCheckState(mCommandCompleterIndexToggle, ((MainWindow*)mParent), &MainWindow::setCommandCompleterIndexToggle);
 	mMainLayout->addWidget(mCommandCompleterIndexToggle,9,0);
 
 	//single click extrude word typing toggle
-	mSingleClickExtrudeCheckBox  = new QCheckBox(tr("Single Click Extrusions"), this);
+	mSingleClickExtrudeCheckBox  = inLanguage(new QCheckBox(this), QT_TR_NOOP("Single Click Extrusions"));
 	mSingleClickExtrudeCheckBox->setChecked(mSingleClickExtrude);
 	connectCheckState(mSingleClickExtrudeCheckBox, ((MainWindow*)mParent), &MainWindow::setSingleClickExtrude);
 	mMainLayout->addWidget(mSingleClickExtrudeCheckBox,10,0);
@@ -535,23 +617,22 @@ void TopModPreferences::setupMain(){
 	// persp->switchTo(VPPersp);
 }
 
-ColorButton* TopModPreferences::addColorPreference(QLabel *label, QString text, QColor color, QGridLayout *layout, int row, int col){
+ColorButton* TopModPreferences::addColorPreference(const char *text, QColor color, QGridLayout *layout, int row, int col){
 	
-	label = new QLabel(text);
+	QLabel *label = inLanguage(new WrappingLabel, text);
 	ColorButton *button = new ColorButton(color, mColorsTab);
 	layout->addWidget(label,row,col);
 	layout->addWidget(button,row,col+1);
 	return button;
 }
 
-QDoubleSpinBox* TopModPreferences::addSpinBoxPreference(QLabel *label, QString text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col){
-	label = new QLabel(text);
+QDoubleSpinBox* TopModPreferences::addSpinBoxPreference(const char *text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col){
+	QLabel *label = inLanguage(new WrappingLabel, text);
 	QDoubleSpinBox *spinbox = new QDoubleSpinBox;
 	spinbox->setRange(low, high);
 	spinbox->setSingleStep(step);
 	spinbox->setValue(value);
 	spinbox->setDecimals(decimals);
-	spinbox->setMaximumSize(100,25);	
 	layout->addWidget(label,row,col);
 	layout->addWidget(spinbox,row,col+1);
 	return spinbox;
@@ -560,9 +641,9 @@ QDoubleSpinBox* TopModPreferences::addSpinBoxPreference(QLabel *label, QString t
 // Light or dark. A click shows it at once; Cancel takes it back.
 void TopModPreferences::setupMode(){
 	mModeButtons = new QButtonGroup(this);
-	mModeButtons->addButton(new QRadioButton(tr("Default (follows the system)")), ColorMode::Default);
-	mModeButtons->addButton(new QRadioButton(tr("Light")), ColorMode::Light);
-	mModeButtons->addButton(new QRadioButton(tr("Dark")), ColorMode::Dark);
+	mModeButtons->addButton(inLanguage(new QRadioButton, QT_TR_NOOP("Default (follows the system)")), ColorMode::Default);
+	mModeButtons->addButton(inLanguage(new QRadioButton, QT_TR_NOOP("Light")), ColorMode::Light);
+	mModeButtons->addButton(inLanguage(new QRadioButton, QT_TR_NOOP("Dark")), ColorMode::Dark);
 	mModeBefore = ColorMode::instance()->choice();
 	mModeButtons->button(mModeBefore)->setChecked(true);
 	QVBoxLayout *layout = new QVBoxLayout(mModeTab);
@@ -580,85 +661,86 @@ void TopModPreferences::setupColors(){
 	QGridLayout *mColorsLayout = new QGridLayout;
 
 	//viewport background color
-	mViewportColorButton = addColorPreference(mViewportColorLabel, tr("Viewport Background:"), mViewportColor, mColorsLayout, 0, 0);
+	mViewportColorButton = addColorPreference(QT_TR_NOOP("Viewport Background:"), mViewportColor, mColorsLayout, 0, 0);
 	connect(mViewportColorButton,SIGNAL(clicked()),this,SLOT(setViewportColor()));
 	//object render color
-	mRenderColorButton = addColorPreference(mRenderColorLabel, tr("Object Render Color:"), mRenderColor, mColorsLayout, 1, 0);
+	mRenderColorButton = addColorPreference(QT_TR_NOOP("Object Render Color:"), mRenderColor, mColorsLayout, 1, 0);
 	connect(mRenderColorButton,SIGNAL(clicked()),this,SLOT(setRenderColor()));
 	//CoolLight  color
-	mCoolLightColorButton = addColorPreference(mCoolLightColorLabel, tr("Cool Light Color:"), mCoolLightColor, mColorsLayout, 2, 0);
+	mCoolLightColorButton = addColorPreference(QT_TR_NOOP("Cool Light Color:"), mCoolLightColor, mColorsLayout, 2, 0);
 	connect(mCoolLightColorButton,SIGNAL(clicked()),this,SLOT(setCoolLightColor()));
 	//WarmLight  color
-	mWarmLightColorButton = addColorPreference(mWarmLightColorLabel, tr("Warm Light Color:"), mWarmLightColor, mColorsLayout, 3, 0);
+	mWarmLightColorButton = addColorPreference(QT_TR_NOOP("Warm Light Color:"), mWarmLightColor, mColorsLayout, 3, 0);
 	connect(mWarmLightColorButton,SIGNAL(clicked()),this,SLOT(setWarmLightColor()));
 	//Wireframe  color
-	mWireframeColorButton = addColorPreference(mWireframeColorLabel, tr("Wireframe Color:"), mWireframeColor, mColorsLayout, 4, 0);
+	mWireframeColorButton = addColorPreference(QT_TR_NOOP("Wireframe Color:"), mWireframeColor, mColorsLayout, 4, 0);
 	connect(mWireframeColorButton,SIGNAL(clicked()),this,SLOT(setWireframeColor()));
 	//Silhouette  color
-	mSilhouetteColorButton = addColorPreference(mSilhouetteColorLabel, tr("Silhouette Color:"), mSilhouetteColor, mColorsLayout, 5, 0);
+	mSilhouetteColorButton = addColorPreference(QT_TR_NOOP("Silhouette Color:"), mSilhouetteColor, mColorsLayout, 5, 0);
 	connect(mSilhouetteColorButton,SIGNAL(clicked()),this,SLOT(setSilhouetteColor()));
 	//PatchBoundary  color
-	mPatchBoundaryColorButton = addColorPreference(mPatchBoundaryColorLabel, tr("Patch Boundary Color:"), mPatchBoundaryColor, mColorsLayout, 6, 0);
+	mPatchBoundaryColorButton = addColorPreference(QT_TR_NOOP("Patch Boundary Color:"), mPatchBoundaryColor, mColorsLayout, 6, 0);
 	connect(mPatchBoundaryColorButton,SIGNAL(clicked()),this,SLOT(setPatchBoundaryColor()));
 	//SelectedVertex  color
-	mSelectedVertexColorButton = addColorPreference(mSelectedVertexColorLabel, tr("Selected Vertex Color:"), mSelectedVertexColor, mColorsLayout, 7, 0);
+	mSelectedVertexColorButton = addColorPreference(QT_TR_NOOP("Selected Vertex Color:"), mSelectedVertexColor, mColorsLayout, 7, 0);
 	connect(mSelectedVertexColorButton,SIGNAL(clicked()),this,SLOT(setSelectedVertexColor()));
 	//SelectedEdge  color
-	mSelectedEdgeColorButton = addColorPreference(mSelectedEdgeColorLabel, tr("Selected Edge Color:"), mSelectedEdgeColor, mColorsLayout, 8, 0);
+	mSelectedEdgeColorButton = addColorPreference(QT_TR_NOOP("Selected Edge Color:"), mSelectedEdgeColor, mColorsLayout, 8, 0);
 	connect(mSelectedEdgeColorButton,SIGNAL(clicked()),this,SLOT(setSelectedEdgeColor()));
 	//SelectedFace  color
-	mSelectedFaceColorButton = addColorPreference(mSelectedFaceColorLabel, tr("Selected Face Color:"), mSelectedFaceColor, mColorsLayout, 9, 0);
+	mSelectedFaceColorButton = addColorPreference(QT_TR_NOOP("Selected Face Color:"), mSelectedFaceColor, mColorsLayout, 9, 0);
 	connect(mSelectedFaceColorButton,SIGNAL(clicked()),this,SLOT(setSelectedFaceColor()));
 	//VertexIDBg  color
-	mVertexIDBgColorButton = addColorPreference(mVertexIDBgColorLabel, tr("Vertex ID Bg Color:"), mVertexIDBgColor, mColorsLayout, 10, 0);
+	mVertexIDBgColorButton = addColorPreference(QT_TR_NOOP("Vertex ID Bg Color:"), mVertexIDBgColor, mColorsLayout, 10, 0);
 	connect(mVertexIDBgColorButton,SIGNAL(clicked()),this,SLOT(setVertexIDBgColor()));
 	//FaceIDBg  color
-	mFaceIDBgColorButton = addColorPreference(mFaceIDBgColorLabel, tr("Face ID Bg Color:"), mFaceIDBgColor, mColorsLayout, 11, 0);
+	mFaceIDBgColorButton = addColorPreference(QT_TR_NOOP("Face ID Bg Color:"), mFaceIDBgColor, mColorsLayout, 11, 0);
 	connect(mFaceIDBgColorButton,SIGNAL(clicked()),this,SLOT(setFaceIDBgColor()));
 	//EdgeIDBg  color
-	mEdgeIDBgColorButton = addColorPreference(mEdgeIDBgColorLabel, tr("Edge ID Bg Color:"), mEdgeIDBgColor, mColorsLayout, 12, 0);
+	mEdgeIDBgColorButton = addColorPreference(QT_TR_NOOP("Edge ID Bg Color:"), mEdgeIDBgColor, mColorsLayout, 12, 0);
 	connect(mEdgeIDBgColorButton,SIGNAL(clicked()),this,SLOT(setEdgeIDBgColor()));
 	//Normal  color
-	mNormalColorButton = addColorPreference(mNormalColorLabel, tr("Normal Color:"), mNormalColor, mColorsLayout, 13, 0);
+	mNormalColorButton = addColorPreference(QT_TR_NOOP("Normal Color:"), mNormalColor, mColorsLayout, 13, 0);
 	connect(mNormalColorButton,SIGNAL(clicked()),this,SLOT(setNormalColor()));
 	//FaceCentroid  color
-	mFaceCentroidColorButton = addColorPreference(mFaceCentroidColorLabel, tr("Face Centroid Color:"), mFaceCentroidColor, mColorsLayout, 14, 0);
+	mFaceCentroidColorButton = addColorPreference(QT_TR_NOOP("Face Centroid Color:"), mFaceCentroidColor, mColorsLayout, 14, 0);
 	connect(mFaceCentroidColorButton,SIGNAL(clicked()),this,SLOT(setFaceCentroidColor()));
 	
 	//new column
 	
 	//light intensity
-	mLightIntensitySpinBox = addSpinBoxPreference(mLightIntensityLabel, tr("Light Intensity:"), 0.0, 10.0, 0.1, mLightIntensity, 1, mColorsLayout, 0, 2);
+	mLightIntensitySpinBox = addSpinBoxPreference(QT_TR_NOOP("Light Intensity:"), 0.0, 10.0, 0.1, mLightIntensity, 1, mColorsLayout, 0, 2);
 	connect(mLightIntensitySpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setLightIntensity(double)));
 	//wireframe thickness
-	mWireframeThicknessSpinBox = addSpinBoxPreference(mWireframeThicknessLabel, tr("Wireframe Thickness:"), 0.1, 30.0, 0.1, mWireframeThickness, 1, mColorsLayout, 1, 2);
+	mWireframeThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Wireframe Thickness:"), 0.1, 30.0, 0.1, mWireframeThickness, 1, mColorsLayout, 1, 2);
 	connect(mWireframeThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setWireframeThickness(double)));
 	//vertex thickness
-	mVertexThicknessSpinBox = addSpinBoxPreference(mVertexThicknessLabel, tr("Vertex Size:"), 0.1, 10.0, 0.5, mVertexThickness, 1, mColorsLayout, 2, 2);
+	mVertexThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Vertex Size:"), 0.1, 10.0, 0.5, mVertexThickness, 1, mColorsLayout, 2, 2);
 	connect(mVertexThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setVertexThickness(double)));
 	//silhouette thickness
-	mSilhouetteThicknessSpinBox = addSpinBoxPreference(mSilhouetteThicknessLabel, tr("Silhouette Thickness:"), 0.1, 15.0, 0.5, mSilhouetteThickness, 1, mColorsLayout, 3, 2);
+	mSilhouetteThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Silhouette Thickness:"), 0.1, 15.0, 0.5, mSilhouetteThickness, 1, mColorsLayout, 3, 2);
 	connect(mSilhouetteThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setSilhouetteThickness(double)));
 	//SelectedVertex thickness
-	mSelectedVertexThicknessSpinBox = addSpinBoxPreference(mSelectedVertexThicknessLabel, tr("Selected Vertex Size:"), 0.1, 15.0, 0.5, mSelectedVertexThickness, 1, mColorsLayout, 4, 2);
+	mSelectedVertexThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Selected Vertex Size:"), 0.1, 15.0, 0.5, mSelectedVertexThickness, 1, mColorsLayout, 4, 2);
 	connect(mSelectedVertexThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setSelectedVertexThickness(double)));
 	//SelectedEdge thickness
-	mSelectedEdgeThicknessSpinBox = addSpinBoxPreference(mSelectedEdgeThicknessLabel, tr("Selected Edge Thickness:"), 0.1, 15.0, 0.5, mSelectedEdgeThickness, 1, mColorsLayout, 5, 2);
+	mSelectedEdgeThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Selected Edge Thickness:"), 0.1, 15.0, 0.5, mSelectedEdgeThickness, 1, mColorsLayout, 5, 2);
 	connect(mSelectedEdgeThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setSelectedEdgeThickness(double)));
 	//Normal Size
-	mNormalThicknessSpinBox = addSpinBoxPreference(mNormalThicknessLabel, tr("Normal Thickness:"), 0.1, 15.0, 0.5, mNormalThickness, 1, mColorsLayout, 6, 2);
+	mNormalThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Normal Thickness:"), 0.1, 15.0, 0.5, mNormalThickness, 1, mColorsLayout, 6, 2);
 	connect(mNormalThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setNormalThickness(double)));
 	//SelectedEdge thickness
-	mNormalLengthSpinBox = addSpinBoxPreference(mNormalLengthLabel, tr("Normal Length:"), 0.1, 15.0, 0.5, mNormalLength, 1, mColorsLayout, 7, 2);
+	mNormalLengthSpinBox = addSpinBoxPreference(QT_TR_NOOP("Normal Length:"), 0.1, 15.0, 0.5, mNormalLength, 1, mColorsLayout, 7, 2);
 	connect(mNormalLengthSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setNormalLength(double)));
 	//SelectedEdge thickness
-	mFaceCentroidThicknessSpinBox = addSpinBoxPreference(mFaceCentroidThicknessLabel, tr("Face Centroid Thickness:"), 0.1, 15.0, 0.5, mFaceCentroidThickness, 1, mColorsLayout, 8, 2);
+	mFaceCentroidThicknessSpinBox = addSpinBoxPreference(QT_TR_NOOP("Face Centroid Thickness:"), 0.1, 15.0, 0.5, mFaceCentroidThickness, 1, mColorsLayout, 8, 2);
 	connect(mFaceCentroidThicknessSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent)->getActive(), SLOT(setFaceCentroidThickness(double)));
 
 	//reset button
-	mResetColorsButton = new QPushButton(tr("Reset"));
+	mResetColorsButton = inLanguage(new QPushButton, QT_TR_NOOP("Reset"));
 	connect(mResetColorsButton,SIGNAL(clicked()),this, SLOT(loadDefaults()));
-	mColorsLayout->addWidget(mResetColorsButton,14,3);
+	// Below both columns: its text can be longer than the number fields are wide
+	mColorsLayout->addWidget(mResetColorsButton,14,2,1,2,Qt::AlignRight);
 	
 	mColorsLayout->setRowStretch(15,17);
 	mColorsLayout->setColumnStretch(4,10);

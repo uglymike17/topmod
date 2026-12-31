@@ -30,10 +30,12 @@ qt_add_library(topmodgui OBJECT
   DLFLUndo.cc
   ExperimentalModes.cc ExperimentalModes.hh
   ExtrusionsMode.cc ExtrusionsMode.hh
+  DrawingData.hh
+  DrawingShapes.hh
   FaceTriangles.cc FaceTriangles.hh
   FixedDrawing.cc FixedDrawing.hh
   GLWidget.cc GLWidget.hh
-  GeneratorOptions.cc GeneratorOptions.hh
+  GeneratorOptions.cc GeneratorOptions.hh GeneratorTexts.cc
   GeometryRenderer.cc GeometryRenderer.hh
   HighgenusMode.cc HighgenusMode.hh
   MainWindow.cc MainWindow.hh
@@ -52,6 +54,7 @@ qt_add_library(topmodgui OBJECT
   TopMod.cc TopMod.hh
   TopModPreferences.cc TopModPreferences.hh
   ViewDrawing.hh
+  ViewSurface.hh
   editor.cc editor.hh
   include/Camera3.cc include/Camera3.hh
   qshortcutdialog.cc qshortcutdialog.hh
@@ -68,6 +71,43 @@ target_compile_definitions(topmodgui PUBLIC QCOMPLETER
 if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
+
+# The view draws through Qt's QRhi: with Metal, as usual on macOS, and elsewhere as a
+# trial, with --qrhi: with Direct3D 11 or OpenGL. Without it, macOS has OpenGL too. It needs QRhiWidget, which is new in Qt 6.7, the private headers of Qt Gui, and
+# Qt Shader Tools: only its program qsb, which compiles the shaders while building.
+set(TOPMOD_QRHI "AUTO" CACHE STRING "Build the drawing with QRhi: ON, OFF, or AUTO if Qt has what it needs")
+set_property(CACHE TOPMOD_QRHI PROPERTY STRINGS AUTO ON OFF)
+set(topmod_qrhi OFF)
+if(TOPMOD_QRHI AND Qt6_VERSION VERSION_GREATER_EQUAL 6.7)
+  find_package(Qt6 QUIET OPTIONAL_COMPONENTS ShaderTools GuiPrivate)
+  if(Qt6ShaderTools_FOUND AND TARGET Qt6::GuiPrivate)
+    set(topmod_qrhi ON)
+  endif()
+endif()
+if(topmod_qrhi)
+  target_sources(topmodgui PRIVATE RhiDrawing.cc RhiDrawing.hh RhiSurface.cc RhiSurface.hh)
+  target_link_libraries(topmodgui PRIVATE Qt6::GuiPrivate)
+  target_compile_definitions(topmodgui PUBLIC TOPMOD_QRHI)
+  # The first GLSL version that has all of them is 330. PRECOMPILE: Direct3D gets
+  # compiled shaders, as the packages have no Direct3D shader compiler.
+  qt_add_shaders(topmodgui rhi_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" FILES
+      shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag
+      shaders/dots.vert shaders/patches.vert shaders/overlay.vert shaders/overlay.frag)
+  # With a texture. Lines and points have their own colors then.
+  qt_add_shaders(topmodgui rhi_textured_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" DEFINES TEXTURED FILES
+      shaders/faces.vert shaders/faces.frag shaders/lines.vert shaders/lines.frag shaders/dots.vert
+    OUTPUTS shaders/faces_textured.vert.qsb shaders/faces_textured.frag.qsb
+      shaders/lines_textured.vert.qsb shaders/lines_textured.frag.qsb shaders/dots_textured.vert.qsb)
+  qt_add_shaders(topmodgui rhi_patch_shaders PRECOMPILE GLSL "330" HLSL "50" MSL "12"
+    PREFIX "" DEFINES PATCHES FILES shaders/lines.vert shaders/dots.vert
+    OUTPUTS shaders/lines_patches.vert.qsb shaders/dots_patches.vert.qsb)
+elseif(TOPMOD_QRHI STREQUAL "ON")
+  message(FATAL_ERROR "TOPMOD_QRHI needs Qt 6.7 or newer with Qt Shader Tools; this is Qt ${Qt6_VERSION}")
+endif()
+message(STATUS "Drawing with QRhi (Metal on macOS, and --qrhi elsewhere): ${topmod_qrhi}")
+set(topmod_qrhi ${topmod_qrhi} PARENT_SCOPE) # for the tests
 
 # The script editor, and the dlfl module that its scripts import
 if(TOPMOD_PYTHON)
@@ -106,8 +146,9 @@ if(APPLE)
     MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist")
 endif()
 
-# Only French has been translated. The other .ts files hold no translations yet.
-qt_add_translations(TopMod27 TS_FILES lang/topmod_fr.ts RESOURCE_PREFIX "/lang")
+# The languages of the menu Help > Language, besides English. topmod_en.ts holds no translations.
+qt_add_translations(TopMod27 TS_FILES lang/topmod_de.ts lang/topmod_es.ts lang/topmod_fr.ts
+  lang/topmod_hi.ts lang/topmod_it.ts RESOURCE_PREFIX "/lang")
 
 # Put the Qt DLLs next to topmod27.exe, so that it starts from the build folder
 if(WIN32 AND TARGET Qt6::windeployqt)
