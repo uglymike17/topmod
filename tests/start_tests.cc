@@ -141,6 +141,9 @@ private slots:
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert("TOPMOD_DRAWING_START", folder.path());
     if ( noDevice ) environment.insert("TOPMOD_QRHI_API", "none");
+    // tests/CMakeLists.txt sets this for the Mesa of GitHub's Windows machines, which then
+    // gives OpenGL 3.3 to everyone, also to the old drawing. gui.old runs without it, too.
+    if ( asked == old ) environment.remove("MESA_GL_VERSION_OVERRIDE");
     program.setProcessEnvironment(environment);
     program.start(QCoreApplication::applicationFilePath(), options);
     QVERIFY2(program.waitForFinished(120000), qPrintable(program.errorString()));
