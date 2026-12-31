@@ -128,7 +128,7 @@ if(TOPMOD_GUI)
   add_test(NAME gui.languages COMMAND language_tests)
   set_tests_properties(gui.languages PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
-    TIMEOUT 1200 RUN_SERIAL ON)
+    TIMEOUT 900 RUN_SERIAL ON)
   set_tests_properties(gui.remeshing PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 1200 RUN_SERIAL ON)

@@ -42,15 +42,33 @@ QString editMenu(const MainWindow *window) { return static_cast<const QMainWindo
 
 QTreeWidget *keysOf(const TopModPreferences *preferences) { return preferences->findChild<QTreeWidget*>("twShortcuts"); }
 
+// Does something once in a window that exec() opens, when that waits for the user. Not
+// earlier: a window that is closed while it opens, which takes long on some computers,
+// would wait for ever.
+class WhenItWaits {
+  QTimer timer;
+public:
+  explicit WhenItWaits(const std::function<bool()>& then) {
+    const int level = QThread::currentThread()->loopLevel();
+    QObject::connect(&timer, &QTimer::timeout, [this, level, then]() {
+      if ( QThread::currentThread()->loopLevel() <= level ) return;
+      timer.stop();
+      if ( !then() ) timer.start(); // it wants to be asked again
+    });
+    timer.start(50);
+  }
+};
+
 // Opens the Preferences, as their entry of the menu does, and closes them after that
 void inPreferences(const MainWindow *window, const std::function<void(TopModPreferences*)>& then) {
   QCoreApplication::processEvents();
   TopModPreferences *preferences = window->findChild<TopModPreferences*>();
   bool done = false;
-  QTimer::singleShot(100, preferences, [&]() {
+  const WhenItWaits waits([&]() {
     then(preferences);
     done = true;
     preferences->reject();
+    return true;
   });
   preferences->display();
   if ( !done ) qFatal("the Preferences didn't stay open");
@@ -60,6 +78,7 @@ void inPreferences(const MainWindow *window, const std::function<void(TopModPref
 
 void say(const QString& name, const QString& value) {
   printf("LANGUAGE %s\n", QJsonDocument(QJsonArray{ name, value }).toJson(QJsonDocument::Compact).constData());
+  fflush(stdout);
 }
 
 // As a user does: a double click on the key, the new one on the keyboard, and OK.
@@ -67,13 +86,14 @@ void say(const QString& name, const QString& value) {
 void giveKey(QTreeWidget *tree, const QString& path) {
   for ( QTreeWidgetItemIterator i(tree); *i; ++i ) {
     if ( (*i)->data(0, Qt::UserRole).toString() != path ) continue;
-    QTimer::singleShot(100, tree, []() {
+    const WhenItWaits waits([]() {
       QWidget *getter = QApplication::activeModalWidget();
       QLineEdit *line = getter ? getter->findChild<QLineEdit*>() : nullptr;
       if ( !line ) qFatal("no window for the key");
       QTest::keyClick(line, Qt::Key_F9, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier);
       say("typed", line->text());
       getter->findChildren<QPushButton*>().first()->click();
+      return true;
     });
     emit tree->itemDoubleClicked(*i, 1);
     return;
@@ -162,6 +182,25 @@ class LanguageTests : public QObject {
     return texts;
   }
 
+  // The texts of the Preferences that don't have the room they need. With pictures of the
+  // pages, if they are wanted.
+  static QStringList cutIn(TopModPreferences *p, const QString& name) {
+    QStringList cut;
+    QTabWidget *tabs = p->findChild<QTabWidget*>();
+    const QString pictures = qEnvironmentVariable("TOPMOD_PICTURES");
+    for ( int i = 0; i < tabs->count(); i++ ) {
+      tabs->setCurrentIndex(i);
+      QApplication::processEvents();
+      if ( !pictures.isEmpty() ) { QDir().mkpath(pictures); p->grab().save(QString("%1/preferences-%2-%3.png").arg(pictures, name).arg(i)); }
+      for ( QWidget *w : tabs->widget(i)->findChildren<QWidget*>() )
+        if ( w->isVisible() && (qobject_cast<QLabel*>(w) || qobject_cast<QAbstractButton*>(w)) && !w->property("text").toString().isEmpty() )
+          if ( w->width() < w->minimumSizeHint().width() || !p->rect().contains(QRect(w->mapTo(p, QPoint()), w->size())) )
+            cut << w->property("text").toString();
+    }
+    tabs->setCurrentIndex(0);
+    return cut;
+  }
+
   struct Start {
     QString language, edit, shown, typed;
     QStringList has, told;
@@ -175,11 +214,12 @@ class LanguageTests : public QObject {
     environment.insert("TOPMOD_LANGUAGE_CHOOSE", choose);
     environment.insert("TOPMOD_LANGUAGE_KEY", key);
     program.setProcessEnvironment(environment);
-    program.setProcessChannelMode(QProcess::MergedChannels);
     program.start(QCoreApplication::applicationFilePath(), QStringList());
     QVERIFY2(program.waitForFinished(120000), qPrintable(program.errorString()));
-    const QByteArray all = program.readAll();
-    QVERIFY2(program.exitStatus() == QProcess::NormalExit && program.exitCode() == 0, all.constData());
+    // Only what say() says. In one pipe with the messages of Qt, one of those can come in
+    // the middle of a line, and that line is lost.
+    const QByteArray all = program.readAllStandardOutput(), messages = program.readAllStandardError();
+    QVERIFY2(program.exitStatus() == QProcess::NormalExit && program.exitCode() == 0, (all + messages).constData());
     for ( const QByteArray& line : all.split('\n') ) {
       if ( !line.startsWith("LANGUAGE ") ) continue;
       const QJsonArray said = QJsonDocument::fromJson(line.mid(9)).array();
@@ -195,10 +235,11 @@ class LanguageTests : public QObject {
     QVERIFY2(s.keys.size() > 150, all.constData());
   }
   static void sameKeys(const Texts& has, const Texts& wanted) {
-    QCOMPARE(has.keys(), wanted.keys());
     QStringList wrong;
+    for ( auto k = has.begin(); k != has.end(); ++k ) if ( !wanted.contains(k.key()) ) wrong << k.key() + " is new";
     for ( auto k = wanted.begin(); k != wanted.end(); ++k )
-      if ( QKeySequence(has[k.key()]) != QKeySequence(k.value()) ) wrong << k.key() + ": " + has[k.key()] + ", not " + k.value();
+      if ( !has.contains(k.key()) ) wrong << k.key() + " is missing";
+      else if ( QKeySequence(has[k.key()]) != QKeySequence(k.value()) ) wrong << k.key() + ": " + has[k.key()] + ", not " + k.value();
     QVERIFY2(wrong.isEmpty(), qPrintable(wrong.join(" | ")));
   }
   // Of the started program. The other tests share a folder for it, also with those of
@@ -237,19 +278,7 @@ private slots:
     inPreferences(window, [&](TopModPreferences *p) {
       now = textsOf(p);
       entries = entriesOf(p);
-      QTabWidget *tabs = p->findChild<QTabWidget*>();
-      const QString pictures = qEnvironmentVariable("TOPMOD_PICTURES");
-      for ( int i = 0; i < tabs->count(); i++ ) {
-        tabs->setCurrentIndex(i);
-        QApplication::processEvents();
-        if ( !pictures.isEmpty() ) { QDir().mkpath(pictures); p->grab().save(QString("%1/preferences-%2-%3.png").arg(pictures, language).arg(i)); }
-        // The window keeps its size: each text has the room that it needs
-        for ( QWidget *w : tabs->widget(i)->findChildren<QWidget*>() )
-          if ( w->isVisible() && (qobject_cast<QLabel*>(w) || qobject_cast<QAbstractButton*>(w)) && !w->property("text").toString().isEmpty() )
-            if ( w->width() < w->minimumSizeHint().width() || !p->rect().contains(QRect(w->mapTo(p, QPoint()), w->size())) )
-              cut << w->property("text").toString();
-      }
-      tabs->setCurrentIndex(0);
+      cut = cutIn(p, language);
     });
     QCOMPARE(now.size(), english.size());
     // Not in their order, which changes when the window is shown
@@ -258,7 +287,11 @@ private slots:
     for ( const QString& text : now ) if ( english.contains(text) && !same.contains(text) ) left << text;
     qInfo("the same as in English: %s", qPrintable(left.join(" | ")));
     QVERIFY2(left.size() <= 3, qPrintable(left.join(" | ")));
-    QVERIFY2(cut.isEmpty(), qPrintable(cut.join(" | ")));
+    // Without a font for its script, the text is only boxes, as wide as they happen to be
+    if ( language == "Hindi" && QFontDatabase::families(QFontDatabase::Devanagari).isEmpty() )
+      qWarning("No font here has the script of Hindi: the widths of its texts are NOT checked");
+    else
+      QVERIFY2(cut.isEmpty(), qPrintable(cut.join(" | ")));
     // The groups and the entries on the page Shortcuts: the same ones, in the language
     QCOMPARE(entries.keys(), englishEntries.keys());
     QStringList leftGroups, leftEntries;
@@ -273,6 +306,24 @@ private slots:
     inPreferences(window, [&](TopModPreferences *p) { again = textsOf(p); again.sort(); entries = entriesOf(p); });
     QCOMPARE(again, english);
     QCOMPARE(entries, englishEntries);
+  }
+
+  // As on a system with a wider font: the window grows
+  void preferencesInAWideFont_data() { eachLanguage_data(); }
+  void preferencesInAWideFont() {
+    QFETCH(QString, language);
+    if ( language == "Hindi" && QFontDatabase::families(QFontDatabase::Devanagari).isEmpty() ) QSKIP("no font here has the script of Hindi");
+    TopModPreferences *preferences = window->findChild<TopModPreferences*>();
+    const auto back = qScopeGuard([&]() { preferences->setFont(QFont()); window->setLanguageEnglish(); });
+    QFont wide = preferences->font();
+    wide.setStretch(150);
+    preferences->setFont(wide);
+    languageEntry(window, qPrintable(language))->trigger();
+    QStringList cut;
+    QSize size;
+    inPreferences(window, [&](TopModPreferences *p) { cut = cutIn(p, language + "-wide"); size = p->size(); });
+    qInfo("%d x %d", size.width(), size.height());
+    QVERIFY2(cut.isEmpty(), qPrintable(cut.join(" | ")));
   }
 
   // The language that was chosen is there at the next start; without one, English
@@ -583,14 +634,23 @@ private slots:
   void quickCommandRuns() {
     const auto back = qScopeGuard([&]() { window->setLanguageEnglish(); });
     CommandCompleter *command = window->findChild<CommandCompleter*>();
+    QLineEdit *line = command->findChild<QLineEdit*>();
+    // The line takes any end of the typing for a Return, also when it loses the focus
+    struct KeepFocus : QObject {
+      bool eventFilter(QObject *, QEvent *e) override { return e->type() == QEvent::FocusOut; }
+    } keepFocus;
+    line->installEventFilter(&keepFocus);
     for ( const char *language : { "English", "German", "Hindi" } ) {
       languageEntry(window, language)->trigger();
       QCoreApplication::processEvents();
       const QStringList words = command->words();
       const int wanted = int(words.size()) / 2;
-      QTimer::singleShot(100, command, [&]() {
-        command->findChild<QLineEdit*>()->setText(words[wanted]);
+      const WhenItWaits waits([&]() {
+        // It hides when another program takes the focus while it opens
+        if ( !line->isVisible() ) { command->show(); return false; }
+        line->setText(words[wanted]);
         command->accept();
+        return true;
       });
       QCOMPARE(command->exec(), int(words.indexOf(words[wanted])));
     }

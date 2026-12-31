@@ -49,7 +49,6 @@ TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, 
 	mSettings = settings;
 	mParent = parent;
 	setSizeGripEnabled(false);
-	resize(700,600);
 	setFixedSize(700,600);
 	setWindowTitle(tr("TopMod27 Preferences"));
 	// setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
@@ -96,8 +95,19 @@ void TopModPreferences::retranslateUi(){
 #endif
 }
 
+// The texts are longer in some languages, and wider in the fonts of some systems
+void TopModPreferences::fitTexts(){
+	ensurePolished();
+	for ( QWidget *w : findChildren<QWidget*>() ) w->ensurePolished();
+	layout()->invalidate();
+	setFixedSize(layout()->totalMinimumSize().expandedTo(QSize(700,600)));
+}
+
 void TopModPreferences::changeEvent(QEvent *event){
-	if ( event->type() == QEvent::LanguageChange ) retranslateUi();
+	if ( event->type() == QEvent::LanguageChange ) {
+		retranslateUi();
+		if ( isVisible() ) fitTexts();
+	}
 	QDialog::changeEvent(event);
 }
 
@@ -110,6 +120,7 @@ int TopModPreferences::display(){
 	mShortcutsTab->exec();
 	mModeBefore = ColorMode::instance()->choice();
 	mModeButtons->button(mModeBefore)->setChecked(true);
+	fitTexts();
 	return exec();
 }
 
