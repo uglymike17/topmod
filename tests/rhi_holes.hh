@@ -226,7 +226,7 @@ struct PicturesOfBoth {
 struct LeftOut {
   std::vector<char> pixels;
   std::vector<char> ofFaces; // and where a face is missing behind a line that both have
-  int holes = 0, lines = 0;
+  int holes = 0, lines = 0, thisTime = 0;
   // A picture with that filled from another one
   QImage filled(const QImage& usual, const QImage& rhi, bool onlyFaces = false) const {
     QImage result = usual;
@@ -316,6 +316,26 @@ inline LeftOut leftOutByUsual(const PicturesOfBoth& p, const SeenFaces& seen, co
       left.pixels[i] = 1;
     }
   return left;
+}
+
+// Apple's software OpenGL doesn't leave out the same each time that it draws a scene: a
+// triangle can be missing in a picture, the first one here, and be there in the next one.
+// That is where the usual drawing, drawn again, shows what QRhi shows (with a texture, the
+// same face), and the model has that face in front. The second picture is the one of QRhi:
+// where that isn't the same when it is drawn again, or lacks the face, nothing is left out.
+inline void leftOutThisTime(LeftOut& left, const QImage& usual, const QImage& rhi, const PicturesOfBoth& again, const SeenFaces& seen, bool texture) {
+  const int w = usual.width(), h = usual.height();
+  for ( int y = 0; y < h; y++ )
+    for ( int x = 0; x < w; x++ ) {
+      const size_t i = size_t(y)*w + x;
+      const auto same = [&](const QImage& a, const QImage& b) { return sameColor(a.pixel(x, y), b.pixel(x, y)); };
+      if ( left.pixels[i] || same(usual, rhi) || same(usual, again.usual) || !same(rhi, again.rhi) ) continue;
+      if ( !(texture || same(again.usual, again.rhi)) || !same(again.usualNumbers, again.rhiNumbers) ) continue;
+      const std::vector<SeenFaces::Hit> hits = seen.at(x, y);
+      if ( hits.empty() || !SeenFaces::shows(again.rhiNumbers.pixel(x, y), hits[0]) ) continue;
+      left.pixels[i] = 1;
+      left.thisTime++;
+    }
 }
 
 #endif

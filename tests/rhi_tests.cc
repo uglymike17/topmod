@@ -472,22 +472,25 @@ class RhiTests : public QObject {
     Difference rest;
     double box = boxTolerance, lines = 0; // the largest box that is allowed, and how far the lines are apart in all, in percent
     bool fine(double most) const { return !rest.tooMuch(box) && lines <= most; }
-    QString text() const { return QString("the usual picture lacks faces at %1 pixels and lines at %2; without that: %3; the lines differ by %4% in all").arg(left.holes).arg(left.lines).arg(rest.text()).arg(lines, 0, 'f', 3); }
+    QString text() const { return QString("the usual picture lacks faces at %1 pixels and lines at %2; and, only the first time, something at %3; without that: %4; the lines differ by %5% in all").arg(left.holes).arg(left.lines).arg(left.thisTime).arg(rest.text()).arg(lines, 0, 'f', 3); }
   };
+  // The two pictures p.usual and p.rhi, or others of the same scene
   Judged judged(const QImage& a, const QImage& b, const PicturesOfBoth& p) {
     Judged j;
     j.left.pixels.resize(size_t(a.width())*a.height());
     j.left.ofFaces.resize(j.left.pixels.size());
     // The long axes go through the model, and are in all of these pictures
-    if ( view->renderer->surface() == DLFLRenderer::Faces && !view->showaxes ) {
-      const SeenFaces seen = inNumbers([&]() { return seenFaces(p.usual.size()); }); // with those colors
+    const bool faces = view->renderer->surface() == DLFLRenderer::Faces && !view->showaxes;
+    const SeenFaces seen = inNumbers([&]() { return seenFaces(p.usual.size()); }); // with those colors
+    if ( faces ) {
       j.left = leftOutByUsual(p, seen, seenLines(p.usual.size()), chosenFaces(), view->mViewportColor.rgb());
     }
-    j.rest = comparePictures(j.left.filled(a, b), b);
     if ( showsPatches() ) j.box = boxOfPatches;
     if ( showsTexture() && view->renderer->surface() == DLFLRenderer::Faces ) j.box = boxOnApple;
     const double usual = changeInAll(j.left.filled(p.usual, p.rhi), j.left.filled(p.usualFaces, p.rhiFaces, true)), here = changeInAll(p.rhi, p.rhiFaces);
     if ( usual >= fewLines || here >= fewLines ) { j.box = boxOnApple; j.lines = percentApart(usual, here); }
+    if ( faces ) leftOutThisTime(j.left, a, b, p, seen, showsTexture());
+    j.rest = comparePictures(j.left.filled(a, b), b);
     return j;
   }
   // Two pictures of the scene as it is now, or, if they are something else, always strictly
@@ -579,7 +582,7 @@ class RhiTests : public QObject {
     FaceMeans means = compareFaces(a, b);
     if ( softwareApple && means.worst > faceTolerance ) {
       qInfo("APPLE the mean colors of the faces differ by up to %.2f, with what the usual picture lacks", means.worst);
-      const LeftOut left = withSameSizes([this]() { const PicturesOfBoth p = picturesOfBoth(); return judged(p.usual, p.rhi, p).left; });
+      const LeftOut left = withSameSizes([&]() { return judged(a, b, picturesOfBoth()).left; });
       means = compareFaces(a, b, notInsideFaces(left, a.size()));
     }
     qInfo("FACES the mean colors of %d faces differ by up to %.2f, on one of %d pixels", means.faces, means.worst, means.pixels);
@@ -1432,6 +1435,15 @@ private slots:
       if ( rhi.fine(linesOnApple) ) keep(swapped.usual, swapped.rhi);
       QVERIFY2(!rhi.fine(linesOnApple), qPrintable(QString("%1 missing in the one of QRhi isn't found: %2").arg(what, rhi.text())));
       least = qMin(least, rhi.rest.worstBox);
+      if ( &count != &tried ) return;
+      // A face that is missing only once, and is there when both are drawn again
+      const Judged once = judged(lacks.usual, whole, same);
+      const bool onceMeans = !showsTexture() || compareFaces(lacks.usual, whole, notInsideFaces(once.left, whole.size())).worst <= faceTolerance;
+      QVERIFY2(once.left.thisTime > 0 && once.fine(linesOnApple) && onceMeans, qPrintable(QString("a face missing once in the usual picture isn't excused: %1").arg(once.text())));
+      for ( const PicturesOfBoth& again : { same, swapped } ) {
+        const Judged onceRhi = judged(whole, lacks.usual, again);
+        QVERIFY2(!onceRhi.fine(linesOnApple), qPrintable(QString("a face missing once in the one of QRhi isn't found: %1").arg(onceRhi.text())));
+      }
     };
     for ( const auto& seen : sizes ) {
       const int f = seen.first;
