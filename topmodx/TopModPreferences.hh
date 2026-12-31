@@ -218,6 +218,7 @@ public:
 protected:
 	void changeEvent(QEvent *event) override;
 	void retranslateUi();
+	void fitTexts();
 	template <class T> T *inLanguage(T *widget, const char *text);
 	void createTabs();
 	void setupColors();
