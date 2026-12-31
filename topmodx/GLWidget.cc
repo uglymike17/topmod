@@ -109,7 +109,7 @@ bool GLWidget::useRhi(QString *why) {
   sUsesRhi = RhiSurface::isPossible(RhiSurface::usualApi(), why);
   if ( sUsesRhi || withOpenGL ) return sUsesRhi;
 #else
-  *why = "this TopMod27 was built without it: that takes Qt 6.7 or newer, with Qt Shader Tools";
+  *why = "this TopMod27 was built without QRhi, which takes Qt 6.7 or newer with Qt Shader Tools";
 #endif
   settleFormat();
   return false;

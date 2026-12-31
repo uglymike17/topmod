@@ -72,8 +72,8 @@ if(UNIX AND NOT APPLE)
   target_compile_definitions(topmodgui PUBLIC LINUX)
 endif()
 
-# A trial: with --qrhi, the view draws with Metal, Direct3D 11 or OpenGL through Qt's
-# QRhi. It needs QRhiWidget, which is new in Qt 6.7, the private headers of Qt Gui, and
+# The view draws through Qt's QRhi: with Metal, as usual on macOS, and elsewhere as a
+# trial, with --qrhi: with Direct3D 11 or OpenGL. Without it, macOS has OpenGL too. It needs QRhiWidget, which is new in Qt 6.7, the private headers of Qt Gui, and
 # Qt Shader Tools: only its program qsb, which compiles the shaders while building.
 set(TOPMOD_QRHI "AUTO" CACHE STRING "Build the drawing with QRhi: ON, OFF, or AUTO if Qt has what it needs")
 set_property(CACHE TOPMOD_QRHI PROPERTY STRINGS AUTO ON OFF)
@@ -106,7 +106,7 @@ if(topmod_qrhi)
 elseif(TOPMOD_QRHI STREQUAL "ON")
   message(FATAL_ERROR "TOPMOD_QRHI needs Qt 6.7 or newer with Qt Shader Tools; this is Qt ${Qt6_VERSION}")
 endif()
-message(STATUS "Drawing with QRhi (--qrhi): ${topmod_qrhi}")
+message(STATUS "Drawing with QRhi (Metal on macOS, and --qrhi elsewhere): ${topmod_qrhi}")
 set(topmod_qrhi ${topmod_qrhi} PARENT_SCOPE) # for the tests
 
 # The script editor, and the dlfl module that its scripts import

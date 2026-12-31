@@ -34,8 +34,10 @@
 # -TakenSince, with -Older and -Associate: a third program takes .obj files
 # after the older version was installed; the update must leave them to it.
 #
-# Then it is started once more with --qrhi, as a trial, where it must say which
-# graphics API it uses, and that it has drawn a picture.
+# On macOS, TopMod27 must draw with Metal without being asked: it says which graphics
+# API it uses, and that it has drawn a picture. Then it is started once more with
+# --opengl. On Windows and Linux it is the other way round: OpenGL without being
+# asked, and then once more with --qrhi, which is a trial there.
 #
 # -SoftwareOpenGL: for a computer without a graphics card, such as GitHub's.
 # TopMod27 calls opengl32.dll itself, so Qt's copy of Mesa is put in as
@@ -44,9 +46,10 @@
 # must say that it draws with the old code.
 #
 # -OpenGLMayBeRefused: for GitHub's macOS 26, a virtual machine with software
-# OpenGL only, where Qt refuses QOpenGLWidget. If Qt says so, in exactly these
-# words, the drawing isn't tested, and the log says that. Any other message
-# about OpenGL is a failure, there too.
+# OpenGL only, where Qt refuses QOpenGLWidget. If Qt says so after a start with
+# --opengl, in exactly these words, the drawing with OpenGL isn't tested, and the log
+# says that. Any other message about OpenGL is a failure, there too, and so is any at
+# all after a start without an option.
 
 param(
   [Parameter(Mandatory = $true)][string]$Package,
@@ -310,6 +313,14 @@ try {
   $exited = $topmod.HasExited
   Check (-not $exited) 'TopMod27 is still running after the script'
   Check (Test-Path $result) "check.py wrote its result (after $waited s)"
+  # Metal draws the first picture once the script lets it
+  $drawn = 'QRhi: the first picture is drawn'
+  if ($isDmg) {
+    $waited = 0
+    while (-not $topmod.HasExited -and $waited -lt 60 -and -not (Select-String -Quiet -SimpleMatch $drawn $loaded -ErrorAction SilentlyContinue)) { Start-Sleep 1; $waited++ }
+    Start-Sleep 2
+    Check (-not $topmod.HasExited) 'and after it has drawn, too'
+  }
 
   # Nothing changes while it runs
   if ($isInstaller -and -not $exited) {
@@ -331,28 +342,48 @@ try {
   $stderr = @(Get-Content $loaded)
   Remove-Item $loaded
 
-  # With --qrhi: on Windows with Direct3D, so without Mesa
+  # Every message about OpenGL and QRhi, of TopMod27 and of Qt
+  function Get-Said([string[]]$lines) { return @($lines | Where-Object { $_ -match 'qrhi|OpenGL' -and $_ -notmatch '^dyld' }) }
+  # With QRhi it says two things, and nothing there may still need OpenGL's view
+  function Check-Rhi([string[]]$said, [string]$api) {
+    Check (@($said | Where-Object { $_ -match "^QRhi: $api on " }).Count -eq 1) "it uses $api ($($said -join '; '))"
+    Check (@($said | Where-Object { $_ -match $drawn }).Count -eq 1) 'and has drawn a picture'
+    Check ($said.Count -eq 2) 'without a complaint'
+  }
+
+  # The other drawing: OpenGL on macOS, and elsewhere QRhi, on Windows with Direct3D, so
+  # without Mesa. With OpenGL it says nothing if all is well, so a script tells that
+  # the window is there with the model.
+  $option = if ($isDmg) { '--opengl' } else { '--qrhi' }
+  $opened = Join-Path $current 'opened.txt'
+  $opens = Join-Path $current 'opened.py'
+  Set-Content $opens "import dlfl`nwith open(r'$opened', 'w') as f: f.write(str(len(dlfl.faces(False))))"
   $env:QT_FORCE_STDERR_LOGGING = '1'
-  $trial = Start-Process -FilePath $start -ArgumentList "--qrhi `"$model`"" -WorkingDirectory $current -PassThru -RedirectStandardError $loaded
+  $other = Start-Process -FilePath $start -ArgumentList "$option --script `"$opens`" `"$model`"" -WorkingDirectory $current -PassThru -RedirectStandardError $loaded
   Remove-Item Env:QT_FORCE_STDERR_LOGGING
   $waited = 0
-  $drawn = 'QRhi: the first picture is drawn'
-  while (-not $trial.HasExited -and $waited -lt 60 -and -not (Select-String -Quiet -SimpleMatch $drawn $loaded -ErrorAction SilentlyContinue)) { Start-Sleep 1; $waited++ }
+  while (-not $other.HasExited -and $waited -lt 60 -and -not ((Test-Path $opened) -and ($isDmg -or (Select-String -Quiet -SimpleMatch $drawn $loaded -ErrorAction SilentlyContinue)))) { Start-Sleep 1; $waited++ }
   Start-Sleep 2
-  Check (-not $trial.HasExited) 'with --qrhi, TopMod27 runs'
-  if (-not $trial.HasExited) { Stop-Process -Id $trial.Id -Force }
-  $trial.WaitForExit()
-  # What it says of QRhi, and of OpenGL: nothing there may still need OpenGL's view
-  $qrhi = @(Get-Content $loaded | Where-Object { $_ -match 'qrhi|OpenGL' -and $_ -notmatch '^dyld' })
+  Check (-not $other.HasExited) "with $option, TopMod27 runs"
+  Check ((Test-Path $opened) -and (Get-Content $opened) -eq '6') "and has opened the model (after $waited s)"
+  if (-not $other.HasExited) { Stop-Process -Id $other.Id -Force }
+  $other.WaitForExit()
+  $saidOther = @(Get-Said (Get-Content $loaded))
   Remove-Item $loaded
-  $api = if ($isDmg) { 'Metal' } elseif ($isAppImage) { 'OpenGL' } else { 'Direct3D 11' }
-  Check (@($qrhi | Where-Object { $_ -match "^QRhi: $api on " }).Count -eq 1) "it uses $api ($($qrhi -join '; '))"
-  Check (@($qrhi | Where-Object { $_ -match $drawn }).Count -eq 1) "and has drawn a picture (after $waited s)"
-  Check ($qrhi.Count -eq 2) 'without a complaint'
   Remove-Item -Recurse $current
 
-  # Every message about OpenGL, of TopMod27 and of Qt
-  $said = @($stderr | Where-Object { $_ -match 'OpenGL' -and $_ -notmatch '^dyld' })
+  $saidUsual = @(Get-Said $stderr)
+  if ($isDmg) {
+    Write-Host 'Started without an option:'
+    Check-Rhi $saidUsual 'Metal'
+    $said = $saidOther
+  } else {
+    Write-Host "Started with ${option}:"
+    Check-Rhi $saidOther $(if ($isAppImage) { 'OpenGL' } else { 'Direct3D 11' })
+    $said = $saidUsual
+  }
+
+  # The start with OpenGL
   $saysOld = @($said | Where-Object { $_ -match 'the model is drawn with the old code' }).Count -gt 0
   # Qt's two messages, on one line or on two, and nothing else on it
   $broken = 'Detected software OpenGL backend, which is known to be broken on macOS Tahoe( \([0-9.]+\))?'
@@ -361,13 +392,13 @@ try {
   if ($isRefused) { $said = @($said | Where-Object { $_ -cnotmatch "^($broken[;.]?|$refused\.?|$broken; $refused\.?)\s*$" }) }
   if ($isRefused -and $said.Count -eq 0) {
     Write-Host '**********************************************************************'
-    Write-Host 'NOT TESTED: the drawing. Qt refuses QOpenGLWidget on this computer,'
-    Write-Host 'which has only software OpenGL, so TopMod27 shows no picture here.'
+    Write-Host 'NOT TESTED: the drawing with --opengl. Qt refuses QOpenGLWidget on this'
+    Write-Host 'computer, which has only software OpenGL. Metal, the usual one, is tested.'
     Write-Host '**********************************************************************'
-    if ($env:GITHUB_ACTIONS) { Write-Host '::warning::The drawing of the packaged app was NOT tested here: Qt refuses QOpenGLWidget on this computer' }
+    if ($env:GITHUB_ACTIONS) { Write-Host '::warning::The drawing of the packaged app with --opengl was NOT tested here: Qt refuses QOpenGLWidget on this computer' }
   }
   elseif ($NoCoreProfile) { Check $saysOld "without a core profile, TopMod27 draws with the old code ($($said -join '; '))" }
-  else { Check ($said.Count -eq 0) "TopMod27 draws with the new code ($($said -join '; '))" }
+  else { Check ($said.Count -eq 0) "with OpenGL, TopMod27 draws with the new code ($($said -join '; '))" }
 
   if ($isDmg) {
     # Libraries from the app or from the system: /usr/lib and /System,

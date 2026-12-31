@@ -42,7 +42,7 @@ public :
 	int number() const { return pictures; }
 
 	// These are called with the OpenGL context of the view current. Without bind(), as with
-	// --qrhi and ShaderDrawing, they don't call OpenGL and need none.
+	// QRhi and ShaderDrawing, they don't call OpenGL and need none.
 
 	void setImage(const QImage& picture);
 	void bind();

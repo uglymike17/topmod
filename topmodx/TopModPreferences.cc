@@ -739,7 +739,8 @@ void TopModPreferences::setupColors(){
 	//reset button
 	mResetColorsButton = inLanguage(new QPushButton, QT_TR_NOOP("Reset"));
 	connect(mResetColorsButton,SIGNAL(clicked()),this, SLOT(loadDefaults()));
-	mColorsLayout->addWidget(mResetColorsButton,14,3);
+	// Below both columns: its text can be longer than the number fields are wide
+	mColorsLayout->addWidget(mResetColorsButton,14,2,1,2,Qt::AlignRight);
 	
 	mColorsLayout->setRowStretch(15,17);
 	mColorsLayout->setColumnStretch(4,10);

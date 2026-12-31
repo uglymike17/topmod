@@ -71,13 +71,13 @@
 #include <iostream>
 int main( int argc, char **argv ) {
 	// Which OpenGL the view gets decides which drawing it uses. This has to be set
-	// before the application object is made, so the option is looked for here.
+	// before the application object is made, so the options are looked for here.
 	// It is the new drawing, but with --old-drawing the old one. TopMod turns to the
-	// old one too if this computer can't do the new one.
-	bool oldDrawing = false;
-	for ( int i = 1; i < argc; i++ )
-		if ( qstrcmp( argv[i], "--old-drawing" ) == 0 ) oldDrawing = true;
-	QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(!oldDrawing));
+	// old one too if this computer can't do the new one. With Metal, the usual one on
+	// macOS, the view has no OpenGL; this is for the case that Metal isn't possible.
+	QStringList arguments;
+	for ( int i = 0; i < argc; i++ ) arguments << QString::fromLocal8Bit( argv[i] );
+	QSurfaceFormat::setDefaultFormat(GLWidget::surfaceFormat(TopMod::drawingFor(arguments) != TopMod::OldOpenGL));
 
 #ifdef Q_OS_WIN
 	// Our own OpenGL calls always go to opengl32.dll, so Qt has to use that too,

@@ -82,7 +82,7 @@ class QOpenGLContext;
 
 // The 3D view: the camera, the mouse, the picking and what QPainter draws on top of the
 // model. It draws on a ViewSurface, a widget that covers all of it and leaves the mouse
-// to it: that is a QOpenGLWidget, or with --qrhi a QRhiWidget.
+// to it: that is a QOpenGLWidget, or with QRhi a QRhiWidget.
 class GLWidget : public QWidget {
 	Q_OBJECT        // must include this if you use Qt signals/slots
 	friend class ::DrawingTests; // which shows the same in two views
@@ -871,10 +871,10 @@ static QSurfaceFormat surfaceFormat(bool newDrawing);
 // version, and on macOS only the legacy profile has them.
 static void settleFormat();
 
-// With --qrhi: the views that are made from now on draw with QRhi, that is with Metal,
-// Direct3D 11 or OpenGL. A window can only use one of them, so this is chosen once, for
+// The usual drawing on macOS, and elsewhere that of --qrhi: the views that are made from
+// now on draw with QRhi, that is with Metal, Direct3D 11 or OpenGL. A window can only use one of them, so this is chosen once, for
 // all views, instead of settleFormat(). Returns false if this computer or this build of
-// TopMod27 can't, and says why; the views then draw with OpenGL as usual.
+// TopMod27 can't, and says why; the views then draw with OpenGL itself.
 static bool useRhi(QString *why);
 static bool usesRhi() { return sUsesRhi; }
 

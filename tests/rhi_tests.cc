@@ -1,4 +1,5 @@
-// The trial of QRhi (--qrhi): Metal on macOS, Direct3D 11 on Windows, OpenGL on Linux.
+// QRhi: Metal, the usual drawing on macOS, and with --qrhi Direct3D 11 on Windows and OpenGL
+// on Linux. The "usual" drawing in this file is the one with OpenGL, on every system.
 //
 // Compares its pictures with those of the usual drawing (ShaderDrawing), of the same scene
 // in another window: a window can only use one graphics API.
@@ -842,7 +843,11 @@ private slots:
     QTRY_VERIFY(broken.findChild<QLabel*>("rhiFailure"));
     QLabel *said = broken.findChild<QLabel*>("rhiFailure");
     QVERIFY(said->isVisible());
-    QVERIFY(said->text().contains("--qrhi"));
+#ifdef Q_OS_MACOS
+    QVERIFY(said->text().contains("Start it with --opengl."));
+#else
+    QVERIFY(said->text().contains("Start it without --qrhi."));
+#endif
     QCOMPARE(said->geometry(), broken.rect());
   }
 

@@ -41,6 +41,7 @@
 
 #include <cstdio>
 #include <string>
+#include <utility>
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
 #endif
@@ -104,6 +105,30 @@ QStringList TopMod::unknownOptions( const QCommandLineParser &known, const QStri
 	return unknown;
 }
 
+TopMod::Drawing TopMod::drawingFor( const QStringList &arguments, QStringList *contradiction, Drawing usual ){
+	// The first one wins
+	static const std::pair<const char*, Drawing> options[] = { { "--old-drawing", OldOpenGL }, { "--opengl", OpenGL }, { "--qrhi", Rhi } };
+	QStringList given;
+	for ( int i = 1; i < arguments.size() && arguments[i] != "--"; i++ ) {
+		if ( arguments[i] == "--script" )
+			i++; // the file
+		else
+			given << arguments[i];
+	}
+	QStringList asked;
+	Drawing drawing = usual;
+	for ( const auto &[option, what] : options ) {
+		if ( !given.contains( option ) )
+			continue;
+		if ( asked.isEmpty() )
+			drawing = what;
+		asked << option;
+	}
+	if ( contradiction )
+		*contradiction = asked.size() > 1 ? asked : QStringList();
+	return drawing;
+}
+
 TopMod::~TopMod(){
 	delete mainWindow;
 }
@@ -113,31 +138,49 @@ TopMod::TopMod(int & argc, char ** argv )
 		
 	setApplicationName("TopMod27");
 
-	// TopMod27 [--old-drawing] [--script file.py] [model]: opens the model, as a
-	// double click on it does, and then runs the script. Arguments it doesn't
-	// know are left alone. main() has already looked for --old-drawing.
+	// TopMod27 [--opengl | --old-drawing | --qrhi] [--script file.py] [model]: opens the
+	// model, as a double click on it does, and then runs the script. Arguments it
+	// doesn't know are left alone. main() has already looked for the drawing.
 	QCommandLineParser parser;
 	const QCommandLineOption help( { "h", "help" }, tr( "Shows this help." ) );
 	parser.addOption( help );
 	const QCommandLineOption script( "script", tr( "Runs a Python script, after opening the model." ), "file.py" );
 	parser.addOption( script );
-	parser.addOption( QCommandLineOption( "old-drawing", tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that." ) ) );
+	const bool usuallyRhi = usualDrawing == Rhi;
+	parser.addOption( QCommandLineOption( "opengl", usuallyRhi
+		? tr( "Draws the model with OpenGL instead of Metal. Use it if the picture is wrong, and please report that." )
+		: tr( "Changes nothing here, where OpenGL is the usual one. On macOS, it draws the model with OpenGL instead of Metal." ) ) );
+	parser.addOption( QCommandLineOption( "old-drawing", usuallyRhi
+		? tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong with --opengl too, and please report that." )
+		: tr( "Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong, and please report that." ) ) );
 	parser.addOption( QCommandLineOption( "new-drawing", tr( "Changes nothing: the new code draws the model unless you ask for the old one." ) ) );
-	parser.addOption( QCommandLineOption( "qrhi", tr( "A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt." ) ) );
+	parser.addOption( QCommandLineOption( "qrhi", usuallyRhi
+		? tr( "Changes nothing: Metal draws the model unless you ask for OpenGL." )
+		: tr( "A trial: draws the model with Direct3D 11 on Windows and with OpenGL on Linux, through QRhi of Qt." ) ) );
 	parser.addPositionalArgument( "model", tr( "The model to open." ), "[model]" );
 	parser.parse( arguments() );
 	for ( const QString &option : unknownOptions( parser, arguments() ) )
 		sayInTerminal( tr( "TopMod27 doesn't know the option %1 and starts without it. --help shows all options." ).arg( option ) );
+	QStringList contradiction;
+	const Drawing drawing = drawingFor( arguments(), &contradiction );
+	if ( !contradiction.isEmpty() )
+		sayInTerminal( tr( "These options contradict each other: %1. TopMod27 uses %2." ).arg( contradiction.join( ", " ), contradiction.first() ) );
 	if ( parser.isSet( help ) )
 		parser.showHelp(); // and ends the program
 
 	// Before there is a window: all of them get the same kind of OpenGL, or none
 	QString whyNot;
-	const bool noRhi = parser.isSet( "qrhi" ) && !GLWidget::useRhi( &whyNot );
-	if ( !parser.isSet( "qrhi" ) )
+	bool noRhi = false;
+	if ( drawing != Rhi )
 		GLWidget::settleFormat();
-	if ( noRhi )
-		qWarning( "--qrhi isn't possible: %s. The model is drawn with OpenGL, as without it.", qPrintable( whyNot ) );
+	else if ( !GLWidget::useRhi( &whyNot ) ) {
+		// Where it is the usual drawing, the user didn't ask for it: that needs no message box
+		noRhi = !usuallyRhi;
+		if ( noRhi )
+			qWarning( "--qrhi isn't possible: %s. The model is drawn with OpenGL, as without it.", qPrintable( whyNot ) );
+		else
+			sayInTerminal( tr( "TopMod27 draws with OpenGL instead of Metal: %1." ).arg( whyNot ) );
+	}
 
 	mainWindow = new MainWindow();
 

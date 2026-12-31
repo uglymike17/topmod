@@ -18,7 +18,8 @@ class QRhiRenderTarget;
 
 /*!
 	\file RhiDrawing.hh
-	\brief A trial: draws with QRhi of Qt, that is with Metal, Direct3D 11 or OpenGL
+	\brief Draws with QRhi of Qt: with Metal, as usual on macOS, and with --qrhi elsewhere
+	with Direct3D 11 (Windows) or OpenGL (Linux), which is a trial
 
 	It draws all that ShaderDrawing does, and in the same way: what the lines, points and
 	patches are comes from DrawingShapes.hh for both, and the shaders in shaders/ do what

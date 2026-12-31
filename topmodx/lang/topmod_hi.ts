@@ -3116,6 +3116,10 @@ Some tools can&apos;t be used on such a model, for example the dual. Some others
         <source>Start it without --qrhi.</source>
         <translation>इसे --qrhi के बिना शुरू करें।</translation>
     </message>
+    <message>
+        <source>Start it with --opengl.</source>
+        <translation>इसे --opengl के साथ शुरू करें।</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutDialog</name>
@@ -3201,8 +3205,32 @@ Coordinates</source>
         <translation>कुछ नहीं बदलता: जब तक आप पुराना कोड न माँगें, मॉडल नया कोड ही बनाता है।</translation>
     </message>
     <message>
-        <source>A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
-        <translation>एक परीक्षण: Qt के QRhi के ज़रिए मॉडल को Metal, Direct3D 11 या OpenGL से बनाता है।</translation>
+        <source>Draws the model with OpenGL instead of Metal. Use it if the picture is wrong, and please report that.</source>
+        <translation>मॉडल को Metal के बजाय OpenGL से बनाता है। तस्वीर ग़लत हो तो इसका इस्तेमाल करें, और कृपया इसकी सूचना दें।</translation>
+    </message>
+    <message>
+        <source>Changes nothing here, where OpenGL is the usual one. On macOS, it draws the model with OpenGL instead of Metal.</source>
+        <translation>यहाँ कुछ नहीं बदलता, क्योंकि यहाँ सामान्यतः OpenGL ही इस्तेमाल होता है। macOS पर यह मॉडल को Metal के बजाय OpenGL से बनाता है।</translation>
+    </message>
+    <message>
+        <source>Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong with --opengl too, and please report that.</source>
+        <translation>मॉडल को OpenGL 2.1 के लिए बने पुराने कोड से बनाता है। तस्वीर --opengl के साथ भी ग़लत हो तो इसका इस्तेमाल करें, और कृपया इसकी सूचना दें।</translation>
+    </message>
+    <message>
+        <source>Changes nothing: Metal draws the model unless you ask for OpenGL.</source>
+        <translation>कुछ नहीं बदलता: जब तक आप OpenGL न माँगें, मॉडल Metal से बनता है।</translation>
+    </message>
+    <message>
+        <source>A trial: draws the model with Direct3D 11 on Windows and with OpenGL on Linux, through QRhi of Qt.</source>
+        <translation>एक परीक्षण: Qt के QRhi के माध्यम से मॉडल को Windows पर Direct3D 11 से और Linux पर OpenGL से बनाता है।</translation>
+    </message>
+    <message>
+        <source>These options contradict each other: %1. TopMod27 uses %2.</source>
+        <translation>ये विकल्प एक-दूसरे के विरुद्ध हैं: %1। TopMod27 %2 का इस्तेमाल करता है।</translation>
+    </message>
+    <message>
+        <source>TopMod27 draws with OpenGL instead of Metal: %1.</source>
+        <translation>TopMod27 Metal के बजाय OpenGL से बनाता है: %1।</translation>
     </message>
     <message>
         <source>The model to open.</source>

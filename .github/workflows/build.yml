@@ -260,8 +260,9 @@ jobs:
           -Package packages/*.AppImage -Folder "$RUNNER_TEMP/appimage"
 
   # Apple Silicon only, with Qt 6.12.1 from Qt, for macOS 14.4 or newer.
-  # TopMod27 draws with the core profile of OpenGL 3.3, and with --old-drawing
-  # with the fixed functions of OpenGL 2.1. macOS still has both, the second as
+  # TopMod27 draws with Metal here. With --opengl it draws with the core profile of
+  # OpenGL 3.3, and with --old-drawing with the fixed functions of OpenGL 2.1: the tests
+  # compare the pictures of Metal and OpenGL. macOS still has both, the second as
   # the legacy profile of its OpenGL (on Apple Silicon, on top of Metal), but
   # never in one context. The runner is a virtual machine; the tests that draw and pick
   # run in its window session. Then the .dmg, with Qt and a Python built
@@ -270,7 +271,7 @@ jobs:
     name: macOS (Apple Silicon, Clang)
     runs-on: macos-15
     outputs:
-      tests: ${{ steps.tests.outcome }}
+      dmg: ${{ steps.dmg.outcome }}
     steps:
       - uses: actions/checkout@v5
       # When TopMod27 becomes the default program for .obj files, which it should not:
@@ -284,7 +285,7 @@ jobs:
           cache: true
           # As in the Windows jobs
           aqtsource: git+https://github.com/miurahr/aqtinstall.git@4c759852b1108cc801d8e24979136b895b5155d4
-          # Compiles the shaders of --qrhi while building
+          # Compiles the shaders for Metal while building
           modules: qtshadertools
       - id: python-cache
         uses: actions/cache@v6
@@ -309,7 +310,8 @@ jobs:
           sleep 5
           osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after one start"
       # Before the tests, so that there is a .dmg to try by hand when a test fails
-      - run: cmake --build --preset macos --target packages
+      - id: dmg
+        run: cmake --build --preset macos --target packages
       - uses: actions/upload-artifact@v7
         with:
           name: macos-dmg
@@ -333,10 +335,11 @@ jobs:
           name: pictures-macos
           path: build/macos/pictures/*.png
           if-no-files-found: ignore
-      # The package test here too, for its drawing: the software OpenGL of the
-      # macOS 26 machine below is one that Qt refuses. The app must not find the
-      # plugins of the Qt that is installed here.
+      # The package test here too, for its drawing with --opengl: the software OpenGL of
+      # the macOS 26 machine below is one that Qt refuses. The app must not find the
+      # plugins of the Qt that is installed here. Also when a test failed.
       - name: .dmg, app copied out and run
+        if: ${{ !cancelled() && steps.dmg.outcome == 'success' }}
         run: >
           env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH
           pwsh -File tests/package/test-package.ps1 -PythonVersion "$PYTHON_VERSION"
@@ -346,12 +349,12 @@ jobs:
   # runner's own Python stays, and must not be the one TopMod27 runs): the app
   # copied out of it, its signature, the libraries it loads, and opening
   # models as from the Finder
-  # After the tests above, and also when only the package test there failed: it is
-  # another macOS
+  # After the tests above, and also when one of them failed: it is another macOS, and
+  # the only place where the app starts with Metal on macOS 26
   macos-package-test:
     name: macOS .dmg, installed and run
     needs: macos
-    if: ${{ !cancelled() && needs.macos.outputs.tests == 'success' }}
+    if: ${{ !cancelled() && needs.macos.outputs.dmg == 'success' }}
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5

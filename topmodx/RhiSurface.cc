@@ -43,6 +43,11 @@ QRhiWidget::Api RhiSurface::usualApi() {
 }
 
 bool RhiSurface::isPossible(Api api, QString *why) {
+	// To try what TopMod27 does on a computer that can't
+	if ( qEnvironmentVariable("TOPMOD_QRHI_API") == "none" ) {
+		*why = nameOf(api) + " can't be used on this computer";
+		return false;
+	}
 	std::unique_ptr<QOffscreenSurface> surface;
 	std::unique_ptr<QRhi> rhi;
 #if QT_CONFIG(opengl)
@@ -151,7 +156,12 @@ void RhiSurface::changeEvent(QEvent *event) {
 }
 
 void RhiSurface::retranslateFailure() {
-	mFailure->setText(tr("TopMod27 can't show the model.") + "\n\n" + mWhy + "\n\n" + tr("Start it without --qrhi."));
+#ifdef Q_OS_MACOS
+	const QString instead = tr("Start it with --opengl.");
+#else
+	const QString instead = tr("Start it without --qrhi.");
+#endif
+	mFailure->setText(tr("TopMod27 can't show the model.") + "\n\n" + mWhy + "\n\n" + instead);
 }
 
 // Instead of an empty view

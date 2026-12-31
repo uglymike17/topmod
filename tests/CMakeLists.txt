@@ -67,6 +67,10 @@ if(TOPMOD_GUI)
   add_test(NAME program.option COMMAND TopMod27 --qhri --help)
   set_tests_properties(program.option PROPERTIES PASS_REGULAR_EXPRESSION "doesn't know the option --qhri"
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
+  # Options that contradict each other
+  add_test(NAME program.contradiction COMMAND TopMod27 --qrhi --opengl --help)
+  set_tests_properties(program.contradiction PROPERTIES PASS_REGULAR_EXPRESSION "contradict each other: --opengl, --qrhi. TopMod27 uses --opengl"
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_COMMAND_LINE_PARSER_NO_GUI_MESSAGE_BOXES=1" TIMEOUT 60)
   # Qt and the graphics driver keep memory until the end; that isn't our leak.
   # Without a console, Qt on Windows sends the test results to the debugger
   # only, and CTest would show nothing when a test fails.
@@ -106,6 +110,15 @@ if(TOPMOD_GUI)
   set_tests_properties(gui.light PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
     TIMEOUT 900 RUN_SERIAL ON)
+
+  # What draws the model, by the options and by what the computer can
+  add_executable(start_tests start_tests.cc)
+  set_target_properties(start_tests PROPERTIES AUTOMOC ON)
+  target_link_libraries(start_tests PRIVATE topmodgui Qt6::Test)
+  add_test(NAME gui.start COMMAND start_tests)
+  set_tests_properties(gui.start PROPERTIES
+    ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1"
+    TIMEOUT 600 RUN_SERIAL ON)
 
   # The Remeshing menu: its names, what its entries make, and the keys of the old names
   add_executable(remeshing_tests remeshing_tests.cc)
@@ -176,11 +189,11 @@ if(TOPMOD_GUI)
   set_tests_properties(drawing.times PROPERTIES RUN_SERIAL ON)
 
   # The tests with the new drawing
-  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing gui.languages)
-  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.remeshing gui.languages
-    gui.old ${nocore_tests} program.help program.option drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
+  set(new_tests gui gui.scaled gui.tools gui.mode gui.light gui.start gui.remeshing gui.languages)
+  set(window_tests gui gui.scaled gui.tools gui.mode gui.light gui.start gui.remeshing gui.languages
+    gui.old ${nocore_tests} program.help program.option program.contradiction drawing drawing.scaled drawing.onesample picking picking.scaled ${picking_parts} drawing.times)
 
-  # The trial of QRhi: compares its pictures with those of the usual drawing, and
+  # QRhi, the usual drawing on macOS: compares its pictures with those of OpenGL, and
   # measures all three. The tools are for the mouse on a view that isn't OpenGL's.
   if(topmod_qrhi)
     find_package(Qt6 QUIET OPTIONAL_COMPONENTS GuiPrivate) # a package of its own since Qt 6.10

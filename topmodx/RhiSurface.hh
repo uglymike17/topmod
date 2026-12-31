@@ -21,7 +21,8 @@ class QRhiTexture;
 
 /*!
 	\file RhiSurface.hh
-	\brief What the view draws on with --qrhi
+	\brief What the view draws on with QRhi: always on macOS unless the user asks for OpenGL,
+	and elsewhere with --qrhi
 
 	What QPainter draws on top of the model is painted into a picture, which the graphics
 	card puts over the model in the same frame: so it can't flicker, and it is in the

@@ -3116,6 +3116,10 @@ Alcuni strumenti non possono essere usati su un modello simile, ad esempio il du
         <source>Start it without --qrhi.</source>
         <translation>Avvialo senza --qrhi.</translation>
     </message>
+    <message>
+        <source>Start it with --opengl.</source>
+        <translation>Avvialo con --opengl.</translation>
+    </message>
 </context>
 <context>
     <name>ShortcutDialog</name>
@@ -3201,8 +3205,32 @@ texture</translation>
         <translation>Non cambia nulla: il nuovo codice disegna il modello, a meno che non si chieda il vecchio.</translation>
     </message>
     <message>
-        <source>A trial: draws the model with Metal, Direct3D 11 or OpenGL, through QRhi of Qt.</source>
-        <translation>Una prova: disegna il modello con Metal, Direct3D 11 o OpenGL, tramite QRhi di Qt.</translation>
+        <source>Draws the model with OpenGL instead of Metal. Use it if the picture is wrong, and please report that.</source>
+        <translation>Disegna il modello con OpenGL invece che con Metal. Usalo se l&apos;immagine è sbagliata e segnalalo, per favore.</translation>
+    </message>
+    <message>
+        <source>Changes nothing here, where OpenGL is the usual one. On macOS, it draws the model with OpenGL instead of Metal.</source>
+        <translation>Qui non cambia nulla, perché OpenGL è quello abituale. Su macOS disegna il modello con OpenGL invece che con Metal.</translation>
+    </message>
+    <message>
+        <source>Draws the model with the old code, for OpenGL 2.1. Use it if the picture is wrong with --opengl too, and please report that.</source>
+        <translation>Disegna il modello con il vecchio codice, per OpenGL 2.1. Usalo se l&apos;immagine è sbagliata anche con --opengl e segnalalo, per favore.</translation>
+    </message>
+    <message>
+        <source>Changes nothing: Metal draws the model unless you ask for OpenGL.</source>
+        <translation>Non cambia nulla: Metal disegna il modello, a meno che tu non chieda OpenGL.</translation>
+    </message>
+    <message>
+        <source>A trial: draws the model with Direct3D 11 on Windows and with OpenGL on Linux, through QRhi of Qt.</source>
+        <translation>Una prova: disegna il modello con Direct3D 11 su Windows e con OpenGL su Linux, tramite QRhi di Qt.</translation>
+    </message>
+    <message>
+        <source>These options contradict each other: %1. TopMod27 uses %2.</source>
+        <translation>Queste opzioni si contraddicono: %1. TopMod27 usa %2.</translation>
+    </message>
+    <message>
+        <source>TopMod27 draws with OpenGL instead of Metal: %1.</source>
+        <translation>TopMod27 disegna con OpenGL invece che con Metal: %1.</translation>
     </message>
     <message>
         <source>The model to open.</source>

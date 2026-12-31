@@ -37,7 +37,8 @@ endif()
 if(WIN32)
   add_compile_definitions(_USE_MATH_DEFINES)
 endif()
-# Apple keeps OpenGL, which TopMod27 draws with, but calls it deprecated
+# Apple keeps OpenGL, which TopMod27 draws with if Metal isn't possible or the user
+# asks for it, but calls it deprecated
 if(APPLE)
   add_compile_definitions(GL_SILENCE_DEPRECATION)
 endif()
