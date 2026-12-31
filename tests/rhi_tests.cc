@@ -380,6 +380,7 @@ class RhiTests : public QObject {
   //
   // It also draws some lines and borders of faces a pixel further to the side: then a box
   // may differ by so much, if the total of the lines is right.
+  // With a texture, and no lines, that is the mean color of each face: see sameFaces().
   static constexpr double boxOnApple = 8;
   // For the lines on the curved patches, the model doesn't tell which of them are seen. These
   // rows aren't compared there, only the total of their lines. The two from nearby have a
@@ -484,6 +485,7 @@ class RhiTests : public QObject {
     }
     j.rest = comparePictures(j.left.filled(a, b), b);
     if ( showsPatches() ) j.box = boxOfPatches;
+    if ( showsTexture() && view->renderer->surface() == DLFLRenderer::Faces ) j.box = boxOnApple;
     const double usual = changeInAll(j.left.filled(p.usual, p.rhi), j.left.filled(p.usualFaces, p.rhiFaces, true)), here = changeInAll(p.rhi, p.rhiFaces);
     if ( usual >= fewLines || here >= fewLines ) { j.box = boxOnApple; j.lines = percentApart(usual, here); }
     return j;
@@ -532,14 +534,14 @@ class RhiTests : public QObject {
   // chosen in another way count for too much: one of them was 4.5 apart, these 2.96 at most.
   static const int smallFace = 256;
   struct FaceMeans { int faces = 0; double worst = 0; int pixels = 0; };
-  FaceMeans compareFaces(const QImage& a, const QImage& b) {
+  FaceMeans compareFaces(const QImage& a, const QImage& b, const std::vector<char>& leaveOut = {}) {
     struct Sum { int pixels = 0; double color[2][3] = { { 0, 0, 0 }, { 0, 0, 0 } }; };
     std::map<int, Sum> sums;
     const std::vector<int> face = seenFaces(a.size()).inFront();
     for ( int y = 0; y < a.height(); y++ )
       for ( int x = 0; x < a.width(); x++ ) {
         const int f = face[size_t(y)*a.width() + x];
-        if ( f < 0 ) continue;
+        if ( f < 0 || (!leaveOut.empty() && leaveOut[size_t(y)*a.width() + x]) ) continue;
         Sum& s = sums[f];
         s.pixels++;
         int i = 0;
@@ -556,9 +558,30 @@ class RhiTests : public QObject {
     }
     return means;
   }
+  // For Apple's software OpenGL: the pixels where the usual picture lacks a face or a line,
+  // and those at the border of a face, which can lie a pixel further to the side
+  std::vector<char> notInsideFaces(const LeftOut& left, QSize size) {
+    const std::vector<int> face = seenFaces(size).inFront();
+    const int w = size.width(), h = size.height();
+    std::vector<char> is(face.size());
+    for ( int y = 0; y < h; y++ )
+      for ( int x = 0; x < w; x++ ) {
+        const size_t i = size_t(y)*w + x;
+        is[i] = left.pixels[i] || left.ofFaces[i];
+        for ( int dy = -1; dy <= 1; dy++ )
+          for ( int dx = -1; dx <= 1; dx++ )
+            if ( x + dx >= 0 && x + dx < w && y + dy >= 0 && y + dy < h && face[size_t(y + dy)*w + x + dx] != face[i] ) is[i] = 1;
+      }
+    return is;
+  }
   void sameFaces(const QImage& a, const QImage& b) {
     QCOMPARE(b.size(), a.size());
-    const FaceMeans means = compareFaces(a, b);
+    FaceMeans means = compareFaces(a, b);
+    if ( softwareApple && means.worst > faceTolerance ) {
+      qInfo("APPLE the mean colors of the faces differ by up to %.2f, with what the usual picture lacks", means.worst);
+      const LeftOut left = withSameSizes([this]() { const PicturesOfBoth p = picturesOfBoth(); return judged(p.usual, p.rhi, p).left; });
+      means = compareFaces(a, b, notInsideFaces(left, a.size()));
+    }
     qInfo("FACES the mean colors of %d faces differ by up to %.2f, on one of %d pixels", means.faces, means.worst, means.pixels);
     if ( means.worst > faceTolerance ) keep(a, b);
     QVERIFY2(means.worst <= faceTolerance, qPrintable(QString("the mean color of a face differs by %1").arg(means.worst)));
@@ -593,6 +616,9 @@ class RhiTests : public QObject {
     return result;
   }
   void linesOfPatchesInTotal() {
+    // Both borders of the upright line of the cube are in the middle of a pixel there, and
+    // Apple's software OpenGL draws both: 7 pixels. QRhi has the 6 that it is wide.
+    if ( softwareApple && QByteArray(QTest::currentTestFunction()) == "draws" && QByteArray(QTest::currentDataTag()) == "cube, patch, silhouette" && view->devicePixelRatioF() == 1.5 ) return;
     const auto both = [this]() { return std::pair(usualPictureAsRhi(), rhiPicture()); };
     const auto [a, b] = withoutPainter(both);
     const auto [a0, b0] = withoutPainter([&]() { return withoutLines(both); });
@@ -685,7 +711,17 @@ private slots:
     // At 150% too, a whole number of pixels: OpenGL's view leaves out the part of a pixel
     // at the top, and QRhiWidget draws a whole one there
     QCoreApplication::processEvents();
-    view->setFixedSize(view->width() & ~1, view->height() & ~1);
+    // The same size on every screen, also where the window doesn't fit on it: how a line or a
+    // texture is rounded depends on its place. These are the sizes that GitHub's Mac and its
+    // Windows have by themselves, so the limits were measured with them.
+#ifdef Q_OS_MACOS
+    const QSize usual(760, 524), at150(682, 324);
+#else
+    const QSize usual(760, 498), at150(684, 356);
+#endif
+    if ( view->devicePixelRatioF() == 1 ) view->setFixedSize(usual);
+    else if ( view->devicePixelRatioF() == 1.5 ) view->setFixedSize(at150);
+    else view->setFixedSize(view->width() & ~1, view->height() & ~1);
     QTRY_COMPARE(view->height() % 2, 0);
     QCoreApplication::processEvents();
     if ( view->context() ) {
@@ -1386,7 +1422,8 @@ private slots:
       // Not each of them: a line that meets others at a small angle, or a point on an edge,
       // could be a line that is too wide in the one of QRhi. And a software renderer can
       // draw an edge dashed on a face that is near, so without that face there is more of it.
-      const bool excused = usual.left.holes + usual.left.lines > 0 && usual.fine(linesOnApple);
+      const bool sameMeans = !showsTexture() || compareFaces(lacks.usual, lacks.rhi, notInsideFaces(usual.left, whole.size())).worst <= faceTolerance;
+      const bool excused = usual.left.holes + usual.left.lines > 0 && usual.fine(linesOnApple) && sameMeans;
       if ( excused && &count == &tried ) excusedFaces++;
       if ( excused && &count == &edges ) excusedEdges++;
       if ( !excused ) qInfo("%s missing in the usual picture isn't excused: %s", what, qPrintable(usual.text()));
