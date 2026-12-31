@@ -104,6 +104,7 @@ class QCUMBER_EXPORT QShortcutDialog : public QWidget, private Ui::ShortcutDialo
 		QShortcutDialog(QShortcutManager *m, QWidget *p = 0);
 		void retranslate();
 		void exec();
+		void fitTexts();
 		
 	protected:
 		void changeEvent(QEvent *event) override;

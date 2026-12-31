@@ -18,6 +18,7 @@
 #include "drawing_choice.hh"
 #ifdef TOPMOD_QRHI
 #include "RhiSurface.hh"
+#include "other_api.hh"
 #endif
 
 #ifdef _MSC_VER
@@ -182,8 +183,8 @@ class LanguageTests : public QObject {
     return texts;
   }
 
-  // The texts of the Preferences that don't have the room they need. With pictures of the
-  // pages, if they are wanted.
+  // The texts of the Preferences that can't be read whole, also not after scrolling down,
+  // and the pages that scroll sideways. With pictures of the pages, if they are wanted.
   static QStringList cutIn(TopModPreferences *p, const QString& name) {
     QStringList cut;
     QTabWidget *tabs = p->findChild<QTabWidget*>();
@@ -192,10 +193,37 @@ class LanguageTests : public QObject {
       tabs->setCurrentIndex(i);
       QApplication::processEvents();
       if ( !pictures.isEmpty() ) { QDir().mkpath(pictures); p->grab().save(QString("%1/preferences-%2-%3.png").arg(pictures, name).arg(i)); }
-      for ( QWidget *w : tabs->widget(i)->findChildren<QWidget*>() )
-        if ( w->isVisible() && (qobject_cast<QLabel*>(w) || qobject_cast<QAbstractButton*>(w)) && !w->property("text").toString().isEmpty() )
-          if ( w->width() < w->minimumSizeHint().width() || !p->rect().contains(QRect(w->mapTo(p, QPoint()), w->size())) )
-            cut << w->property("text").toString();
+      const QString page = tabs->tabText(i);
+      if ( !tabs->rect().contains(tabs->tabBar()->tabRect(i).translated(tabs->tabBar()->pos())) ) cut << "tab " + page;
+      QAbstractScrollArea *area = qobject_cast<QAbstractScrollArea*>(tabs->widget(i));
+      if ( !area ) area = tabs->widget(i)->findChild<QTreeWidget*>();
+      if ( !area ) { cut << page + " doesn't scroll"; continue; }
+      if ( area->horizontalScrollBar()->maximum() > 0 ) cut << page + " scrolls sideways";
+      if ( QTreeWidget *tree = qobject_cast<QTreeWidget*>(area) ) {
+        for ( QTreeWidgetItemIterator k(tree); *k; ++k )
+          for ( int column = 0; column < 2; column++ )
+            if ( tree->visualRect(tree->indexFromItem(*k, column)).width() < tree->fontMetrics().horizontalAdvance((*k)->text(column)) ) cut << (*k)->text(column);
+        continue;
+      }
+      for ( QWidget *w : area->viewport()->findChildren<QWidget*>() ) {
+        const QString text = w->property("text").toString();
+        const QLabel *label = qobject_cast<QLabel*>(w);
+        if ( !w->isVisible() || text.isEmpty() || !(label || qobject_cast<QAbstractButton*>(w)) ) continue;
+        static_cast<QScrollArea*>(area)->ensureWidgetVisible(w, 0, 0);
+        const QSize needs = label ? label->fontMetrics().boundingRect(QRect(0, 0, w->width(), 10000), Qt::TextWordWrap, text).size() : w->minimumSizeHint();
+        if ( w->width() < needs.width() || w->height() < needs.height() || !area->viewport()->rect().contains(QRect(w->mapTo(area->viewport(), QPoint()), w->size())) ) cut << text;
+      }
+      for ( const QDoubleSpinBox *box : area->viewport()->findChildren<QDoubleSpinBox*>() )
+        if ( box->width() < box->sizeHint().width() || box->height() < box->sizeHint().height() ) cut << box->text();
+      area->verticalScrollBar()->setValue(0);
+      // OK and Cancel, on every page
+      int below = 0;
+      for ( const QPushButton *b : p->findChildren<QPushButton*>(Qt::FindDirectChildrenOnly) ) {
+        below++;
+        if ( !b->isVisible() || b->width() < b->minimumSizeHint().width() || b->height() < b->minimumSizeHint().height()
+          || !p->rect().contains(b->geometry()) || b->geometry().intersects(tabs->geometry()) ) cut << b->text();
+      }
+      if ( below != 2 ) cut << "OK and Cancel";
     }
     tabs->setCurrentIndex(0);
     return cut;
@@ -324,6 +352,42 @@ private slots:
     inPreferences(window, [&](TopModPreferences *p) { cut = cutIn(p, language + "-wide"); size = p->size(); });
     qInfo("%d x %d", size.width(), size.height());
     QVERIFY2(cut.isEmpty(), qPrintable(cut.join(" | ")));
+  }
+
+  // The window fits on a small screen, such as that of GitHub's Macs, and on one where
+  // the labels must wrap in any font
+  void preferencesOnASmallScreen_data() {
+    QTest::addColumn<QString>("language");
+    QTest::addColumn<QSize>("room");
+    QTest::addColumn<int>("stretch");
+    for ( const QSize& room : { QSize(1024, 630), QSize(800, 480) } )
+      for ( const int stretch : { 100, 150 } )
+        for ( const QString& language : QStringList{ "English", "Spanish", "German", "French", "Italian", "Hindi" } )
+          QTest::newRow(qPrintable(QString("%1, %2 x %3%4").arg(language).arg(room.width()).arg(room.height()).arg(stretch > 100 ? ", wide" : ""))) << language << room << stretch;
+  }
+  void preferencesOnASmallScreen() {
+    QFETCH(QString, language);
+    QFETCH(QSize, room);
+    QFETCH(int, stretch);
+    if ( language == "Hindi" && QFontDatabase::families(QFontDatabase::Devanagari).isEmpty() ) QSKIP("no font here has the script of Hindi");
+    TopModPreferences *preferences = window->findChild<TopModPreferences*>();
+    const auto back = qScopeGuard([&]() { preferences->setRoom(QSize()); preferences->setFont(QFont()); window->setLanguageEnglish(); });
+    preferences->setRoom(room);
+    QFont font = preferences->font();
+    font.setStretch(stretch);
+    preferences->setFont(font);
+    languageEntry(window, qPrintable(language))->trigger();
+    QStringList cut;
+    QSize size;
+    int wrapped = 0;
+    inPreferences(window, [&](TopModPreferences *p) {
+      size = p->size();
+      cut = cutIn(p, QString("%1-%2-%3").arg(language).arg(room.width()).arg(stretch));
+      for ( const QLabel *l : p->findChildren<QLabel*>() ) wrapped += l->height() >= l->sizeHint().height() + l->fontMetrics().height();
+    });
+    qInfo("%d x %d, %d labels wrapped", size.width(), size.height(), wrapped);
+    QVERIFY2(cut.isEmpty(), qPrintable(cut.join(" | ")));
+    QVERIFY(size.width() <= room.width() && size.height() <= room.height());
   }
 
   // The language that was chosen is there at the next start; without one, English
@@ -467,6 +531,9 @@ private slots:
     }
     // These two languages are no longer in the menu
     for ( const char *gone : { "Languages/Catalan", "Languages/Turkish" } ) QCOMPARE(wanted.remove(gone), 1);
+#ifndef WITH_PYTHON
+    QCOMPARE(wanted.remove("Window Menu/Script Editor"), 1);
+#endif
     QVERIFY(wanted.size() > 70);
     for ( const char *language : { "German", "English", "English" } ) {
       Start s;
@@ -565,21 +632,17 @@ private slots:
     QCOMPARE(names(), english);
   }
 
-  // What the view says with --qrhi if it can't draw, here with the API of another system
+  // What the view says with --qrhi if it can't draw, here with the API of another system.
+  // Runs by itself, as qrhi.nographics.languages.
   void qrhiFailure() {
 #ifdef TOPMOD_QRHI
     const auto back = qScopeGuard([&]() { window->setLanguageEnglish(); QCoreApplication::processEvents(); });
-#ifdef Q_OS_WIN
-    const auto api = QRhiWidget::Api::Metal;
-#else
-    const auto api = QRhiWidget::Api::Direct3D11;
-#endif
     // German before it fails, then the others
     languageEntry(window, "German")->trigger();
     QCoreApplication::processEvents();
     QWidget other;
     other.setAttribute(Qt::WA_ShowWithoutActivating);
-    RhiSurface broken(*window->getActive(), api);
+    RhiSurface broken(*window->getActive(), otherApi());
     broken.setParent(&other);
     broken.setGeometry(0, 0, 300, 200);
     other.resize(300, 200);

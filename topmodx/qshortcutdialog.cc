@@ -459,9 +459,22 @@ void QShortcutDialog::exec()
 	}
 	
 	// QDialog::exec();
-	twShortcuts->resizeColumnToContents(0);
+	fitTexts();
 	
 	pManager->writeXml();
+}
+
+// The list is wide enough for its names and keys, so that it only scrolls down
+void QShortcutDialog::fitTexts()
+{
+	twShortcuts->resizeColumnToContents(0);
+	
+	int keys = 0;
+	for ( QTreeWidgetItemIterator i(twShortcuts); *i; ++i )
+		keys = qMax(keys, twShortcuts->fontMetrics().horizontalAdvance((*i)->text(1)));
+	const int margins = 2*(style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, twShortcuts) + 1);
+	twShortcuts->setMinimumWidth(twShortcuts->columnWidth(0) + keys + margins
+		+ twShortcuts->verticalScrollBar()->sizeHint().width() + 2*twShortcuts->frameWidth());
 }
 
 void QShortcutDialog::on_twShortcuts_itemDoubleClicked(QTreeWidgetItem *i, int col)

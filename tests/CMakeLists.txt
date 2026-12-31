@@ -125,7 +125,8 @@ if(TOPMOD_GUI)
     TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
   qt_add_translations(language_tests TS_FILES ${languages}
     RESOURCE_PREFIX "/lang" LUPDATE_TARGET language_tests_lupdate LRELEASE_TARGET language_tests_lrelease)
-  add_test(NAME gui.languages COMMAND language_tests)
+  add_test(NAME gui.languages COMMAND language_tests preferences preferencesInAWideFont preferencesOnASmallScreen
+    isKept keysAreKept oldKeys oldKeyOfAddHole namesInTheView quickCommand quickCommandRuns everyText)
   set_tests_properties(gui.languages PROPERTIES
     ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures"
     TIMEOUT 900 RUN_SERIAL ON)
@@ -212,13 +213,15 @@ if(TOPMOD_GUI)
     # By itself: if Qt crashes without a graphics API, the pictures are still compared
     add_test(NAME qrhi.nographics COMMAND rhi_tests noGraphics)
     set_tests_properties(qrhi.nographics PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
+    add_test(NAME qrhi.nographics.languages COMMAND language_tests qrhiFailure)
+    set_tests_properties(qrhi.nographics.languages PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
     # The edges with the four samples of the program, where draws() has to do with one
     add_test(NAME qrhi.edges COMMAND rhi_tests edgesInTotal)
     add_test(NAME qrhi.edges.scaled COMMAND rhi_tests edgesInTotal)
     set_tests_properties(qrhi.edges PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4" TIMEOUT 300)
     set_tests_properties(qrhi.edges.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4;QT_SCALE_FACTOR=1.5" TIMEOUT 300)
-    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.edges qrhi.edges.scaled)
-    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.edges qrhi.edges.scaled)
+    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.nographics.languages qrhi.edges qrhi.edges.scaled)
+    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.nographics.languages qrhi.edges qrhi.edges.scaled)
     foreach(drawing old new qrhi)
       add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
       set_tests_properties(qrhi.times.${drawing} PROPERTIES

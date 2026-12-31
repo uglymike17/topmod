@@ -17,6 +17,7 @@
 #include "drawing_compare.hh"
 #include "MainWindow.hh"
 #include "RhiSurface.hh"
+#include "other_api.hh"
 #include "rhi_holes.hh"
 
 #ifdef _MSC_VER
@@ -79,16 +80,6 @@ class RhiTests : public QObject {
 
   static RhiSurface& surfaceOf(GLWidget *of) { return *static_cast<RhiSurface*>(of->mSurface.get()); }
   RhiSurface& surface() { return surfaceOf(rhiView); }
-
-  // One that this system never has. Not Direct3D on macOS: Qt gives a window for that
-  // nothing to paint on there, and then crashes.
-  static QRhiWidget::Api otherApi() {
-#ifdef Q_OS_MACOS
-    return QRhiWidget::Api::Vulkan;
-#else
-    return QRhiWidget::Api::Metal;
-#endif
-  }
 
   // ---- The scene, as in drawing_tests.cc
 
