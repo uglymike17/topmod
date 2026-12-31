@@ -35,6 +35,38 @@
 #include "ColorDialog.hh"
 #include "ColorMode.hh"
 
+namespace {
+
+// On one line where there is room, and on more where there isn't. QLabel itself would
+// wrap a long text also with room beside it.
+class WrappingLabel : public QLabel {
+public:
+	WrappingLabel(){ setWordWrap(true); }
+	QSize sizeHint() const override {
+		const QMargins m = contentsMargins();
+		return fontMetrics().size(0, text()) + QSize(m.left() + m.right() + 2*margin() + 4, m.top() + m.bottom() + 2*margin());
+	}
+};
+
+// Scrolls down when the window is lower than what is in it, and never sideways
+class ScrollingPage : public QScrollArea {
+public:
+	explicit ScrollingPage(QWidget *contents){
+		setFrameShape(NoFrame);
+		setWidgetResizable(true);
+		setWidget(contents);
+		// The background of the tabs, as without scrolling
+		contents->setAutoFillBackground(false);
+		viewport()->setAutoFillBackground(false);
+	}
+	QSize sizeHint() const override { return widget()->sizeHint(); }
+	QSize minimumSizeHint() const override {
+		return QSize(widget()->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width(), 100);
+	}
+};
+
+}
+
 // In English first: the text is put into the language of the program each time that
 // changes, by retranslateUi()
 template <class T> T *TopModPreferences::inLanguage(T *widget, const char *text){
@@ -49,7 +81,6 @@ TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, 
 	mSettings = settings;
 	mParent = parent;
 	setSizeGripEnabled(false);
-	setFixedSize(700,600);
 	setWindowTitle(tr("TopMod27 Preferences"));
 	// setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
 		
@@ -60,9 +91,9 @@ TopModPreferences::TopModPreferences(QSettings *settings, QShortcutManager *sm, 
 	mPrefTabs = new QTabWidget;
 	//setup layouts
 	QVBoxLayout *mainLayout = new QVBoxLayout;
-	mainLayout->addWidget(mPrefTabs);
+	mainLayout->addWidget(mPrefTabs,1);
 	QHBoxLayout *lowLayout = new QHBoxLayout;
-	mainLayout->addLayout(lowLayout,1);
+	mainLayout->addLayout(lowLayout);
 	lowLayout->addStretch(1);
 	
 	mOkButton = inLanguage(new QPushButton, QT_TR_NOOP("OK"));
@@ -86,21 +117,35 @@ void TopModPreferences::retranslateUi(){
 	setWindowTitle(tr("TopMod27 Preferences"));
 	for ( const auto& [widget, text] : mTexts )
 		widget->setProperty("text", tr(text));
-	mPrefTabs->setTabText(mPrefTabs->indexOf(mMainTab), tr("Main"));
-	mPrefTabs->setTabText(mPrefTabs->indexOf(mColorsTab), tr("Colors"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mMainTab)), tr("Main"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mColorsTab)), tr("Colors"));
 	mPrefTabs->setTabText(mPrefTabs->indexOf((QWidget*)mShortcutsTab), tr("Shortcuts"));
-	mPrefTabs->setTabText(mPrefTabs->indexOf(mModeTab), tr("Mode"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mModeTab)), tr("Mode"));
 #ifdef WITH_PYTHON
-	mPrefTabs->setTabText(mPrefTabs->indexOf(mScriptEditTab), tr("Script Editor"));
+	mPrefTabs->setTabText(mPrefTabs->indexOf(pageOf(mScriptEditTab)), tr("Script Editor"));
 #endif
 }
 
-// The texts are longer in some languages, and wider in the fonts of some systems
+// The page of the tabs that scrolls these contents
+QWidget *TopModPreferences::pageOf(const QWidget *contents) const {
+	for ( int i = 0; i < mPrefTabs->count(); i++ )
+		if ( mPrefTabs->widget(i)->isAncestorOf(contents) ) return mPrefTabs->widget(i);
+	return nullptr;
+}
+
+// The texts are longer in some languages, and wider in the fonts of some systems. The
+// window grows with them as far as the screen allows; then labels wrap and pages scroll.
 void TopModPreferences::fitTexts(){
 	ensurePolished();
 	for ( QWidget *w : findChildren<QWidget*>() ) w->ensurePolished();
+	for ( QDoubleSpinBox *box : findChildren<QDoubleSpinBox*>() ) box->setMaximumSize(box->sizeHint().expandedTo(QSize(100,25)));
+	mShortcutsTab->fitTexts();
 	layout()->invalidate();
-	setFixedSize(layout()->totalMinimumSize().expandedTo(QSize(700,600)));
+	QSize room = mRoom;
+	if ( room.isEmpty() )
+		// The frame of this window is only known when it is shown: that of the main window
+		room = mParent->screen()->availableGeometry().size() - (mParent->frameGeometry().size() - mParent->size());
+	setFixedSize(layout()->totalSizeHint().expandedTo(QSize(700,600)).boundedTo(room));
 }
 
 void TopModPreferences::changeEvent(QEvent *event){
@@ -130,13 +175,13 @@ void TopModPreferences::createTabs(){
 	mColorsTab = new QWidget;
 	mModeTab = new QWidget;
 	 
-	mPrefTabs->addTab(mMainTab,tr("Main"));
-	mPrefTabs->addTab(mColorsTab,tr("Colors"));
+	mPrefTabs->addTab(new ScrollingPage(mMainTab),tr("Main"));
+	mPrefTabs->addTab(new ScrollingPage(mColorsTab),tr("Colors"));
 	mPrefTabs->addTab(((QWidget*)mShortcutsTab),tr("Shortcuts"));
-	mPrefTabs->addTab(mModeTab,tr("Mode"));
+	mPrefTabs->addTab(new ScrollingPage(mModeTab),tr("Mode"));
 #ifdef WITH_PYTHON
 	mScriptEditTab = new QWidget;
-	mPrefTabs->addTab(mScriptEditTab,tr("Script Editor"));
+	mPrefTabs->addTab(new ScrollingPage(mScriptEditTab),tr("Script Editor"));
 #endif
 }
 
@@ -543,7 +588,7 @@ void TopModPreferences::setupMain(){
 	connect(mIncrementalSaveMaxSpinBox, SIGNAL(valueChanged(double)),((MainWindow*)mParent), SLOT(setIncrementalSaveMax(double)));
 	
 	//default save directory
-	mSaveDirectoryLabel = inLanguage(new QLabel(this), QT_TR_NOOP("Default Save Directory"));
+	mSaveDirectoryLabel = inLanguage(new WrappingLabel, QT_TR_NOOP("Default Save Directory"));
 	mSaveDirectoryLineEdit = new QLineEdit(this);
 	mSaveDirectoryLineEdit->setText(mSaveDirectory);
 	connect(mSaveDirectoryLineEdit, SIGNAL(textEdited(QString)),((MainWindow*)mParent), SLOT(setSaveDirectory(QString)));
@@ -574,7 +619,7 @@ void TopModPreferences::setupMain(){
 
 ColorButton* TopModPreferences::addColorPreference(const char *text, QColor color, QGridLayout *layout, int row, int col){
 	
-	QLabel *label = inLanguage(new QLabel, text);
+	QLabel *label = inLanguage(new WrappingLabel, text);
 	ColorButton *button = new ColorButton(color, mColorsTab);
 	layout->addWidget(label,row,col);
 	layout->addWidget(button,row,col+1);
@@ -582,13 +627,12 @@ ColorButton* TopModPreferences::addColorPreference(const char *text, QColor colo
 }
 
 QDoubleSpinBox* TopModPreferences::addSpinBoxPreference(const char *text, double low, double high, double step, double value, int decimals, QGridLayout *layout, int row, int col){
-	QLabel *label = inLanguage(new QLabel, text);
+	QLabel *label = inLanguage(new WrappingLabel, text);
 	QDoubleSpinBox *spinbox = new QDoubleSpinBox;
 	spinbox->setRange(low, high);
 	spinbox->setSingleStep(step);
 	spinbox->setValue(value);
 	spinbox->setDecimals(decimals);
-	spinbox->setMaximumSize(100,25);	
 	layout->addWidget(label,row,col);
 	layout->addWidget(spinbox,row,col+1);
 	return spinbox;

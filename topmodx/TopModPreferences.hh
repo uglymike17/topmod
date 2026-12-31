@@ -62,6 +62,7 @@ private:
 	QSettings *mSettings;
 	QList<std::pair<QWidget*, const char*>> mTexts;	// what has a text, and that in English
 	QTabWidget *mPrefTabs;
+	QSize mRoom;	// how large the window can be, if not as the screen
 	QWidget *mParent;
 	
 	QPushButton *mOkButton;
@@ -212,6 +213,7 @@ public:
 	~TopModPreferences();
 	
 	int display();
+	void setRoom(const QSize& room) { mRoom = room; } // instead of the screen's, for the tests
 	void readSettings();
 	void setSaveDirectory(QString s);
 
@@ -219,6 +221,7 @@ protected:
 	void changeEvent(QEvent *event) override;
 	void retranslateUi();
 	void fitTexts();
+	QWidget *pageOf(const QWidget *contents) const;
 	template <class T> T *inLanguage(T *widget, const char *text);
 	void createTabs();
 	void setupColors();
