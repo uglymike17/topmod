@@ -365,51 +365,144 @@ class RhiTests : public QObject {
   // pixels of a box differ, by up to 4.0. A line that is missing is more than 5, and lines
   // that are a bit fainter everywhere are found by linesOfPatchesInTotal().
   static constexpr double boxOfPatches = 5;
-  bool showsPatches() const { return rhiView->renderer->surface() == DLFLRenderer::Patches; }
+  bool showsPatches() const { return view->renderer->surface() == DLFLRenderer::Patches; }
   double boxAllowed() {
-    if ( software && showsPatches() ) return boxOfPatches;
+    if ( software && !softwareApple && showsPatches() ) return boxOfPatches;
     const bool here = QByteArray(QTest::currentTestFunction()) == "draws" && QByteArray(QTest::currentDataTag()) == "generated, lighted, from nearby"
       && view->devicePixelRatioF() == 1 && surface().rhi()->driverInfo().deviceName == "Microsoft Basic Render Driver";
     return here ? 4 : boxTolerance;
   }
-  // Apple's software OpenGL leaves out pieces of faces that the near plane or the border
-  // of the view cuts, as drawing_tests.cc knows too. In these scenes it shows, and Metal
-  // has all of them.
-  bool appleHasHoles() const {
-    static const QList<QByteArray> scenes = { "colored, lighted, from nearby", "concave, lighted, from inside",
-      "joined, lighted, from inside", "generated, lighted, from inside" };
-    const QByteArray row = QTest::currentDataTag();
-    return softwareApple && QByteArray(QTest::currentTestFunction()) == "draws"
-      && (scenes.contains(row) || (row == "concave, lighted, from nearby" && view->devicePixelRatioF() == 1.5));
-  }
-  // In one of them it also draws two edges dashed that the border of the view cuts, on
-  // faces that are seen. So few pixels may be hidden like that, and only there.
-  static const int hiddenEdges = 100;
-  bool appleHidesEdges() const {
-    return appleHasHoles() && QByteArray(QTest::currentDataTag()) == "generated, lighted, from inside" && view->devicePixelRatioF() == 1.5;
-  }
   SeenFaces seenFaces(QSize picture) { return SeenFaces(window->mesh(), *view->mCamera, view->width(), view->height(), picture); }
-  void compare(const QImage& a, const QImage& b) {
+  // Apple's software OpenGL leaves out pieces of faces that the near plane or the border of
+  // the view cuts, as drawing_tests.cc knows too, and pieces of the edges on them. Metal has
+  // all of them. In any scene, but only where the model shows that they are missing in the
+  // usual picture: what QRhi leaves out is still wrong.
+  //
+  // It also draws some lines and borders of faces a pixel further to the side: then a box
+  // may differ by so much, if the total of the lines is right.
+  static constexpr double boxOnApple = 8;
+  // For the lines on the curved patches, the model doesn't tell which of them are seen. These
+  // rows aren't compared there, only the total of their lines. The two from nearby have a
+  // small gap at the border of the view, but keep to the number of wrong pixels.
+  static const QList<QByteArray>& notComparedOnApple() {
+    static const QList<QByteArray> rows = { "holes, patch, normals", "generated, patch, normals",
+      "colored, patch, from nearby, without edges", "colored, patch, all points, from nearby" };
+    return rows;
+  }
+  SeenLines seenLines(QSize picture) {
+    return SeenLines(window->mesh(), *view->mCamera, view->width(), view->height(), picture, view->mSelectedVertexThickness, view->mSelectedEdgeThickness);
+  }
+  std::vector<char> chosenFaces() {
+    DLFLFacePtrArray faces;
+    window->mesh().getFaces(faces);
+    const DLFLFacePtrArray& chosen = window->mesh().sel_fptr_array;
+    std::vector<char> is;
+    for ( DLFLFacePtr f : faces ) is.push_back(std::find(chosen.begin(), chosen.end(), f) != chosen.end());
+    return is;
+  }
+  // Draws without the numbers and the band that QPainter draws over all
+  template <class Draw> auto withoutPainter(const Draw& draw) {
+    const auto flags = { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs };
+    QList<bool> shown;
+    for ( auto flag : flags ) { shown << view->*flag; view->*flag = false; }
+    const auto result = draw();
+    int i = 0;
+    for ( auto flag : flags ) view->*flag = shown[i++];
+    return result;
+  }
+  // Without lines, points and what is selected
+  template <class Draw> auto onlyFaces(const Draw& draw) {
+    DLFLObject& o = window->mesh();
+    const auto chosen = std::tuple(o.sel_vptr_array, o.sel_eptr_array, o.sel_fptr_array, o.sel_fvptr_array);
+    o.sel_vptr_array.clear(); o.sel_eptr_array.clear(); o.sel_fptr_array.clear(); o.sel_fvptr_array.clear();
+    GeometryRenderer *gr = GeometryRenderer::instance();
+    const bool middles = gr->drawFaceCentroids;
+    gr->drawFaceCentroids = false;
+    const auto result = withoutLines(draw);
+    gr->drawFaceCentroids = middles;
+    std::tie(o.sel_vptr_array, o.sel_eptr_array, o.sel_fptr_array, o.sel_fvptr_array) = chosen;
+    return result;
+  }
+  // Each face in a color of its own, that the lighted renderer takes for its light
+  static Vector3d colorOfFace(int number) { return Vector3d(20 + 12*(number % 16), 20 + 12*(number/16 % 16), 20 + 12*(number/256 % 16))/255; }
+  template <class Draw> auto inNumbers(const Draw& draw) {
+    std::vector<std::pair<DLFLFaceVertexPtr, RGBColor>> lights;
+    DLFLFacePtrArray faces;
+    window->mesh().getFaces(faces);
+    for ( DLFLFacePtr f : faces ) {
+      DLFLFaceVertexPtrArray corners;
+      f->getCorners(corners);
+      for ( DLFLFaceVertexPtr corner : corners ) lights.emplace_back(corner, corner->color);
+    }
+    GeometryRenderer *gr = GeometryRenderer::instance();
+    const std::array<bool*, 6> flags = { &gr->useMaterial, &gr->useLighting, &gr->useColorable, &gr->useNormal, &gr->useTexture, &gr->useOutline };
+    std::array<bool, 6> before;
+    for ( size_t i = 0; i < flags.size(); i++ ) before[i] = *flags[i];
+    std::array<double, 4> color;
+    std::copy(gr->renderColor, gr->renderColor + 4, color.begin());
+    const auto renderer = view->renderer;
+    // This calculates the light again, so the colors come after it
+    useRenderer(2);
+    gr->useMaterial = false; // only the light
+    int number = 0;
+    for ( DLFLFacePtr f : faces ) {
+      const Vector3d c = colorOfFace(number++);
+      DLFLFaceVertexPtrArray corners;
+      f->getCorners(corners);
+      for ( DLFLFaceVertexPtr corner : corners ) corner->color = RGBColor(c[0], c[1], c[2]);
+    }
+    const auto result = draw();
+    view->renderer = renderer;
+    for ( const auto& [corner, light] : lights ) corner->color = light;
+    for ( size_t i = 0; i < flags.size(); i++ ) *flags[i] = before[i];
+    std::copy(color.begin(), color.end(), gr->renderColor);
+    return result;
+  }
+  PicturesOfBoth picturesOfBoth() { return picturesOf([this]() { return std::pair(usualPictureAsRhi(), rhiPicture()); }); }
+  template <class Both> PicturesOfBoth picturesOf(const Both& both) {
+    PicturesOfBoth p;
+    std::tie(p.usual, p.rhi) = withoutPainter(both);
+    std::tie(p.usualFaces, p.rhiFaces) = withoutPainter([&]() { return onlyFaces(both); });
+    std::tie(p.usualNumbers, p.rhiNumbers) = withoutPainter([&]() { return onlyFaces([&]() { return inNumbers(both); }); });
+    return p;
+  }
+  struct Judged {
+    LeftOut left;
+    Difference rest;
+    double box = boxTolerance, lines = 0; // the largest box that is allowed, and how far the lines are apart in all, in percent
+    bool fine(double most) const { return !rest.tooMuch(box) && lines <= most; }
+    QString text() const { return QString("the usual picture lacks faces at %1 pixels and lines at %2; without that: %3; the lines differ by %4% in all").arg(left.holes).arg(left.lines).arg(rest.text()).arg(lines, 0, 'f', 3); }
+  };
+  Judged judged(const QImage& a, const QImage& b, const PicturesOfBoth& p) {
+    Judged j;
+    j.left.pixels.resize(size_t(a.width())*a.height());
+    j.left.ofFaces.resize(j.left.pixels.size());
+    // The long axes go through the model, and are in all of these pictures
+    if ( view->renderer->surface() == DLFLRenderer::Faces && !view->showaxes ) {
+      const SeenFaces seen = inNumbers([&]() { return seenFaces(p.usual.size()); }); // with those colors
+      j.left = leftOutByUsual(p, seen, seenLines(p.usual.size()), chosenFaces(), view->mViewportColor.rgb());
+    }
+    j.rest = comparePictures(j.left.filled(a, b), b);
+    if ( showsPatches() ) j.box = boxOfPatches;
+    const double usual = changeInAll(j.left.filled(p.usual, p.rhi), j.left.filled(p.usualFaces, p.rhiFaces, true)), here = changeInAll(p.rhi, p.rhiFaces);
+    if ( usual >= fewLines || here >= fewLines ) { j.box = boxOnApple; j.lines = percentApart(usual, here); }
+    return j;
+  }
+  // Two pictures of the scene as it is now, or, if they are something else, always strictly
+  void compare(const QImage& a, const QImage& b, bool ofScene = false) {
     const Difference d = comparePictures(a, b);
     const double box = boxAllowed();
-    if ( softwareApple && d.tooMuch(box) && d.sameSize && d.pixels > d.allowed && QByteArray(QTest::currentTestFunction()) == "draws" ) {
-      // Only holes are expected: without them, both must be the same, as everywhere. A
-      // face that QRhi leaves out isn't one.
-      int filled = 0;
-      const SeenFaces seen = seenFaces(a.size());
-      const QImage whole = withoutHoles(a, b, seen, view->mViewportColor.rgb(), &filled);
-      Difference rest = comparePictures(whole, b);
-      qInfo("HOLES %d pixels of the usual picture lack a face that QRhi has; without them: %s", filled, qPrintable(rest.text()));
-      if ( rest.tooMuch(box) && appleHidesEdges() ) {
-        int hidden = 0;
-        const Difference left = comparePictures(withHiddenEdges(whole, b, seen, DLFLRenderer::wireframeColor().rgb(), &hidden), b);
-        qInfo("HOLES %d pixels of edges (%d allowed) are hidden in the usual picture; without them: %s", hidden, hiddenEdges, qPrintable(left.text()));
-        if ( hidden <= hiddenEdges ) rest = left;
-      }
-      if ( filled > d.allowed && !rest.tooMuch(box) ) {
-        if ( appleHasHoles() ) QEXPECT_FAIL("", "faces that Apple's software OpenGL leaves out", Continue);
-        else qInfo("HOLES this scene isn't one of those where they are expected");
-      }
+    if ( softwareApple && ofScene && d.sameSize && QByteArray(QTest::currentTestFunction()) == "draws" && notComparedOnApple().contains(QTest::currentDataTag()) ) {
+      qInfo("APPLE only the total of the lines is compared: %s", qPrintable(d.text()));
+      if ( QByteArray(QTest::currentDataTag()).contains("from nearby") ) QVERIFY2(d.pixels <= d.allowed, qPrintable(d.text()));
+      return;
+    }
+    if ( softwareApple && ofScene && d.sameSize && d.tooMuch() ) {
+      const Judged j = judged(a, b, picturesOfBoth());
+      qInfo("APPLE %s", qPrintable(j.text()));
+      if ( !j.fine(linesApart()) ) keep(a, b);
+      QVERIFY2(j.fine(linesApart()), qPrintable(j.text()));
+      return;
     }
     if ( box != boxTolerance ) qInfo("a box may differ by up to %g here", box);
     if ( d.tooMuch(box) || qEnvironmentVariableIntValue("TOPMOD_ALL_PICTURES") ) keep(a, b);
@@ -477,7 +570,9 @@ class RhiTests : public QObject {
   // at other places in a pixel than Metal, so there it is as in edgesInTotal(). One line in a
   // picture is 0.02 to 0.17, so it is the box that finds one that is missing, and this finds
   // what is a bit wrong everywhere.
-  double linesApart() const { return softwareApple ? 1 : 0.1; }
+  static constexpr double fewLines = 3*255*20;
+  static constexpr double linesOnApple = 1;
+  double linesApart() const { return softwareApple ? linesOnApple : 0.1; }
   static double changeInAll(const QImage& with, const QImage& without) {
     double sum = 0;
     for ( int y = 0; y < with.height(); y++ )
@@ -498,17 +593,11 @@ class RhiTests : public QObject {
     return result;
   }
   void linesOfPatchesInTotal() {
-    // Without the numbers and the band that QPainter draws over them
-    const auto flags = { &GLWidget::mShowHUD, &GLWidget::mShowFaceIDs, &GLWidget::mShowVertexIDs, &GLWidget::mShowEdgeIDs, &GLWidget::mShowSelectedIDs };
-    QList<bool> shown;
-    for ( auto flag : flags ) { shown << view->*flag; view->*flag = false; }
     const auto both = [this]() { return std::pair(usualPictureAsRhi(), rhiPicture()); };
-    const auto [a, b] = both();
-    const auto [a0, b0] = withoutLines(both);
-    int i = 0;
-    for ( auto flag : flags ) view->*flag = shown[i++];
-    const double usual = changeInAll(a, a0), here = changeInAll(b, b0), few = 3*255*20;
-    if ( usual < few && here < few ) return; // none are shown
+    const auto [a, b] = withoutPainter(both);
+    const auto [a0, b0] = withoutPainter([&]() { return withoutLines(both); });
+    const double usual = changeInAll(a, a0), here = changeInAll(b, b0);
+    if ( usual < fewLines && here < fewLines ) return; // none are shown
     qInfo("LINES in all, with QRhi they are %.3f%% %s", percentApart(usual, here), here < usual ? "less" : "more");
     if ( percentApart(usual, here) > linesApart() ) keep(a, b);
     QVERIFY2(percentApart(usual, here) <= linesApart(), qPrintable(QString("the lines on the patches differ by %1% in all").arg(percentApart(usual, here))));
@@ -531,12 +620,22 @@ class RhiTests : public QObject {
       if ( QTest::currentTestFailed() ) return;
       onlyFullSize(true);
       const QImage usualFull = usualPictureAsRhi(), full = rhiPicture();
+      compare(usualFull, full, true);
       onlyFullSize(false);
-      compare(usualFull, full);
       return;
     }
-    compare(usual, b);
+    compare(usual, b, true);
     if ( software && showsPatches() && !QTest::currentTestFailed() ) linesOfPatchesInTotal();
+  }
+
+  // A picture of QRhi without one of the faces, edges or vertices of the model
+  template <class Element> QImage without(const std::list<Element>& all, Element one) {
+    auto& list = const_cast<std::list<Element>&>(all); // of our own model
+    const auto at = std::find(list.begin(), list.end(), one);
+    const auto next = list.erase(at);
+    const QImage image = rhiPicture();
+    list.insert(next, one);
+    return image;
   }
 
   void makeWindow() {
@@ -1240,58 +1339,101 @@ private slots:
     QVERIFY2(apart <= 1, qPrintable(QString("%1% apart").arg(apart)));
   }
 
-  // That withoutHoles() knows on which side a face is missing: in a real picture, with a
-  // face left out that is in front of others or of the background
-  void tellsHoles_data() {
+  // What the comparison on Apple's software OpenGL excuses: in real pictures, one of them
+  // without a face, an edge or a vertex. If the usual one lacks it, that is found, and all
+  // else is the same. If the one of QRhi lacks it, the pictures must still differ.
+  void tellsWhatIsMissing_data() {
     QTest::addColumn<QString>("model");
+    QTest::addColumn<int>("renderer");
     QTest::addColumn<QString>("extra");
-    QTest::newRow("background behind it") << "colored" << "from nearby";
-    QTest::newRow("faces behind it") << "joined" << "from inside";
-    QTest::newRow("smooth faces") << "generated" << "from inside";
+    const auto row = [](const char *model, int renderer, const char *extra) {
+      QTest::newRow(qPrintable(QString("%1, %2, %3").arg(model, rendererSlots[renderer][0], extra))) << model << renderer << extra;
+    };
+    for ( int r : { 1, 2, 3, 4, 6 } ) row("colored", r, "from nearby");
+    for ( int r : { 3, 4 } ) row("repeated", r, "from nearby");
+    for ( const char *extra : { "from nearby, without edges", "all points, from nearby", "selected, from nearby", "all points, from inside" } ) row("colored", 2, extra);
+    row("repeated", 3, "all points, from nearby");
+    // With faces behind it
+    row("joined", 2, "from inside");
+    row("joined", 3, "from inside");
+    row("concave", 2, "from inside");
+    // Smooth ones
+    row("generated", 2, "from inside");
+    row("generated", 2, "from nearby");
   }
-  void tellsHoles() {
+  void tellsWhatIsMissing() {
     QFETCH(QString, model);
+    QFETCH(int, renderer);
     QFETCH(QString, extra);
+    useTexture(texture());
     plain(model);
-    for ( const Extra& e : std::as_const(extras) ) if ( extra == e.name ) e.show();
-    const QImage whole = rhiPicture();
-    const QRgb back = view->mViewportColor.rgb();
-    const SeenFaces seen = seenFaces(whole.size());
-    std::vector<std::vector<SeenFaces::Hit>> hits(size_t(whole.width())*whole.height());
+    useRenderer(renderer);
+    for ( const Extra& e : extras + once ) if ( extra == e.name ) e.show();
+    DLFLObject& o = window->mesh();
+    const PicturesOfBoth same = picturesOf([this]() { const QImage image = rhiPicture(); return std::pair(image, image); });
+    const QImage& whole = same.rhi;
+    DLFLFacePtrArray faces;
+    o.getFaces(faces);
     std::map<int, int> sizes;
-    int asCalculated = 0;
-    for ( int y = 0; y < whole.height(); y++ )
-      for ( int x = 0; x < whole.width(); x++ ) {
-        std::vector<SeenFaces::Hit>& here = hits[size_t(y)*whole.width() + x];
-        here = seen.at(x, y);
-        const bool right = here.empty() ? (whole.pixel(x, y) & 0xffffff) == (back & 0xffffff) : SeenFaces::shows(whole.pixel(x, y), here[0]);
-        asCalculated += right;
-        if ( right && !here.empty() ) sizes[here[0].face]++;
+    for ( int f : seenFaces(whole.size()).inFront() ) if ( f >= 0 ) sizes[f]++;
+    int tried = 0, edges = 0, points = 0, excusedFaces = 0, excusedEdges = 0;
+    double least = 1e9;
+    const auto both = [&](const auto& list, auto one, int& count, const char *what) {
+      if ( !comparePictures(without(list, one), whole).tooMuch(boxOnApple) ) return; // what is behind it looks the same
+      const PicturesOfBoth lacks = picturesOf([&]() { const QImage part = without(list, one); return std::pair(part, rhiPicture()); });
+      count++;
+      const Judged usual = judged(lacks.usual, lacks.rhi, lacks);
+      // Not each of them: a line that meets others at a small angle, or a point on an edge,
+      // could be a line that is too wide in the one of QRhi. And a software renderer can
+      // draw an edge dashed on a face that is near, so without that face there is more of it.
+      const bool excused = usual.left.holes + usual.left.lines > 0 && usual.fine(linesOnApple);
+      if ( excused && &count == &tried ) excusedFaces++;
+      if ( excused && &count == &edges ) excusedEdges++;
+      if ( !excused ) qInfo("%s missing in the usual picture isn't excused: %s", what, qPrintable(usual.text()));
+      const PicturesOfBoth swapped = { lacks.rhi, lacks.usual, lacks.rhiFaces, lacks.usualFaces, lacks.rhiNumbers, lacks.usualNumbers };
+      const Judged rhi = judged(swapped.usual, swapped.rhi, swapped);
+      if ( rhi.fine(linesOnApple) ) keep(swapped.usual, swapped.rhi);
+      QVERIFY2(!rhi.fine(linesOnApple), qPrintable(QString("%1 missing in the one of QRhi isn't found: %2").arg(what, rhi.text())));
+      least = qMin(least, rhi.rest.worstBox);
+    };
+    for ( const auto& seen : sizes ) {
+      const int f = seen.first;
+      if ( seen.second < 1000 || tried == 3 ) continue;
+      both(faces[size_t(f)]->material()->faces, faces[size_t(f)], tried, "a face"); // the drawings have them from there
+      if ( QTest::currentTestFailed() ) return;
+      // And the hole hides no edge that QRhi leaves out on that face
+      if ( !GeometryRenderer::instance()->drawWireframe ) continue;
+      DLFLFaceVertexPtrArray corners;
+      faces[size_t(f)]->getCorners(corners);
+      for ( DLFLFaceVertexPtr c : corners ) {
+        const DLFLEdgePtr edge = c->getEdgePtr();
+        if ( !comparePictures(without(o.getEdgeList(), edge), whole).tooMuch(boxOnApple) ) continue; // hidden, or out of the view
+        const PicturesOfBoth lacks = picturesOf([&]() { return std::pair(without(faces[size_t(f)]->material()->faces, faces[size_t(f)]), without(o.getEdgeList(), edge)); });
+        const Judged j = judged(lacks.usual, lacks.rhi, lacks);
+        if ( j.fine(linesOnApple) ) keep(lacks.usual, lacks.rhi);
+        QVERIFY2(!j.fine(linesOnApple), qPrintable(QString("an edge missing in QRhi's picture, where the usual one has a hole, isn't found: %1").arg(j.text())));
+        break;
       }
-    // The rest are the edges
-    QVERIFY2(asCalculated > whole.width()*whole.height()*0.9, qPrintable(QString("%1 pixels are as calculated").arg(asCalculated)));
-    int tried = 0;
-    for ( const auto& [face, size] : sizes ) {
-      if ( size < 1000 ) continue;
-      QImage lacking = whole;
-      for ( int y = 0; y < whole.height(); y++ )
-        for ( int x = 0; x < whole.width(); x++ ) {
-          const std::vector<SeenFaces::Hit>& here = hits[size_t(y)*whole.width() + x];
-          if ( here.empty() || here[0].face != face || !SeenFaces::shows(whole.pixel(x, y), here[0]) ) continue;
-          const auto next = std::find_if(here.begin(), here.end(), [f = face](const SeenFaces::Hit& hit) { return hit.face != f; });
-          lacking.setPixel(x, y, next == here.end() ? back : qRgb(qRound(next->color[0]), qRound(next->color[1]), qRound(next->color[2])));
-        }
-      if ( !comparePictures(lacking, whole).tooMuch() ) continue; // what is behind it looks the same
-      tried++;
-      int filled = 0;
-      const Difference hole = comparePictures(withoutHoles(lacking, whole, seen, back, &filled), whole);
-      QVERIFY2(filled > hole.allowed && !hole.tooMuch(), qPrintable(QString("face %1, missing in the usual picture: ").arg(face) + hole.text()));
-      const Difference missing = comparePictures(withoutHoles(whole, lacking, seen, back, &filled), lacking);
-      QVERIFY2(missing.tooMuch(), qPrintable(QString("face %1, missing in the one of QRhi, counts as a hole").arg(face)));
-      if ( tried == 6 ) break;
     }
-    qInfo("%d faces left out", tried);
-    QVERIFY(tried > 0);
+    if ( GeometryRenderer::instance()->drawWireframe )
+      for ( DLFLEdgePtr e : std::vector<DLFLEdgePtr>(o.getEdgeList().begin(), o.getEdgeList().end()) ) {
+        if ( edges == 3 ) break;
+        both(o.getEdgeList(), e, edges, "an edge");
+        if ( QTest::currentTestFailed() ) return;
+      }
+    if ( GeometryRenderer::instance()->drawVertices )
+      for ( DLFLVertexPtr v : std::vector<DLFLVertexPtr>(o.getVertexList().begin(), o.getVertexList().end()) ) {
+        if ( points == 2 ) break;
+        both(o.getVertexList(), v, points, "a vertex");
+        if ( QTest::currentTestFailed() ) return;
+      }
+    qInfo("MISSING %d faces, %d edges and %d vertices: %d of the faces and %d of the edges are excused in the usual picture, and none in the one of QRhi, where a box differs by %.1f at least", tried, edges, points, excusedFaces, excusedEdges, least);
+    QVERIFY(excusedFaces > 0);
+    if ( GeometryRenderer::instance()->drawWireframe ) QVERIFY(excusedEdges > 0);
+    // Nothing is found in two pictures that are the same
+    const Judged none = judged(same.usual, same.rhi, same);
+    QCOMPARE(none.left.holes + none.left.lines, 0);
+    plain(model);
   }
 
   // That a line on the patches that is missing is found with the limits of a software
@@ -1384,33 +1526,6 @@ private slots:
     QVERIFY(percentApart(widths[0], widths[1]) > linesApart());
   }
 
-  // The same for withHiddenEdges(): an edge that is dashed in the usual picture gets its
-  // pixels back, and one that is dashed in the picture of QRhi doesn't
-  void tellsHiddenEdges() {
-    plain("generated");
-    for ( const Extra& e : std::as_const(extras) ) if ( QByteArray(e.name) == "from inside" ) e.show();
-    const QImage whole = rhiPicture();
-    const SeenFaces seen = seenFaces(whole.size());
-    const QRgb edge = DLFLRenderer::wireframeColor().rgb();
-    QImage dashed = whole;
-    int gone = 0;
-    for ( int y = 0; y < whole.height(); y++ )
-      for ( int x = 0; x < whole.width() && gone < hiddenEdges; x++ ) {
-        if ( (whole.pixel(x, y) & 0xffffff) != (edge & 0xffffff) ) continue;
-        const std::vector<SeenFaces::Hit> hits = seen.at(x, y);
-        if ( hits.empty() ) continue;
-        dashed.setPixel(x, y, qRgb(qRound(hits[0].color[0]), qRound(hits[0].color[1]), qRound(hits[0].color[2])));
-        gone++;
-      }
-    QCOMPARE(gone, int(hiddenEdges));
-    QVERIFY(comparePictures(dashed, whole).tooMuch());
-    int filled = 0;
-    QCOMPARE(withHiddenEdges(dashed, whole, seen, edge, &filled), whole);
-    QCOMPARE(filled, gone);
-    QCOMPARE(withHiddenEdges(whole, dashed, seen, edge, &filled), whole);
-    QCOMPARE(filled, 0);
-  }
-
   // The selection box and the numbers, which QPainter draws: in the picture that Save
   // Viewport Screenshot takes, over the model
   void overlays() {
@@ -1477,11 +1592,11 @@ private slots:
       if ( QTest::currentTestFailed() ) return;
       onlyFullSize(true);
       const auto [usualFull, full] = paintedPictures();
+      compare(usualFull, full, true);
       onlyFullSize(false);
-      compare(usualFull, full);
       return;
     }
-    compare(a, b);
+    compare(a, b, true);
     if ( software && showsPatches() && !QTest::currentTestFailed() ) linesOfPatchesInTotal();
   }
   std::pair<QImage, QImage> paintedPictures() {
@@ -1510,7 +1625,10 @@ private slots:
   void displayMenu_data() {
     QTest::addColumn<QString>("model");
     QTest::addColumn<int>("renderer");
-    for ( const char *model : { "colored", "cube", "joined" } )
+    // One model on GitHub's Mac, where the software OpenGL makes the tests slow. A Mac with
+    // a graphics card, and every other system, compares all three.
+    const QStringList all = { "colored", "cube", "joined" };
+    for ( const QString& model : softwareApple ? all.mid(0, 1) : all )
       for ( int r = 0; r < 7; r++ ) QTest::newRow(qPrintable(QString("%1, %2").arg(model, rendererSlots[r][0]))) << model << r;
   }
   void displayMenu() {

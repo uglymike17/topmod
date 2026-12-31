@@ -189,7 +189,7 @@ if(TOPMOD_GUI)
     target_compile_definitions(rhi_tests PRIVATE TOPMOD_MODELS="${models}"
       TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
     set(rhi_pictures shaders saysWhatIsUsed withoutTexture draws patchChanges showsPictures pictureBorders pictureSizes calculatesSmallerSizes smallerSizes textureChanges hugePicture fewCorners selectionChanges smallAxes overlays painted sizes overlayInEveryPicture picks
-      startsAsTheProgram tellsHoles tellsHiddenEdges tellsMissingLines)
+      startsAsTheProgram tellsMissingLines)
     add_test(NAME qrhi COMMAND rhi_tests ${rhi_pictures})
     add_test(NAME qrhi.scaled COMMAND rhi_tests ${rhi_pictures})
     set_tests_properties(qrhi PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 2700)
@@ -199,6 +199,16 @@ if(TOPMOD_GUI)
     add_test(NAME qrhi.menu.scaled COMMAND rhi_tests displayMenu)
     set_tests_properties(qrhi.menu PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 1800)
     set_tests_properties(qrhi.menu.scaled PROPERTIES ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+    # That what Apple's software OpenGL leaves out is told from what QRhi leaves out: with a
+    # single sample in each pixel, as the pictures are compared there
+    add_test(NAME qrhi.missing COMMAND rhi_tests tellsWhatIsMissing)
+    set_tests_properties(qrhi.missing PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0" TIMEOUT 1800)
+    if(NOT APPLE) # it calculates the same everywhere, and GitHub's Mac is slow
+      add_test(NAME qrhi.missing.scaled COMMAND rhi_tests tellsWhatIsMissing)
+      set_tests_properties(qrhi.missing.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=0;QT_SCALE_FACTOR=1.5" TIMEOUT 1800)
+      list(APPEND window_tests qrhi.missing.scaled)
+      list(APPEND new_tests qrhi.missing.scaled)
+    endif()
     # By itself: if Qt crashes without a graphics API, the pictures are still compared
     add_test(NAME qrhi.nographics COMMAND rhi_tests noGraphics)
     set_tests_properties(qrhi.nographics PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 300)
@@ -207,8 +217,8 @@ if(TOPMOD_GUI)
     add_test(NAME qrhi.edges.scaled COMMAND rhi_tests edgesInTotal)
     set_tests_properties(qrhi.edges PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4" TIMEOUT 300)
     set_tests_properties(qrhi.edges.scaled PROPERTIES ENVIRONMENT "${drawing_env};TOPMOD_SAMPLES=4;QT_SCALE_FACTOR=1.5" TIMEOUT 300)
-    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
-    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.nographics qrhi.edges qrhi.edges.scaled)
+    list(APPEND window_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.edges qrhi.edges.scaled)
+    list(APPEND new_tests qrhi qrhi.scaled qrhi.menu qrhi.menu.scaled qrhi.missing qrhi.nographics qrhi.edges qrhi.edges.scaled)
     foreach(drawing old new qrhi)
       add_test(NAME qrhi.times.${drawing} COMMAND rhi_tests times)
       set_tests_properties(qrhi.times.${drawing} PROPERTIES

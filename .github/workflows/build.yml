@@ -318,7 +318,7 @@ jobs:
         continue-on-error: true
         run: osascript -l JavaScript tests/package/obj-default.js "$PWD/topmodx/objs/cube.obj" "after the tests"
       - name: How long drawing takes
-        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE |EDGES |HOLES " build/macos/Testing/Temporary/LastTest.log
+        run: grep -E "TIME |QRHI |PICKS |OpenGL [0-9]|wide, in steps of|CUBE |EDGES |HOLES |APPLE |LINES |MISSING " build/macos/Testing/Temporary/LastTest.log
       # Whether this machine let the test change its light or dark setting
       - run: grep -A1 "followsTheRealSystem" build/macos/Testing/Temporary/LastTest.log
       # What light and dark look like here, to look at
