@@ -1230,6 +1230,10 @@ colapsar aristas:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation>No hay suficiente memoria para un paso de deshacer, así que el modelo queda como está. Edición &gt; Borrar lista de deshacer libera memoria.</translation>
+    </message>
+    <message>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
         <translation>Esta herramienta necesita un modelo cerrado, y este tiene aristas abiertas: %1. Una arista abierta tiene una cara en un solo lado.</translation>
     </message>

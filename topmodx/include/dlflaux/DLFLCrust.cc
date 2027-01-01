@@ -323,11 +323,12 @@ namespace DLFL {
   CrustPlaces crustPlaces(DLFLObjectPtr obj) {
     CrustPlaces places;
     places.faces = obj->num_faces();
+    const size_t size = crustSize();
+    if ( size == 0 ) return places;
     std::unordered_map<DLFLFacePtr, size_t> where;
     size_t n = 0;
     for (DLFLFacePtrList::iterator it = obj->beginFace(); it != obj->endFace(); ++it) where[*it] = n++;
     const FaceIds faces = faceIds(obj);
-    const size_t size = crustSize();
     places.outer.assign(size, CrustPlaces::none); places.inner.assign(size, CrustPlaces::none);
     for (size_t i=0; i < size; ++i)
       if ( bothThere(faces, i) ) { places.outer[i] = where[crustfp1[i]]; places.inner[i] = where[crustfp2[i]]; }
@@ -335,18 +336,22 @@ namespace DLFL {
   }
 
   void restoreCrust(DLFLObjectPtr obj, const CrustPlaces& places) {
-    crustfp1.assign(places.outer.size(), NULL); crustfp2.assign(places.inner.size(), NULL);
+    DLFLFacePtrArray outer(places.outer.size(), NULL), inner(places.inner.size(), NULL);
+    std::vector<uint> outerId(outer.size(), 0), innerId(inner.size(), 0);
     // A mesh read back from an undo step has its faces in the order they were
     // written. With another number of faces it isn't the mesh of these places.
     if ( obj->num_faces() == places.faces && places.outer.size() == places.inner.size() ) {
       const std::vector<DLFLFacePtr> faces(obj->beginFace(), obj->endFace());
       for (size_t i=0; i < places.outer.size(); ++i)
         if ( places.outer[i] < faces.size() && places.inner[i] < faces.size() ) {
-          crustfp1[i] = faces[places.outer[i]]; crustfp2[i] = faces[places.inner[i]];
+          outer[i] = faces[places.outer[i]]; inner[i] = faces[places.inner[i]];
+          outerId[i] = outer[i]->getID(); innerId[i] = inner[i]->getID();
         }
     }
+    // Nothing has changed until here, if there wasn't enough memory
+    crustfp1.swap(outer); crustfp2.swap(inner);
+    crustid1.swap(outerId); crustid2.swap(innerId);
     crust_num_old_faces = crustfp1.size();
-    rememberCrust();
   }
 
   namespace {

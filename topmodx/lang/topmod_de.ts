@@ -1230,6 +1230,10 @@ Kantenkollaps:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation>Der Speicher reicht nicht für einen Schritt der Rückgängig-Liste, deshalb bleibt das Modell, wie es ist. Bearbeiten &gt; Rückgängig-Liste leeren gibt Speicher frei.</translation>
+    </message>
+    <message>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
         <translation>Dieses Werkzeug braucht ein geschlossenes Modell, und dieses hat offene Kanten: %1. Eine offene Kante hat nur auf einer Seite eine Fläche.</translation>
     </message>

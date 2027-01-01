@@ -230,7 +230,7 @@ QColor MainWindow::paint_bucket_color = QColor(Qt::black); // was written as QCo
  * asdflkjasdf
  * asdfl;jkas;df
  **/
-MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionmask(MaskVertices), undoList(), redoList(), undoMtlList(), redoMtlList(), 
+MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionmask(MaskVertices), 
 																				 undolimit(20), useUndo(true), mSpinBoxMode(None), mIsModified(false), mIsPrimitive(false), mWasPrimitive(false) {
 																					
 																					
@@ -300,7 +300,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	//mScriptEditorDockWidget->setMaximumHeight(200);
 	connect( this, SIGNAL(loadedObject(DLFLObject*,QString)),mScriptEditor, SLOT(loadObject(DLFLObject*,QString)) );
 	connect( this, SIGNAL(echoCommand(QString)),mScriptEditor, SLOT(echoCommand(QString)) );
-	connect( mScriptEditor, SIGNAL(makingChange()), this, SLOT(scriptChanging()) );
+	mScriptEditor->setChangeHook( [this] { return scriptChanging(); } );
 	connect( mScriptEditor, SIGNAL(cmdExecuted()), this, SLOT(scriptFinished()) );
 	// load() in a script: like File > Open, but it gives what is wrong instead
 	// of showing it, and the run of the script keeps the undo step. The model
@@ -2132,8 +2132,8 @@ bool MainWindow::openFile(QString fileName){
 	// Cancel keeps the model, its name and its undo steps
 	if (!maybeSave())
 		return false;
-	if (!curFile.isEmpty())
-		undoPush();
+	if (!curFile.isEmpty() && !undoPush())
+		return false;
 	readFile(fileName, mesh);
 
 #ifdef WITH_PYTHON
@@ -2309,7 +2309,8 @@ void MainWindow::doDrag(int x, int y) { // brianb
 		if (GLWidget::numSelectedLocators() > 0)
 			{
 				if (!is_editing) {
-					undoPush();
+					// Without its locator the vertex stays where it is
+					if ( !undoPush() ) { active->clearSelectedLocators(); redraw(); break; }
 					is_editing = true;
 				}
 				vptr = active->getLocatorPtr()->getActiveVertex();
@@ -3246,7 +3247,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 					case PaintFace:
 					if ( active->numSelectedFaces() >= 1 ) {
 						DLFLFacePtr fp = active->getSelectedFace(0);
-						undoPush();
+						if ( !undoPush() ) { clearSelected(); redraw(); break; }
 						// first search for the material in the existing list
 						// DLFLMaterialPtr m = object.findMaterial(RGBColor(paint_bucket_color.redF(),paint_bucket_color.greenF(),paint_bucket_color.blueF() ));
 						fp->setMaterial(object.addMaterial(RGBColor(paint_bucket_color.redF(),paint_bucket_color.greenF(),paint_bucket_color.blueF())) );
@@ -3839,7 +3840,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLEdgePtr septr = active->getSelectedEdge(0);
 							if ( septr )
 								{
-									undoPush();
+									if ( !undoPush() ) { clearSelected(); redraw(); break; }
 									septr->ismarked = 1- septr->ismarked;
 									// DLFL::cutEdge( &object, septr, peelDistance_factor,pnormalBendS_factor,pnormalBendT_factor, peel_all_edges);
 								}
@@ -3853,7 +3854,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLVertexPtr svptr = active->getSelectedVertex(0);
 							if ( svptr )
 								{
-									undoPush();
+									if ( !undoPush() ) { clearSelected(); redraw(); break; }
 									svptr->ismarked = 1 - svptr->ismarked;
 								}
 							// active->clearSelectedVertices();
@@ -3869,7 +3870,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 								DLFLEdgePtr septr = active->getSelectedEdge(0);
 								if ( septr ) {
 									if (svptr) {
-										undoPush();
+										if ( !undoPush() ) { clearSelected(); redraw(); break; }
 										septr->ismarked = 1- septr->ismarked;
 										// DLFL::cutEdge( &object, septr, peelDistance_factor,pnormalBendS_factor,pnormalBendT_factor, peel_all_edges);
 									}
@@ -3886,7 +3887,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLEdgePtr septr = active->getSelectedEdge(0);
 							if ( septr )
 								{
-									undoPush();
+									if ( !undoPush() ) { clearSelected(); redraw(); break; }
 									septr->ismarked = 1- septr->ismarked;
 								}
 							active->clearSelectedEdges();
@@ -3900,7 +3901,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 							DLFLVertexPtr svptr = active->getSelectedVertex(0);
 							if ( svptr )
 								{
-									undoPush();
+									if ( !undoPush() ) { clearSelected(); redraw(); break; }
 									svptr->ismarked = 1 - svptr->ismarked;
 								}
 							active->clearSelectedVertices();
@@ -3963,14 +3964,14 @@ void MainWindow::testConvexHull(void) {
 // Every tool that changes the shape of the model starts here, before anything
 // else happens: from a menu, a toolbar, an option window, a shortcut, the
 // command line or with the mouse. False if the model has open edges that the
-// tool can't work with. The scripts do the same in changing() of DLFLModule.cc.
+// tool can't work with, or if there isn't enough memory for the undo step. The
+// scripts do the same in changing() of DLFLModule.cc.
 bool MainWindow::startOperation(DLFL::Operation operation) {
 	if ( const size_t open = DLFL::openEdgesInTheWay(object, operation) ) {
 		QMessageBox::warning(this, tr("TopMod27"), tr(DLFL::needsClosedModelText).arg(open));
 		return false;
 	}
-	undoPush();
-	return true;
+	return undoPush();
 }
 
 static DLFL::Operation extrusionOperation(MainWindow::ExtrusionMode mode) {
@@ -4919,7 +4920,8 @@ bool MainWindow::appScreenshot(){
 bool MainWindow::loadPrimitive(const QString& name) {
 	if (!maybeSave())
 		return false;
-	undoPush();
+	if (!undoPush())
+		return false;
 	mIsPrimitive = true;
 	mWasPrimitive = true;
 	setCurrentFile(name);

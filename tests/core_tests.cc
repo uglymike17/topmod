@@ -19,12 +19,14 @@
 #include <DLFLMeshSmooth.hh>
 #include <DLFLMultiConnect.hh>
 #include <DLFLPicture.hh>
+#include <DLFLStored.hh>
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
 #include <Description.hh>
 #include <Tubes.hh>
 
+#include "failing_new.hh"
 #include "mesh_check.hh"
 
 #include <algorithm>
@@ -153,7 +155,7 @@ double signedVolume(DLFLObject& o) {
   return volume;
 }
 
-// The mesh as an undo step keeps it
+// The mesh as a .dlfl file keeps it
 std::string snapshot(DLFLObject& o) {
   std::stringstream mesh, materials;
   o.writeDLFL(mesh, materials);
@@ -1191,8 +1193,8 @@ c\\\n"""},
     check(readObjectFile("no_such_file.obj") == NULL, "read a missing file");
   };
 
-  // The GUI stores each undo step this way, also for a mesh without a file name
-  TEST(undo_snapshot) {
+  // A .dlfl file, also of a mesh without a file name
+  TEST(dlfl_snapshot) {
     Mesh m = load("cube.obj");
     std::stringstream first, firstMaterials;
     m->writeDLFL(first, firstMaterials);
@@ -1211,6 +1213,151 @@ c\\\n"""},
     check(!third.fail(), "snapshot of a mesh without a file name");
     unnamed.readDLFL(third, thirdMaterials);
     checkCounts(unnamed, 8, 12, 6, "restored mesh without a file name");
+  };
+
+  // An undo step gives back every bit, however small or large the model is, and
+  // also after many of them
+  TEST(stored_exactly) {
+    std::vector<std::string> names(std::begin(models), std::end(models));
+    names.insert(names.end(), std::begin(damaged), std::end(damaged));
+    for (const std::string& name : names)
+      for (double size : { 0.0001, 1.0, 1000000.0 }) {
+        Mesh m = load(name);
+        meshcheck::fillWithDigits(*m, size);
+        const std::string before = meshcheck::exactly(*m), what = name + " of size " + number(size);
+        for (int i = 0; i < 20; i++) StoredModel(*m).restore(*m);
+        check(meshcheck::exactly(*m) == before, what + " isn't the same after 20 undos");
+        if ( name.find('/') == std::string::npos ) checkMesh(*m, what);
+      }
+    // Without texture coordinates it takes less memory, and they stay 0
+    Mesh plain = load("geodesicdome.obj"), textured = load("geodesicdome.obj");
+    DLFLFaceVertexPtr last = (*std::prev(textured->endFace()))->back();
+    last->texcoord.set(0, 1e-300);
+    check(StoredModel(*plain).bytes() < 2*StoredModel(*textured).bytes()/3, "zero texture coordinates take memory");
+    const std::string before = meshcheck::exactly(*textured);
+    StoredModel(*textured).restore(*textured);
+    check(meshcheck::exactly(*textured) == before, "the texture coordinate of one corner");
+  };
+
+  // Every kind of model that there can be
+  TEST(stored_any_model) {
+    const auto keeps = [](DLFLObject& o, const std::string& what, bool sound = true) {
+      const std::string before = meshcheck::exactly(o);
+      DLFLObject other;
+      StoredModel(o).restore(other);
+      check(meshcheck::exactly(o) == before, what + ": storing it changed it");
+      check(meshcheck::exactly(other) == before, what + ": it comes back in another way");
+      check(countOpenEdges(other) == countOpenEdges(o) || !sound, what + ": other open edges");
+      if ( sound && countOpenEdges(o) == 0 ) checkMesh(other, what);
+      other.computeNormals();
+      std::ostringstream obj, none;
+      other.writeObject(obj, none);
+    };
+    DLFLObject o;
+    keeps(o, "empty");
+    o.addVertexPtr(new DLFLVertex(1/3.0, 0, 0));
+    keeps(o, "a point without a face", false);
+    o.reset();
+    o.createPointSphere(Vector3d(0, 1/3.0, 0));
+    keeps(o, "a face with 1 corner");
+    o.reset();
+    o.createFace({ Vector3d(0,0,0), Vector3d(1/3.0,0,0) });
+    keeps(o, "faces with 2 corners");
+    o.addFacePtr(new DLFLFace);
+    keeps(o, "a face without corners", false);
+    buildMesh(o, sheetLists(3).points, sheetLists(3).faces);
+    meshcheck::fillWithDigits(o);
+    keeps(o, "open edges");
+    buildMesh(o, { Vector3d(0,0,0), Vector3d(4,0,0), Vector3d(0,4,0), Vector3d(1,1,0) }, { {0,3,0,1,2}, {0,2,1} });
+    keeps(o, "a spike");
+    { // An edge between two faces makes one face of them, which goes around what is between
+      Mesh m = load("cube.obj");
+      DLFLFaceVertexPtr a = firstFace(*m)->front(), b = (*std::prev(m->endFace()))->front();
+      insertEdge(m.get(), a, b);
+      checkMesh(*m, "a face around two others");
+      keeps(*m, "a face with a hole");
+    }
+    o.destroy(); // not even a material
+    DLFLObject nothing;
+    StoredModel(o).restore(nothing);
+    checkCounts(nothing, 0, 0, 0, "nothing");
+    check(nothing.num_materials() == 1, "the default material is back");
+    // Damaged by a tool, also so that an edge points to a corner that was deleted
+    int damagedOnes = 0, lostCorners = 0;
+    for (const char* name : models)
+      for (unsigned seed : { 1, 2, 3, 4, 5 }) {
+        Mesh m = load(name);
+        std::mt19937 random(seed);
+        std::vector<std::string> found;
+        while ( m->num_edges() > 0 && found.empty() ) {
+          collapseEdge(m.get(), *std::next(m->beginEdge(), random() % m->num_edges()), true);
+          found = meshcheck::problems(*m);
+        }
+        if ( found.empty() ) continue;
+        damagedOnes++;
+        const std::string what = std::string(name) + " with seed " + std::to_string(seed) + ", " + found.front(), before = meshcheck::exactly(*m);
+        DLFLObject other;
+        StoredModel(*m).restore(other);
+        check(meshcheck::exactly(other) == before, what + ": it comes back in another way");
+        if ( other.num_edges() != m->num_edges() ) lostCorners++;
+        for (const std::string& p : meshcheck::problems(other))
+          check(p != "edge points to an unknown corner" && p != "corner points to an unknown vertex", what + ": " + p + " after an undo");
+        other.computeNormals();
+      }
+    printf("  %d damaged models, %d of them with edges to a deleted corner\n", damagedOnes, lostCorners);
+    check(damagedOnes > 0, "no damaged model was tried");
+  };
+
+  // When memory runs out, at whatever moment, each model is as it was
+  TEST(stored_without_memory) {
+    Mesh m = load("cube.obj"), other = load("tetrahedron.obj");
+    meshcheck::fillWithDigits(*m);
+    const std::string cube = meshcheck::exactly(*m), tetrahedron = meshcheck::exactly(*other);
+    const StoredModel stored(*m);
+    const std::function<void()> tries[] = {
+      [&]() { StoredModel again(*m); }, [&]() { stored.restore(*other); }, [&]() { stored.append(*m, true); } };
+    for (size_t t = 0; t < 3; t++) {
+      const std::string what = "try " + std::to_string(t);
+      int failed = 0;
+      printf("  %s\n", what.c_str()); fflush(stdout);
+      for (bool done = false; !done; ) {
+        failing::after(failed + 1);
+        try { tries[t](); done = true; } catch ( const std::bad_alloc& ) { failed++; }
+        const bool happened = failing::happened(); // before anything else needs memory
+        check(happened != done, what + ": a failure was hidden");
+        if ( done ) break;
+        check(meshcheck::exactly(*m) == cube && meshcheck::exactly(*other) == tetrahedron, what + ": a model changed");
+        checkMesh(*m, what); checkMesh(*other, what);
+      }
+      printf("  %s: failed at each of %d allocations\n", what.c_str(), failed);
+      check(failed > 5, what + ": too few allocations");
+      if ( t == 1 ) { check(meshcheck::exactly(*other) == cube, "the cube isn't there"); other = load("tetrahedron.obj"); }
+    }
+    checkCounts(*m, 16, 24, 12, "two cubes");
+  };
+
+  // A copy that is turned around: what the crusts are made of
+  TEST(stored_reversed) {
+    for (const char* name : models) {
+      Mesh m = load(name);
+      meshcheck::fillWithDigits(*m);
+      const size_t faces = m->num_faces(), materials = m->num_materials();
+      const Counts before = countsOf(*m);
+      const double volume = signedVolume(*m);
+      StoredModel(*m).append(*m, true);
+      checkMesh(*m, name);
+      checkCounts(*m, 2*before.v, 2*before.e, 2*before.f, name);
+      check(m->num_materials() == materials, std::string(name) + ": other materials");
+      check(std::fabs(signedVolume(*m)) < 1e-9*std::fabs(volume), std::string(name) + ": the copy isn't turned around");
+      auto inner = std::next(m->beginFace(), faces);
+      for (auto outer = m->beginFace(); inner != m->endFace(); ++outer, ++inner) {
+        check((*inner)->material() == (*outer)->material(), std::string(name) + ": another material");
+        DLFLFaceVertexPtr a = (*outer)->front(), b = (*inner)->front();
+        for (uint i = 0; i < (*outer)->size(); i++, a = a->next(), b = b->prev())
+          check(a->vertex->coords[0] == b->vertex->coords[0] && a->vertex->coords[1] == b->vertex->coords[1]
+                && a->vertex->coords[2] == b->vertex->coords[2] && a->texcoord[0] == b->texcoord[0], std::string(name) + ": another corner");
+      }
+    }
   };
 
   TEST(empty_mesh) {
@@ -1478,12 +1625,11 @@ c\\\n"""},
     createCrust(m.get(), 0.1);
     std::vector<Vector3d> order;
     for (auto it = m->beginFace(); it != m->endFace(); ++it) order.push_back((*it)->geomCentroid());
-    std::stringstream snapshot, materials;
-    m->writeDLFL(snapshot, materials);
+    const StoredModel step(*m);
     const CrustPlaces places = crustPlaces(m.get());
     cmMakeHole(m.get(), firstFace(*m));
     checkCounts(*m, 16, 28, 14, "hole");
-    m->readDLFL(snapshot, materials); // as an undo does
+    step.restore(*m);
     bool same = m->num_faces() == order.size();
     size_t i = 0;
     for (auto it = m->beginFace(); same && it != m->endFace(); ++it, ++i)

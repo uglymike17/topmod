@@ -59,10 +59,23 @@
 #ifdef _MSC_VER
 #include <crtdbg.h>
 #endif
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <psapi.h>
+#endif
 
 class DrawingTests;
 
 namespace {
+
+// The memory that the program uses, in MB; 0 where this test can't tell
+double memory() {
+#ifdef Q_OS_WIN
+  PROCESS_MEMORY_COUNTERS_EX used;
+  if ( GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&used), sizeof used) ) return used.PrivateUsage/1048576.0;
+#endif
+  return 0;
+}
 
 // Reaches what MainWindow and GLWidget keep to themselves
 class Window : public MainWindow {
@@ -2273,6 +2286,42 @@ private slots:
       if ( d.tooMuch() ) keep(old, now);
       QVERIFY2(!d.tooMuch(), qPrintable(d.text()));
     }
+    window->clearUndoList();
+  }
+
+  // A tool, undo and redo, on the same torus, and the memory that the steps take
+  void undoTimes_data() { times_data(); }
+  void undoTimes() {
+    QFETCH(int, around);
+    QFETCH(int, across);
+    plain("cube");
+    open("large.obj", torus(around, across));
+    loaded = "large";
+    window->clearUndoList();
+    const auto seconds = [this](const std::function<void()>& work) {
+      QElapsedTimer timer;
+      timer.start();
+      work();
+      view->grabFramebuffer(); // with the picture
+      return timer.nsecsElapsed()/1e9;
+    };
+    std::vector<double> tool, undo, redo;
+    for ( int i = 0; i < 3; i++ ) {
+      tool.push_back(seconds([this]() { window->smoothMesh(); }));
+      const Vector3d after = window->mesh().firstVertex()->coords;
+      undo.push_back(seconds([this]() { window->undo(); }));
+      redo.push_back(seconds([this]() { window->redo(); }));
+      const Vector3d again = window->mesh().firstVertex()->coords;
+      QVERIFY(again[0] == after[0] && again[1] == after[1] && again[2] == after[2]);
+      window->undo();
+    }
+    for ( std::vector<double> *times : { &tool, &undo, &redo } ) std::sort(times->begin(), times->end());
+    window->clearUndoList();
+    const double before = memory();
+    for ( int i = 0; i < 20; i++ ) QVERIFY(window->undoPush());
+    const double after = memory();
+    qInfo("TIME %s: %.2f s for smoothing, %.2f s for undo, %.2f s for redo (medians of 3); 20 steps take %.0f MB, and the program %.0f MB with them",
+      QTest::currentDataTag(), tool[1], undo[1], redo[1], after - before, after);
     window->clearUndoList();
   }
 

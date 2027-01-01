@@ -277,7 +277,7 @@ QString DLFLScriptEditor::run( const QByteArray &source, const QString &name, bo
 	PyDLFL::setTranslator( []( const char *text ) { return QCoreApplication::translate( "MainWindow", text ).toStdString(); } );
 	// The window keeps the model for undo and clears its selection, once,
 	// just before the script first changes the model
-	PyDLFL::setChangeHook( [this] { emit makingChange(); } );
+	PyDLFL::setChangeHook( [this] { return ( mChangeHook ? mChangeHook() : QString() ).toUtf8().toStdString(); } );
 
 	QString output;
 	PyObject *main = PyImport_AddModule( "__main__" ); // borrowed

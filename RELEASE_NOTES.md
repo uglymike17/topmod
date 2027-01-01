@@ -4,27 +4,47 @@ This version is being worked on and isn't released yet.
 
 ## What is new since 1.2.0
 
-**Large models open faster and take much less memory.** TopMod27 used to make the curved
-patches of the Patch Renderer each time the model changed, also when nothing showed them.
-Now it makes them only when you look at them or save them. It also no longer calculates
-the same normals several times while it opens a file. With a model of 200,000 faces, on a
-PC with Windows:
+**Undo is exact, several times faster, and takes much less memory.** An undo step used to
+be kept as text, which rounded every number to 6 digits. Now it is kept as plain numbers:
+undo and redo give back every point exactly as it was, however small or large the model is
+and however often you go back and forth. They also give back all colors. Before, the first
+faces of a colored model could turn grey.
+
+**Large models open faster.** TopMod27 used to make the curved patches of the Patch Renderer
+each time the model changed, also when nothing showed them. Now it makes them only when you
+look at them or save them. It also no longer calculates the same normals several times while
+it opens a file.
+
+With a model of 200,000 faces, on a PC with Windows:
 
 | | 1.2.0 | Now |
 |---|---|---|
 | Opening the model | 8.5 seconds | 2.5 seconds |
-| A tool (smoothing the model) | 11 seconds | 4.2 seconds |
-| Undo | 14 seconds | 7 seconds |
+| A tool (smoothing the model) | 14 seconds | 1.9 seconds |
+| Undo | 17 seconds | 2.6 seconds |
+| Redo | 17 seconds | 2.6 seconds |
 | Memory with the model open | 3.4 GB | 0.9 GB |
+| Memory for 20 undo steps | 1.2 GB | 0.45 GB |
 
+- If there isn't enough memory for an undo step, TopMod27 now says so and leaves the model
+  as it is, instead of crashing. **Edit > Clear Undo List** frees some memory.
+- The crusts, the columns and the quick dual (the one that isn't accurate) no longer round
+  the points to 6 digits either. Their shapes are the same as before. The inner shell of a
+  crust now has all the colors of the outer one.
 - The curved patches are the same as before. Switching to the Patch Renderer now takes
   longer on a large model, 6.7 seconds instead of 1.4, because they are made at that moment.
-  While you work in that view, tools and undo take about as long as before, and as much memory is
-  used. Leaving it frees most of that memory.
+  While you work in that view, as much memory is used as before, and tools and undo take
+  longer than in the other views. Leaving it frees most of that memory.
 - **Connect Edges** now also shows the right curved patches. The Patch Renderer went on
   showing those of the model before it.
 - In scripts, the `normal` that `edgeInfo()` gives is now always that of the edge as it is.
   After undo, or when points had moved, it could be zero or out of date.
+
+## Known problems of 1.3
+
+- Saving as .obj still rounds to 6 digits: 1234.5678 becomes 1234.57.
+
+The other known problems of 1.2.0, below, are still there, except that Undo no longer rounds.
 
 The notes of 1.2.0 follow.
 

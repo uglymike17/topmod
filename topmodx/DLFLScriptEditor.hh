@@ -66,6 +66,12 @@ public:
 	using Loader = std::function<QString(const QString &fileName, bool read)>;
 	void setLoader( Loader loader ) { mLoader = loader; }
 
+	// Called just before a script first changes the model, once in each run: for
+	// undo, and to clear the selection. It gives why the script can't change
+	// it, or an empty text.
+	using ChangeHook = std::function<QString()>;
+	void setChangeHook( ChangeHook hook ) { mChangeHook = hook; }
+
 	// Runs a Python file, as Execute File does
 	void runFile( const QString &fileName );
 
@@ -74,9 +80,6 @@ public:
 	QString lastError( ) const { return mLastError; }
 
 signals :
-  // Just before a script first changes the model: for undo, and to clear the
-  // selection. Once in each run.
-  void makingChange( );
   // After each run, to show the model again
   void cmdExecuted( );
   void addToHistory( const QString& item );
@@ -126,6 +129,7 @@ private :
   QString run( const QByteArray &source, const QString &name, bool file = false );
   void showRun( const QString &script, const QString &output );
   Loader mLoader;
+  ChangeHook mChangeHook;
   QString mLastError;
   // Whether "import dlfl" worked
   bool mHaveModule;

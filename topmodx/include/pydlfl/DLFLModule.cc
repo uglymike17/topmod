@@ -226,18 +226,25 @@ static DLFL::DLFLObjectPtrArray objArray;
 static PyDLFL::Loader loader;
 // In the window: called once, just before a command first changes the
 // window's model, and then forgotten
-static std::function<void()> changeHook;
+static PyDLFL::ChangeHook changeHook;
 static std::function<bool(size_t)> meshHook;
 // In the window: gives a text in its language
 static PyDLFL::Translator translator;
 
-// Every command calls this just before it changes the model
-static void changing(DLFL::DLFLObjectPtr obj) {
+// Every command calls this just before it changes the model. It raises
+// dlfl.error and gives false if the window can't keep the model for undo.
+static bool changing(DLFL::DLFLObjectPtr obj) {
 	if( obj != windowObj || !changeHook )
-		return;
-	std::function<void()> hook = std::move(changeHook);
+		return true;
+	PyDLFL::ChangeHook hook = std::move(changeHook);
 	changeHook = nullptr;
-	hook();
+	const std::string error = hook();
+	if( error.empty() )
+		return true;
+	// The script may catch the error and go on: the next command asks again
+	changeHook = std::move(hook);
+	PyErr_SetString(DLFLError, error.c_str());
+	return false;
 }
 
 // The same for a command that changes the shape of the model. It raises
@@ -252,8 +259,7 @@ static bool changing(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
 		PyErr_SetString(DLFLError, text.c_str());
 		return false;
 	}
-	changing(obj);
-	return true;
+	return changing(obj);
 }
 
 // The ID of a model, as load() gives it
@@ -402,7 +408,8 @@ dlfl_load_obj(PyObject *self, PyObject *args)
     // First the window checks the file, so that a wrong one changes nothing
     std::string error = loader( filename, false );
     if( error.empty() ) {
-      changing( windowObj );
+      if( !changing( windowObj ) )
+        return NULL;
       error = loader( filename, true );
     }
     if( !error.empty() ) {
@@ -580,7 +587,8 @@ static PyObject *dlfl_create_vertex(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	DLFL::DLFLFaceVertexPtr fvp = obj->createPointSphere(Vector3d(x,y,z));
 	return Py_BuildValue("(ii)", fvp->getFaceID(), fvp->getVertexID() );
 }
@@ -601,7 +609,8 @@ static PyObject *dlfl_remove_vertex(PyObject *self, PyObject *args) {
 		PyErr_Format(DLFLError, "Vertex %d has edges: only a vertex on its own can be removed", vid);
 		return NULL;
 	}
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	obj->removePointSphere( corners.front() );
 	obj->clearSelected( );
 	Py_RETURN_NONE;
@@ -706,7 +715,8 @@ static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args) {
 		DLFL::DLFLObjectPtr obj = model();
 		if( !obj )
 			return NULL;
-		changing( obj );
+		if( !changing( obj ) )
+			return NULL;
 		const size_t openEdges = DLFL::buildMesh(*obj, points, faces).openEdges;
 		obj->computeNormals();
 		return PyLong_FromSize_t( openEdges );
@@ -1048,7 +1058,8 @@ static PyObject *dlfl_create_face(PyObject *self, PyObject *args) {
 		return NULL;
 	}
 
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	DLFL::DLFLFacePtrArray fpa = obj->createFace( varray, NULL, bothNew );
 	if( !bothNew )
 		obj->lastFace()->setType(DLFL::FTNew);
@@ -1908,7 +1919,8 @@ static PyObject *dlfl_translate(PyObject *self, PyObject *args) {
 	Vector3d pos(x,y,z);
 	if( relative )
 		pos = obj->position + pos;
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	obj->position = pos;
 	obj->transform();
 	Py_RETURN_NONE;
@@ -1921,7 +1933,8 @@ static PyObject *dlfl_scale(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	obj->scale_factor = Vector3d(x,y,z);
 	obj->transform();
 	Py_RETURN_NONE;
@@ -1931,7 +1944,8 @@ static PyObject *dlfl_freezeTrans(PyObject *self, PyObject *args) {
 	DLFL::DLFLObjectPtr obj = model();
 	if( !obj )
 		return NULL;
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	obj->freezeTransformations();
 	Py_RETURN_NONE;
 }
@@ -1949,7 +1963,8 @@ static PyObject *dlfl_move(PyObject *self, PyObject *args) {
 	if( !vertexList(obj, list, vparray) )
 		return NULL;
 
-	changing( obj );
+	if( !changing( obj ) )
+		return NULL;
 	Vector3d vec = Vector3d(x,y,z);
 	for( DLFL::DLFLVertexPtr vp : vparray ) {
 		if( relative )
@@ -2060,7 +2075,7 @@ namespace PyDLFL {
 
 	void setTranslator(Translator translate) { translator = translate; }
 
-	void setChangeHook(std::function<void()> hook) { changeHook = hook; }
+	void setChangeHook(ChangeHook hook) { changeHook = hook; }
 	void setMeshHook(std::function<bool(size_t faces)> hook) { meshHook = hook; }
 
 	DLFL::DLFLObject *object() { return currObj; }

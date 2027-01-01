@@ -29,6 +29,7 @@ add_library(dlflcore STATIC
   dlflcore/DLFLFileAlt.cc
   dlflcore/DLFLObject.cc
   dlflcore/DLFLPicture.cc
+  dlflcore/DLFLStored.cc
   dlflcore/DLFLVertex.cc)
 target_include_directories(dlflcore PUBLIC dlflcore)
 # Vertices and edges can still draw themselves, hence OpenGL

@@ -91,6 +91,17 @@ namespace DLFL {
     matl_list.splice(matl_list.end(),object.matl_list);
   }
 
+  void DLFLObject::swap(DLFLObject& object) noexcept {
+    std::swap(position,object.position);
+    std::swap(scale_factor,object.scale_factor);
+    std::swap(rotation,object.rotation);
+    vertex_list.swap(object.vertex_list);
+    edge_list.swap(object.edge_list);
+    face_list.swap(object.face_list);
+    matl_list.swap(object.matl_list);
+    std::swap(uID,object.uID);
+  }
+
   // Reverse the orientation of all faces in the object
   // This also requires reversing all edges in the object
   void DLFLObject::reverse(void)

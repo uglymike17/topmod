@@ -13,7 +13,9 @@
 #include "MainWindow.hh"
 #include "TopMod.hh"
 #include "DLFLPicture.hh"
+#include "DLFLBuild.hh"
 #include "drawing_choice.hh"
+#include "failing_new.hh"
 #include "mesh_check.hh"
 
 #ifdef _MSC_VER
@@ -859,6 +861,130 @@ private slots:
     window->setMode(MainWindow::NormalMode);
   }
 
+  // Every bit of the model comes back, however small or large it is, also after
+  // as many undos and redos as are kept
+  void undoIsExact_data() {
+    QTest::addColumn<double>("size");
+    QTest::newRow("0.0001") << 0.0001;
+    QTest::newRow("1") << 1.0;
+    QTest::newRow("1000000") << 1000000.0;
+  }
+
+  void undoIsExact() {
+    QFETCH(double, size);
+    meshcheck::fillWithDigits(window->mesh(), size);
+    std::vector<std::string> states { meshcheck::exactly(window->mesh()) };
+    for ( int i = 0; i < 20; i++ ) {
+      if ( i < 3 ) window->subdivideCatmullClark();
+      else if ( i % 2 ) window->smoothMesh();
+      else window->spheralizeObject();
+      states.push_back(meshcheck::exactly(window->mesh()));
+    }
+    QCOMPARE(window->undoSteps(), size_t(20));
+    for ( int round = 0; round < 2; round++ ) {
+      for ( int i = 19; i >= 0; i-- ) { window->undo(); QVERIFY2(meshcheck::exactly(window->mesh()) == states[i], qPrintable(QString("undo to %1").arg(i))); }
+      for ( int i = 1; i <= 20; i++ ) { window->redo(); QVERIFY2(meshcheck::exactly(window->mesh()) == states[i], qPrintable(QString("redo to %1").arg(i))); }
+    }
+    // One step, 20 times
+    for ( int i = 0; i < 20; i++ ) { window->undo(); window->redo(); }
+    QVERIFY(meshcheck::exactly(window->mesh()) == states[20]);
+  }
+
+  // A tool, its undo and its redo on every kind of model that there can be
+  void undoesAnyModel_data() {
+    QTest::addColumn<QString>("kind");
+    for ( const char *kind : { "empty", "points without faces", "a face with 1 corner", "faces with 2 corners", "a spike",
+                               "a face with a hole", "open edges", "damaged" } )
+      QTest::newRow(kind) << QString(kind);
+  }
+
+  void undoesAnyModel() {
+    QFETCH(QString, kind);
+    DLFLObject& o = window->mesh();
+    window->clearSelected();
+    if ( kind == "a face with a hole" ) DLFL::insertEdge(&o, (*o.beginFace())->front(), (*std::prev(o.endFace()))->front());
+    else if ( kind == "a spike" )
+      DLFL::buildMesh(o, { Vector3d(0,0,0), Vector3d(4,0,0), Vector3d(0,4,0), Vector3d(1,1,0) }, { {0,3,0,1,2}, {0,2,1} });
+    else if ( kind == "open edges" )
+      DLFL::buildMesh(o, { Vector3d(0,0,0), Vector3d(4,0,0), Vector3d(0,4,0), Vector3d(1,1,0) }, { {0,1,3}, {1,2,3} });
+    else if ( kind != "damaged" ) {
+      o.reset();
+      if ( kind == "points without faces" ) { o.addVertexPtr(new DLFL::DLFLVertex(1, 0, 0)); o.addVertexPtr(new DLFL::DLFLVertex(0, 1, 0)); }
+      if ( kind == "a face with 1 corner" ) o.createPointSphere(Vector3d(1, 0, 0));
+      if ( kind == "faces with 2 corners" ) o.createFace({ Vector3d(0, 0, 0), Vector3d(1, 0, 0) });
+    } else { // an edge that runs to a corner of another edge
+      DLFLEdgePtr a = o.firstEdge(), b = o.lastEdge();
+      a->setFaceVertexPtr2(b->getFaceVertexPtr2(), false);
+      QVERIFY(!meshcheck::problems(o).empty());
+    }
+    meshcheck::fillWithDigits(o);
+    view->recomputePatches();
+    view->recomputeNormals();
+    const std::string before = meshcheck::exactly(o);
+    const int f = faces();
+    QVERIFY(window->undoPush());
+    // What changes the points and the materials of any model
+    for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) (*v)->coords += Vector3d(1/3.0, 0, 0);
+    o.addMaterial(RGBColor(0, 1/3.0, 0));
+    view->recomputeNormals();
+    const std::string after = meshcheck::exactly(o);
+    for ( int i = 0; i < 3; i++ ) {
+      window->undo();
+      QCOMPARE(faces(), f);
+      QVERIFY(meshcheck::exactly(o) == before);
+      QVERIFY(!view->grabFramebuffer().isNull());
+      window->redo();
+      QVERIFY(meshcheck::exactly(o) == after);
+      QVERIFY(!view->grabFramebuffer().isNull());
+    }
+  }
+
+  // Without enough memory for the step, a tool, an undo and a redo change
+  // nothing, and TopMod27 says why
+  void saysWhenMemoryRunsOut() {
+    meshcheck::fillWithDigits(window->mesh());
+    window->smoothMesh();
+    window->smoothMesh();
+    window->undo();
+    const std::string before = meshcheck::exactly(window->mesh());
+    QCOMPARE(window->undoSteps(), size_t(1));
+    QCOMPARE(window->redoSteps(), size_t(1));
+    window->showModified(false);
+    // How many allocations a step takes: one of those fails, not one of Qt or of the tool
+    long long stores = failing::count;
+    { const DLFL::StoredModel stored(window->mesh()); }
+    stores = failing::count - stores;
+    QVERIFY(stores > 5);
+    const std::pair<const char*, std::function<void()>> uses[] = {
+      { "tool", [this]() { window->smoothMesh(); } }, { "crust", [this]() { window->createCrust(false); } },
+      { "undo", [this]() { window->undo(); } }, { "redo", [this]() { window->redo(); } },
+      { "textures", [this]() { window->assignWholePictures(); } } };
+    for ( const auto& use : uses )
+      for ( const long long n : { 1LL, 3LL, stores } ) {
+        Answer answer(QMessageBox::Ok);
+        failing::after(n);
+        use.second();
+        const QByteArray what = QByteArray(use.first) + ", allocation " + QByteArray::number(n);
+        QVERIFY2(failing::happened(), what);
+        QVERIFY2(answer.told.size() == 1 && answer.told[0].contains("enough memory"), what);
+        QVERIFY2(meshcheck::exactly(window->mesh()) == before, what);
+        QVERIFY2(window->undoSteps() == 1 && window->redoSteps() == 1 && !window->isModified(), what);
+      }
+#ifdef WITH_PYTHON
+    failing::after(2);
+    const QString why = window->scriptChanging();
+    QVERIFY(failing::happened());
+    QVERIFY(why.contains("enough memory"));
+    QCOMPARE(window->undoSteps(), size_t(1));
+#endif
+    // With memory again, all goes on
+    window->redo();
+    window->undo();
+    QVERIFY(meshcheck::exactly(window->mesh()) == before);
+    window->undo();
+    QCOMPARE(window->undoSteps(), size_t(0));
+  }
+
   void undoLimit() {
     // More steps than are kept
     for ( int i = 0; i < 30; i++ ) window->undoPush();
@@ -1275,6 +1401,7 @@ private slots:
     QVERIFY(window->openFile(a));
     window->makeWireframe();
     const int changed = faces();
+    const std::string exact = meshcheck::exactly(window->mesh());
     {
       Answer answer(QMessageBox::No);
       QVERIFY(window->openFile(b));
@@ -1283,6 +1410,7 @@ private slots:
     QCOMPARE(window->curFile, QString("b.obj"));
     window->undo();
     QCOMPARE(faces(), changed);
+    QVERIFY(meshcheck::exactly(window->mesh()) == exact);
     QCOMPARE(window->curFile, QString("a.obj"));
     QVERIFY(window->windowTitle().startsWith("a.obj"));
     QVERIFY(window->isModified());

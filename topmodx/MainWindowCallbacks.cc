@@ -689,7 +689,7 @@ void MainWindow::setPaintBucketColor(QColor c){
 
 void MainWindow::paintSelectedFaces(){
 	//iterate through the selected faces and color them with object.addMaterial?
-	undoPush();
+	if ( !undoPush() ) return;
 	// DLFLFacePtrArray fparray;
 	// fparray.resize(active->numSelectedFaces());
 	for (size_t i=0; i < active->numSelectedFaces(); ++i)	{
@@ -703,7 +703,7 @@ void MainWindow::paintSelectedFaces(){
 }
 
 void MainWindow::clearMaterials(){
-	undoPush();
+	if ( !undoPush() ) return;
 	object.clearMaterials();
 	active->recomputePatches();
 	active->recomputeNormals();
@@ -1616,21 +1616,21 @@ void MainWindow::randomAssignTexCoords(void) // Randomly assign texture coordina
 
 void MainWindow::assignTileTexCoords(void) // Assign texture coordinates for tile texturing
 {
-	undoPush();
+	if ( !undoPush() ) return;
 	object.assignTileTexCoords(MainWindow::tile_tex_n);
 	redraw();
 }
 
 void MainWindow::assignWholePictures()
 {
-	undoPush();
+	if ( !undoPush() ) return;
 	DLFL::assignWholePictures(object);
 	redraw();
 }
 
 void MainWindow::assignPictureAround()
 {
-	undoPush();
+	if ( !undoPush() ) return;
 	DLFL::assignPictureAround(object);
 	redraw();
 }

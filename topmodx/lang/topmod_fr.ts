@@ -1230,6 +1230,10 @@ Facteur de Seuil:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation>Il n&apos;y a pas assez de mémoire pour une étape d&apos;annulation : le modèle reste donc tel quel. Édition &gt; Effacer la liste des Undo libère de la mémoire.</translation>
+    </message>
+    <message>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
         <translation>Cet outil demande un modèle fermé, et celui-ci a des arêtes ouvertes : %1. Une arête ouverte n&apos;a une face que d&apos;un côté.</translation>
     </message>

@@ -1371,6 +1371,10 @@ Connect (-1=all)</source>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../MainWindow.cc" line="279"/>
         <source>newfile[*] - TopMod27</source>
         <translation type="unfinished"></translation>

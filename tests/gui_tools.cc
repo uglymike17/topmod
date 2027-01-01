@@ -539,6 +539,12 @@ class ToolTests : public QObject {
     window->clearSelected();
     if ( name == "empty" ) window->newFile();
     else window->openFile(QDir(isOpen(name) ? openFiles.path() : QString(TOPMOD_MODELS)).filePath(name + ".obj"));
+    // Materials, texture coordinates, and more digits than a file has
+    if ( name != "empty" ) {
+      meshcheck::fillWithDigits(window->mesh());
+      view->recomputePatches();
+      view->recomputeNormals();
+    }
     window->clearUndoList();
     window->forgetRedo();
     window->setModified(false);
@@ -578,11 +584,9 @@ class ToolTests : public QObject {
   // What a try does: it calls step() after each thing the user does
   typedef std::function<void(const std::function<void()>& step)> Run;
 
-  // The model as a file holds it: the mesh, its points and its materials
+  // The model with every bit of its points, texture coordinates and materials
   QByteArray snapshot() {
-    StringStream mesh, materials;
-    window->mesh().writeDLFL(mesh, materials);
-    return QCryptographicHash::hash(QByteArray::fromStdString(mesh.str() + materials.str()), QCryptographicHash::Sha1);
+    return QCryptographicHash::hash(QByteArray::fromStdString(meshcheck::exactly(window->mesh())), QCryptographicHash::Sha1);
   }
 
   // The counts, the length of the undo list, the model and its "modified" mark
@@ -620,6 +624,7 @@ class ToolTests : public QObject {
         }
         continue;
       }
+      const QByteArray before = snapshot();
       window->undo();
       if ( pushed > 1 ) problems << what + QString("step %1 needs %2 undos").arg(i).arg(pushed);
       if ( !same(counts(), steps[i-1].counts) ) {
@@ -627,6 +632,13 @@ class ToolTests : public QObject {
                     .arg(i).arg(text(counts()), text(steps[i-1].counts));
         break;
       }
+      const QByteArray undone = snapshot();
+      if ( undone != steps[i-1].snapshot ) problems << what + QString("undo of step %1 gives another model").arg(i);
+      // Redo gives the model as it was before the undo, and the next undo takes it back
+      window->redo();
+      if ( snapshot() != before ) problems << what + QString("redo of step %1 gives another model").arg(i);
+      window->undo();
+      if ( snapshot() != undone ) problems << what + QString("the second undo of step %1 gives another model").arg(i);
     }
     shown = 0;
     if ( !openModel )

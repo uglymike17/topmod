@@ -66,6 +66,8 @@
 namespace DLFL {
 
 class DLFLObject {
+  friend class StoredModel; // it makes the lists of a model all at once
+
 public :
 
   /// Constructor
@@ -395,6 +397,10 @@ public :
   // Lists of second object are cleared. Otherwise when that object is destroyed,
   // pointers in this object will become invalid.
   void splice(DLFLObject& object);
+
+  // Exchanges the models of two objects, with their IDs and transformations. The
+  // names of the files and the selections stay. It needs no memory.
+  void swap(DLFLObject& object) noexcept;
 
   // Reverse the orientation of all faces in the object
   // This also requires reversing all edges in the object

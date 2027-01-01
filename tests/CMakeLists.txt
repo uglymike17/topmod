@@ -156,6 +156,9 @@ if(TOPMOD_GUI)
   add_executable(drawing_tests drawing_tests.cc)
   set_target_properties(drawing_tests PROPERTIES AUTOMOC ON)
   target_link_libraries(drawing_tests PRIVATE topmodgui Qt6::Test)
+  if(WIN32)
+    target_link_libraries(drawing_tests PRIVATE psapi) # the memory in undoTimes
+  endif()
   target_compile_definitions(drawing_tests PRIVATE TOPMOD_MODELS="${models}"
     TOPMOD_TEST_DATA="${CMAKE_CURRENT_SOURCE_DIR}/data")
   set(drawing_env "ASAN_OPTIONS=detect_leaks=0;QT_FORCE_STDERR_LOGGING=1;TOPMOD_PICTURES=${CMAKE_BINARY_DIR}/pictures")
@@ -181,7 +184,7 @@ if(TOPMOD_GUI)
       ENVIRONMENT "${part_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)
     list(APPEND picking_parts picking.finds${part} picking.model${part} picking.scaled.model${part})
   endforeach()
-  add_test(NAME drawing.times COMMAND drawing_tests times pickTimes)
+  add_test(NAME drawing.times COMMAND drawing_tests times pickTimes undoTimes)
   set_tests_properties(drawing picking drawing.times PROPERTIES ENVIRONMENT "${drawing_env}" TIMEOUT 900)
   set_tests_properties(drawing.scaled picking.scaled PROPERTIES
     ENVIRONMENT "${drawing_env};QT_SCALE_FACTOR=1.5" TIMEOUT 900)

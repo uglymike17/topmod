@@ -565,6 +565,25 @@ private slots:
       QTest::newRow(command) << QString(command) << false;
   }
 
+  // When the window can't keep the undo step, no command changes the model, also
+  // not the next one after a script has caught the error
+  void noMemoryForUndo() {
+    const auto count = [this]() { return window->mesh().num_vertices(); };
+    const size_t vertices = count(), steps = window->undoSteps();
+    int asked = 0;
+    window->mScriptEditor->setChangeHook([&asked]() { asked++; return QString("no memory"); });
+    const QString error = errorOf("createVertex((0, 0, 5))");
+    run("try:\n  createVertex((0, 0, 5))\nexcept error:\n  pass\ntry:\n  scale((2, 2, 2))\nexcept error:\n  pass\n");
+    window->mScriptEditor->setChangeHook([this]() { return window->scriptChanging(); });
+    QCOMPARE(error, QString("dlfl.error: no memory"));
+    QCOMPARE(asked, 3);
+    QCOMPARE(count(), vertices);
+    QCOMPARE(window->undoSteps(), steps);
+    run("createVertex((0, 0, 5))");
+    QCOMPARE(count(), vertices + 1);
+    QCOMPARE(window->undoSteps(), steps + 1);
+  }
+
   void openModels() {
     QFETCH(QString, command);
     QFETCH(bool, refused);

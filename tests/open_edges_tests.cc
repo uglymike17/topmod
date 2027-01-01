@@ -23,8 +23,11 @@
 #include <DLFLMultiConnect.hh>
 #include <DLFLOpenEdges.hh>
 #include <DLFLSculpting.hh>
+#include <DLFLStored.hh>
 #include <DLFLSubdiv.hh>
 #include <MeshFile.hh>
+
+#include "mesh_check.hh"
 
 #include <algorithm>
 #include <cstdio>
@@ -78,11 +81,9 @@ void read(DLFLObject& o, const char *file) {
 
 // As an undo does
 void undo(DLFLObject& o) {
-  std::stringstream mesh, materials;
-  const size_t faces = o.num_faces();
-  o.writeDLFL(mesh, materials);
-  o.readDLFL(mesh, materials);
-  check(o.num_faces() == faces, "an undo lost the model");
+  const std::string before = meshcheck::exactly(o);
+  StoredModel(o).restore(o);
+  check(meshcheck::exactly(o) == before, "an undo changed the model");
 }
 
 // What the window does with every model: draw it and save it

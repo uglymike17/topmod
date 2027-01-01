@@ -1230,6 +1230,10 @@ Threshold Factor:</source>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation>पूर्ववत करने के एक चरण के लिए पर्याप्त मेमोरी नहीं है, इसलिए मॉडल वैसा ही रहता है। संपादन &gt; पूर्ववत सूची साफ़ करें से कुछ मेमोरी खाली होती है।</translation>
+    </message>
+    <message>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
         <translation>इस टूल को बंद मॉडल चाहिए, और इसमें खुले कोर हैं: %1। खुले कोर के केवल एक ओर फलक होता है।</translation>
     </message>

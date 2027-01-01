@@ -1230,6 +1230,10 @@ collasso spigoli:</translation>
 <context>
     <name>MainWindow</name>
     <message>
+        <source>There isn&apos;t enough memory for an undo step, so the model stays as it is. Edit &gt; Clear Undo List frees some memory.</source>
+        <translation>Non c&apos;è abbastanza memoria per un passo di annullamento, quindi il modello resta com&apos;è. Modifica &gt; Svuota elenco annullamenti libera memoria.</translation>
+    </message>
+    <message>
         <source>This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.</source>
         <translation>Questo strumento richiede un modello chiuso, e questo ha spigoli aperti: %1. Uno spigolo aperto ha una faccia su un solo lato.</translation>
     </message>

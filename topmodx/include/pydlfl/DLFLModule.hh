@@ -57,8 +57,11 @@ namespace PyDLFL {
 
   // In the window: called once, just before a command first changes the
   // window's model, and then forgotten. The window keeps an undo step there
-  // and clears its selection; each run of a script sets the hook again.
-  void setChangeHook(std::function<void()> hook);
+  // and clears its selection; each run of a script sets the hook again. It
+  // gives why the window can't keep that step, or an empty text: then the
+  // command raises dlfl.error and changes nothing. The text is UTF-8.
+  using ChangeHook = std::function<std::string()>;
+  void setChangeHook(ChangeHook hook);
 
   // In the window: createMesh() asks it before it makes a model with this many
   // faces. False stops the script there, and nothing changes.

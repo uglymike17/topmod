@@ -35,41 +35,16 @@
 
 #include "MainWindow.hh"
 
+#include <new>
+
 //-- Subroutines dealing with undo and redo for DLFLWindow --//
 
 void MainWindow::clearUndoList(void) {
-  StringStreamPtrList::iterator first, firstmtl, last;
-	firstmtl = undoMtlList.begin();
-  first = undoList.begin(); last = undoList.end();
-	while ( first != last ) {
-		StringStreamPtr temp = (*first); ++first;
-		StringStreamPtr tempmtl = (*firstmtl); ++firstmtl;
-		delete temp;	delete tempmtl;
-		temp = NULL; tempmtl = NULL;
-	}
-  undoList.clear();
-  undoMtlList.clear();
-  undoCrustList.clear();
-  undoFileList.clear();
-  undoStateList.clear();
+	undoList.clear();
 }
 
-void MainWindow::clearRedoList(void)
-{
-	StringStreamPtrList::iterator first, firstmtl, last;
-	firstmtl = redoMtlList.begin();
-	first = redoList.begin(); last = redoList.end();
-	while ( first != last ) {
-		StringStreamPtr temp = (*first); ++first;
-		StringStreamPtr tempmtl = (*firstmtl); ++firstmtl;
-		delete temp;	delete tempmtl;
-		temp = NULL; tempmtl = NULL;
-	}
+void MainWindow::clearRedoList(void) {
 	redoList.clear();
-	redoMtlList.clear();
-	redoCrustList.clear();
-	redoFileList.clear();
-	redoStateList.clear();
 }
 
 MainWindow::FileState MainWindow::fileState() const {
@@ -88,137 +63,83 @@ void MainWindow::restoreFileState(const FileState& state) {
 // new one, as the model has
 void MainWindow::renameUndoSteps(const FileState& before) {
 	const FileState now = fileState();
-	for ( std::list<FileState>* steps : { &undoFileList, &redoFileList } )
-		for ( FileState& step : *steps )
-			if ( step.name == before.name && step.directory == before.directory && step.wasPrimitive == before.wasPrimitive )
-				step = now;
+	for ( std::list<UndoStep>* steps : { &undoList, &redoList } )
+		for ( UndoStep& step : *steps )
+			if ( step.file.name == before.name && step.file.directory == before.directory && step.file.wasPrimitive == before.wasPrimitive )
+				step.file = now;
 }
+
+const char* const MainWindow::noMemoryText = QT_TRANSLATE_NOOP("MainWindow", "There isn't enough memory for an undo step, so the model stays as it is. Edit > Clear Undo List frees some memory.");
 
 // Called just before the model changes: it keeps the model as it is for undo,
 // and marks it modified, also with undo switched off. Opening a file or
-// loading a primitive clears the mark again afterwards.
-void MainWindow::undoPush(void)
+// loading a primitive clears the mark again afterwards. False if there isn't
+// enough memory: then nothing has changed, and the model must stay as it is.
+bool MainWindow::keepUndoStep(void)
 {
-  const ModelState before = mModelState;
-  setModified(true);
-     // Don't do anything unless undo is required
-  if ( useUndo == false ) return;
+	// Don't store anything unless undo is required
+	if ( useUndo ) try {
+		std::list<UndoStep> step; // even an empty list can take memory
+		step.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState });
+		// At the limit, the oldest step goes
+		if ( undoList.size() > undolimit ) undoList.pop_front();
+		undoList.splice(undoList.end(), step);
+		// There is nothing to redo immediately after an operation
+		clearRedoList();
+	} catch ( const std::bad_alloc& ) {
+		return false;
+	}
+	setModified(true);
+	return true;
+}
 
-     // Put current object on top of undo list
-     // Check if we have reached undo limit, in which case remove oldest state
-     // and add current state to end of list.
-  if ( undoList.size() > undolimit ) {
-		StringStreamPtr temp = undoList.front();
-		StringStreamPtr tempmtl = undoMtlList.front();
-		delete temp; delete tempmtl;
-		undoList.pop_front();
-		undoMtlList.pop_front();
-		undoCrustList.pop_front();
-		undoFileList.pop_front();
-		undoStateList.pop_front();
-  }
+// The same, and it says so when there isn't enough memory
+bool MainWindow::undoPush(void)
+{
+	if ( keepUndoStep() ) return true;
+	QMessageBox::warning(this, tr("TopMod27"), tr(noMemoryText));
+	return false;
+}
 
-	StringStreamPtr curobj = new StringStream;
-	StringStreamPtr curobjmtl = new StringStream;
-	
-	object.writeDLFL(*curobj, *curobjmtl);
-	// object.writeMTL(*curobjmtl);
-	
-	undoList.push_back(curobj);
-	undoMtlList.push_back(curobjmtl);
-	// An undo reads the mesh back with new IDs: the crust is kept by place
-	undoCrustList.push_back(DLFL::crustPlaces(&object));
-	undoFileList.push_back(fileState());
-	undoStateList.push_back(before);
-	// Evertime a new operation is done, previous state is put into UndoList
-	// At the same time the redo list should be cleared, because we have
-	// nothing to redo immediately after an operation.
-	clearRedoList();
+// Undo and redo: the model goes to the end of one list, and the last step of
+// the other one takes its place. Whatever needs memory comes first, so that
+// without enough of it nothing has changed.
+bool MainWindow::exchangeStep(std::list<UndoStep>& from, std::list<UndoStep>& to) {
+	const UndoStep& step = from.back();
+	try {
+		std::list<UndoStep> now;
+		now.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState });
+		DLFLObject model;
+		step.model.restore(model);
+		DLFL::restoreCrust(&model, step.crust);
+		object.swap(model);
+		to.splice(to.end(), now);
+	} catch ( const std::bad_alloc& ) {
+		QMessageBox::warning(this, tr("TopMod27"), tr(noMemoryText));
+		return false;
+	}
+	// Before the mark is set, as it clears it
+	restoreFileState(step.file);
+	mModelState = step.state;
+	from.pop_back();
+
+	active->recomputePatches();
+	active->recomputeNormals();
+	// Clear selection lists to avoid dangling pointers
+	MainWindow::clearSelected();
+	redraw();
+	// Modified unless it is the model last saved or opened: also after
+	// a save, and when the undo limit has dropped the oldest steps
+	showModified(mModelState != mSavedState);
+	mIsPrimitive = false;
+	return true;
 }
 
 void MainWindow::undo(void) {
-	
-	if ( !undoList.empty() ) {		
- 		// Restore previous object
-		// Put current object to end of redo list
-		// Take last element of undo list and re-create current object
-		StringStreamPtr curobj = new StringStream;
-		StringStreamPtr curobjmtl = new StringStream;
-
-		object.writeDLFL(*curobj, *curobjmtl);
-		// object.writeMTL(*curobjmtl);
-
-		redoList.push_back(curobj);
-		redoMtlList.push_back(curobjmtl);
-		redoCrustList.push_back(DLFL::crustPlaces(&object));
-		redoFileList.push_back(fileState());
-		redoStateList.push_back(mModelState);
-
-		StringStreamPtr oldobj = undoList.back();
-		StringStreamPtr oldobjmtl = undoMtlList.back();
-		
-		object.readDLFL(*oldobj,*oldobjmtl,true);
-		// object.readMTL(*oldobj,true);
-		DLFL::restoreCrust(&object, undoCrustList.back());
-
-		undoList.pop_back(); delete oldobj;
-		undoMtlList.pop_back(); delete oldobjmtl;
-		undoCrustList.pop_back();
-		// Before the mark is set, as it clears it
-		restoreFileState(undoFileList.back());
-		undoFileList.pop_back();
-		mModelState = undoStateList.back();
-		undoStateList.pop_back();
-		
-		active->recomputePatches();
-		active->recomputeNormals();
-		// Clear selection lists to avoid dangling pointers
-		MainWindow::clearSelected();
-		redraw();
-		// Modified unless it is the model last saved or opened: also after
-		// a save, and when the undo limit has dropped the oldest steps
-		showModified(mModelState != mSavedState);
-		mIsPrimitive = false; 
-	}
-	if (undoList.empty()) {
-		if (mWasPrimitive)
-			mIsPrimitive = true;
-	}
+	if ( !undoList.empty() && !exchangeStep(undoList, redoList) ) return;
+	if ( undoList.empty() && mWasPrimitive ) mIsPrimitive = true;
 }
 
 void MainWindow::redo(void) {
-	
-  if ( !redoList.empty() ) {
-		// Redo previously undone operation
-		// Put current object to end of undo list
-		// Take last element of redo list and re-create current object
-		StringStreamPtr curobj = new StringStream;
-		StringStreamPtr curobjmtl = new StringStream;
-		object.writeDLFL(*curobj, *curobjmtl);
-		undoList.push_back(curobj);
-		undoMtlList.push_back(curobjmtl);
-		undoCrustList.push_back(DLFL::crustPlaces(&object));
-		undoFileList.push_back(fileState());
-		undoStateList.push_back(mModelState);
-
-		StringStreamPtr newobj = redoList.back();
-		StringStreamPtr newobjmtl = redoMtlList.back();
-		object.readDLFL(*newobj, *newobjmtl);
-		DLFL::restoreCrust(&object, redoCrustList.back());
-		redoList.pop_back(); delete newobj;
-		redoMtlList.pop_back(); delete newobjmtl;
-		redoCrustList.pop_back();
-		restoreFileState(redoFileList.back());
-		redoFileList.pop_back();
-		mModelState = redoStateList.back();
-		redoStateList.pop_back();
-
-		active->recomputePatches();
-		active->recomputeNormals();
-		// Clear selection lists to avoid dangling pointers
-		MainWindow::clearSelected();
-		redraw();
-		showModified(mModelState != mSavedState);
-		mIsPrimitive = false;
-	}
+	if ( !redoList.empty() ) exchangeStep(redoList, undoList);
 }

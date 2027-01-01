@@ -39,6 +39,7 @@
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
 #include <DLFLOpenEdges.hh>
+#include <DLFLStored.hh>
 #include <MeshFile.hh>
 #include <Description.hh>
 
@@ -93,8 +94,6 @@
 #include <DLFLSculpting.hh>
 #include <DLFLSubdiv.hh>
 
-typedef StringStream * StringStreamPtr;
-typedef std::list<StringStreamPtr> StringStreamPtrList;
 
 class TopModPreferences;
 
@@ -441,17 +440,9 @@ protected :
 	RemeshingScheme remeshingscheme;							//!< Current selected remeshing scheme
 	PointLight plight;														//!< Light used to compute lighting
 
-	StringStreamPtrList undoList;                 //!< List for Undo
-	StringStreamPtrList redoList;                 //!< List for Redo
-	StringStreamPtrList undoMtlList;                 //!< Mtl List for Undo
-	StringStreamPtrList redoMtlList;                 //!< Mtl List for Redo
-	std::list<DLFL::CrustPlaces> undoCrustList;    //!< The crust of each undo step, to punch holes into after an undo
-	std::list<DLFL::CrustPlaces> redoCrustList;    //!< The same for redo
 	// The file a model belongs to: an undo across File > Open gives back the
 	// name too, so that Save writes the model to its own file
 	struct FileState { QString name, directory; bool wasPrimitive; };
-	std::list<FileState> undoFileList;             //!< The file of each undo step
-	std::list<FileState> redoFileList;             //!< The same for redo
 	FileState fileState() const;
 	void restoreFileState(const FileState& state);
 	void renameUndoSteps(const FileState& before);
@@ -459,9 +450,18 @@ protected :
 	// number of the state it gives back: the model is modified after an undo
 	// or redo when the number isn't that of the model last saved or opened
 	typedef unsigned long long ModelState;
-	std::list<ModelState> undoStateList;           //!< The state of each undo step
-	std::list<ModelState> redoStateList;           //!< The same for redo
 	ModelState mModelState = 0, mSavedState = 0, mLastState = 0;
+	// Everything that an undo or a redo gives back
+	struct UndoStep {
+		DLFL::StoredModel model;
+		DLFL::CrustPlaces crust;                     //!< To punch holes into the crust after an undo
+		FileState file;
+		ModelState state;
+	};
+	std::list<UndoStep> undoList;                  //!< The steps for Undo, the last one at the end
+	std::list<UndoStep> redoList;                  //!< The same for Redo
+	bool exchangeStep(std::list<UndoStep>& from, std::list<UndoStep>& to);
+	static const char* const noMemoryText;
 	void modelSaved();
 	void modelReplaced();
 	void showModified(bool modified);
@@ -1150,7 +1150,8 @@ public slots:
 
 	void clearUndoList();      // Erase all elements on Undo list
 	void clearRedoList();      // Erase all elements on Redo list
-	void undoPush();         // Put current object onto undo list
+	bool keepUndoStep();     // Put current object onto undo list; false if there isn't enough memory
+	bool undoPush();         // The same, with a message: the model must not change after false
 	bool startOperation(DLFL::Operation operation); // undoPush(), unless the operation needs a closed model and this one isn't
 	void undo();                           // Undo last operation
 	void redo();              // Redo previously undone operation
@@ -1185,15 +1186,17 @@ public slots:
 #ifdef WITH_PYTHON
 	// A script is about to change the model: keep it for undo, and forget the
 	// selection, which would point into the old mesh
-	void scriptChanging() {
+	// Gives why it can't, or an empty text
+	QString scriptChanging() {
+		if ( !keepUndoStep() ) return tr(noMemoryText);
 		clearSelected();
-		undoPush();
 		// As a primitive: Save asks for a name
 		if ( !mGenerator.isEmpty() ) {
 			setCurrentFile(mGenerator);
 			mWasPrimitive = mGenerated = true;
 		}
 		setModified(true);
+		return QString();
 	}
 	// After each run of a script, also one that failed halfway
 	void scriptFinished() {
