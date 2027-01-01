@@ -1,6 +1,117 @@
-# TopMod27 1.3.0-dev
+# TopMod27 1.3.0
 
-This version is being worked on and isn't released yet.
+This is the second stable version of TopMod27. It is faster with large models, and its undo
+is exact.
+
+## What TopMod27 is
+
+TopMod27 is a free 3D modeling program for Windows, Linux and macOS. It makes shapes
+with many holes and handles, wireframes, shells and lattices, starting from a simple
+solid such as a cube. Its tools are made to keep the surface closed, which suits
+sculpture and 3D printing. It continues TopMod, which was created by the TopMod team
+at Texas A&M University and which nobody had worked on for many years. It is free
+software under the GNU General Public License, version 2.
+
+## The most important news
+
+Compared with 1.2.0:
+
+- Large models **open about three times as fast**.
+- **Undo is exact**, and about six times as fast on a large model.
+- TopMod27 takes **much less memory**.
+- **Freeze Transforms** can be undone.
+- **Columns and convex hulls work at every size**, from very small to very large.
+- The **largest thickness** that you can set follows the size of the model.
+
+## How to install
+
+Nothing else has to be installed. The packages aren't signed with a paid
+certificate, so Windows and macOS warn about them the first time.
+`SHA256SUMS.txt` has the checksums of the packages, if you want to check your
+download.
+
+If you have TopMod27 1.2.0, 1.1.0-beta or 1.1.0-beta2, the installer for Windows
+replaces it. On a Mac, replace the app in Applications. Your settings and your own keys
+stay.
+
+### Windows 10 (1809 or later) or 11, 64-bit
+
+- **Installer:** run `TopMod27-1.3.0-win64-setup.exe`, then start TopMod27
+  from the Start menu.
+- **Without installing:** unpack all of `TopMod27-1.3.0-win64.zip` into a
+  folder and start `topmod27.exe` there.
+
+If Windows says "Windows protected your PC", click **More info**, then **Run
+anyway**. The installer also asks for permission to change your computer, from
+an unknown publisher: click **Yes**.
+
+### Linux, x86-64, with glibc 2.35 or newer (as Ubuntu 22.04)
+
+Make the file executable and run it:
+
+    chmod +x TopMod27-1.3.0-x86_64.AppImage
+    ./TopMod27-1.3.0-x86_64.AppImage
+
+If it says that FUSE is missing, install the package `fuse3`, or add
+`--appimage-extract-and-run` to the second line.
+
+### macOS 14.4 or newer, Apple Silicon
+
+Open `TopMod27-1.3.0-macos-arm64.dmg`, copy TopMod27 to Applications and
+open it there. macOS refuses at first, because Apple hasn't checked this app.
+To open it all the same, once:
+
+- **macOS 15 or newer:** click **Done**. Then open System Settings, Privacy &
+  Security, scroll down to "TopMod27 was blocked" and click **Open Anyway**.
+  Click **Open Anyway** again and give your password.
+- **macOS 14:** Control-click TopMod27 in the Finder, choose **Open**, then
+  **Open**.
+
+If macOS says that TopMod27 "is damaged and can't be opened", the download isn't
+broken. Type this in Terminal, and TopMod27 opens:
+
+    xattr -dr com.apple.quarantine /Applications/TopMod27.app
+
+There is no package for Macs with an Intel processor.
+
+## Known problems
+
+- **Keep copies of models that matter to you.** The problems below can damage a
+  model.
+- **No native speaker has checked the Spanish, German, Hindi and Italian texts, nor
+  the new French ones.** If a text sounds wrong in your language, please send us
+  a correction: at the address below, or in the files `topmodx/lang/topmod_*.ts`.
+- Some texts are in English in every language: the numbers in the corner of the
+  view, and the messages of Python.
+- Some tools need a closed model. On a model with open edges they show a
+  message with the number of open edges, and in a script they raise
+  `dlfl.error`:
+  - deleting and collapsing edges, splicing corners, cutting, the cleanup
+    tools, and the octahedral extrusion
+  - the crusts, wireframes, columns, Menger sponge, connecting midpoints, and
+    handles between many faces
+  - these remeshing schemes and those built on them: dual, Doo-Sabin, dome,
+    fractal, loop style, root 3, root 4, simplest, vertex cutting, the
+    stellations of the whole model, and subdividing all faces
+- Other tools can give a wrong result on a model with open edges. Catmull-Clark,
+  for instance, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
+- A few tools can crash or take very long on a closed model that several other
+  tools have changed before, for instance the dome, the wireframes and Cleanup
+  2-gons. Save your work before you use them on such a model.
+- Collapsing a large part of a model's edges can damage the mesh. Save first,
+  and undo when the model looks wrong afterwards.
+- Files in .obj, .dlfl and .stl keep 6 digits of each number in all: 1234.5678 becomes
+  1234.57. Export as PLY or OFF keeps every digit.
+- Some tools write no command in the script editor's history, for instance the
+  extrusions, handles and wireframes. The commands that are written only fit the
+  exact model they were made on: they name its faces, edges and corners by
+  number.
+
+Something else wrong? Tell us at <https://github.com/uglymike17/topmod/issues>.
+
+# The details
+
+You don't need these to start. They are for those who know an earlier version.
 
 ## What is new since 1.2.0
 
@@ -45,7 +156,7 @@ it opens a file.
 
 With a model of 200,000 faces, on a PC with Windows:
 
-| | 1.2.0 | Now |
+| | 1.2.0 | 1.3.0 |
 |---|---|---|
 | Opening the model | 8.5 seconds | 2.5 seconds |
 | A tool (smoothing the model) | 14 seconds | 1.9 seconds |
@@ -54,147 +165,23 @@ With a model of 200,000 faces, on a PC with Windows:
 | Memory with the model open | 3.4 GB | 0.9 GB |
 | Memory for 20 undo steps | 1.2 GB | 0.45 GB |
 
+One thing is slower: switching to the patch view, the **Patch Renderer**. With this model it
+takes 6.7 seconds instead of 1.4, because the curved patches are made at that moment.
+
 - If there isn't enough memory for an undo step, TopMod27 now says so and leaves the model
   as it is, instead of crashing. **Edit > Clear Undo List** frees some memory.
 - The crusts, the columns and the quick dual (the one that isn't accurate) no longer round
-  the points to 6 digits either. Crusts and duals have the same shapes as before. The inner shell of a
-  crust now has all the colors of the outer one.
-- The curved patches are the same as before. Switching to the Patch Renderer now takes
-  longer on a large model, 6.7 seconds instead of 1.4, because they are made at that moment.
-  While you work in that view, as much memory is used as before, and tools and undo take
-  longer than in the other views. Leaving it frees most of that memory.
+  the points to 6 digits either. Crusts and duals have the same shapes as before. The inner
+  shell of a crust now has all the colors of the outer one.
+- The curved patches are the same as before. While you work in the Patch Renderer, as
+  much memory is used as before, and tools and undo take longer than in the other views.
+  Leaving it frees most of that memory.
 - **Connect Edges** now also shows the right curved patches. The Patch Renderer went on
   showing those of the model before it.
 - In scripts, the `normal` that `edgeInfo()` gives is now always that of the edge as it is.
   After undo, or when points had moved, it could be zero or out of date.
 
-## Known problems of 1.3
-
-- Saving as .obj still rounds to 6 digits: 1234.5678 becomes 1234.57.
-
-The other known problems of 1.2.0, below, are still there, except that Undo no longer rounds.
-
-The notes of 1.2.0 follow.
-
-# TopMod27 1.2.0
-
-This is the first stable version of TopMod27.
-
-## What TopMod27 is
-
-TopMod27 is a free 3D modeling program for Windows, Linux and macOS. It makes shapes
-with many holes and handles, wireframes, shells and lattices, starting from a simple
-solid such as a cube. Its tools are made to keep the surface closed, which suits
-sculpture and 3D printing. It continues TopMod, which was created by the TopMod team
-at Texas A&M University and which nobody had worked on for many years. It is free
-software under the GNU General Public License, version 2.
-
-## The most important news
-
-Compared with the original TopMod:
-
-- It runs on today's Windows, Linux and Macs with Apple Silicon, and nothing else has
-  to be installed.
-- The **Generators** menu makes minimal surfaces, fractals, branching structures,
-  lattices and Voronoi frames.
-- It opens **STL, PLY and OFF** files besides .obj, and exports them.
-- Large models are drawn **much faster**, on a Mac with Metal.
-- The **Remeshing** menu is ordered by what you get.
-- It speaks **English, Spanish, German, French, Italian and Hindi**.
-- It is **light or dark**, as your system is or as you choose.
-- **Your work is safer**: many crashes are fixed, and TopMod27 asks before unsaved
-  changes are lost.
-
-## How to install
-
-Nothing else has to be installed. The packages aren't signed with a paid
-certificate, so Windows and macOS warn about them the first time.
-`SHA256SUMS.txt` has the checksums of the packages, if you want to check your
-download.
-
-If you have TopMod27 1.1.0-beta or 1.1.0-beta2, the installer for Windows replaces it.
-On a Mac, replace the app in Applications. Your settings and your own keys stay.
-
-### Windows 10 (1809 or later) or 11, 64-bit
-
-- **Installer:** run `TopMod27-1.2.0-win64-setup.exe`, then start TopMod27
-  from the Start menu.
-- **Without installing:** unpack all of `TopMod27-1.2.0-win64.zip` into a
-  folder and start `topmod27.exe` there.
-
-If Windows says "Windows protected your PC", click **More info**, then **Run
-anyway**. The installer also asks for permission to change your computer, from
-an unknown publisher: click **Yes**.
-
-### Linux, x86-64, with glibc 2.35 or newer (as Ubuntu 22.04)
-
-Make the file executable and run it:
-
-    chmod +x TopMod27-1.2.0-x86_64.AppImage
-    ./TopMod27-1.2.0-x86_64.AppImage
-
-If it says that FUSE is missing, install the package `fuse3`, or add
-`--appimage-extract-and-run` to the second line.
-
-### macOS 14.4 or newer, Apple Silicon
-
-Open `TopMod27-1.2.0-macos-arm64.dmg`, copy TopMod27 to Applications and
-open it there. macOS refuses at first, because Apple hasn't checked this app.
-To open it all the same, once:
-
-- **macOS 15 or newer:** click **Done**. Then open System Settings, Privacy &
-  Security, scroll down to "TopMod27 was blocked" and click **Open Anyway**.
-  Click **Open Anyway** again and give your password.
-- **macOS 14:** Control-click TopMod27 in the Finder, choose **Open**, then
-  **Open**.
-
-If macOS says that TopMod27 "is damaged and can't be opened", the download isn't
-broken. Type this in Terminal, and TopMod27 opens:
-
-    xattr -dr com.apple.quarantine /Applications/TopMod27.app
-
-There is no package for Macs with an Intel processor.
-
-## Known problems
-
-- **Keep copies of models that matter to you.** The problems below can damage a
-  model.
-- **No native speaker has checked the Spanish, German, Hindi and Italian texts, nor
-  the new French ones.** If a text sounds wrong in your language, please send us
-  a correction: at the address below, or in the files `topmodx/lang/topmod_*.ts`.
-- Some texts are in English in every language: the numbers in the corner of the
-  view, and the messages of Python.
-- Some tools need a closed model. On a model with open edges they show a
-  message with the number of open edges, and in a script they raise
-  `dlfl.error`:
-  - deleting and collapsing edges, splicing corners, cutting, the cleanup
-    tools, and the octahedral extrusion
-  - the crusts, wireframes, columns, Menger sponge, connecting midpoints, and
-    handles between many faces
-  - these remeshing schemes and those built on them: dual, Doo-Sabin, dome,
-    fractal, loop style, root 3, root 4, simplest, vertex cutting, the
-    stellations of the whole model, and subdividing all faces
-- Other tools can give a wrong result on a model with open edges. Catmull-Clark,
-  for instance, makes 24 faces instead of 16 from a flat sheet of 2 x 2 squares.
-- A few tools can crash or take very long on a closed model that several other
-  tools have changed before, for instance the dome, the wireframes and Cleanup
-  2-gons. Save your work before you use them on such a model.
-- Collapsing a large part of a model's edges can damage the mesh. Save first,
-  and undo when the model looks wrong afterwards.
-- Saving as .obj and Undo keep 6 digits after the decimal point. Scale up a
-  model that is much smaller than 1 before you work on it.
-- Some tools write no command in the script editor's history, for instance the
-  extrusions, handles and wireframes. The commands that are written only fit the
-  exact model they were made on: they name its faces, edges and corners by
-  number.
-
-Something else wrong? Tell us at <https://github.com/uglymike17/topmod/issues>.
-
-# The details
-
-You don't need these to start. They are for those who know an earlier version.
-
-## What is new since 1.1.0-beta2
+## What was new in 1.2.0, since 1.1.0-beta2
 
 **Light and dark**
 
@@ -325,7 +312,7 @@ You don't need these to start. They are for those who know an earlier version.
 - Turkish and Catalan are no longer in the menu: they had no translation, and
   choosing them changed nothing.
 
-## What is new since 1.1.0-beta
+## What was new in 1.1.0-beta2, since 1.1.0-beta
 
 - **Load Texture opens every kind of picture that Qt can read**, such as .jpeg,
   .bmp and .gif, and no longer crashes on them. If it can't read a file, it says
@@ -338,7 +325,7 @@ You don't need these to start. They are for those who know an earlier version.
 - Drawing with a texture no longer takes more memory with every picture that is
   drawn.
 
-## What is new since 1.0.0-alpha
+## What was new in 1.1.0-beta, since 1.0.0-alpha
 
 **Generators**
 
@@ -397,7 +384,7 @@ You don't need these to start. They are for those who know an earlier version.
 - When you zoom in closely, or look at a very large model, less of the model is
   cut off.
 
-## What is new since the original TopMod
+## What was new in 1.0.0-alpha, since the original TopMod
 
 **It runs on today's computers**
 

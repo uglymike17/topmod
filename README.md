@@ -18,8 +18,7 @@ suits sculpture and 3D printing.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.3.0-dev, which is being worked on. The packages on the releases
-page are of 1.2.0, the stable version. Some tools can still damage a model, so keep
+This is version 1.3.0, the stable version. Some tools can still damage a model, so keep
 copies of models that matter to you. What is new and what doesn't work yet is in
 [RELEASE_NOTES.md](RELEASE_NOTES.md).
 

@@ -10,7 +10,7 @@ project(TopMod27
   LANGUAGES CXX)
 
 # What follows the number: "dev", "beta2", or "" for a stable version
-set(TOPMOD_VERSION_SUFFIX "dev")
+set(TOPMOD_VERSION_SUFFIX "")
 include(packaging/version.cmake)
 topmod_version("${PROJECT_VERSION}" "${TOPMOD_VERSION_SUFFIX}")
 
