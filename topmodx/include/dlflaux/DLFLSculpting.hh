@@ -29,14 +29,17 @@
 #include <DLFLObject.hh>
 #include <DLFLCore.hh>
 #include <DLFLCoreExt.hh>
+#include <DLFLOpenEdges.hh>
 #include "DLFLConvexHull.hh"
 
 namespace DLFL {
 
-  void createConvexHull( DLFLObjectPtr obj );
+  // The convex hull in place of the model, and a dual of it. False if there is no hull,
+  // because all points are in one plane: then the model is as it was.
+  bool createConvexHull( DLFLObjectPtr obj, const BeforeChange& changing = BeforeChange() );
 
-  void createDualConvexHull( DLFLObjectPtr obj );
-  DLFLObjectPtr createDualConvexHull( DLFLObjectPtr obj, const Vector3dArray &ovarray);
+  bool createDualConvexHull( DLFLObjectPtr obj, const BeforeChange& changing = BeforeChange() );
+  DLFLObjectPtr createDualConvexHull( const Vector3dArray &ovarray ); // NULL if there is no hull
 
   void peelByPlane( DLFLObjectPtr obj, Vector3d normal,Vector3d P0);
 	void localCut(DLFLObjectPtr obj, DLFLVertexPtr vp,Vector3d normal,Vector3d P0);

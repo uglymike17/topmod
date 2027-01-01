@@ -632,23 +632,15 @@ void MainWindow::performCutting() {
 }
 
 void MainWindow::createConvexHull() {
-	if ( !startOperation(DLFL::Operation::ConvexHull) ) return;
-	setModified(true);
-	DLFL::createConvexHull(&object);
-	active->recomputePatches();
-	active->recomputeNormals();
-	MainWindow::clearSelected();
-	redraw();
+	tryOperation(DLFL::Operation::ConvexHull, [this](const DLFL::BeforeChange& changing) {
+		return DLFL::createConvexHull(&object, changing);
+	}, DLFL::noHullText);
 }
 
 void MainWindow::createDualConvexHull() {
-	if ( !startOperation(DLFL::Operation::DualConvexHull) ) return;
-	setModified(true);
-	DLFL::createDualConvexHull(&object);
-	active->recomputePatches();
-	active->recomputeNormals();
-	MainWindow::clearSelected();
-	redraw();
+	tryOperation(DLFL::Operation::DualConvexHull, [this](const DLFL::BeforeChange& changing) {
+		return DLFL::createDualConvexHull(&object, changing);
+	}, DLFL::noHullText);
 }
 
 void MainWindow::changeCutOffsetE(double value) {
@@ -830,27 +822,19 @@ void MainWindow::createMultiFaceHandle(void) // Create multi-face handle between
 {
 	size_t numsel = active->numSelectedFaces();
 	if ( numsel < 3 ) return;
-	if ( !startOperation(DLFL::Operation::ConnectManyFaces) ) return;
 	DLFLFacePtrArray sel_faces;
 	DLFLFacePtr sfptr;
 	for (size_t i=0; i < numsel; ++i)	{
 		sfptr = active->getSelectedFace(i);
 		if ( sfptr ) sel_faces.push_back(sfptr);
 	}
-	switch ( MainWindow::mfh_algo )	{
-		case ConvexHull :
-		DLFL::multiConnectFaces(&object,sel_faces,MainWindow::mfh_scale_factor,MainWindow::mfh_extrude_dist,MainWindow::mfh_use_max_offsets);
-		break;
-		case ClosestEdge :
-		DLFL::multiConnectFaces(&object,sel_faces);
-		break;
-		default :
-		break;
-	}
-	active->recomputePatches();
-	active->recomputeNormals();
-	MainWindow::clearSelected();
-	redraw();
+	tryOperation(DLFL::Operation::ConnectManyFaces, [&](const DLFL::BeforeChange& changing) {
+		if ( mfh_algo == ConvexHull )
+			return DLFL::multiConnectFaces(&object, sel_faces, mfh_scale_factor, mfh_extrude_dist, mfh_use_max_offsets, changing);
+		if ( changing() && mfh_algo == ClosestEdge )
+			DLFL::multiConnectFaces(&object, sel_faces);
+		return true;
+	}, DLFL::noConnectionText);
 }
 
 void MainWindow::multiConnectMidpoints(void)

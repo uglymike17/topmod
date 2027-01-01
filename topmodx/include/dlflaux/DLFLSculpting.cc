@@ -34,11 +34,11 @@
 #include "DLFLSculpting.hh"
 #include "DLFLConnect.hh"
 
+#include <memory>
+
 using namespace std;
 
 namespace DLFL {
-
-  static DLFLConvexHull * convexhull = NULL;
 
   //new changes; these needs to be declared outside the function for local-cut
   static DLFLVertexPtr * sverts;
@@ -52,99 +52,40 @@ namespace DLFL {
 	static int e2dsize, ncsize;
 	
 
-	void createConvexHull( DLFLObjectPtr obj ){
-		Vector3dArray varray;
-		varray.resize(obj->num_vertices());
-		DLFLVertexPtrList::const_iterator first = obj->beginVertex(), last = obj->endVertex();
-		int i = 0;
-		while ( first != last ) {
-			varray[i++] = (*first)->getCoords();
-			++first;
-		}
+	static Vector3dArray pointsOf( DLFLObjectPtr obj ){
+		Vector3dArray points;
+		for ( DLFLVertexPtrList::iterator it = obj->beginVertex(); it != obj->endVertex(); ++it ) points.push_back((*it)->getCoords());
+		return points;
+	}
+
+	bool createConvexHull( DLFLObjectPtr obj, const BeforeChange& changing ){
+		if ( obj->num_vertices() == 0 ) return true;
 		DLFLConvexHull chull;
-		chull.createHull(varray);
-		obj->reset();
-		obj->splice(chull);
+		chull.createHull(pointsOf(obj));
+		if ( chull.num_faces() == 0 ) return false;
+		if ( changing && !changing() ) return true;
+		obj->swapMesh(chull);
+		return true;
 	}
 
-	void createDualConvexHull( DLFLObjectPtr obj ){
-
-		DLFLVertexPtrArray verts;
-		Vector3dArray ovarray;
-		obj->getVertices(verts);
-		for(int i = 0; i < (int)verts.size(); i++)
-			ovarray.push_back(verts.at(i)->getCoords());
-
-		//find min and max points
-		float fmax=9999999, fmin = -9999999;
-		Vector3d cvmin(fmax,fmax,fmax),cvmax(fmin,fmin,fmin);
-		for(int i = 0; i < (int)ovarray.size(); i++) {
-			Vector3d v = ovarray.at(i);
-			for(int j=0;j<3;j++) {
-				if (v[j]<cvmin[j]) cvmin[j] = v[j];
-				if (v[j]>cvmax[j]) cvmax[j] = v[j];
-			}
-		}	
-
-		//slice object uniformly
-		int SLICENUM[3] = {1,1,1};
-		int DUAL = 1;
-		double EPS = 0.001;
-
-		obj->reset();
-		Vector3d step = (cvmax - cvmin + Vector3d(2*EPS,2*EPS,2*EPS));
-		step[0]/=SLICENUM[0];
-		step[1]/=SLICENUM[1];
-		step[2]/=SLICENUM[2]; 
-
-		/*step[0]-=1;
-		step[1]-=1;
-		step[2]-=1; 
-		*/
-
-		double x=cvmin[0]-EPS;
-		for(int ix = 0; ix<SLICENUM[0]; ix++){
-			double y=cvmin[1]-EPS;
-			for(int iy = 0; iy<SLICENUM[1]; iy++){	
-				double z=cvmin[2]-EPS;
-				for(int iz = 0; iz<SLICENUM[2]; iz++){
-					Vector3dArray coords;
-
-					for(size_t i=0;i<ovarray.size();i++)
-						if ( (ovarray.at(i)[0]  > x)&&(ovarray.at(i)[0]  < x+step[0]+EPS) && 
-						(ovarray.at(i)[1]  > y)&&(ovarray.at(i)[1]  < y+step[1]+EPS) &&
-						(ovarray.at(i)[2]  > z)&&(ovarray.at(i)[2]  < z+step[2]+EPS) ) 
-						coords.push_back(ovarray.at(i));
-					if (coords.size()>3){
-						if (!DUAL){
-							DLFLConvexHull chull;
-							chull.createHull(coords);
-							obj->splice(chull);
-						} else {
-							DLFLObjectPtr object = createDualConvexHull(obj,coords);
-							obj->splice(*object);
-							delete object; // its contents now belong to obj
-						}
-					}
-					z+=step[2];
-				}
-				y+=step[1];
-			}
-			x+=step[0];
-		}	 
+	bool createDualConvexHull( DLFLObjectPtr obj, const BeforeChange& changing ){
+		if ( obj->num_vertices() == 0 ) return true;
+		const std::unique_ptr<DLFLObject> dual(createDualConvexHull(pointsOf(obj)));
+		if ( !dual ) return false;
+		if ( changing && !changing() ) return true;
+		obj->swapMesh(*dual);
+		return true;
 	}
 
-	DLFLObjectPtr createDualConvexHull( DLFLObjectPtr obj, const Vector3dArray &ovarray){
-
+	DLFLObjectPtr createDualConvexHull( const Vector3dArray &ovarray ){
 
 		DLFLVertexPtrArray cverts;
+		DLFLConvexHull convexhull;
 
-		if (convexhull==NULL) convexhull=new DLFLConvexHull();
-
-		convexhull->createHull(ovarray);
-		convexhull->getVertices(cverts);
-		float fmax=9999999, fmin = -9999999;
-		Vector3d cvmin(fmax,fmax,fmax),cvmax(fmin,fmin,fmin);
+		convexhull.createHull(ovarray);
+		if ( convexhull.num_faces() == 0 ) return NULL;
+		convexhull.getVertices(cverts);
+		Vector3d cvmin(ovarray[0]),cvmax(ovarray[0]);
 		for(size_t i=0;i<ovarray.size();i++){
 			Vector3d v = ovarray.at(i);
 			for(int j=0;j<3;j++){

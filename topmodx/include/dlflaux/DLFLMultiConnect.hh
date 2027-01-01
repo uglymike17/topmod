@@ -29,6 +29,7 @@
 #ifndef _DLFLMULTI_CONNECT_H_
 #define _DLFLMULTI_CONNECT_H_
 
+#include <DLFLOpenEdges.hh>
 #include <DLFLObject.hh>
 
 namespace DLFL {
@@ -209,7 +210,9 @@ namespace DLFL {
 
   void tripleConnectFaces( DLFLObjectPtr obj, DLFLFacePtr fp1, DLFLFacePtr fp2, DLFLFacePtr fp3);
   void multiConnectFaces( DLFLObjectPtr obj, DLFLFacePtrArray fp);
-  void multiConnectFaces( DLFLObjectPtr obj, DLFLFacePtrArray fparray, double scale_factor, double extrude_dist, bool use_max_offsets=false);
+  // With the convex hull of the faces. False if there is none: then the model is as it was.
+  bool multiConnectFaces( DLFLObjectPtr obj, DLFLFacePtrArray fparray, double scale_factor, double extrude_dist, bool use_max_offsets=false,
+                          const BeforeChange& changing=BeforeChange());
   void multiConnectFaces( DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_factor, bool make_connections=true);
   void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets);
   void multiConnectMidpoints( DLFLObjectPtr obj );

@@ -42,9 +42,36 @@
 #include "DLFLCrust.hh"
 #include "DLFLExtrude.hh"
 
+#include <algorithm>
+#include <cmath>
+
 using namespace std;
 
 namespace DLFL {
+
+	namespace {
+		// How large the faces are together
+		double sizeOf(const DLFLFacePtrArray& faces) {
+			double size = 0;
+			Vector3dArray points;
+			for ( DLFLFacePtr face : faces ) {
+				Vector3dArray some;
+				face->getVertexCoords(some);
+				points.insert(points.end(), some.begin(), some.end());
+			}
+			for ( const Vector3d& p : points )
+				for ( int k = 0; k < 3; ++k ) size = std::max(size, std::fabs(p[k] - points[0][k]));
+			return size;
+		}
+
+		// The shortest connection last. Those that are equally long keep their order: the
+		// lengths are in steps of a billionth of the size, or rounding would choose.
+		void sortByLength(HalfEdgePairArray& pairs, double size) {
+			if ( size > 0 )
+				for ( HalfEdgePair& pair : pairs ) pair.mpdist = std::round(pair.mpdist/(1e-9*size));
+			stable_sort(pairs.begin(), pairs.end(), greater_than);
+		}
+	}
 
 	DLFLEdgePtr HalfEdgePair::last_connected1 = NULL;
 	DLFLEdgePtr HalfEdgePair::last_connected2 = NULL;
@@ -164,8 +191,8 @@ namespace DLFL {
 		}
 	}
 
-		// Sort heparray according to distance. Use STL stable_sort algorithm
-	stable_sort(heparray.begin(), heparray.end(), greater_than);
+		// Sort heparray according to distance
+	sortByLength(heparray, sizeOf(DLFLFacePtrArray{fp1, fp2, fp3}));
 
 		// Go through heparray and start making connections. Once a connection is
 		// made, remove all other HalfEdgePairs which contain already connected edges
@@ -279,8 +306,8 @@ void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fp) {
 	}
 }
 
-		// Sort heparray according to distance. Use STL stable_sort algorithm
-stable_sort(heparray.begin(), heparray.end(), greater_than);
+		// Sort heparray according to distance
+sortByLength(heparray, sizeOf(fp));
 
 		// Before inserting the new edges, keep count of old edges.
 		// Newly inserted edges will then be checked for redundant ones
@@ -320,8 +347,8 @@ while ( el_first != el_last ) {
 edgeCleanup( obj, newedges);
 }
 
-void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double scale_factor,
-double extrude_dist, bool use_max_offsets) {
+bool multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double scale_factor,
+double extrude_dist, bool use_max_offsets, const BeforeChange& changing) {
 		// Connect multiple faces using convex hull method
 		// scale specifies scale factor for vertices before convex hull is created
 		// extrude specified distance faces should be extruded before convex hull is created
@@ -334,6 +361,8 @@ double extrude_dist, bool use_max_offsets) {
 	DLFLFacePtr fp;
 	size_t num_sel_faces = fparray.size();
 	DoubleArray max_extrude_distances;
+
+	const double coincident = 1.0e-6*sizeOf(fparray);
 
 	max_extrude_distances.resize(num_sel_faces,extrude_dist);
 
@@ -350,7 +379,7 @@ double extrude_dist, bool use_max_offsets) {
 			// maxdist is the square of max distance between 2 points for them to be
 			// considered coincident.
 			// Also extrude the points if extrude_dist is non-zero
-		double maxdist = 1.0e-4;
+		const double maxdist = coincident*coincident;
 		for (int j=0; j < (int)face_vertices.size(); ++j) {
 			p1 = face_vertices[j];
 			bool addp1 = true;
@@ -362,7 +391,7 @@ double extrude_dist, bool use_max_offsets) {
 				}
 			}
 			if ( addp1 == true ) {
-				if ( isNonZero(extrude_dist) ) p1 += extrudevec;
+				if ( extrude_dist != 0 ) p1 += extrudevec;
 				vertices.push_back(p1);
 			}
 		}
@@ -377,6 +406,7 @@ double extrude_dist, bool use_max_offsets) {
 		// Find convex hull of the transformed points
 	DLFLConvexHull convexhull;
 	convexhull.createHull(vertices);
+	if ( convexhull.num_faces() == 0 ) return false; // all points are in one plane
 		// Do edge cleanup on convex hull to remove redundant edges
 	edgeCleanup(&convexhull);
 
@@ -415,6 +445,8 @@ double extrude_dist, bool use_max_offsets) {
 		}
 	}
 
+	if ( changing && !changing() ) return true;
+
 		// Before connecting the faces, combine the convexhull with this object
 		// to get a single DLFLObject
 	obj->splice(convexhull);
@@ -424,7 +456,7 @@ double extrude_dist, bool use_max_offsets) {
 	for (int i=0; i < (int)fp1array.size(); ++i) {
 		connectFaces(obj,fp1array[i],fp2array[i]);
 	}
-
+	return true;
 }
 
 void multiConnectFaces(DLFLObjectPtr obj, DLFLFacePtrArray fparray, double min_factor, bool make_connections) {
@@ -622,7 +654,7 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 
 		Vector3d origin, edgevec, normal;
 		for (size_t j=0; j < numedges; ++j) {
-			origin = edges[j]->getMidPoint();
+			origin = edges[j]->getMidPoint(true); // the one that it keeps is that of before the last change
 			edgevec = edges[j]->getEdgeVector(); normalize(edgevec);
 			normal = edgevec % facenormal; normalize(normal);
 			faceplanes[j].origin = origin;
@@ -638,10 +670,11 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 	maxoffsets.clear();
 	maxoffsets.resize(numfaces);
 	Vector3d facepoint;
+	const double furthest = 1.0e3*sizeOf(fparray);
 	for (size_t i=0; i < numfaces; ++i) {
 		facenormal = fparray[i]->normal; // Normal would have been computed in previous loop
 
-		double mindist = 1.0e3;
+		double mindist = furthest;
 		for (size_t j=0; j < numfaces; ++j) {
 			if ( i != j ) {
 				PlaneArray faceplanes = allfaceplanes[j];
@@ -655,7 +688,8 @@ void findMaxOffsets( DLFLFacePtrArray fparray, DoubleArray& maxoffsets) {
 
 				// Find intersection of ray (centroid,facenormal) with plane
 						if ( plane.intersect(facepoint,facenormal,t) ) {
-							if ( Abs(t) < Abs(mindist) ) mindist = t;
+							// Of those that are equally far the first one, and not the one that rounding chooses
+							if ( Abs(t) < Abs(mindist)*(1 - 1e-9) ) mindist = t;
 						}
 					}
 				}
