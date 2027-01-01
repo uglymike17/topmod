@@ -383,6 +383,7 @@ dlfl_load_obj(PyObject *self, PyObject *args)
       // Without a file name, so that save() doesn't write over this file
       obj = new DLFL::DLFLObject;
       DLFL::buildMesh( *obj, mesh.points, mesh.faces );
+      obj->computeNormals( );
     } else
       obj = DLFL::readObjectFile( filename );
     if( !obj ) {
@@ -706,7 +707,9 @@ static PyObject *dlfl_create_mesh(PyObject *self, PyObject *args) {
 		if( !obj )
 			return NULL;
 		changing( obj );
-		return PyLong_FromSize_t( DLFL::buildMesh(*obj, points, faces).openEdges );
+		const size_t openEdges = DLFL::buildMesh(*obj, points, faces).openEdges;
+		obj->computeNormals();
+		return PyLong_FromSize_t( openEdges );
 	} catch( const std::exception & ) { // such as std::bad_alloc
 		return PyErr_NoMemory();
 	}
@@ -1348,7 +1351,7 @@ static PyObject *dlfl_edgeInfo(PyObject *self, PyObject *args) {
 		if( !ep )
 			return NULL;
 		const Vector3d midpoint = ep->getMidPoint();
-		const Vector3d normal = ep->getNormal();
+		const Vector3d normal = ep->getNormal(true); // calculated now: reading a model doesn't do it
 
 		CornerPtr fvpa, fvpb;
 		ep->getFaceVertexPointers( fvpa, fvpb );

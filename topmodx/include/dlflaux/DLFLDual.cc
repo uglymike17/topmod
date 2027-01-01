@@ -143,6 +143,7 @@ namespace DLFL {
       rw << endl << endl;
       rw << flush;
       obj->readObject(rw,mw);
+      obj->computeNormals();
     }
   }
 

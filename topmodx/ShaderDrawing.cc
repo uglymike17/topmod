@@ -688,6 +688,8 @@ struct ShaderDrawing::Graphics {
 			if ( surface == DLFLRenderer::Faces && (look || !facesSent) ) same &= updateFaces(scene, sending);
 			if ( surface == DLFLRenderer::Patches && scene.patchObject && (look || !patchesSent || patchNormalsSent != gr.drawFaceNormals) )
 				same &= updatePatches(scene, gr.drawFaceNormals, sending);
+			// They take a lot of memory, and another view doesn't show them
+			if ( surface != DLFLRenderer::Patches && sending && patchesSent ) { removePatches(); patchesSent = false; }
 			if ( (gr.drawWireframe || gr.drawSilhouette) && (look || !edges.sent) )
 				same &= update<Line>(edges, itemsOf(model.getEdgeList()), sending, true, addEdgePrints, addEdges);
 			if ( gr.drawVertices && (look || !vertices.sent) )

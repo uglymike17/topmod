@@ -810,6 +810,7 @@ class DrawingTests : public QObject {
     newView->mSelectedVertexThickness = view->mSelectedVertexThickness;
     newView->mSelectedEdgeThickness = view->mSelectedEdgeThickness;
     newView->patchObject = view->patchObject;
+    newView->plight = view->plight; // either view can make the patches
     newView->renderer = view->renderer;
     if ( newView->size() != view->size() ) newView->setFixedSize(view->size());
   }

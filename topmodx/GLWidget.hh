@@ -816,20 +816,21 @@ void clearSelected(void) {
 // 	( (event->type() == 5/*QEvent::mouseMove*/) ? VPDrag : VPUnknown ) ) );
 // }
 
-		// Set the object which should be shown in this viewport
-	void createPatchObject( ) {//TMPatchObject* po ) {
-		//patchObject = po;
-		if( patchObject != NULL ) { 
-			delete patchObject; patchObject = 0; 
-		}
+		// For a new model. Its patches are made when something needs them.
+	void createPatchObject( ) {
+		delete patchObject;
 		patchObject = new TMPatchObject( object->getID() );
-		if( patchObject )
-			patchObject->updatePatches( object );
 	};
+
+	// Makes the curved patches and their light if the model has changed since the last
+	// time. To call before something uses them. Returns whether it has made them.
+	bool makePatches( );
+	bool showsPatches( ) const { return renderer && renderer->surface() == DLFLRenderer::Patches; }
 
 		// Set the renderer for this viewport
 void setRenderer(DLFLRendererPtr rp) {
 	renderer = rp;
+	if ( patchObject && !showsPatches() ) patchObject->setOld();
 	renderer->setState();
 	this->repaint();
 }
@@ -902,6 +903,7 @@ bool mOnlyCameraMoved = false;               // since the last picture
 bool mLookNeeded = false;                    // something else was to be drawn since then
 QTimer mLookAgain;
 void cameraMoved();
+void makePatchesToDraw();
 PickArea pickArea(int mx, int my, int w, int h);
 
 public :

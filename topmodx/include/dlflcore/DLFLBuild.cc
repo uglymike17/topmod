@@ -222,7 +222,6 @@ namespace DLFL {
       if ( twins[c] != NONE ) other->setEdgePtr(edge);
     }
     object.makeUnique();
-    object.computeNormals();
     return report;
   }
 

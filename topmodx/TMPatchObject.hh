@@ -41,11 +41,12 @@ protected :
   TMPatchFacePtrList patch_list;		// List of patch faces
   TMPatchFacePtrList::iterator it;
   int patchsize;				 // Size of each patch
+  bool old;				 // the model has changed since the patches were made, or there are none yet
 
 public :
 
   // Default constructor
-  TMPatchObject( uint id ) : uid(id), patch_list(), patchsize(4) { }
+  TMPatchObject( uint id ) : uid(id), patch_list(), patchsize(4), old(true) { }
 
   uint id( ) { return uid; };
   int size( ) { return patchsize; };
@@ -59,20 +60,16 @@ private :
      
   // Copy constructor - private to prevent access
   TMPatchObject(const TMPatchObject& tmpo)
-    : patch_list(), patchsize(tmpo.patchsize) { }
+    : patch_list(), patchsize(tmpo.patchsize), old(true) { }
 
   // Assignment operator - private to prevent access
   void operator=(const TMPatchObject& tmpo) { }
        
 public :     
   // Destructor
-  ~TMPatchObject() { destroyPatches(); destroyPatchMap(patchMap); }
+  ~TMPatchObject() { destroyPatches(); }
 
 protected :
-  DLFLObjectPtr mObj; // the last obj created from
-
-	TMPatchMap patchMap;
-
   // Free the memory allocated for the patches
   void destroyPatches();
   // Build the list of patch faces
@@ -80,17 +77,22 @@ protected :
 
 public :
 
-  // Set the patch size
-  void setPatchSize(int size, DLFLObjectPtr obj = NULL );
-
   void updateForPatches( DLFLObjectPtr obj );
 
-  // Update the patches
-  void updatePatches( DLFLObjectPtr obj = NULL ) {
-    if( !obj ) { obj = mObj; }
-    if( !obj ) { return; } // never set an obj to update
+  // To call when the model has changed, or when nothing shows the patches any more.
+  // Frees them: on a large model they take most of the memory.
+  void setOld() { destroyPatches(); old = true; }
+  bool isOld() const { return old; }
+
+  // Makes the patches if they are old. To call right before they are used, as making
+  // them takes longer than anything else on a large model. Returns whether it has made
+  // them: then they have no light yet.
+  bool makeIfOld( DLFLObjectPtr obj ) {
+    if ( !old ) return false;
     updateForPatches(obj);
     createPatches(obj);
+    old = false;
+    return true;
   }
 
   // Render the patches
@@ -155,7 +157,7 @@ public :
 
 	void transform( ) {
 		double mat[16];
-		mObj->tr.fillArrayColumnMajor(mat);
+		DLFLObject::tr.fillArrayColumnMajor(mat);
 		glMultMatrixd(mat);		
 	}
 

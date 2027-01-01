@@ -67,6 +67,10 @@ void computeLighting( DLFLFacePtr fp, LightPtr lightptr ) {
   }
 }
 
+void computeLighting(TMPatchObjectPtr po, LightPtr lightptr) {
+  for ( TMPatchFacePtr face : po->list() ) face->computeLighting(lightptr);
+}
+
 void computeLighting(DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr) {
 	// int patchsize = (po)?po->list().size():0;
 	// 
@@ -86,18 +90,7 @@ void computeLighting(DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr) 
     computeLighting(faceptr,lightptr);
     ++first;
   }
-  if( po ) {
-    TMPatchFacePtrList patch_list = po->list( );
-    TMPatchFacePtrList::iterator pfirst = patch_list.begin(), plast = patch_list.end();
-    TMPatchFacePtr pfp = NULL;
-    while ( pfirst != plast ) {
-			// progress->setValue(progressvalue++);
-			// QApplication::processEvents();
-	
-      pfp = (*pfirst); ++pfirst;
-      pfp->computeLighting(lightptr);
-    }
-  }
+  if( po ) computeLighting(po, lightptr);
 	// progress->setValue(obj->num_faces() + patchsize);
 }
 

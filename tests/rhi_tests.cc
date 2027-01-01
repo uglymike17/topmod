@@ -299,6 +299,7 @@ class RhiTests : public QObject {
     rhiView->mAntialiasing = view->mAntialiasing;
     rhiView->renderer = view->renderer;
     rhiView->patchObject = view->patchObject; // the window makes new ones for its view only
+    rhiView->plight = view->plight; // and either view can make the patches
     rhiView->mSelectedVertexColor = view->mSelectedVertexColor;
     rhiView->mSelectedEdgeColor = view->mSelectedEdgeColor;
     rhiView->mSelectedFaceColor = view->mSelectedFaceColor;
@@ -918,6 +919,18 @@ private slots:
     for ( auto v = o.beginVertex(); v != o.endVertex(); ++v )
       if ( !nearest || norm((*v)->coords - view->mCamera->getEye()) < norm(nearest->coords - view->mCamera->getEye()) ) nearest = *v;
     nearest->coords += Vector3d(0.3, 0.7, 0); newPatches(); changed("a vertex that has moved");
+    // Its own painting makes them too, when they are only marked as old
+    view->recomputePatches();
+    QVERIFY(view->patchObject->isOld());
+    const QImage made = rhiPicture();
+    QVERIFY(!view->patchObject->isOld());
+    // A driver may draw the same numbers a step brighter or darker the second time
+    int most = 0;
+    for ( int y = 0; y < made.height(); y++ ) for ( int x = 0; x < made.width(); x++ ) {
+      const QRgb a = made.pixel(x, y), b = last.pixel(x, y);
+      most = std::max({ most, std::abs(qRed(a) - qRed(b)), std::abs(qGreen(a) - qGreen(b)), std::abs(qBlue(a) - qBlue(b)) });
+    }
+    QVERIFY2(most <= 2, qPrintable(QString("a color differs by %1").arg(most)));
     DLFL::deleteEdge(&o, nearest->getFaceVertexList().front()->getEdgePtr()); newPatches(); changed("an edge less");
     QCOMPARE(surface().drawing().texturesOfPatches(), 1);
     // 4 patches across and 64 below each other
@@ -927,6 +940,7 @@ private slots:
     QVERIFY(surface().drawing().texturesOfPatches() > 1);
     // Another renderer, another model and back
     useRenderer(2); changed("no patches");
+    QCOMPARE(surface().drawing().texturesOfPatches(), 0);
     surface().drawing().setLargestTexture(0);
     plain("cube"); useRenderer(5); newPatches(); changed("another model");
   }

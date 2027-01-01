@@ -312,6 +312,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 		if ( !read )
 			return cannotOpen( fileName, *mesh );
 		readFile( fileName, *mesh );
+		object.computeNormals(); // the rest of the script may ask for them
 		tellOpenEdges( false ); // a script goes on without a click
 		*mesh = MeshFile::Mesh();
 		return QString();
@@ -2103,6 +2104,7 @@ QString MainWindow::cannotOpen(const QString& fileName, MeshFile::Mesh& mesh) {
 	return QString();
 }
 
+// The normals and the light are left to the caller
 void MainWindow::readFile(const QString& fileName, const MeshFile::Mesh& mesh) {
 	QFileInfo info(fileName);
 	mWasPrimitive = false;
@@ -3534,6 +3536,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 									if ( !startOperation(DLFL::Operation::ConnectEdges) ) { clearSelected(); redraw(); break; }
 									setModified(true);
 									DLFL::connectEdges(&object,septr1,sfptr1,septr2,sfptr2);
+									active->recomputePatches();
 									active->clearSelectedEdges();
 									active->clearSelectedFaces();
 									num_sel_edges = 0; num_sel_faces = 0;
@@ -4611,7 +4614,10 @@ void MainWindow::writePatchOBJ( const char *filename ) {
 	if( active->patchobject() != NULL ) {
 		ofstream file;
 		file.open(filename);
+		active->makePatches();
 		active->patchobject()->objPatchWrite(file);
+		// Without the patch view nothing else needs them
+		if( !active->showsPatches() ) active->patchobject()->setOld();
 	}
 }
 

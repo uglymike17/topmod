@@ -138,7 +138,7 @@ void TMPatchObject::destroyPatches() {
 // Build the list of patch faces
 void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
   destroyPatches();
-	destroyPatchMap( patchMap );
+	TMPatchMap patchMap; // the patch of each corner, while they are made
   DLFLFacePtrList face_list = obj->getFaceList( );
 	DLFLFacePtrList::iterator ffirst = face_list.begin(), flast = face_list.end();
 	DLFLFacePtr fp = NULL;
@@ -155,8 +155,7 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 			if ( c->getEdgePtr() == NULL ) allEdges = false;
 		if ( !allEdges ) continue;
 		pfp = new TMPatchFace(patchsize);
-		pfp->setDLFLFace(fp); 
-		pfp->createPatches(patchMap);
+		pfp->createPatches(fp, patchMap);
 		patch_list.push_back(pfp);
 	}
 
@@ -217,23 +216,6 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 			}
 		}
 	}
-                 
-	/*
-		TMPatchFacePtrList::iterator pfirst = patch_list.begin(), plast = patch_list.end();
-		while ( pfirst != plast ) {
-		pfp = (*pfirst); ++pfirst;
-		pfp->adjustEdgePoints(patchMap);
-		}
-	*/
-}
-
-void TMPatchObject::setPatchSize( int size, DLFLObjectPtr obj ){
-  if ( size != patchsize && size > 0 ) {
-    patchsize = size;
-    if( !obj ) { obj = mObj; }
-    if( !obj ) { return; }
-    createPatches( obj );
-  }
 }
 
 /* stuart - bezier export */

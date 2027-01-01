@@ -115,6 +115,7 @@ void RhiSurface::render(QRhiCommandBuffer *commands) {
 		painter.scale(double(size.width())/width(), double(size.height())/height());
 		mView.drawOverlays(&painter);
 	}
+	mView.makePatchesToDraw();
 	if ( !mDrawing.frame(mView.scene(), commands, renderTarget(), overlay) ) {
 		QMetaObject::invokeMethod(this, [this]() { fail("The graphics device can't draw the model."); }, Qt::QueuedConnection);
 		return;

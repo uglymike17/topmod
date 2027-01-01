@@ -698,13 +698,14 @@ namespace DLFL {
       int index = 0;
       DLFLFaceVertexPtr current = head; 
 
-      edges[0][length-1].setFaceVertexPtr2(current);  // Last Edge
-      edges[0][index].setFaceVertexPtr1(current);     // First Edge
+      // Without their normals: see readObject()
+      edges[0][length-1].setFaceVertexPtr2(current,false);  // Last Edge
+      edges[0][index].setFaceVertexPtr1(current,false);     // First Edge
       current = current->next();
       while ( current != head ) {
-				edges[0][index].setFaceVertexPtr2(current);
+				edges[0][index].setFaceVertexPtr2(current,false);
 				index++;
-				edges[0][index].setFaceVertexPtr1(current);
+				edges[0][index].setFaceVertexPtr1(current,false);
 				current = current->next();
       }
     }

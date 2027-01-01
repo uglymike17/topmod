@@ -4,7 +4,27 @@ This version is being worked on and isn't released yet.
 
 ## What is new since 1.2.0
 
-Nothing yet.
+**Large models open faster and take much less memory.** TopMod27 used to make the curved
+patches of the Patch Renderer each time the model changed, also when nothing showed them.
+Now it makes them only when you look at them or save them. It also no longer calculates
+the same normals several times while it opens a file. With a model of 200,000 faces, on a
+PC with Windows:
+
+| | 1.2.0 | Now |
+|---|---|---|
+| Opening the model | 8.5 seconds | 2.5 seconds |
+| A tool (smoothing the model) | 11 seconds | 4.2 seconds |
+| Undo | 14 seconds | 7 seconds |
+| Memory with the model open | 3.4 GB | 0.9 GB |
+
+- The curved patches are the same as before. Switching to the Patch Renderer now takes
+  longer on a large model, 6.7 seconds instead of 1.4, because they are made at that moment.
+  While you work in that view, tools and undo take about as long as before, and as much memory is
+  used. Leaving it frees most of that memory.
+- **Connect Edges** now also shows the right curved patches. The Patch Renderer went on
+  showing those of the model before it.
+- In scripts, the `normal` that `edgeInfo()` gives is now always that of the edge as it is.
+  After undo, or when points had moved, it could be zero or out of date.
 
 The notes of 1.2.0 follow.
 

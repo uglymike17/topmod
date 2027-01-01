@@ -47,54 +47,34 @@ protected :
 
   int patchsize;		// Grid size of each patch in the face
   TMPatchArray patcharray;	// Array of Bezier patches for this face
-  DLFLFacePtr dlflface;	// DLFLFace associated with this Bezier face
+  // Of the face's material, for the lighting. The face itself is not kept: it can be
+  // deleted while the patches are still shown.
+  RGBColor color;
+  double Ka, Kd, Ks;
 
-  // Resize the patch array depending on number of corners in the DLFLFace
-  void resizePatchArray(void);
+  // Make one patch for each corner of a face
+  void resizePatchArray(size_t corners);
 
 public :
 
   // Default & 1-arg constructor
   TMPatchFace(int psize=4)
-    : patchsize(psize), patcharray(), dlflface(NULL) {}
+    : patchsize(psize), patcharray(), color(), Ka(0), Kd(0), Ks(0) {}
 
   // Destructor
   ~TMPatchFace() {}
-
-  // Copy constructor
-  TMPatchFace(const TMPatchFace& tmpf)
-    : patchsize(tmpf.patchsize), patcharray(tmpf.patcharray), dlflface(tmpf.dlflface) {}
-
-  // Assignment operator
-  TMPatchFace&  operator = (const TMPatchFace& tmpf) {
-    patchsize = tmpf.patchsize; patcharray = tmpf.patcharray; dlflface = tmpf.dlflface;
-    return (*this);
-  }
 
   const TMPatchArray& patches() const { return patcharray; }
 
   // Resize all patches
   void resizePatches(int psize);
 
-  // Set the DLFLFace pointer
-  void setDLFLFace(DLFLFacePtr fp) {
-    dlflface = fp;
-    resizePatchArray();
-  }
-     
   // Create the patches using face information
-  void createPatches(TMPatchMap &patchMap);
-
-  // Adjust the edge points for each patch in the face
-  void adjustEdgePoints(TMPatchMap &patchMap);
+  void createPatches(DLFLFacePtr dlflface, TMPatchMap &patchMap);
               
   // Compute lighting for the patches in this face
   void computeLighting(LightPtr lightptr) {
-    DLFLMaterialPtr matl;
-    for (uint i=0; i < patcharray.size(); ++i) {
-      matl = dlflface->material();
-      patcharray[i].computeLighting(matl->color,matl->Ka,matl->Kd,matl->Ks,lightptr);
-    }
+    for (uint i=0; i < patcharray.size(); ++i) patcharray[i].computeLighting(color,Ka,Kd,Ks,lightptr);
   }
      
   // Render the patches using filled polygons

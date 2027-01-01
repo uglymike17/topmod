@@ -147,6 +147,65 @@ class GuiTests : public QObject {
     return ok;
   }
 
+  // The points of the curved patches, as the view has them and as they are for the model now
+  std::vector<double> pointsOf(TMPatchObjectPtr patches) {
+    std::vector<double> points;
+    for ( const TMPatchFace *face : patches->list() )
+      for ( const TMPatch& patch : face->patches() ) points.insert(points.end(), patch.glPoints(), patch.glPoints() + 3*patch.size()*patch.size());
+    return points;
+  }
+  std::vector<double> pointsNow() {
+    TMPatchObject patches(0);
+    patches.makeIfOld(&window->mesh());
+    return pointsOf(&patches);
+  }
+  void noPatches(const char *when) {
+    QVERIFY2(view->patchobject() && view->patchobject()->isOld() && view->patchobject()->list().empty(), when);
+  }
+  // The patches alone, without edges, as large as the view
+  struct PatchView {
+    Window *window;
+    GLWidget *view;
+    explicit PatchView(Window *w) : window(w), view(w->getActive()) { window->usePatchRenderer(); view->toggleWireframe(); }
+    ~PatchView() { view->toggleWireframe(); window->useLightedRenderer(); view->setLightIntensity(GLWidget::startLightIntensity); }
+    void fill() {
+      std::vector<Vector3d> points;
+      for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) points.push_back((*v)->coords);
+      view->frame(points);
+    }
+  };
+  // How much the pictures differ in a color at most. Some drivers draw the same numbers a
+  // step brighter or darker the second time.
+  static int difference(const QImage& a, const QImage& b) {
+    if ( a.size() != b.size() ) return 255;
+    int most = 0;
+    for ( int y = 0; y < a.height(); y++ ) for ( int x = 0; x < a.width(); x++ ) {
+      const QRgb p = a.pixel(x, y), q = b.pixel(x, y);
+      most = std::max({ most, std::abs(qRed(p) - qRed(q)), std::abs(qGreen(p) - qGreen(q)), std::abs(qBlue(p) - qBlue(q)) });
+    }
+    return most;
+  }
+  static bool same(const QImage& a, const QImage& b) { return difference(a, b) <= 2; }
+
+  // The patches are those of the model as it is now. They have their light too: the picture
+  // is the same as with patches that are made again.
+  void showsThePatches(const char *when) {
+    QCoreApplication::processEvents();
+    const QImage picture = view->grabFramebuffer();
+    QVERIFY2(!view->patchobject()->isOld(), when);
+    QVERIFY2(int(view->patchobject()->list().size()) == faces(), when);
+    QVERIFY2(pointsOf(view->patchobject()) == pointsNow(), when);
+    view->recomputePatches();
+    view->recomputeNormals();
+    view->redraw();
+    QVERIFY2(same(view->grabFramebuffer(), picture), when);
+    window->useNormalRenderer();
+    const bool differs = difference(view->grabFramebuffer(), picture) > 20;
+    window->usePatchRenderer();
+    QVERIFY2(differs, when);
+    QVERIFY2(same(view->grabFramebuffer(), picture), when);
+  }
+
   QList<QUrl> opened; // by the Help menu, instead of in a browser
 
   // A cube of 8 points and 6 faces in a file of another program. The STL file
@@ -1837,6 +1896,85 @@ private slots:
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
     QVERIFY(!view->grabFramebuffer().isNull());
     view->toggleHUD(); view->toggleFaceIDs(); view->toggleEdgeIDs(); view->toggleVertexIDs();
+  }
+
+  // ---- The curved patches, which are only made when something needs them
+
+  void makesNoPatchesInTheUsualView() {
+    window->useLightedRenderer();
+    window->loadFile(TOPMOD_MODELS "/genus3hexa1.obj");
+    QVERIFY(!view->grabFramebuffer().isNull());
+    noPatches("after opening");
+    window->createDual();
+    QVERIFY(!view->grabFramebuffer().isNull());
+    noPatches("after a tool");
+    window->undo();
+    QVERIFY(!view->grabFramebuffer().isNull());
+    noPatches("after undo");
+    view->setLightIntensity(1.5);
+    view->setLightIntensity(GLWidget::startLightIntensity);
+    noPatches("after another light");
+  }
+
+  void showsPatches() {
+    PatchView patchView(window);
+    window->loadFile(TOPMOD_MODELS "/genus3hexa1.obj");
+    patchView.fill();
+    showsThePatches("after opening in the patch view");
+    window->createDual();
+    showsThePatches("after a tool");
+    window->undo();
+    showsThePatches("after undo");
+    window->redo();
+    showsThePatches("after redo");
+    const QImage patches = view->grabFramebuffer();
+    window->useLightedRenderer();
+    QVERIFY(difference(view->grabFramebuffer(), patches) > 20);
+    noPatches("after leaving the patch view");
+    window->undo();
+    window->redo();
+    window->usePatchRenderer();
+    showsThePatches("after coming back");
+    QVERIFY(same(view->grabFramebuffer(), patches));
+    // The light can change while nothing shows them
+    window->useLightedRenderer();
+    view->setLightIntensity(1);
+    window->usePatchRenderer();
+    const QImage darker = view->grabFramebuffer();
+    view->setLightIntensity(GLWidget::startLightIntensity);
+    QVERIFY(difference(darker, patches) > 20);
+    QVERIFY(same(view->grabFramebuffer(), patches));
+  }
+
+  // Right after the mark, the painting has to make them
+  void paintingMakesThePatches() {
+    PatchView patchView(window);
+    patchView.fill();
+    const QImage picture = view->grabFramebuffer();
+    view->recomputePatches();
+    noPatches("after the mark");
+    view->redraw();
+    QVERIFY(same(view->grabFramebuffer(), picture));
+    QCOMPARE(int(view->patchobject()->list().size()), 6);
+  }
+
+  void savesPatchesWithoutShowingThem() {
+    const QString without = dir.filePath("without.obj"), with = dir.filePath("with.obj");
+    window->useLightedRenderer();
+    window->loadFile(TOPMOD_MODELS "/genus3hexa1.obj");
+    window->createDual();
+    window->writePatchOBJ(QFile::encodeName(without).constData());
+    noPatches("after saving");
+    PatchView patchView(window);
+    patchView.fill();
+    const QImage picture = view->grabFramebuffer();
+    window->writePatchOBJ(QFile::encodeName(with).constData());
+    QVERIFY(same(view->grabFramebuffer(), picture));
+    QVERIFY(!view->patchobject()->isOld());
+    size_t corners = 0;
+    for ( auto f = window->mesh().beginFace(); f != window->mesh().endFace(); ++f ) corners += (*f)->size();
+    QCOMPARE(contents(without).count("cstype bezier"), qsizetype(corners));
+    QVERIFY(contents(without) == contents(with));
   }
 
   // ---- Textures

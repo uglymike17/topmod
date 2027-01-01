@@ -40,6 +40,8 @@
 
 void computeLighting( DLFLFacePtr fp, LightPtr lightptr );
 void computeLighting( DLFLObjectPtr obj, TMPatchObjectPtr po, LightPtr lightptr );
+// Of the patches alone
+void computeLighting( TMPatchObjectPtr po, LightPtr lightptr );
 
 #endif /* #ifndef _DLFL_LIGHTING_HH_ */
 

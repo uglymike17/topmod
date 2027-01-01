@@ -485,9 +485,9 @@ public :
 	int eid1 = (edges[i].getFaceVertexPtr1())->getVertexID();
 
 	if (eid1 == id2)
-	  eptr->setFaceVertexPtr2(edges[i].getFaceVertexPtr1());
+	  eptr->setFaceVertexPtr2(edges[i].getFaceVertexPtr1(),false);
 	else
-	  eptr->setFaceVertexPtr2(edges[i].getFaceVertexPtr2());
+	  eptr->setFaceVertexPtr2(edges[i].getFaceVertexPtr2(),false);
       }
     }
   };
@@ -520,6 +520,7 @@ public :
   void boundaryWalk(uint face_index);
   void vertexTrace(uint vertex_index);
 
+  // Leaves the normals to the caller, see computeNormals()
   void readObject( std::istream& i, std::istream &imtl );
   void readObjectAlt( std::istream& i );
   void readDLFL( std::istream& i, std::istream &imtl , bool clearold = true );

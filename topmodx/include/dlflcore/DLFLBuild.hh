@@ -47,7 +47,8 @@ namespace DLFL {
   MeshReport checkMesh( const Vector3dArray& points, const MeshFaceArray& faces );
 
   // Checks them, and then replaces what is in the object with the model. If
-  // the report has an error, the object is as it was.
+  // the report has an error, the object is as it was. The normals are left to the
+  // caller, see DLFLObject::computeNormals().
   MeshReport buildMesh( DLFLObject& object, const Vector3dArray& points, const MeshFaceArray& faces );
 
 } // end namespace

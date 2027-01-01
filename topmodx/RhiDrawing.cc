@@ -415,6 +415,8 @@ struct RhiDrawing::Graphics {
 		if ( showsFaces(scene) && (look || !facesSent) ) fine &= updateFaces(scene, updates);
 		if ( showsFaces(scene) && gr.useTexture ) fine &= updatePicture(updates);
 		if ( showsPatches(scene) && (look || !patchesSent || patchNormalsSent != gr.drawFaceNormals) ) fine &= updatePatches(scene, gr.drawFaceNormals, updates);
+		// They take a lot of memory, and another view doesn't show them
+		if ( !showsPatches(scene) && updates && patchesSent ) { patchParts.clear(); patchesSent = false; }
 		if ( (gr.drawWireframe || gr.drawSilhouette) && (look || !edges.sent) ) fine &= update<Line>(edges, itemsOf(model.getEdgeList()), updates, addEdgePrints, addEdges);
 		if ( gr.drawVertices && (look || !vertices.sent) ) fine &= update<Dot>(vertices, itemsOf(model.getVertexList()), updates, addVertexPrints, addVertices);
 		if ( gr.drawFaceNormals && (look || !normals.sent) ) {

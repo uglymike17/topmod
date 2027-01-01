@@ -322,6 +322,32 @@ void damage(MeshFile::Type type, const std::string& contents, const std::string&
 
 typedef std::function<void(DLFLObject&)> Operation;
 
+// Each place for extra numbers, where the curved patches leave theirs, gets one of its own
+void fillExtraNumbers(DLFLObject& o) {
+  double n = 1000;
+  const auto next = [&n]() { n += 1; return Vector3d(n, -2*n, 0.5*n); };
+  for (auto v = o.beginVertex(); v != o.endVertex(); ++v) { (*v)->setAuxCoords(next()); (*v)->setAuxNormal(next()); }
+  for (auto e = o.beginEdge(); e != o.endEdge(); ++e) { (*e)->setAuxCoords(next()); (*e)->setAuxNormal(next()); }
+  for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+    (*f)->setAuxCoords(next()); (*f)->setAuxNormal(next());
+    DLFLFaceVertexPtrArray corners;
+    (*f)->getCorners(corners);
+    for (DLFLFaceVertexPtr c : corners) { c->setAuxCoords(next()); c->setAuxNormal(next()); c->setDS2Coords(next(), next(), next(), next()); }
+  }
+}
+
+// The points of all faces in their order, with every digit
+std::vector<double> numbersOf(DLFLObject& o) {
+  std::vector<double> numbers;
+  for (auto f = o.beginFace(); f != o.endFace(); ++f) {
+    DLFLFaceVertexPtrArray corners;
+    (*f)->getCorners(corners);
+    numbers.push_back(double(corners.size()));
+    for (DLFLFaceVertexPtr c : corners) for (int i = 0; i < 3; i++) numbers.push_back(c->getVertexCoords()[i]);
+  }
+  return numbers;
+}
+
 // On closed models; open_edges_tests has those with open edges
 void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
   if ( onEmpty ) {
@@ -334,8 +360,15 @@ void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
     Mesh m = load(name);
     Counts before = countsOf(*m);
     printf("  %s\n", name); fflush(stdout);
+    srand(27);
     op(*m);
     checkMesh(*m, name);
+    // What the curved patches have left in the model, or not, changes nothing
+    Mesh filled = load(name);
+    fillExtraNumbers(*filled);
+    srand(27);
+    op(*filled);
+    check(numbersOf(*m) == numbersOf(*filled), std::string(name) + ": the result depends on numbers that are left over");
     if ( keepsTopology )
       check(euler(countsOf(*m)) == euler(before),
             std::string(name) + ": topology changed from " + text(before) + " to " + text(countsOf(*m)));

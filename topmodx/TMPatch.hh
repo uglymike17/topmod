@@ -62,11 +62,6 @@ inline TMPatchPtr getPatchPtr( TMPatchMap &map, DLFLFaceVertexPtr fvp )  {
   return it != map.end() ? (*it).second : NULL;
 };
 
-inline bool destroyPatchMap( TMPatchMap &map ) { 
- map.clear(); 
- return map.empty();
-};
-
 class TMPatch {
 protected :
 

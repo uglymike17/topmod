@@ -356,7 +356,13 @@ void GLWidget::initializeGL( ) {
 
 
 // First the scene, then the painter on top of it
+// Before each picture. New patches have to be looked at, also if only the camera has moved
+void GLWidget::makePatchesToDraw() {
+  if ( renderObject && showsPatches() && makePatches() ) mOnlyCameraMoved = false;
+}
+
 void GLWidget::paintGL(){
+  makePatchesToDraw();
   mDrawing->draw(scene());
   mOnlyCameraMoved = mLookNeeded = false;
 
@@ -1117,18 +1123,26 @@ void erase_dlp(DLFLLocatorPtr lp)  { delete lp; } // brianb
 void GLWidget::recomputeNormals(void)     // Recompute normals and lighting
 {
   object->computeNormals();
-  computeLighting( object, patchObject, &plight);
+  recomputeLighting();
 }
 
 void GLWidget::recomputeLighting(void)                // Recompute lighting
 {
+  if ( patchObject && showsPatches() ) patchObject->makeIfOld(object); // they get their light here
   computeLighting( object, patchObject, &plight);
 }
 
-void GLWidget::recomputePatches(void) // Recompute the patches for patch rendering
+void GLWidget::recomputePatches(void) // The model has changed: the patches are made again when they are needed
 {
   if(patchObject)
-    patchObject->updatePatches(object);
+    patchObject->setOld();
+}
+
+bool GLWidget::makePatches()
+{
+  if ( !patchObject || !patchObject->makeIfOld(object) ) return false;
+  computeLighting( patchObject, &plight);
+  return true;
 }
 
 void GLWidget::setWarmLightColor(QColor c){

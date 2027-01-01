@@ -33,16 +33,10 @@
 
 #include "TMPatchFace.hh"
 
-// Resize the patch array depending on number of corners in the DLFLFace
-void TMPatchFace::resizePatchArray(void) {
-  if ( dlflface != NULL ) {
-    patcharray.resize(dlflface->size());
-    for (uint i=0; i < patcharray.size(); ++i) {
-			//if( patcharray[i] == NULL )
-			//patcharray[i] = new TMPatch;
-      patcharray[i].resizePatch(patchsize);
-		}
-  }
+// Make one patch for each corner of a face
+void TMPatchFace::resizePatchArray(size_t corners) {
+  patcharray.resize(corners);
+  for (uint i=0; i < patcharray.size(); ++i) patcharray[i].resizePatch(patchsize);
 }
 
 // Resize all patches
@@ -56,13 +50,10 @@ void TMPatchFace::resizePatches(int psize) {
 }
      
 // Create the patches using face information
-void TMPatchFace::createPatches(TMPatchMap &patchMap) {
-  if ( dlflface == NULL ) return;
-
-  // patcharray will be resized here
-  // This is to take care of situations where the no. of corners in the face has
-  // changed after it was associated with a TMPatchFace
-  resizePatchArray();
+void TMPatchFace::createPatches(DLFLFacePtr dlflface, TMPatchMap &patchMap) {
+  const DLFLMaterialPtr matl = dlflface->material();
+  color = matl->color; Ka = matl->Ka; Kd = matl->Kd; Ks = matl->Ks;
+  resizePatchArray(dlflface->size());
 	 
   // Get the centroid and normal for the face - these will be used in all patches
   Vector3d vface = dlflface->getAuxCoords();
@@ -208,35 +199,5 @@ void TMPatchFace::createPatches(TMPatchMap &patchMap) {
       pptr1->setControlPoint(3,3,ip);
       pptr1->updateGLPointArray();
     }
-  }
-}
-
-// Adjust the edge points for each patch in the face
-void TMPatchFace::adjustEdgePoints(TMPatchMap &patchMap) {
-  if ( dlflface == NULL ) return;
-  DLFLFaceVertexPtrArray corners; dlflface->getCorners(corners);
-  DLFLFaceVertexPtr fvp, nfvp, pfvp;
-  TMPatchPtr pptr, npptr, ppptr;
-  Vector3d p00,p01,p10,p11,ip;
-  for (uint i=0; i < corners.size(); ++i) {
-    fvp = corners[i]; pptr = getPatchPtr(patchMap,fvp);
-    nfvp = corners[i]->getOppositeCorner(); npptr = getPatchPtr(patchMap,nfvp);
-    pfvp = corners[i]->prev()->vnext(); ppptr = getPatchPtr(patchMap,pfvp);
-
-    p00 = pptr->getControlPoint(2,0); p01 = npptr->getControlPoint(2,0);
-    p10 = pptr->getControlPoint(3,1); p11 = npptr->getControlPoint(3,1);
-    ip = intersectCoplanarLines(p00,p01,p10,p11);
-    pptr->setControlPoint(3,0,ip);
-    npptr->setControlPoint(3,0,ip);
-
-    p00 = pptr->getControlPoint(0,2); p01 = ppptr->getControlPoint(0,2);
-    p10 = pptr->getControlPoint(1,3); p11 = ppptr->getControlPoint(1,3);
-    ip = intersectCoplanarLines(p00,p01,p10,p11);
-    pptr->setControlPoint(0,3,ip);
-    ppptr->setControlPoint(0,3,ip);
-              
-    pptr->updateGLPointArray();
-    npptr->updateGLPointArray();
-    ppptr->updateGLPointArray();
   }
 }

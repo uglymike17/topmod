@@ -452,6 +452,9 @@ private slots:
       "    assert i['cornerA'][1] != i['cornerD'][1], i\n"
       "    assert i['cornerB'][1] == i['cornerA'][1] and i['cornerC'][1] == i['cornerD'][1], i\n"
       "    assert next(i['cornerA']) == i['cornerC'] and next(i['cornerD']) == i['cornerB'], i\n"
+      // Halfway between the normals of its two faces. The cube is around the origin.
+      "    n, m = i['normal'], i['midpoint']\n"
+      "    assert all(abs(n[k] - m[k] / sum(x * x for x in m) ** 0.5) < 1e-9 for k in range(3)), i\n"
       "print('checked', len(edges(False)))");
     QCOMPARE(out, QString("checked 12"));
   }
