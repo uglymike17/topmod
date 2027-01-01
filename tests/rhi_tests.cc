@@ -8,6 +8,7 @@
 // and the memory of the program.
 
 #include <array>
+#include <random>
 
 #include <QtTest>
 #include <QtWidgets>
@@ -60,6 +61,10 @@ class Window : public MainWindow {
 public:
   DLFLObject& mesh() { return object; }
 };
+
+// The same numbers on every system and each time, unlike rand()
+static std::minstd_rand sameNumbers;
+static int nextNumber() { return int(sameNumbers() >> 8); }
 
 class RhiTests : public QObject {
   Q_OBJECT
@@ -1039,6 +1044,10 @@ private slots:
     const bool cube = shape == "cube", holes = shape == "holes";
     if ( !cube && !holes ) openPlate(plate(outlineOf(shape), tool == "file" ? QList<QPointF>{ { 1, 0 }, { 1, 1 }, { 0, 1 }, { 0, 0 } } : QList<QPointF>()));
     if ( tool.startsWith("assign") ) QVERIFY(QMetaObject::invokeMethod(window, qPrintable(tool), Qt::DirectConnection));
+    if ( tool == "assignTileTexCoords" ) {
+      sameNumbers.seed(10); // tiles that differ much beside the hollows, see below
+      window->mesh().assignTileTexCoords(2, nextNumber);
+    }
     QList<QPointF> places = { { 0.2, 0.2 }, { 0.8, 0.2 }, { 0.2, 0.8 }, { 0.8, 0.8 } };
     if ( shape == "triangle" ) places = { { 0.1, 0.05 }, { 0.9, 0.05 }, { 0.4, 0.6 }, { 0.6, 0.6 }, { 0.35, 0.4 } };
     if ( holes ) places = { { 0.03, 0.05 }, { 0.97, 0.05 }, { 0.03, 0.95 }, { 0.97, 0.95 }, { 0.45, 0.8 }, { 0.6, 0.8 } };
@@ -1046,6 +1055,16 @@ private slots:
       { Vector3d(-10, 0, 0), Vector3d(0, 1, 0) }, { Vector3d(0, 10, 0), Vector3d(0, 0, -1) }, { Vector3d(0, -10, 0), Vector3d(0, 0, 1) } };
     for ( int n = 0; n < (cube ? 6 : 1); n++ ) {
       lookFrom(directions[n].first, directions[n].second);
+      if ( holes ) {
+        // From straight in front, an edge of a hollow goes exactly through the middle of a
+        // column of pixels, in the size that the view has on macOS at 150%. Which face has
+        // them then is a matter of the last digit: the one to the right of it with Metal and
+        // Direct3D, as their rule says, and the one to the left with Apple's software
+        // OpenGL, as OpenGL has no rule for it. With some tiles that was a difference of
+        // 243 pixels. From here, no edge is that near to the middle of a pixel.
+        const Vector3d aside(0.03, -0.005, 0);
+        *view->mCamera = PerspCamera(view->mCamera->getEye() + aside, view->mCamera->getCenter() + aside, directions[n].second);
+      }
       const QImage image = textureAlone();
       drawsSame();
       if ( QTest::currentTestFailed() ) return;

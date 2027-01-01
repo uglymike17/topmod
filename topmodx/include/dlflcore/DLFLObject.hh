@@ -56,6 +56,7 @@
 #include "DLFLMaterial.hh"
 
 #include <algorithm>
+#include <cstdlib>
 #include <map>
 #include <utility>
 #include <Graphics/Transform.hh>
@@ -384,8 +385,10 @@ public :
     clearLists();
   };
 
-  void assignTileTexEdgeFlags(int n);
-  void assignTileTexCoords(int n);
+  // The tiles are chosen with the numbers that any() gives, from 0 on: a test can have
+  // the same ones each time
+  void assignTileTexEdgeFlags(int n, int (*any)() = std::rand);
+  void assignTileTexCoords(int n, int (*any)() = std::rand);
   void randomAssignTexCoords( );
 
   // Combine two DLFLObject instances into 1 object

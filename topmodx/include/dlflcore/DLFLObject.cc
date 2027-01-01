@@ -124,7 +124,7 @@ namespace DLFL {
    * Tile Texturing, written by Avneet, Ergun
    */
 
-  void DLFLObject::assignTileTexEdgeFlags(int n) {
+  void DLFLObject::assignTileTexEdgeFlags(int n, int (*any)()) {
     // Assign flags to edge corners based on tiling factor
     // Flags are stored in the first component of the texture coordinate in each face vertex
     int randomvariable1, randomvariable2;
@@ -133,8 +133,8 @@ namespace DLFL {
       DLFLFaceVertexPtr fvp1,fvp2;     
       (*first)->getFaceVertexPointers(fvp1,fvp2);
 
-      randomvariable1 = rand() % (n/2);
-      randomvariable2 = rand() % 2;
+      randomvariable1 = any() % (n/2);
+      randomvariable2 = any() % 2;
 
       fvp1->texcoord[0] = 2*randomvariable1 + randomvariable2;
       fvp2->texcoord[0] = 2*randomvariable1 + ((randomvariable2+1) % 2);
@@ -143,7 +143,7 @@ namespace DLFL {
     }
   }
 
-  void DLFLObject::assignTileTexCoords(int n) {
+  void DLFLObject::assignTileTexCoords(int n, int (*any)()) {
     // Compute the texture coordinates for each corner in each face. The picture has
     // n*n by n*n tiles: the flags of the edges choose one for each face.
     n = std::max(n, 2);
@@ -154,7 +154,7 @@ namespace DLFL {
       face->getCorners(corners);
       for ( DLFLFaceVertexPtr corner : corners ) corner->texcoord.set(0, 0);
     }
-    assignTileTexEdgeFlags(n);
+    assignTileTexEdgeFlags(n, any);
 
     // Compute texture coordinates using the edge flags
     Vector3dArray points;
