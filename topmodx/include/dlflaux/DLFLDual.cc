@@ -34,6 +34,11 @@
 #include "DLFLDual.hh"
 #include "DLFLSubdiv.hh"
 #include <DLFLCore.hh>
+#include <DLFLOpenEdges.hh>
+
+#include <algorithm>
+#include <unordered_map>
+#include <vector>
 
 using namespace std;
 
@@ -72,77 +77,55 @@ namespace DLFL {
       // Cleanup valence-2 vertices
       cleanupWingedVertices(obj);
     } else {
-      // Go through list of faces and create centroids
-      // Also make sure face ids are consecutive
-
-      DLFLFacePtrList::iterator fl_first, fl_last;
-      DLFLFacePtr fp;
-
-      Vector3d cen;
-      StringStream rw,mw;
-			obj->writeMTL(mw);
-
-      // Traverse all faces, find centroid and output to stream
-      // Also call makeUnique to ensure face ids are consecutive
-      fl_first = obj->beginFace(); fl_last = obj->endFace();
-      while( fl_first != fl_last ) {
-				fp = (*fl_first); ++fl_first;
-				fp->makeUnique();
-				cen = fp->geomCentroid();	   
-				rw << "v " << cen[0] << " " << cen[1] << " " << cen[2] << endl;
+      // A vertex in the middle of each face, and around each old vertex a face
+      DLFLVertexPtrArray centroids;
+      std::unordered_map<DLFLFacePtr, size_t> place;
+      for ( DLFLFacePtrList::iterator it = obj->beginFace(); it != obj->endFace(); ++it ) {
+	place[*it] = centroids.size();
+	centroids.push_back(new DLFLVertex((*it)->geomCentroid()));
       }
 
-      // Get ID of first face to determine offset for index into vertex list
-      int fistart = (obj->firstFace())->getID();
-
-      // Now traverse for all vertices, get all faces attached to it
-      // and create dual faces accordingly and output to filestream
-      DLFLVertexPtrList::iterator vl_first, vl_last;
-      DLFLVertexPtr vp;
+      // The corners of the new faces, as places in the list above
+      std::vector< std::vector<size_t> > faces;
       DLFLFaceVertexPtrArray fvparray;
-
-      vl_first = obj->beginVertex(); vl_last = obj->endVertex();
-      while ( vl_first != vl_last ) {
-	vp = (*vl_first); ++vl_first;
-	// Get the face vertices pointing to this vertex in an array
-	vp->getFaceVertices(fvparray);
-	if ( fvparray.size() > 0 ) {
-	  // Start from one face vertex (first) and traverse
-	  // the face vertices pointing to this vertex according to the
-	  // rotation order. This wont always be the same as the order
-	  // in the list of face vertices in the vertex.
-	  DLFLFaceVertexPtr startfvp = fvparray[0];
-	  DLFLFaceVertexPtr curfvp = startfvp;
-
-	  int index=0;
-	  fvparray[index++] = curfvp;
-
-	  // Use vnext and not next, since we want rotation around vertex
-	  // Use the same array to store the face vertices in the correct
-	  // rotation order, since the size will be the same
+      for ( DLFLVertexPtrList::iterator it = obj->beginVertex(); it != obj->endVertex(); ++it ) {
+	(*it)->getFaceVertices(fvparray);
+	if ( fvparray.empty() ) continue;
+	// From one face vertex around the vertex, in the rotation order. This won't
+	// always be the order in the list of face vertices in the vertex. Use
+	// vnext and not next, since we want rotation around the vertex.
+	std::vector<size_t> face;
+	DLFLFaceVertexPtr curfvp = fvparray[0];
+	do {
+	  face.push_back(place[curfvp->getFacePtr()]);
 	  curfvp = curfvp->vnext();
-	  while ( curfvp != startfvp) {
-	    fvparray[index++] = curfvp;
-	    curfvp = curfvp->vnext();
-	  }
-
-	  // Create the dual face corresponding to this vertex by
-	  // going through the array created above, finding the corresponding face
-	  // and using the ID to index into the list of vertices output earlier.
-	  // Note that traversal here is in reverse because rotation order around
-	  // vertex is opposite to that of the faces
-	  rw << "f"; 
-	  while( index > 0 ) {
-	    rw << " ";
-	    rw << fvparray[--index]->getFaceID()-fistart+1;
-	  }
-	}
-	fvparray.clear();
-	rw << endl;
+	} while ( curfvp != fvparray[0] && face.size() < fvparray.size() );
+	// The rotation order around a vertex is opposite to that of the faces
+	std::reverse(face.begin(), face.end());
+	faces.push_back(face);
       }
-      rw << endl << endl;
-      rw << flush;
-      obj->readObject(rw,mw);
+
+      // The new model in place of the old one, which also loses its materials
+      obj->reset();
+      for ( DLFLVertexPtr vp : centroids ) obj->addVertexPtr(vp);
+      DLFLObject::EdgeIndex known;
+      for ( const std::vector<size_t>& corners : faces ) {
+	DLFLFacePtr fp = new DLFLFace;
+	for ( size_t i : corners ) {
+	  DLFLFaceVertexPtr fvp = new DLFLFaceVertex;
+	  fvp->setVertexPtr(centroids[i]);
+	  fp->addVertexPtr(fvp);
+	}
+	obj->addFacePtr(fp);
+	DLFLEdge * edges = NULL;
+	const int num_edges = fp->getEdges(&edges);
+	obj->addEdges(edges,num_edges,known);
+	delete [] edges;
+      }
+      obj->makeUnique();
+      obj->updateEdgeList();
+      obj->updateFaceList();
+      updateOpenEdges(*obj);
       obj->computeNormals();
     }
   }

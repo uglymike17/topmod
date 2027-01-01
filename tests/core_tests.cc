@@ -1360,6 +1360,37 @@ c\\\n"""},
     }
   };
 
+  // What isn't moved keeps all its digits: the inner shell of a crust to the
+  // outside, and the middles of the faces in the quick dual. Both went through
+  // text before, with 6 digits.
+  TEST(crust_and_dual_keep_all_digits) {
+    for (const char* name : models) for (const double size : {0.0001, 1.0, 1000000.0}) {
+      const std::string what = std::string(name) + " of size " + std::to_string(size);
+      auto sameBits = [](const Vector3d& a, const Vector3d& b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; };
+      for (int kind = 0; kind < 3; kind++) {
+        Mesh m = load(name);
+        meshcheck::fillWithDigits(*m, size);
+        std::vector<Vector3d> before;
+        for (auto v = m->beginVertex(); v != m->endVertex(); ++v) before.push_back((*v)->coords);
+        if (kind == 2) createCrustWithScaling(m.get(), -0.8);
+        else createCrust(m.get(), -0.05*size, kind == 1);
+        check(m->num_vertices() == 2*before.size(), what + ": not two shells");
+        auto inner = std::next(m->beginVertex(), before.size());
+        for (const Vector3d& p : before) check(sameBits((*inner++)->coords, p), what + ": the crust rounds");
+      }
+      Mesh m = load(name);
+      meshcheck::fillWithDigits(*m, size);
+      std::vector<Vector3d> middles;
+      for (auto f = m->beginFace(); f != m->endFace(); ++f) middles.push_back((*f)->geomCentroid());
+      const Counts before = countsOf(*m);
+      createDual(m.get(), false);
+      checkMesh(*m, what.c_str());
+      checkCounts(*m, before.f, before.e, before.v, what.c_str());
+      auto v = m->beginVertex();
+      for (const Vector3d& p : middles) check(sameBits((*v++)->coords, p), what + ": the dual rounds");
+    }
+  };
+
   TEST(empty_mesh) {
     DLFLObject empty;
     std::stringstream obj, dlfl, materials;

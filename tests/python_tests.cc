@@ -325,22 +325,29 @@ private slots:
   }
 
   // dual() takes the accurate method, as the window does by default, and
-  // dual(False) the other one. That one writes the points as text with 6
-  // digits and reads them back, which shows on a dodecahedron.
+  // dual(False) the other one. That one makes a new model, which has only the
+  // default material. The points are the same: no method rounds them.
   void dualIsAccurateByDefault() {
-    window->loadDodecahedron();
-    DLFL::createDual(&window->mesh(), true);
-    const QStringList accurate = points(9);
-    window->loadDodecahedron();
-    DLFL::createDual(&window->mesh(), false);
-    const QStringList fast = points(9);
-    QVERIFY(accurate != fast);
-    for ( const char *command : { "dual()", "dual(True)", "dual(False)" } ) {
+    auto load = [this]() {
       window->setModified(false);
       window->loadDodecahedron();
+      window->mesh().addMaterial(RGBColor(1, 0, 0));
+    };
+    load();
+    DLFL::createDual(&window->mesh(), true);
+    const QStringList accurate = points(9);
+    const size_t materials = window->mesh().num_materials();
+    load();
+    DLFL::createDual(&window->mesh(), false);
+    QCOMPARE(points(9), accurate);
+    QCOMPARE(window->mesh().num_materials(), size_t(1));
+    QVERIFY(materials > 1);
+    for ( const char *command : { "dual()", "dual(True)", "dual(False)" } ) {
+      load();
       const QString out = run(command);
       QVERIFY2(!hasError(out), qPrintable(out));
-      QCOMPARE(points(9), QString(command) == "dual(False)" ? fast : accurate);
+      QCOMPARE(points(9), accurate);
+      QCOMPARE(window->mesh().num_materials(), QString(command) == "dual(False)" ? size_t(1) : materials);
     }
   }
 

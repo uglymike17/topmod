@@ -39,6 +39,7 @@
 
 #include <DLFLCore.hh>
 #include <DLFLCoreExt.hh>
+#include <DLFLStored.hh>
 #include "DLFLConvexHull.hh"
 #include "DLFLConnect.hh"
 #include "DLFLSubdiv.hh"
@@ -141,16 +142,10 @@ namespace DLFL {
     crustfp1.resize(crust_num_old_faces,NULL);
     crustfp2.resize(crust_num_old_faces,NULL);
   
-    StringStream dlflstream; // Stream used to duplicate the object
-    StringStream mtlstream; // Stream used to duplicate the object
-
-    // Write the object in DLFL format with the faces reversed
-    obj->writeDLFL(dlflstream,mtlstream, true);
-
     size_t num_old_verts = obj->num_vertices();
 
-    // Read back from the stream and append to existing object
-    obj->readDLFL(dlflstream,mtlstream, false);
+    // A copy with the faces reversed, after what is there
+    StoredModel(*obj).append(*obj, true);
 
     // Fill the arrays storing information for crust modeling
     // Since we are traversing the faces, also compute and store
@@ -241,12 +236,6 @@ namespace DLFL {
     crustfp1.resize(crust_num_old_faces,NULL);
     crustfp2.resize(crust_num_old_faces,NULL);
   
-    StringStream dlflstream; // Stream used to duplicate the object
-    StringStream mtlstream; // Stream used to duplicate the object
-
-    // Write the object in DLFL format with the faces reversed
-    obj->writeDLFL(dlflstream, mtlstream, true);
-
     int num_old_verts = 0;
     Vector3d objcen;
     // We need to find the centroid of the object
@@ -259,8 +248,8 @@ namespace DLFL {
     }
     objcen /= num_old_verts;
 
-    // Read back from the stream and append to existing object
-    obj->readDLFL(dlflstream, mtlstream, false);
+    // A copy with the faces reversed, after what is there
+    StoredModel(*obj).append(*obj, true);
 
     // Fill the arrays storing information for crust modeling
     DLFLFacePtrList::iterator fl_first, fl_last;
@@ -276,6 +265,10 @@ namespace DLFL {
     while ( fl_first != fl_last ) {
       fp = *fl_first;
       crustfp2[num_faces] = fp; fp->makeUnique();
+      // Until they are calculated again, the corners have the normals of those
+      // that they were copied from
+      DLFLFaceVertexPtr from = crustfp1[num_faces]->front(), to = fp->front();
+      for (uint i = fp->size(); i > 0; --i, from = from->next(), to = to->prev()) to->normal = from->normal;
       ++fl_first; ++num_faces;
     }
 
@@ -421,16 +414,10 @@ namespace DLFL {
     crustfp1.resize(crust_num_old_faces,NULL);
     crustfp2.resize(crust_num_old_faces,NULL);
   
-    StringStream dlflstream; // Stream used to duplicate the object
-    StringStream mtlstream; // Stream used to duplicate the object
-
-    // Write the object in DLFL format with the faces reversed
-    obj->writeDLFL(dlflstream,mtlstream, true);
-
     size_t num_old_verts = obj->num_vertices();
 
-    // Read back from the stream and append to existing object
-    obj->readDLFL(dlflstream, mtlstream, false);
+    // A copy with the faces reversed, after what is there
+    StoredModel(*obj).append(*obj, true);
 
     // Fill the arrays storing information for crust modeling
     // Since we are traversing the faces, also compute and store
@@ -604,16 +591,10 @@ namespace DLFL {
     crustfp1.resize(crust_num_old_faces,NULL);
     crustfp2.resize(crust_num_old_faces,NULL);
   
-    StringStream dlflstream; // Stream used to duplicate the object
-    StringStream mtlstream; // Stream used to duplicate the object
-
-    // Write the object in DLFL format with the faces reversed
-    obj->writeDLFL(dlflstream,mtlstream, true);
-
     size_t num_old_verts = obj->num_vertices();
 
-    // Read back from the stream and append to existing object
-    obj->readDLFL(dlflstream,mtlstream, false);
+    // A copy with the faces reversed, after what is there
+    StoredModel(*obj).append(*obj, true);
 
     // Fill the arrays storing information for crust modeling
     // Since we are traversing the faces, also compute and store
@@ -774,13 +755,9 @@ namespace DLFL {
     Vector3d zeroVec(0,0,0), Xaxis(1,0,0), Yaxis(0,1,0), vec,PonAxs,vec1, Ndir1, Ndir2,VListVec;
 
     bool match,jointCreated,vertListSizeMatch,allFacesMatched;
-    StringStream dlflstream;
-    StringStream mtlstream;
 
-    obj->writeDLFL(dlflstream,mtlstream,false);
-
-    // Read back from the stream and append to existing object
-    obj->readDLFL(dlflstream,mtlstream, true);
+    // All over again, with new IDs: those of the edges follow each other
+    StoredModel(*obj).restore(*obj);
 
     num_original_edges = obj->num_edges();
     edge_connect_normals.reserve(2*num_original_edges);
