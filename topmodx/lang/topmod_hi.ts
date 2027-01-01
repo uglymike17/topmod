@@ -604,6 +604,25 @@ Color</source>
     </message>
 </context>
 <context>
+    <name>GLWidget</name>
+    <message>
+        <source>Mode: %1</source>
+        <translation>मोड: %1</translation>
+    </message>
+    <message>
+        <source>Remeshing Mode: %1</source>
+        <translation>रीमेशिंग मोड: %1</translation>
+    </message>
+    <message>
+        <source>Extrusion Mode: %1</source>
+        <translation>एक्सट्रूज़न मोड: %1</translation>
+    </message>
+    <message>
+        <source>Selection Mode: %1</source>
+        <translation>चयन मोड: %1</translation>
+    </message>
+</context>
+<context>
     <name>GeneratorOptions</name>
     <message>
         <source>Create</source>

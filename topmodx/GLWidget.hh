@@ -470,6 +470,8 @@ public :
 		mSelectionMaskString = s;
 	}
 	QString getSelectionMaskString() { return mSelectionMaskString; }
+	// The four lines about the modes in the corner of the view, in the language of the menus
+	QString modeTexts() const;
 	
 	void resetLocator() // brianb
 	{

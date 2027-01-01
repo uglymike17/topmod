@@ -604,6 +604,25 @@ secchiello</translation>
     </message>
 </context>
 <context>
+    <name>GLWidget</name>
+    <message>
+        <source>Mode: %1</source>
+        <translation>Modalità: %1</translation>
+    </message>
+    <message>
+        <source>Remeshing Mode: %1</source>
+        <translation>Modalità di remeshing: %1</translation>
+    </message>
+    <message>
+        <source>Extrusion Mode: %1</source>
+        <translation>Modalità di estrusione: %1</translation>
+    </message>
+    <message>
+        <source>Selection Mode: %1</source>
+        <translation>Modalità di selezione: %1</translation>
+    </message>
+</context>
+<context>
     <name>GeneratorOptions</name>
     <message>
         <source>Create</source>

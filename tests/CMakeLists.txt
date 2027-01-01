@@ -14,6 +14,10 @@ foreach(line IN LISTS lines)
   set_tests_properties(core.${name} PROPERTIES TIMEOUT 300)
 endforeach()
 
+# The version with and without what follows the number
+add_test(NAME version COMMAND ${CMAKE_COMMAND} "-DSOURCE_DIR=${PROJECT_SOURCE_DIR}"
+  "-DVERSION=${TOPMOD_VERSION}" "-DREADME_REF=${TOPMOD_README_REF}" -P "${CMAKE_CURRENT_SOURCE_DIR}/version_test.cmake")
+
 # Models with open edges, one CTest entry per operation
 add_executable(open_edges_tests open_edges_tests.cc)
 target_link_libraries(open_edges_tests PRIVATE dlflaux meshio)

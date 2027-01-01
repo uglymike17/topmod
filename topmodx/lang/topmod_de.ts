@@ -604,6 +604,25 @@ Farbeimers</translation>
     </message>
 </context>
 <context>
+    <name>GLWidget</name>
+    <message>
+        <source>Mode: %1</source>
+        <translation>Modus: %1</translation>
+    </message>
+    <message>
+        <source>Remeshing Mode: %1</source>
+        <translation>Remeshing-Modus: %1</translation>
+    </message>
+    <message>
+        <source>Extrusion Mode: %1</source>
+        <translation>Extrusionsmodus: %1</translation>
+    </message>
+    <message>
+        <source>Selection Mode: %1</source>
+        <translation>Auswahlmodus: %1</translation>
+    </message>
+</context>
+<context>
     <name>GeneratorOptions</name>
     <message>
         <source>Create</source>

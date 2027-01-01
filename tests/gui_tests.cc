@@ -2070,7 +2070,7 @@ private slots:
     timer.start(50);
     action("About TopMod27")->trigger();
     QTRY_VERIFY(!text.isEmpty());
-    for ( const char *part : { VER, "Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University", "version 2",
+    for ( const char *part : { "<h3>TopMod27 " VER "</h3>", "Ergun Akleman, Vinod Srinivasan and Jianer Chen, Texas A&amp;M University", "version 2",
             "\"https://github.com/uglymike17/topmod\"", "See also",
             "\"https://people.tamu.edu/~ergun/research/topology/index.html\">Topological Mesh Modeling (Texas A&amp;M)</a>",
             "\"https://github.com/AMAXIMAL/topmod3d\">TopMod 3D by AMAXIMAL (separate project)</a>" } )

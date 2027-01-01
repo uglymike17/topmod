@@ -137,6 +137,41 @@ jobs:
           ./tests/package/test-package.ps1 -SoftwareOpenGL -NoCoreProfile -PythonVersion $env:PYTHON_VERSION
           -Package (Get-ChildItem packages/*.zip).FullName -Folder "$env:RUNNER_TEMP\TopMod27 zip old"
 
+  # The installer over the version that was released before, on a Windows that has only
+  # that one: the settings, the light and the keys of its user must stay
+  update-test:
+    name: Windows, updated from 1.1.0-beta2
+    needs: windows
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            tests/package
+            tests/data
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-packages
+          path: packages
+      - name: Get the installer of 1.1.0-beta2
+        run: |
+          gh release download v1.1.0-beta2 -R uglymike17/topmod -p TopMod27-1.1.0-beta2-win64-setup.exe -D released
+          $hash = (Get-FileHash released/TopMod27-1.1.0-beta2-win64-setup.exe -Algorithm SHA256).Hash
+          if ($hash -ne '4ae36904f63875a0f50c731674684e0ab73fcc9b64279bfacc5c8c506a13432c') { throw "It has another checksum: $hash" }
+      - name: 1.1.0-beta2 installed and used, then updated
+        run: >
+          ./tests/package/test-update.ps1 -SoftwareOpenGL -Pictures pictures-update
+          -Older (Get-ChildItem released/*-setup.exe).FullName -Package (Get-ChildItem packages/*-setup.exe).FullName
+      # The window before and after the update, to look at
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pictures-update
+          path: pictures-update/*.png
+          if-no-files-found: ignore
+
   linux:
     name: Linux (GCC, ${{ matrix.preset }}, Python ${{ matrix.python }}${{ matrix.qt && format(', Qt {0}', matrix.qt) || '' }})
     runs-on: ubuntu-24.04

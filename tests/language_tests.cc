@@ -620,12 +620,25 @@ private slots:
     window->setRemeshingScheme(MainWindow::Honeycomb);
     const QStringList english = names();
     QCOMPARE(english, QStringList({ "Multi-Select Face", "Octahedral", "Faces", "Honeycomb" }));
+    const QString englishTexts = "Mode: Multi-Select Face\nRemeshing Mode: Honeycomb\nExtrusion Mode: Octahedral\nSelection Mode: Faces";
+    QCOMPARE(view->modeTexts(), englishTexts);
     for ( const char *language : languages ) {
       languageEntry(window, language)->trigger();
       const QStringList now = names();
       const auto in = [](const char *context, const char *text) { return QCoreApplication::translate(context, text); };
       QCOMPARE(now, QStringList({ in("MainWindow", "Multi-Select Face"), in("ExtrusionsMode", "Octahedral"), in("MainWindow", "Faces"), in("RemeshingMode", "Honeycomb") }));
       QVERIFY2(now[0] != english[0] && now[1] != english[1] && now[3] != english[3], language);
+      // And what stands before them
+      const QStringList lines = view->modeTexts().split('\n'), englishLines = englishTexts.split('\n');
+      QCOMPARE(lines.size(), 4);
+      const int nameIn[] = { 0, 3, 1, 2 };
+      const char *const labels[] = { "Mode: %1", "Remeshing Mode: %1", "Extrusion Mode: %1", "Selection Mode: %1" };
+      for ( int i = 0; i < 4; i++ ) {
+        const QString label = in("GLWidget", labels[i]);
+        QVERIFY2(label != labels[i], qPrintable(QString(language) + ": " + labels[i]));
+        QCOMPARE(lines[i], label.arg(now[nameIn[i]]));
+        QVERIFY(lines[i] != englishLines[i]);
+      }
       // As when the mode is chosen in this language
       window->setMode(MainWindow::NormalMode);
       window->setMode(MainWindow::MultiSelectFace);
@@ -634,6 +647,7 @@ private slots:
     }
     window->setLanguageEnglish();
     QCOMPARE(names(), english);
+    QCOMPARE(view->modeTexts(), englishTexts);
   }
 
   // What the view says with QRhi if it can't draw, here with the API of another system.

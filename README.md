@@ -18,10 +18,9 @@ suits sculpture and 3D printing.
 
 ![TopMod27 with a dodecahedron, turned into a wireframe and smoothed](docs/topmod.png)
 
-This is version 1.2.0-dev, which is being worked on. The packages on the
-releases page are of 1.1.0-beta, a test version: keep copies of models that
-matter to you. What is new and what doesn't work yet is in
-[RELEASE_NOTES.md](RELEASE_NOTES.md).
+This is version 1.2.0, the first stable version. Some tools can still damage a
+model, so keep copies of models that matter to you. What is new and what doesn't
+work yet is in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Download and start
 
@@ -326,7 +325,8 @@ in `packaging/python-embed.sha256`: both packages come with python.org's
 embeddable Python of that version, and TopMod27 then runs only that one. The
 installer also installs the Visual C++ runtime; the zip has it next to
 topmod27.exe. `tests/package/test-package.ps1` tries a package out, as
-GitHub Actions does.
+GitHub Actions does; `tests/package/test-update.ps1` tries there whether an update
+from 1.1.0-beta2 keeps the user's settings.
 
 The installer removes a version that is installed already with its own
 uninstaller, and then installs into its folder. While TopMod27 is running from

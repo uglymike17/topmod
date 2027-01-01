@@ -110,6 +110,10 @@ function Install([string]$setup, [string[]]$options) {
   return (Start-Process -FilePath $setup -ArgumentList $arguments -Wait -PassThru).ExitCode
 }
 
+# As 1.2.0, 1.2.0-dev or 1.2.0-beta2, with no "-" left where nothing follows it
+$file = [IO.Path]::GetFileName($Package)
+Check ($file -cmatch '^TopMod27-\d+\.\d+\.\d+(-[a-z]+\d*)?-(win64(-setup)?\.(exe|zip)|x86_64\.AppImage|macos-arm64\.dmg)$') "the name has the version and the system ($file)"
+
 # What .obj had before the test, to put back at the end
 $objExisted = Test-Path $objKey
 $objBefore = Get-Default $objKey

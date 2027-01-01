@@ -447,6 +447,13 @@ void GLWidget::drawBrush(QPainter *painter){
   }
 }
 
+QString GLWidget::modeTexts() const {
+  return tr("Mode: %1").arg(mModeString) + "\n" +
+    tr("Remeshing Mode: %1").arg(mRemeshingSchemeString) + "\n" +
+    tr("Extrusion Mode: %1").arg(mExtrusionModeString) + "\n" +
+    tr("Selection Mode: %1").arg(mSelectionMaskString);
+}
+
 //the Heads up display should show the current object's 
 //number of vertices, faces, edges, the genus
 //number of selected vertices, edges, faces, face vertices, and eventually objects
@@ -487,10 +494,7 @@ void GLWidget::drawHUD(QPainter *painter){
       "\nSel. Faces: " + QString("%1").arg(numSelectedFaces()) +
       "\nSel. Corners: " + QString("%1").arg(numSelectedCorners());
 
-    QString s3 = 	"Mode: " + mModeString + 
-      "\nRemeshing Mode: " + mRemeshingSchemeString + 
-      "\nExtrusion Mode: " + mExtrusionModeString + 
-      "\nSelection Mode: " + mSelectionMaskString;
+    QString s3 = modeTexts();
 									
 		
 		
@@ -512,8 +516,12 @@ void GLWidget::drawHUD(QPainter *painter){
     painter->drawRect(rectangle);
     painter->setPen(Qt::white);
     painter->drawText(rectangle.left()+65, 										rectangle.top()+5,	r3.width(),	rectangle.height(),Qt::AlignLeft, s3);
-    painter->drawText(/*fm.horizontalAdvance(s3)*/280, 										rectangle.top()+5, 	r1.width(), rectangle.height(),Qt::AlignLeft, s1);
-    painter->drawText(/*fm.horizontalAdvance(s3)+fm.horizontalAdvance(s1)*/460, 			rectangle.top()+5, 	r2.width(),	rectangle.height(),Qt::AlignLeft, s2);
+    // The numbers start at 280, or further to the right if the names of the modes are long
+    int numbers = 280;
+    for ( const QString& line : s3.split('\n') )
+      numbers = std::max(numbers, 65 + painter->fontMetrics().horizontalAdvance(line) + 15);
+    painter->drawText(numbers, 										rectangle.top()+5, 	r1.width(), rectangle.height(),Qt::AlignLeft, s1);
+    painter->drawText(numbers+180, 			rectangle.top()+5, 	r2.width(),	rectangle.height(),Qt::AlignLeft, s2);
   }
 }
 

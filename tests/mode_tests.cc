@@ -207,8 +207,17 @@ class ModeTests : public QObject {
         const QRect box = b->style()->subControlRect(QStyle::CC_GroupBox, &option, QStyle::SC_GroupBoxCheckBox, b);
         if ( dark && b->isCheckable() && (box.isEmpty() || !r.contains(box)) ) wrong << QString("the box of the title is cut off: at %1, %2 high").arg(box.y()).arg(box.height());
       } else if ( QTreeView *t = qobject_cast<QTreeView*>(w) ) {
-        for ( int row = 0; row < qMin(5, t->model()->rowCount()); row++ )
+        // The groups are in another order at each start, so any of them can be at the end
+        // of what is shown, and cut off there
+        for ( int row = 0; row < qMin(5, t->model()->rowCount()); row++ ) {
+          t->scrollTo(t->model()->index(row, 0));
+          settle();
+          all = picture(page);
           check(t->viewport(), t->visualRect(t->model()->index(row, 0)) & t->viewport()->rect(), QString("row %1").arg(row));
+        }
+        t->scrollToTop();
+        settle();
+        all = picture(page);
         check(t->header()->viewport(), QRect(0, 0, t->header()->sectionSize(0) - 4, t->header()->height()), "the heading");
       }
     }

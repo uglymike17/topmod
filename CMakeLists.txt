@@ -9,15 +9,10 @@ project(TopMod27
   DESCRIPTION "Topological mesh modeler"
   LANGUAGES CXX)
 
-# What follows the number: 1.2.0-dev
-set(TOPMOD_VERSION_SUFFIX "dev")
-# Online Help opens the README of this version: that of its tag, or for a
-# version in development, which has no tag yet, that of its branch
-if(TOPMOD_VERSION_SUFFIX STREQUAL "dev")
-  set(TOPMOD_README_REF "TopMod27-v${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
-else()
-  set(TOPMOD_README_REF "v${PROJECT_VERSION}-${TOPMOD_VERSION_SUFFIX}")
-endif()
+# What follows the number: "dev", "beta2", or "" for a stable version
+set(TOPMOD_VERSION_SUFFIX "")
+include(packaging/version.cmake)
+topmod_version("${PROJECT_VERSION}" "${TOPMOD_VERSION_SUFFIX}")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

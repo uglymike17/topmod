@@ -604,6 +604,25 @@ de peinture</translation>
     </message>
 </context>
 <context>
+    <name>GLWidget</name>
+    <message>
+        <source>Mode: %1</source>
+        <translation>Mode : %1</translation>
+    </message>
+    <message>
+        <source>Remeshing Mode: %1</source>
+        <translation>Mode de remaillage : %1</translation>
+    </message>
+    <message>
+        <source>Extrusion Mode: %1</source>
+        <translation>Mode d&apos;extrusion : %1</translation>
+    </message>
+    <message>
+        <source>Selection Mode: %1</source>
+        <translation>Mode de sélection : %1</translation>
+    </message>
+</context>
+<context>
     <name>GeneratorOptions</name>
     <message>
         <source>Create</source>
