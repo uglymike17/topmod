@@ -1,12 +1,13 @@
 # Tests an update as a user does it, on a Windows without TopMod27:
 #   test-update.ps1 -Older TopMod27-<older>-win64-setup.exe -Package TopMod27-<version>-win64-setup.exe
 #     [-SoftwareOpenGL] [-Pictures <folder>]
-# The older version is one that was released. It is installed and started, so that it
-# writes its own settings and keys. Then some of them get other values, as if the user
-# had chosen them, and it starts once more, which writes them all again. After the
-# update, the settings must be exactly the same, and the new version must show
-# them: the background, the light, and the keys, also those of entries that have a new
-# name. Last, the uninstaller must leave nothing of both versions in the program folder.
+# The older version is one that was released, 1.2.0 or later. It is installed and
+# started, so that it writes its own settings and keys. Then some of them get other
+# values, as if the user had chosen them, and it starts once more, which writes them all
+# again. After the update, the settings must be exactly the same, and the new version
+# must show them: the background, the light, and the keys. Last, the uninstaller must
+# leave nothing of both versions in the program folder. What becomes of the keys of 1.1, where some
+# entries had other names, is in remeshing_tests.cc and language_tests.cc.
 #
 # It changes the settings of whoever runs it: it is for GitHub's machines only.
 
@@ -55,11 +56,11 @@ function Install([string]$setup) {
 }
 # Opens a cube, takes a picture of the window, and closes it as the user does: then
 # TopMod27 writes its settings
-function Run([string]$name, [string[]]$press, [switch]$NewDrawing) {
+function Run([string]$name, [string[]]$press) {
   $mesa = Join-Path $folder 'opengl32.dll'
   if ($SoftwareOpenGL) { Copy-Item (Join-Path $folder 'opengl32sw.dll') $mesa }
-  # This Mesa has the core profile that the new drawing needs only when it is told so
-  if ($SoftwareOpenGL -and $NewDrawing) { $env:MESA_GL_VERSION_OVERRIDE = '3.3' }
+  # This Mesa has the core profile that the drawing needs only when it is told so
+  if ($SoftwareOpenGL) { $env:MESA_GL_VERSION_OVERRIDE = '3.3' }
   $topmod = Start-Process -FilePath $program -ArgumentList "`"$(Join-Path $folder 'objs\cube.obj')`"" -PassThru
   Remove-Item Env:MESA_GL_VERSION_OVERRIDE -ErrorAction SilentlyContinue
   # The splash screen goes after a second
@@ -148,13 +149,13 @@ Copy-Color 'FaceIDBgColor' 'CoolLightColor'     # 0, 0, 127
 Set-ItemProperty $colors 'LightIntensity' '3.5'
 Set-ItemProperty $camera 'Fov' '47'
 Set-ItemProperty (Find-Key 'Save Options') 'AutoSaveDelay' 17
-# 1.1 fills its file of keys when the user changes one: this is such a file, with
-# keys for an entry whose name is the same in both versions and for one with a new name
+# TopMod27 fills its file of keys when the user opens the Preferences: this is such a
+# file, as 1.2.0 writes it, with the user's own keys for two entries
 $keysFile = Find-KeysFile
 Check ([bool]$keysFile) "and its file of keys ($keysFile)"
-$own = @{ 'Catmull Clark' = 'CTRL+ALT+SHIFT+K'; 'Show &Heads Up Display' = 'CTRL+ALT+SHIFT+J' }
+$own = @{ 'Catmull-Clark' = 'CTRL+ALT+SHIFT+K'; 'Show &Heads Up Display' = 'CTRL+ALT+SHIFT+J' }
 $xml = New-Object Xml.XmlDocument
-$xml.Load((Join-Path $PSScriptRoot '../data/shortcuts-1.1.xml'))
+$xml.Load((Join-Path $PSScriptRoot '../data/shortcuts-1.2.xml'))
 foreach ($name in $own.Keys) {
   $actions = @($xml.DocumentElement.SelectNodes('action') | Where-Object { $_.GetAttribute('name') -eq $name })
   Check ($actions.Count -eq 1) "it has the entry $name"
@@ -169,7 +170,7 @@ $before = Get-Settings
 $keysBefore = Get-UserKeys
 Check ($before['Camera/Fov'] -match ' 47$') "$olderName keeps what the user chose ($($before['Camera/Fov']))"
 Check ($before['Colors/WarmLightColor'] -eq $before['Colors/FaceCentroidColor']) 'and the light'
-Check (@($keysBefore.Keys | Where-Object { $_ -like '*|Catmull Clark' -and $keysBefore[$_] -eq $own['Catmull Clark'] }).Count -ge 1) "and the keys ($($keysBefore.Count) entries)"
+Check (@($keysBefore.Keys | Where-Object { $_ -like '*|Catmull-Clark' -and $keysBefore[$_] -eq $own['Catmull-Clark'] }).Count -ge 1) "and the keys ($($keysBefore.Count) entries)"
 $keysHash = (Get-FileHash $keysFile).Hash
 
 # The update
@@ -183,7 +184,7 @@ Check ($different.Count -eq 0) "the installer leaves all $($before.Count) settin
 Check ((Get-FileHash $keysFile).Hash -eq $keysHash) 'and the keys'
 
 # The new version uses them, and writes back what it has
-$seen = Run $name $pressHUD, $pressCatmullClark -NewDrawing
+$seen = Run $name $pressHUD, $pressCatmullClark
 Check ($seen.background -gt 1000) "$name shows the background that the user chose"
 Check ($seen.lit -gt 500 -and $seen.lit -gt $seen.orange*20) 'and the cube in the light that the user chose'
 Check ($seen.modes -gt 500) "and uses the user's key: it shows the modes"
@@ -192,7 +193,7 @@ $different = Get-Different $before (Get-Settings) '^MainWindow/(pos|size|.*Pos|.
 Check ($different.Count -eq 0) "it keeps the settings ($($different -join '; '))"
 $keys = Get-UserKeys
 function Get-KeyOf([string]$entry) { return @($keys.Keys | Where-Object { $_ -like "*|$entry" } | ForEach-Object { $keys[$_] }) -join ' ' }
-Check ((Get-KeyOf 'Catmull-Clark') -eq $own['Catmull Clark']) "the key of Catmull Clark is that of Catmull-Clark ($(Get-KeyOf 'Catmull-Clark'))"
+Check ((Get-KeyOf 'Catmull-Clark') -eq $own['Catmull-Clark']) "Catmull-Clark has its key ($(Get-KeyOf 'Catmull-Clark'))"
 Check ((Get-KeyOf 'Show &Heads Up Display') -eq $own['Show &Heads Up Display']) "Show Heads Up Display has its key ($(Get-KeyOf 'Show &Heads Up Display'))"
 
 # Nothing of both is left, but for the user's settings
