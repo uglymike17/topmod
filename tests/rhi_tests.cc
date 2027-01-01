@@ -918,7 +918,7 @@ private slots:
     DLFLVertexPtr nearest = NULL;
     for ( auto v = o.beginVertex(); v != o.endVertex(); ++v )
       if ( !nearest || norm((*v)->coords - view->mCamera->getEye()) < norm(nearest->coords - view->mCamera->getEye()) ) nearest = *v;
-    nearest->coords += Vector3d(0.3, 0.7, 0); newPatches(); changed("a vertex that has moved");
+    nearest->coords += Vector3d(0.3, 0.7, 0); o.computeNormals(); newPatches(); changed("a vertex that has moved");
     // Its own painting makes them too, when they are only marked as old
     view->recomputePatches();
     QVERIFY(view->patchObject->isOld());
