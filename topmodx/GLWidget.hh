@@ -90,6 +90,9 @@ class GLWidget : public QWidget {
 	friend class GLSurface;
 	friend class RhiSurface;
 
+signals :
+	void normalsRecomputed(); //!< As after each tool that has moved the points of the model
+
 public :
 	
 	GLWidget(	int w, int h , DLFLRendererPtr rp, QColor color, QColor vcolor, DLFLObjectPtr op, QWidget * parent = 0 );
@@ -150,7 +153,7 @@ public :
 	void zoomOut(){ mCamera->HandleMouseWheel(-100, width(),height()); cameraMoved(); };
 	
 		//compute lighting and normals functions now moved here from MainWindow
-	void recomputeNormals();
+	void recomputeNormals(); // emits normalsRecomputed()
 	void recomputeLighting();
 	void recomputePatches();	
 

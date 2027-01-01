@@ -1124,6 +1124,7 @@ void GLWidget::recomputeNormals(void)     // Recompute normals and lighting
 {
   object->computeNormals();
   recomputeLighting();
+  emit normalsRecomputed();
 }
 
 void GLWidget::recomputeLighting(void)                // Recompute lighting

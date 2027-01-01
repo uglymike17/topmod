@@ -358,6 +358,7 @@ MainWindow::MainWindow(char *filename) : object(), mode(NormalMode), selectionma
 	mHighgenusMode = new HighgenusMode(this, sm, mActionListWidget);
 	mTexturingMode = new TexturingMode(this, sm, mActionListWidget);
 	mExperimentalMode = new ExperimentalMode(this, sm, mActionListWidget);
+	connect(active, &GLWidget::normalsRecomputed, this, &MainWindow::showModelSize);
 	// Up to 1.1 a key for these was saved as if "Handle" were the name
 	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle", "High Genus Operations/Add Hole/Handle");
 	sm->takeOverMisnamed("High Genus Operations/Add Hole", "Handle CV", "High Genus Operations/Add Hole/Handle CV");
@@ -1822,6 +1823,7 @@ void MainWindow::newFile(){
 		mWasPrimitive = mIsPrimitive = false;
 		// The patches point into the old mesh
 		active->recomputePatches();
+		showModelSize();
 		active->redraw();
   	}
 	else return;
@@ -3163,6 +3165,7 @@ void MainWindow::mouseReleaseEvent(QMouseEvent *event)  {
 				{
 				case EditVertex :       // brianb
 					is_editing = false;
+					showModelSize(); // if a vertex was moved
 					if ( active->numSelectedVertices() >= 1 )	{
 						// active->clearSelectedVertices();
 						// num_sel_verts = 0;
@@ -4979,6 +4982,20 @@ void MainWindow::showModified(bool modified) {
 void MainWindow::modelSaved() {
 	mSavedState = mModelState;
 	showModified(false);
+}
+
+// The limits of the thicknesses follow the size of the model. This comes after each
+// change of it, and goes through its points only if it is in another state than last time.
+void MainWindow::showModelSize() {
+	if ( mSizedState == mModelState ) return;
+	mSizedState = mModelState;
+	double size = 0;
+	if ( object.num_vertices() > 0 ) {
+		Vector3d low, high;
+		object.boundingBox(low, high);
+		for ( int k = 0; k < 3; k++ ) size = qMax(size, high[k] - low[k]);
+	}
+	mHighgenusMode->showModelSize(qIsFinite(size) ? size : 0);
 }
 
 // A model from a file or the primitives, or a new one, in place of the last

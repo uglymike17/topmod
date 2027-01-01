@@ -91,6 +91,10 @@ public:
 	QGridLayout *mMengerSpongeLayout;
 	
 
+	//! The limits and the steps of the thicknesses for a model whose bounding box has this
+	//! largest side, without changing the values that are set
+	void showModelSize(double size);
+
 protected:
 	void setupAddHoleHandle();
 	void setupAddHoleHandleCV();

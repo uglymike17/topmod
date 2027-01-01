@@ -31,6 +31,8 @@ Hull** and **Multi-Face Handle**.
 - At the usual sizes a few models get a slightly different result than in 1.2.0. Where
   columns meet, a few joints of the octahedron and of the geodesic dome are divided into faces
   in another way. The thickness and the place of the columns are practically the same.
+- The largest **Thickness** and **Width** that you can set for the crust, the wireframes and the
+  columns now follow the size of the model, where they used to stop at 1.
 - **Multi-Face Handle** with the largest offsets now measures the model as it is. After
   points had moved, it could measure from where they were before.
 - Very small models with faces of more than three corners are now shaded correctly. Some

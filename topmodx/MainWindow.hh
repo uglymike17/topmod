@@ -453,6 +453,8 @@ protected :
 	// or redo when the number isn't that of the model last saved or opened
 	typedef unsigned long long ModelState;
 	ModelState mModelState = 0, mSavedState = 0, mLastState = 0;
+	ModelState mSizedState = 0;                    //!< The state whose size the tools have
+	void showModelSize();
 	// What is set under Transforms and isn't frozen yet
 	struct Transforms { Vector3d position, scale; Quaternion rotation; Transformation shown; };
 	Transforms transforms() const;

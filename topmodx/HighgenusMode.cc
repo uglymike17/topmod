@@ -33,6 +33,8 @@
 
 #include <QtWidgets>
 
+#include <cmath>
+
 #include "HighgenusMode.hh"
 #include "ColorMode.hh"
 
@@ -333,6 +335,39 @@ QDoubleSpinBox *HighgenusMode::createDoubleSpinBox(QGridLayout *layout, QLabel *
 	return spinbox;
 }
 
+
+// 0.01 for the sizes from 1 to 10. For a smaller model about a hundredth of its size, and
+// for a larger one about a thousandth, as 1, 2 or 5 with zeros.
+static double stepFor(double size){
+	if ( size <= 0 || (size >= 1 && size <= 10) ) return 0.01;
+	const double exact = size < 1 ? size/100 : size/1000, unit = std::pow(10.0, std::floor(std::log10(exact))), times = exact/unit;
+	return unit*(times < 1.5 ? 1 : times < 3.5 ? 2 : times < 7.5 ? 5 : 10);
+}
+
+// Three digits, and for a small model as many as a thousandth of its size needs: enough for the step too
+static int decimalsFor(double size){
+	if ( !(size > 0 && size < 0.1) ) return 3;
+	return qMin(15, 3 - int(std::floor(std::log10(size) + 1e-9)));
+}
+
+void HighgenusMode::showModelSize(double size){
+
+	const double high = qMax(1.0, size), step = stepFor(size);
+	QDoubleSpinBox *const boxes[] = { rindModelingThicknessSpinBox, wireframeModelingThicknessSpinBox,
+		wireframeModeling2ThicknessSpinBox, wireframeModeling2WidthSpinBox, columnModelingThicknessSpinBox };
+	for ( QDoubleSpinBox *box : boxes ) {
+		const QSignalBlocker blocker(box);
+		// The value stays as it was set: with all of its digits, and also outside of the limits
+		const double value = box->value(), low = box == rindModelingThicknessSpinBox ? -high : 0;
+		int decimals = decimalsFor(size);
+		while ( decimals < box->decimals() && QString::number(value, 'f', decimals).toDouble() != value ) decimals++;
+		box->setDecimals(decimals);
+		box->setRange(qMin(low, value), qMax(high, value));
+		box->setSingleStep(step);
+		// Wider only for numbers that are longer than usual
+		box->setMaximumWidth(decimals > 3 || box->maximum() >= 100 ? qMax(75, box->sizeHint().width()) : 75);
+	}
+}
 
 void HighgenusMode::setupAddHoleHandle(){
 	

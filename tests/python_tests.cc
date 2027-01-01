@@ -903,6 +903,22 @@ private slots:
     QCOMPARE(boxes[0]->maximum(), 100.0);
   }
 
+  // The limits of the thicknesses follow what a script makes, also after load() in the same run
+  void limitsFollowAScript() {
+    const QDoubleSpinBox *box = window->mHighgenusMode->mColumnModelingWidget->findChildren<QDoubleSpinBox*>().value(0);
+    QVERIFY(box);
+    QCOMPARE(box->maximum(), 2.0);
+    run("scale((500, 1, 1))\nfreezeTrans()");
+    QCOMPARE(box->maximum(), 1000.0);
+    QCOMPARE(box->singleStep(), 1.0);
+    window->undo();
+    QCOMPARE(box->maximum(), 2.0);
+    run("load(r'" + QString(TOPMOD_MODELS) + "/cube.obj')\nscale((1, 20, 1))\nfreezeTrans()");
+    QCOMPARE(box->maximum(), 40.0);
+    window->undo();
+    QCOMPARE(box->maximum(), 2.0);
+  }
+
   // load() reads the file into the window, in the same undo step as the
   // rest of the script
   void loadAsksTheWindow() {

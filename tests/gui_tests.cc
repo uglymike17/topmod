@@ -94,6 +94,29 @@ class GuiTests : public QObject {
     }
   };
 
+  // The thicknesses of the crust, the two wireframes and the columns, and the width of
+  // the second wireframe
+  QList<QDoubleSpinBox*> thicknessBoxes() {
+    const HighgenusMode *mode = window->mHighgenusMode;
+    QList<QDoubleSpinBox*> boxes = mode->mRindModelingThicknessWidget->findChildren<QDoubleSpinBox*>();
+    boxes += mode->mWireframeModelingWidget->findChildren<QDoubleSpinBox*>();
+    boxes += mode->mWireframeModeling2Widget->findChildren<QDoubleSpinBox*>();
+    boxes += mode->mColumnModelingWidget->findChildren<QDoubleSpinBox*>().mid(0, 1); // without the segments
+    return boxes;
+  }
+  // Gives them back the values they had, when it goes
+  struct Thicknesses {
+    const QList<QDoubleSpinBox*> boxes;
+    QList<double> before;
+    explicit Thicknesses(const QList<QDoubleSpinBox*>& b) : boxes(b) { for ( QDoubleSpinBox *box : boxes ) before << box->value(); }
+    ~Thicknesses() {
+      for ( int i = 0; i < boxes.size(); i++ ) {
+        boxes[i]->setRange(-1e9, 1e9);
+        boxes[i]->setValue(before[i]);
+      }
+    }
+  };
+
   // The center of the cube, or of what was made from it, is in the middle
   QPoint middle() { return view->rect().center(); }
 
@@ -1042,6 +1065,159 @@ private slots:
     window->redo();
     hasTransforms(none);
     QVERIFY(meshcheck::exactly(window->mesh()) == after);
+  }
+
+  void hasLimits(double high, double step, int decimals, const char *when) {
+    const QList<QDoubleSpinBox*> boxes = thicknessBoxes();
+    QCOMPARE(boxes.size(), 5);
+    for ( int i = 0; i < 5; i++ ) {
+      const QDoubleSpinBox *box = boxes[i];
+      const QByteArray what = QByteArray(when) + ", box " + QByteArray::number(i) + ": " + QByteArray::number(box->minimum()) + " to "
+        + QByteArray::number(box->maximum()) + ", step " + QByteArray::number(box->singleStep()) + ", digits " + QByteArray::number(box->decimals());
+      QVERIFY2(std::fabs(box->maximum() - high) < 1e-3 && box->minimum() == (i == 0 ? -box->maximum() : 0), what);
+      QVERIFY2(std::fabs(box->singleStep() - step) < 1e-9*step && box->decimals() == decimals, what);
+    }
+  }
+  // A cube with sides of this length, from a file
+  void openCube(double size) {
+    QByteArray text;
+    for ( int i = 0; i < 8; i++ ) {
+      text += 'v';
+      for ( int k = 0; k < 3; k++ ) text += ' ' + QByteArray::number(i >> k & 1 ? size : 0, 'g', 17);
+      text += '\n';
+    }
+    text += "f 1 3 4 2\nf 5 6 8 7\nf 1 2 6 5\nf 3 7 8 4\nf 1 5 7 3\nf 2 4 8 6\n";
+    window->setModified(false);
+    QVERIFY(window->openFile(writeText("sized.obj", text)));
+  }
+
+  void limitsFollowTheSize_data() {
+    QTest::addColumn<double>("size");
+    QTest::addColumn<double>("high");
+    QTest::addColumn<double>("step");
+    QTest::addColumn<int>("decimals");
+    QTest::newRow("0.001") << 0.001 << 1.0 << 0.00001 << 6;
+    QTest::newRow("0.004") << 0.004 << 1.0 << 0.00005 << 6;
+    QTest::newRow("0.05") << 0.05 << 1.0 << 0.0005 << 5;
+    QTest::newRow("0.1") << 0.1 << 1.0 << 0.001 << 3;
+    QTest::newRow("0.2") << 0.2 << 1.0 << 0.002 << 3;
+    QTest::newRow("0.99") << 0.99 << 1.0 << 0.01 << 3;
+    QTest::newRow("1") << 1.0 << 1.0 << 0.01 << 3;
+    QTest::newRow("10") << 10.0 << 10.0 << 0.01 << 3;
+    QTest::newRow("30") << 30.0 << 30.0 << 0.02 << 3;
+    QTest::newRow("450") << 450.0 << 450.0 << 0.5 << 3;
+    QTest::newRow("1000") << 1000.0 << 1000.0 << 1.0 << 3;
+  }
+  void limitsFollowTheSize() {
+    QFETCH(double, size);
+    QFETCH(double, high);
+    QFETCH(double, step);
+    QFETCH(int, decimals);
+    openCube(size);
+    hasLimits(high, step, decimals, "opened");
+    if ( QTest::currentTestFailed() ) return;
+    // A useful thickness can be typed
+    const Thicknesses now(thicknessBoxes());
+    for ( QDoubleSpinBox *box : now.boxes ) {
+      box->selectAll();
+      QTest::keyClicks(box, box->locale().toString(size/4, 'f', decimals).remove(box->locale().groupSeparator()));
+      QVERIFY2(std::fabs(box->value() - size/4) <= 0.51*std::pow(10.0, -decimals), qPrintable(box->text()));
+    }
+    QCOMPARE(MainWindow::column_thickness, now.boxes[4]->value());
+    // An arrow changes the value by the whole step: the box has the digits for it
+    for ( QDoubleSpinBox *box : now.boxes ) {
+      box->setValue(0);
+      box->stepUp();
+      QVERIFY2(std::fabs(box->value() - step) < 1e-9*step, qPrintable(box->text()));
+      QVERIFY2(std::fabs(box->locale().toDouble(box->text()) - step) < 1e-9*step, qPrintable(box->text()));
+    }
+  }
+
+  // After each thing that changes the model
+  void limitsAreNeverOld() {
+    hasLimits(2, 0.01, 3, "the cube"); // from -1 to 1
+    setTransforms({ 0, 0, 0, 10, 1, 1 });
+    window->freezeTransforms();
+    hasLimits(20, 0.02, 3, "freeze");
+    window->undo();
+    hasLimits(2, 0.01, 3, "undo");
+    window->redo();
+    hasLimits(20, 0.02, 3, "redo");
+    const auto side = [this]() {
+      Vector3d low, high;
+      window->mesh().boundingBox(low, high);
+      return std::max({ high[0] - low[0], high[1] - low[1], high[2] - low[2] });
+    };
+    window->smoothMesh();
+    QVERIFY2(side() > 10 && side() < 19, qPrintable(QString::number(side())));
+    hasLimits(side(), 0.01, 3, "a tool");
+    // A vertex that was dragged, when the mouse lets it go
+    window->setMode(MainWindow::EditVertex);
+    QTest::mousePress(view, Qt::LeftButton, Qt::NoModifier, QPoint(3, 3));
+    QVERIFY(window->undoPush());
+    (*window->mesh().beginVertex())->coords[1] = 500;
+    QTest::mouseRelease(view, Qt::LeftButton, Qt::NoModifier, QPoint(3, 3));
+    window->setMode(MainWindow::NormalMode);
+    QVERIFY(side() > 490);
+    hasLimits(side(), 0.5, 3, "a dragged vertex");
+    window->setModified(false);
+    window->newFile();
+    QCOMPARE(faces(), 0);
+    hasLimits(1, 0.01, 3, "a new file");
+    window->loadCube();
+    hasLimits(2, 0.01, 3, "a primitive");
+    // The points are only looked at when the model is in another state
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) (*v)->coords *= 100;
+    view->recomputeNormals();
+    hasLimits(2, 0.01, 3, "the same state");
+  }
+
+  // A value stays as it was set, also above the limit and with more digits than usual
+  void limitsKeepTheValues() {
+    const Thicknesses now(thicknessBoxes());
+    openCube(1000);
+    const QList<double> large = { -300, 200, 150.125, 40, 30 };
+    for ( int i = 0; i < 5; i++ ) now.boxes[i]->setValue(large[i]);
+    openCube(1);
+    for ( int i = 0; i < 5; i++ ) QCOMPARE(now.boxes[i]->value(), large[i]);
+    QCOMPARE(now.boxes[0]->minimum(), -300.0);
+    QCOMPARE(now.boxes[0]->maximum(), 1.0);
+    QCOMPARE(now.boxes[4]->maximum(), 30.0);
+    QCOMPARE(MainWindow::crust_thickness, -300.0);
+    QCOMPARE(MainWindow::column_thickness, 30.0);
+    openCube(0.001);
+    for ( int i = 0; i < 5; i++ ) QCOMPARE(now.boxes[i]->value(), large[i]);
+    for ( QDoubleSpinBox *box : now.boxes ) box->setValue(0.00025);
+    openCube(1000);
+    for ( QDoubleSpinBox *box : now.boxes ) { QCOMPARE(box->value(), 0.00025); QCOMPARE(box->maximum(), 1000.0); }
+    QCOMPARE(MainWindow::wireframe2_width, 0.00025);
+    // With a usual value the limits are the usual ones again
+    for ( QDoubleSpinBox *box : now.boxes ) box->setValue(0.25);
+    openCube(1);
+    hasLimits(1, 0.01, 3, "a usual value");
+  }
+
+  // Columns of 30 on a model of 1,000, as a user makes them
+  void largeColumnsWithTheButton() {
+    const Thicknesses now(thicknessBoxes());
+    openCube(1000);
+    now.boxes[4]->setValue(30);
+    QCOMPARE(now.boxes[4]->value(), 30.0);
+    Answer answer(QMessageBox::Ok);
+    const auto buttons = window->mHighgenusMode->mColumnModelingWidget->findChildren<QPushButton*>();
+    QCOMPARE(buttons.size(), 1);
+    buttons[0]->click();
+    QVERIFY2(answer.told.isEmpty(), qPrintable(answer.told.join('\n')));
+    QVERIFY(faces() > 6);
+    QVERIFY(meshcheck::problems(window->mesh()).empty());
+    Vector3d low, high;
+    window->mesh().boundingBox(low, high);
+    for ( int k = 0; k < 3; k++ )
+      QVERIFY2(high[k] - low[k] > 1010 && high[k] - low[k] < 1070, qPrintable(QString::number(high[k] - low[k])));
+    QVERIFY(now.boxes[4]->maximum() > 1010);
+    window->undo();
+    QCOMPARE(faces(), 6);
+    QCOMPARE(now.boxes[4]->maximum(), 1000.0);
   }
 
   // A tool that can't make its result says so, and the model, undo, redo and the
