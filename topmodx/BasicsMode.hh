@@ -64,6 +64,7 @@ public:
 	void addActions(QActionGroup *actionGroup, QToolBar *toolBar, QStackedWidget *stackedWidget);
 	QMenu* getMenu();
 	void retranslateUi();
+	void showTransforms(const Vector3d& position, const Vector3d& scale); //!< In the boxes, without changing the model
 	
 	QAction *mInsertEdgeAction;
 	QAction *mDeleteEdgeAction;	

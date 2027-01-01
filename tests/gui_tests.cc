@@ -939,6 +939,81 @@ private slots:
     }
   }
 
+  // The boxes under Transforms: the position, and then the scale
+  QList<QDoubleSpinBox*> transformBoxes() { return window->mBasicsMode->mTransformsWidget->findChildren<QDoubleSpinBox*>(); }
+  void setTransforms(const QList<double>& values) {
+    const auto boxes = transformBoxes();
+    for ( int i = 0; i < 6; i++ ) boxes[i]->setValue(values[i]);
+  }
+  // In the boxes, in the model and in what is drawn
+  void hasTransforms(const QList<double>& values) {
+    const auto boxes = transformBoxes();
+    QCOMPARE(boxes.size(), 6);
+    const DLFLObject& o = window->mesh();
+    for ( int i = 0; i < 6; i++ ) {
+      QCOMPARE(boxes[i]->value(), values[i]);
+      QCOMPARE(i < 3 ? o.position[i] : o.scale_factor[i - 3], values[i]);
+      QCOMPARE(i < 3 ? DLFLObject::tr.transform[i][3] : DLFLObject::tr.transform[i - 3][i - 3], values[i]);
+    }
+  }
+
+  // Undo and redo give back the position and the scale that aren't frozen
+  void undoGivesBackTheTransforms() {
+    const QList<double> none = { 0, 0, 0, 1, 1, 1 }, a = { 1.5, -2, 0.125, 2, 1, 0.5 }, b = { 0, 3, 7.25, 1, 4, 1 };
+    hasTransforms(none);
+    setTransforms(a);
+    hasTransforms(a);
+    QCOMPARE(window->undoSteps(), size_t(0)); // turning a box makes none
+    const std::string cube = meshcheck::exactly(window->mesh());
+    window->smoothMesh();
+    hasTransforms(a);
+    setTransforms(b);
+    window->smoothMesh();
+    setTransforms(none);
+    window->undo(); hasTransforms(b);
+    window->undo(); hasTransforms(a);
+    QVERIFY(meshcheck::exactly(window->mesh()) == cube);
+    window->redo(); hasTransforms(b);
+    window->redo(); hasTransforms(none);
+    window->undo(); window->undo(); hasTransforms(a);
+    if ( QTest::currentTestFailed() ) return;
+    // A rotation, which has no box
+    Quaternion turn;
+    turn.setAxisAndAngle(Vector3d(0, 0, 1), 0.5);
+    window->mesh().rotation = turn;
+    window->mesh().transform();
+    const Matrix4x4 shown = DLFLObject::tr.matrix();
+    window->smoothMesh();
+    window->mesh().rotation.reset();
+    window->mesh().transform();
+    window->undo();
+    for ( int i = 0; i < 4; i++ ) {
+      QCOMPARE(window->mesh().rotation[i], turn[i]);
+      for ( int j = 0; j < 4; j++ ) QCOMPARE(DLFLObject::tr.transform[i][j], shown[i][j]);
+    }
+  }
+  // Another model starts without them, and the undo gives them back with the old model
+  void anotherModelHasNoTransforms() {
+    const QList<double> none = { 0, 0, 0, 1, 1, 1 }, a = { 1.5, -2, 0.125, 2, 1, 0.5 };
+    setTransforms(a);
+    window->setModified(false);
+    window->loadTetrahedron();
+    hasTransforms(none);
+    window->undo();
+    hasTransforms(a);
+    window->setModified(false);
+    window->newFile();
+    hasTransforms(none);
+  }
+  // These make the model all over again
+  void toolsKeepTheTransforms() {
+    const QList<double> a = { 1.5, -2, 0.125, 2, 1, 0.5 };
+    setTransforms(a);
+    const auto keep = [&](const std::function<void()>& tool) { tool(); hasTransforms(a); window->undo(); hasTransforms(a); };
+    keep([this]() { window->makeWireframeWithColumns(); });
+    keep([this]() { DLFL::createDual(&window->mesh(), false); window->undoPush(); });
+  }
+
   // Without enough memory for the step, a tool, an undo and a redo change
   // nothing, and TopMod27 says why
   void saysWhenMemoryRunsOut() {

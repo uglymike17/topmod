@@ -421,6 +421,22 @@ void BasicsMode::freezeTransforms()
 	zScaleSpinBox->setValue(1.0);
 }
 
+void BasicsMode::showTransforms(const Vector3d& position, const Vector3d& scale)
+{
+	const auto show = [](QDoubleSpinBox *box, double value, double low, double high) {
+		const QSignalBlocker blocker(box);
+		// A script may have set a value that can't be chosen in the box
+		box->setRange(qMin(low, value), qMax(high, value));
+		box->setValue(value);
+	};
+	QDoubleSpinBox *const positions[] = { xPosSpinBox, yPosSpinBox, zPosSpinBox };
+	QDoubleSpinBox *const scales[] = { xScaleSpinBox, yScaleSpinBox, zScaleSpinBox };
+	for ( int i = 0; i < 3; i++ ) {
+		show(positions[i], position[i], -100, 100);
+		show(scales[i], scale[i], 0.1, 10);
+	}
+}
+
 void BasicsMode::setupSelectionOptions(){
 	
 	mSelectionOptionsLayout = new QGridLayout;

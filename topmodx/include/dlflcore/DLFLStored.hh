@@ -29,7 +29,8 @@ namespace DLFL {
   //
   // It doesn't keep what can be calculated (normals, the light), the IDs, and
   // what only belongs to the work on a model: marks, types, flags, the
-  // selection, and the position, scale and rotation that aren't frozen yet.
+  // selection, and the position, scale and rotation that aren't frozen yet: a
+  // model that is restored keeps its own.
   //
   // It works for every model, also one with open edges, or one that a tool has
   // damaged. In a damaged one a pointer may lead to something that was deleted:

@@ -401,6 +401,9 @@ public :
   // Exchanges the models of two objects, with their IDs and transformations. The
   // names of the files and the selections stay. It needs no memory.
   void swap(DLFLObject& object) noexcept;
+  // Only the points, edges, faces and materials: each object keeps its position,
+  // scale and rotation
+  void swapMesh( DLFLObject& object ) noexcept;
 
   // Reverse the orientation of all faces in the object
   // This also requires reversing all edges in the object

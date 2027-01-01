@@ -106,7 +106,8 @@ namespace DLFL {
       }
 
       // The new model in place of the old one, which also loses its materials
-      obj->reset();
+      DLFLObject old;
+      obj->swapMesh(old); // it keeps its position, scale and rotation
       for ( DLFLVertexPtr vp : centroids ) obj->addVertexPtr(vp);
       DLFLObject::EdgeIndex known;
       for ( const std::vector<size_t>& corners : faces ) {

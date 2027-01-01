@@ -4969,6 +4969,7 @@ void MainWindow::modelSaved() {
 void MainWindow::modelReplaced() {
 	mModelState = ++mLastState;
 	mFramed = false;
+	restoreTransforms({ Vector3d(), Vector3d(1, 1, 1), Quaternion(), Transformation() });
 	modelSaved();
 }
 

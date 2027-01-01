@@ -69,6 +69,23 @@ void MainWindow::renameUndoSteps(const FileState& before) {
 				step.file = now;
 }
 
+MainWindow::Transforms MainWindow::transforms() const {
+	return { object.position, object.scale_factor, object.rotation, DLFLObject::tr };
+}
+
+void MainWindow::restoreTransforms(const Transforms& state) {
+	object.position = state.position;
+	object.scale_factor = state.scale;
+	object.rotation = state.rotation;
+	DLFLObject::tr = state.shown;
+	showTransforms();
+}
+
+// The boxes under Transforms, after anything else than the boxes has changed the values
+void MainWindow::showTransforms() {
+	mBasicsMode->showTransforms(object.position, object.scale_factor);
+}
+
 const char* const MainWindow::noMemoryText = QT_TRANSLATE_NOOP("MainWindow", "There isn't enough memory for an undo step, so the model stays as it is. Edit > Clear Undo List frees some memory.");
 
 // Called just before the model changes: it keeps the model as it is for undo,
@@ -80,7 +97,7 @@ bool MainWindow::keepUndoStep(void)
 	// Don't store anything unless undo is required
 	if ( useUndo ) try {
 		std::list<UndoStep> step; // even an empty list can take memory
-		step.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState });
+		step.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState, transforms() });
 		// At the limit, the oldest step goes
 		if ( undoList.size() > undolimit ) undoList.pop_front();
 		undoList.splice(undoList.end(), step);
@@ -108,7 +125,7 @@ bool MainWindow::exchangeStep(std::list<UndoStep>& from, std::list<UndoStep>& to
 	const UndoStep& step = from.back();
 	try {
 		std::list<UndoStep> now;
-		now.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState });
+		now.push_back({ DLFL::StoredModel(object), DLFL::crustPlaces(&object), fileState(), mModelState, transforms() });
 		DLFLObject model;
 		step.model.restore(model);
 		DLFL::restoreCrust(&model, step.crust);
@@ -121,6 +138,7 @@ bool MainWindow::exchangeStep(std::list<UndoStep>& from, std::list<UndoStep>& to
 	// Before the mark is set, as it clears it
 	restoreFileState(step.file);
 	mModelState = step.state;
+	restoreTransforms(step.transforms);
 	from.pop_back();
 
 	active->recomputePatches();

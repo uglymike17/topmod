@@ -95,11 +95,15 @@ namespace DLFL {
     std::swap(position,object.position);
     std::swap(scale_factor,object.scale_factor);
     std::swap(rotation,object.rotation);
+    std::swap(uID,object.uID);
+    swapMesh(object);
+  }
+
+  void DLFLObject::swapMesh(DLFLObject& object) noexcept {
     vertex_list.swap(object.vertex_list);
     edge_list.swap(object.edge_list);
     face_list.swap(object.face_list);
     matl_list.swap(object.matl_list);
-    std::swap(uID,object.uID);
   }
 
   // Reverse the orientation of all faces in the object

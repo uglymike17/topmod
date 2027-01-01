@@ -193,7 +193,7 @@ namespace DLFL {
     build(model, uses, false);
     updateOpenEdges(model);
     model.makeUnique();
-    object.swap(model); // from here on nothing needs memory
+    object.swapMesh(model); // from here on nothing needs memory
   }
 
   void StoredModel::append( DLFLObject& object, bool reversed ) const {

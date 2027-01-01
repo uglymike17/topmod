@@ -451,12 +451,18 @@ protected :
 	// or redo when the number isn't that of the model last saved or opened
 	typedef unsigned long long ModelState;
 	ModelState mModelState = 0, mSavedState = 0, mLastState = 0;
+	// What is set under Transforms and isn't frozen yet
+	struct Transforms { Vector3d position, scale; Quaternion rotation; Transformation shown; };
+	Transforms transforms() const;
+	void restoreTransforms(const Transforms& state);
+	void showTransforms();
 	// Everything that an undo or a redo gives back
 	struct UndoStep {
 		DLFL::StoredModel model;
 		DLFL::CrustPlaces crust;                     //!< To punch holes into the crust after an undo
 		FileState file;
 		ModelState state;
+		Transforms transforms;
 	};
 	std::list<UndoStep> undoList;                  //!< The steps for Undo, the last one at the end
 	std::list<UndoStep> redoList;                  //!< The same for Redo
@@ -1200,6 +1206,8 @@ public slots:
 	}
 	// After each run of a script, also one that failed halfway
 	void scriptFinished() {
+		object.transform();
+		showTransforms();
 		active->recomputePatches();
 		active->recomputeNormals();
 		redraw();
