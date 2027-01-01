@@ -1,3 +1,13 @@
+# TopMod27 1.3.0-dev
+
+This version is being worked on and isn't released yet.
+
+## What is new since 1.2.0
+
+Nothing yet.
+
+The notes of 1.2.0 follow.
+
 # TopMod27 1.2.0
 
 This is the first stable version of TopMod27.
