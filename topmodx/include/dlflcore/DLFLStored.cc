@@ -166,7 +166,7 @@ namespace DLFL {
       // The first corner stays the first one
       if ( reversed ) face->reverse();
       face->setMaterial(uses[runs[run].material]);
-      keep(part.face_list, move(face))->addFaceVerticesToVertices();
+      keep(part.face_list, std::move(face))->addFaceVerticesToVertices();
     }
 
     for ( size_t i = 0; i < edgeCorners.size(); i += 2 ) {
@@ -188,7 +188,7 @@ namespace DLFL {
     for ( const Material& m : materials ) {
       unique_ptr<DLFLMaterial> made = make_unique<DLFLMaterial>(m.name.c_str(), m.r, m.g, m.b);
       made->Ka = m.Ka; made->Kd = m.Kd; made->Ks = m.Ks;
-      uses.push_back(keep(model.matl_list, move(made)));
+      uses.push_back(keep(model.matl_list, std::move(made)));
     }
     build(model, uses, false);
     updateOpenEdges(model);
