@@ -1321,9 +1321,11 @@ c\\\n"""},
       int failed = 0;
       printf("  %s\n", what.c_str()); fflush(stdout);
       for (bool done = false; !done; ) {
+        const long long inUse = failing::inUse;
         failing::after(failed + 1);
         try { tries[t](); done = true; } catch ( const std::bad_alloc& ) { failed++; }
-        const bool happened = failing::happened(); // before anything else needs memory
+        const bool happened = failing::happened(), leaks = !done && failing::inUse != inUse; // before anything else needs memory
+        check(!leaks, what + ": a failure left memory in use");
         check(happened != done, what + ": a failure was hidden");
         if ( done ) break;
         check(meshcheck::exactly(*m) == cube && meshcheck::exactly(*other) == tetrahedron, what + ": a model changed");

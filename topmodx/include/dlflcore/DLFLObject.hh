@@ -58,6 +58,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <map>
+#include <memory>
 #include <utility>
 #include <Graphics/Transform.hh>
 
@@ -75,8 +76,7 @@ public :
     : position(), scale_factor(1), rotation(),
       vertex_list(), edge_list(), face_list()/*, patch_list(), patchsize(4)*/ {
     assignID();
-    // Add a default material
-    matl_list.push_back(new DLFLMaterial("default",0.5,0.5,0.5));
+    addDefaultMaterial();
     mFilename = NULL;
 		mDirname = NULL;
   };
@@ -89,6 +89,13 @@ public :
   };
 
 protected :
+
+  // If the list has no memory for it, the material is freed again
+  void addDefaultMaterial() {
+    std::unique_ptr<DLFLMaterial> material(new DLFLMaterial("default",0.5,0.5,0.5));
+    matl_list.push_back(material.get());
+    material.release();
+  }
 
   // Distinct ID for each instance
   static uint suLastID;
@@ -345,7 +352,7 @@ public :
     position.reset(); scale_factor.set(1,1,1); rotation.reset();
     clearLists();
     // Add a default material
-    matl_list.push_back(new DLFLMaterial("default",0.5,0.5,0.5));
+    addDefaultMaterial();
   };
 
   void makeVerticesUnique( ) {
