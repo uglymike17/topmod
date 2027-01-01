@@ -420,6 +420,22 @@ private slots:
     QCOMPARE(vertices(), 8);
   }
 
+  // Two points in the same place: there is no joint for the columns there
+  void columnsThatDontFitChangeNothing() {
+    DLFLObject& o = *PyDLFL::object();
+    DLFLVertexPtr a, b;
+    (*o.beginEdge())->getVertexPointers(a, b);
+    a->coords = b->coords;
+    const std::string before = meshcheck::exactly(o);
+    const size_t steps = window->undoSteps();
+    window->setModified(false);
+    const QString out = errorOf("column(0.1, 4)");
+    QVERIFY2(out.startsWith(QString("dlfl.error: ") + DLFL::noColumnsText), qPrintable(out));
+    QVERIFY(meshcheck::exactly(o) == before);
+    QCOMPARE(window->undoSteps(), steps);
+    QVERIFY(!window->isModified());
+  }
+
   // The checks let through what is right
   void doesWhatIsRight() {
     QVERIFY(errorOf("print(len(subdivideEdge(edges(False)[0])))").contains("1"));

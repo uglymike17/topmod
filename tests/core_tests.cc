@@ -377,6 +377,58 @@ void runOnModels(bool keepsTopology, bool onEmpty, const Operation& op) {
   }
 }
 
+// The largest distance from the origin along an axis
+double extentOf(DLFLObject& o) {
+  double e = 0;
+  for (auto v = o.beginVertex(); v != o.endVertex(); ++v)
+    for (int i = 0; i < 3; i++) e = std::max(e, std::fabs((*v)->coords[i]));
+  return e;
+}
+
+// The model, so large and there
+Mesh loadAt(const std::string& name, double size, const Vector3d& place = Vector3d()) {
+  Mesh m = load(name == "large" ? "cube.obj" : name);
+  if ( name == "large" ) for (int i = 0; i < 3; i++) catmullClarkSubdivide(m.get());
+  const double factor = size/extentOf(*m);
+  for (auto v = m->beginVertex(); v != m->endVertex(); ++v) (*v)->coords = (*v)->coords*factor + place;
+  m->computeNormals();
+  return m;
+}
+
+// Columns of so many sides: at each size the same, a closed model, and one column for each
+// edge. They were lost or damaged when the model was small or large. Size 1 comes first.
+void testColumns(int sides, const std::vector<const char*>& names, const std::vector<double>& sizes) {
+  for (const char* name : names)
+    for (double thickness : { 0.03, 0.1 }) {
+      Counts first = { 0, 0, 0 };
+      double extent = 0;
+      for (double size : sizes) {
+        std::ostringstream what;
+        what << name << ", " << sides << " sides, thickness " << thickness << ", size " << size;
+        const Mesh m = loadAt(name, size);
+        const Counts before = countsOf(*m);
+        check(makeWireframeWithColumns(m.get(), thickness*size, sides), what.str() + ": not made");
+        checkMesh(*m, what.str());
+        check(countOpenEdges(*m) == 0, what.str() + ": not closed");
+        const Counts now = countsOf(*m);
+        if ( size == 1 ) {
+          first = now;
+          extent = extentOf(*m);
+          check(now.v == 2*sides*before.e && euler(now) == 2*(before.v - before.e), what.str() + ": " + text(now));
+        }
+        check(text(now) == text(first), what.str() + ": " + text(now) + " instead of " + text(first));
+        check(std::fabs(extentOf(*m)/size - extent) < 1e-6, what.str() + ": not as large");
+      }
+    }
+}
+
+void testColumns(int sides) {
+  testColumns(sides, { "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj", "icosahedron.obj", "soccerball.obj" },
+              { 1, 0.001, 0.01, 0.1, 10, 100, 1e3, 1e4, 1e5, 1e6 });
+}
+
+void testLargeColumns(int sides) { testColumns(sides, { "large" }, { 1, 0.001, 1e3, 1e6 }); }
+
 DLFLFacePtr firstFace(DLFLObject& o) { return *o.beginFace(); }
 
 typedef std::map<std::string, std::function<void()> > Tests;
@@ -1760,6 +1812,85 @@ c\\\n"""},
               std::string(input.first) + ": a hull vertex has the index " + std::to_string(i) + " of another point");
       }
     }
+  };
+
+  TEST(columns_of_3_sides) { testColumns(3); };
+  TEST(columns_of_4_sides) { testColumns(4); };
+  TEST(columns_of_6_sides) { testColumns(6); };
+  TEST(columns_of_8_sides) { testColumns(8); };
+  TEST(columns_of_3_sides_large) { testLargeColumns(3); };
+  TEST(columns_of_4_sides_large) { testLargeColumns(4); };
+  TEST(columns_of_6_sides_large) { testLargeColumns(6); };
+  TEST(columns_of_8_sides_large) { testLargeColumns(8); };
+
+  // A model far from the origin has the same columns
+  TEST(columns_far_away) {
+    for (const char* name : { "cube.obj", "icosahedron.obj", "dodecahedron.obj" })
+      for (int sides : { 3, 4, 6, 8 }) {
+        const Mesh here = loadAt(name, 1), there = loadAt(name, 1, Vector3d(1000, -2000, 500));
+        check(makeWireframeWithColumns(here.get(), 0.05, sides) && makeWireframeWithColumns(there.get(), 0.05, sides), name);
+        checkMesh(*there, name);
+        check(text(countsOf(*there)) == text(countsOf(*here)), std::string(name) + ": " + text(countsOf(*there)));
+      }
+  };
+
+  // The other tools that use the convex hull, at each size. These are the faces they connect.
+  TEST(hull_tools_at_every_size) {
+    const auto some = [](DLFLObject& o) {
+      return DLFLFacePtrArray{ *o.beginFace(), *std::next(o.beginFace(), o.num_faces()/2), *std::prev(o.endFace()) };
+    };
+    const std::pair<const char*, std::function<bool(DLFLObject&, double)> > tools[] = {
+      { "hull", [](DLFLObject& o, double) { return createConvexHull(&o); } },
+      { "dual hull", [](DLFLObject& o, double) { return createDualConvexHull(&o); } },
+      { "connect", [&](DLFLObject& o, double) { return multiConnectFaces(&o, some(o), 0.5, 0.0, false); } },
+      { "connect, moved", [&](DLFLObject& o, double s) { return multiConnectFaces(&o, some(o), 0.5, 0.05*s, false); } },
+      { "connect, largest offsets", [&](DLFLObject& o, double s) { return multiConnectFaces(&o, some(o), 1.0, 0.05*s, true); } },
+      { "connect, closest edges", [&](DLFLObject& o, double) { multiConnectFaces(&o, some(o)); return true; } } };
+    for (const auto& tool : tools)
+      for (const char* name : { "tetrahedron.obj", "cube.obj", "octahedron.obj", "dodecahedron.obj", "icosahedron.obj", "soccerball.obj" }) {
+        std::string first;
+        double extent = 0;
+        for (double size : { 1.0, 0.001, 10.0, 1e3, 1e6 }) {
+          std::ostringstream what;
+          what << name << ", " << tool.first << ", size " << size;
+          const Mesh m = loadAt(name, size);
+          check(tool.second(*m, size), what.str() + ": not made");
+          checkMesh(*m, what.str());
+          if ( size == 1 ) { first = text(countsOf(*m)); extent = extentOf(*m); }
+          check(text(countsOf(*m)) == first, what.str() + ": " + text(countsOf(*m)) + " instead of " + first);
+          check(std::fabs(extentOf(*m)/size - extent) < 1e-6, what.str() + ": not as large");
+        }
+      }
+  };
+
+  // What can't be made leaves the model as it is, and doesn't ask for an undo step
+  TEST(impossible_hulls_change_nothing) {
+    const auto unchanged = [](DLFLObject& o, const char* what, const std::function<bool(const BeforeChange&)>& tool) {
+      const std::string before = meshcheck::exactly(o);
+      bool asked = false;
+      check(!tool([&]() { asked = true; return true; }), std::string(what) + ": made");
+      check(!asked && meshcheck::exactly(o) == before, std::string(what) + ": changed");
+    };
+    const Mesh flat = loadAt("cube.obj", 1);
+    for (auto v = flat->beginVertex(); v != flat->endVertex(); ++v) (*v)->coords[2] = 0;
+    flat->computeNormals();
+    unchanged(*flat, "hull", [&](const BeforeChange& c) { return createConvexHull(flat.get(), c); });
+    unchanged(*flat, "dual hull", [&](const BeforeChange& c) { return createDualConvexHull(flat.get(), c); });
+    const DLFLFacePtrArray all(flat->beginFace(), flat->endFace());
+    unchanged(*flat, "connect", [&](const BeforeChange& c) { return multiConnectFaces(flat.get(), all, 0.5, 0.0, false, c); });
+    const Mesh folded = loadAt("cube.obj", 1);
+    DLFLVertexPtr a, b;
+    (*folded->beginEdge())->getVertexPointers(a, b);
+    a->coords = b->coords;
+    for (double thickness : { 1e-3, 0.1, 10.0 })
+      unchanged(*folded, "columns", [&](const BeforeChange& c) { return makeWireframeWithColumns(folded.get(), thickness, 4, c); });
+    // Without an undo step nothing changes either, and that is no failure of the tool
+    const Mesh cube = loadAt("cube.obj", 1);
+    const std::string before = meshcheck::exactly(*cube);
+    const BeforeChange no = []() { return false; };
+    check(makeWireframeWithColumns(cube.get(), 0.1, 4, no) && createConvexHull(cube.get(), no) && createDualConvexHull(cube.get(), no)
+          && multiConnectFaces(cube.get(), DLFLFacePtrArray(cube->beginFace(), cube->endFace()), 0.5, 0.0, false, no), "refused");
+    check(meshcheck::exactly(*cube) == before, "changed without an undo step");
   };
 
   // A face so small that its edges, shorter than 1e-10, aren't normalized:

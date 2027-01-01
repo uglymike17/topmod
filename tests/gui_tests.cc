@@ -1044,6 +1044,60 @@ private slots:
     QVERIFY(meshcheck::exactly(window->mesh()) == after);
   }
 
+  // A tool that can't make its result says so, and the model, undo, redo and the
+  // mark of a modified model stay as they were
+  void impossibleToolsChangeNothing_data() {
+    QTest::addColumn<QString>("model");
+    QTest::addColumn<int>("tool");
+    QTest::addColumn<QString>("text");
+    QTest::newRow("columns") << "folded" << 0 << DLFL::noColumnsText;
+    QTest::newRow("hull") << "flat" << 1 << DLFL::noHullText;
+    QTest::newRow("dual hull") << "flat" << 2 << DLFL::noHullText;
+    QTest::newRow("connect") << "flat" << 3 << DLFL::noConnectionText;
+  }
+  void impossibleToolsChangeNothing() {
+    QFETCH(QString, model);
+    QFETCH(int, tool);
+    QFETCH(QString, text);
+    DLFLObject& o = window->mesh();
+    // A step to undo and one to redo, and a model that isn't modified
+    window->smoothMesh();
+    window->smoothMesh();
+    window->undo();
+    if ( model == "flat" ) for ( auto v = o.beginVertex(); v != o.endVertex(); ++v ) (*v)->coords[2] = 0;
+    else {
+      DLFLVertexPtr a, b;
+      (*o.beginEdge())->getVertexPointers(a, b);
+      a->coords = b->coords;
+    }
+    o.computeNormals();
+    window->setModified(false);
+    const std::string before = meshcheck::exactly(o);
+    const size_t undo = window->undoSteps();
+    const auto use = [&]() {
+      if ( tool == 0 ) window->makeWireframeWithColumns();
+      if ( tool == 1 ) window->createConvexHull();
+      if ( tool == 2 ) window->createDualConvexHull();
+      if ( tool == 3 ) {
+        QScopedValueRollback<MainWindow::MFHAlgo> way(MainWindow::mfh_algo, MainWindow::ConvexHull);
+        QScopedValueRollback<double> offset(MainWindow::mfh_extrude_dist, 0);
+        QScopedValueRollback<bool> largest(MainWindow::mfh_use_max_offsets, false);
+        window->getActive()->clearSelectedFaces();
+        for ( auto f = o.beginFace(); f != o.endFace() && window->getActive()->numSelectedFaces() < 3; ++f )
+          window->getActive()->setSelectedFace(int(window->getActive()->numSelectedFaces()), *f);
+        window->createMultiFaceHandle();
+      }
+    };
+    Answer answer(QMessageBox::Ok);
+    use();
+    QCOMPARE(answer.told, QStringList(text));
+    QVERIFY(meshcheck::exactly(o) == before);
+    QCOMPARE(window->undoSteps(), undo);
+    QVERIFY(!window->isModified());
+    window->redo();
+    QCOMPARE(window->undoSteps(), undo + 1); // the step to redo was still there
+  }
+
   // Without enough memory for the step, a tool, an undo and a redo change
   // nothing, and TopMod27 says why
   void saysWhenMemoryRunsOut() {
@@ -2481,7 +2535,8 @@ private slots:
             QVERIFY2(item->text().remove('&') != english, english);
       QCOMPARE(inMainWindow("Vertices"), language.vertices);
       // lupdate doesn't find this one
-      QVERIFY2(inMainWindow(DLFL::needsClosedModelText) != DLFL::needsClosedModelText, language.name);
+      for ( const char *text : { DLFL::needsClosedModelText, DLFL::noColumnsText, DLFL::noHullText, DLFL::noConnectionText } )
+        QVERIFY2(inMainWindow(text) != text, language.name);
       QVERIFY2(inMainWindow(DLFL::needsClosedModelText).contains("%1"), language.name);
       // The script editor puts these around a file name
       QCOMPARE(QCoreApplication::translate("DLFLScriptEditor", "load(\""), QString("load(\""));
@@ -2512,6 +2567,7 @@ private slots:
     QVERIFY2(about.contains("TopMod original par Ergun Akleman"), qPrintable(about));
     QCOMPARE(QCoreApplication::translate("MainWindow", "See also"), QString("Voir aussi"));
     QVERIFY(QCoreApplication::translate("MainWindow", DLFL::needsClosedModelText).startsWith("Cet outil"));
+    QVERIFY(QCoreApplication::translate("MainWindow", DLFL::noColumnsText).startsWith("Impossible de"));
     // The Mode page of the Preferences
     const auto preferences = [](const char *text) { return QCoreApplication::translate("TopModPreferences", text); };
     QCOMPARE(preferences("Default (follows the system)"), QString::fromUtf8("Par d\xc3\xa9" "faut (suit le syst\xc3\xa8me)"));
