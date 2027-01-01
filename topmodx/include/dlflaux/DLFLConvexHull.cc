@@ -36,6 +36,8 @@
 #include "DLFLConvexHull.hh"
 #include "DLFLSubdiv.hh"
 #include <DLFLCore.hh>
+#include <algorithm>
+#include <cmath>
 #include <utility>
 
 using namespace std;
@@ -47,43 +49,31 @@ namespace DLFL {
   unsigned long DLFLConvexHull::visible = 1;        // Face is visible from new point
   unsigned long DLFLConvexHull::invisible = 2;    // Face is invisible from new point
 
+  // What is taken for the same place or line, compared with the size of the points
+  static const double samePlace = 1e-9, sameLine = 1e-9;
+  // And for the same plane: a bit more than rounding gives. In a file the points have few
+  // digits, so that a flat face isn't quite flat. With a limit near that, a point can be
+  // in front of one part of the face and not of another, and the hull gets a hole. Then a
+  // wider limit is tried.
+  static const double samePlanes[] = { 1e-13, 1e-11, 1e-9, 1e-7 };
+
   // Are the 3 given points colinear?
-  bool DLFLConvexHull::colinear(const Vector3d& p1, const Vector3d& p2, const Vector3d& p3) {
-    // 3 points are colinear if the area of the triangle formed by them is zero
+  bool DLFLConvexHull::colinear(const Vector3d& p1, const Vector3d& p2, const Vector3d& p3) const {
     // The cross product of any two vectors formed by the 3 points determines
     // the area of the triangle formed by them
-    Vector3d v1, v2, area;
-    v1 = p2-p1; v2 = p3-p1;
-    area = v1 % v2;
-    if ( !isNonZero(area[0]) && !isNonZero(area[1]) && !isNonZero(area[2]) ) return true;
-    return false;
+    return !(norm((p2-p1) % (p3-p1)) > sameLine*extent*extent);
   }
 
   // Find sign of volume of tetrahedron formed by given face and given point
   // If given face is not a triangle returns 0.
-  int DLFLConvexHull::volumeSign(DLFLFacePtr face, const Vector3d& p) {
-    if ( face ) {
-      if ( face->size() != 3 ) return 0;
-      Vector3dArray points;
-      face->getVertexCoords(points);
-
-      // Create Vector4ds from the points of the face and the new point
-      Vector4d r1(points[0]),r2(points[1]),r3(points[2]),r4(p);
-
-      // Set last component of all Vector4ds to be 1
-      r1[3] = r2[3] = r3[3] = r4[3] = 1.0;
-
-      // Create a 4x4 matrix with the 4 Vector4ds
-      Matrix4x4 matrix(r1,r2,r3,r4);
-
-      // Find determinant of above matrix. 1/6th of this the volume of the tetrahedron
-      double volume = determinant(matrix)/6.0;
-      int volsign = 0;
-      if ( volume > ZERO ) volsign = 1;
-      else if ( volume < -ZERO ) volsign = -1;
-      return volsign;
-    }
-    return 0;
+  int DLFLConvexHull::volumeSign(DLFLFacePtr face, const Vector3d& p) const {
+    if ( !face || face->size() != 3 ) return 0;
+    Vector3dArray points;
+    face->getVertexCoords(points);
+    // From one of the points: the place of the hull in space costs no digits then
+    const double volume = -(((points[1]-points[0]) % (points[2]-points[0])) * (p-points[0]))/6.0;
+    const double nothing = samePlane*extent*extent*extent;
+    return volume > nothing ? 1 : volume < -nothing ? -1 : 0;
   }
 
   bool DLFLConvexHull::doubleTriangle( ) {
@@ -96,10 +86,10 @@ namespace DLFL {
     // The first triangle: the first point, the next one that isn't in the same
     // place, and the next one that isn't on the line through those two
     size_t second = 1;
-    while ( second < numverts && !isNonZero(normsqr(vertices[second].point - vertices[0].point)) ) ++second;
+    while ( second < numverts && !(norm(vertices[second].point - vertices[0].point) > samePlace*extent) ) ++second;
     if ( second+1 >= numverts ) return false; // All points are on one line
     size_t third = second+1;
-    while ( DLFLConvexHull::colinear(vertices[0].point,vertices[second].point,vertices[third].point) ) {
+    while ( colinear(vertices[0].point,vertices[second].point,vertices[third].point) ) {
       if ( ++third >= numverts ) return false; // All points are colinear
     }
     // The code below takes them to be the points 0, 1 and 2. Each keeps its
@@ -129,7 +119,7 @@ namespace DLFL {
 
     // Find a fourth noncoplanar vertex to form the tetrahedron
     for (i=0; i < numverts; ++i) {
-      int volsign = DLFLConvexHull::volumeSign(tfp,vertices[i].point);
+      int volsign = volumeSign(tfp,vertices[i].point);
       if ( vertices[i].processed == false && volsign != 0) {
 	// Make sure this vertex is the first one added
 	// Swap this vertex with the vertex at the beginning of the array
@@ -158,7 +148,7 @@ namespace DLFL {
     ffirst = face_list.begin(); flast = face_list.end();
     while ( ffirst != flast ) {
       fp = (*ffirst); ++ffirst;
-      if ( DLFLConvexHull::volumeSign(fp,p) < 0 ) {
+      if ( volumeSign(fp,p) < 0 ) {
 	fp->flags = DLFLConvexHull::visible;
 	foundvisible = true;
       } else
@@ -231,24 +221,30 @@ namespace DLFL {
   
 
   bool DLFLConvexHull::constructHull( ) {
-    // Create Initial double-triangle
-    if ( doubleTriangle() == false ) {
-      cerr << "Could not form initial polytope" << endl;
-      return false;
-    }
+    const InputVertexArray input(vertices);
+    for ( const double limit : samePlanes ) {
+      reset();
+      vertices = input;
+      // Coordinates that are large compared with the size have fewer digits left for it
+      samePlane = std::max(limit, 1e-15*furthest/extent);
+      // Create Initial double-triangle
+      if ( doubleTriangle() == false ) continue;
 
-    // Go through list of InputVertices and add ones which have not been processed yet
-    InputVertex iv;
-    bool retval = true; // Tells us if any vertex is inside convex hull
-    for (size_t i=0; i < vertices.size(); ++i) {
-      iv = vertices[i];
-      if ( !iv.processed ) {
-	iv.index = vertices[i].index; // Esan
-	iv.processed = true;
-	retval = addOne(iv);
+      // Go through list of InputVertices and add ones which have not been processed yet
+      for (size_t i=0; i < vertices.size(); ++i) {
+	if ( vertices[i].processed ) continue;
+	vertices[i].processed = true;
+	addOne(vertices[i]);
       }
+      // A closed surface of triangles without handles. A point that was on the hull can
+      // be inside after a later one.
+      if ( num_faces() == 2*num_vertices() - 4 && num_edges() == 3*num_vertices() - 6 )
+	return num_vertices() == vertices.size();
     }
-    return retval;
+    // There is no hull, and nothing is left of it
+    cerr << "Could not form a convex hull" << endl;
+    reset();
+    return false;
   }
 
   // Create a convex hull from given list of vertices
@@ -256,15 +252,17 @@ namespace DLFL {
   bool DLFLConvexHull::createHull(const Vector3dArray& p) {
     reset(); // Inherited from DLFLObject class
     vertices.clear(); vertices.resize(p.size());
+    extent = furthest = 0;
     for (size_t i=0; i < p.size(); ++i) {
       vertices[i].point = p[i];
       vertices[i].index = i;
       vertices[i].processed = false;
+      for (int k=0; k < 3; ++k) {
+	extent = std::max(extent, std::fabs(p[i][k] - p[0][k]));
+	furthest = std::max(furthest, std::fabs(p[i][k]));
+      }
     }
-
-    bool retval = constructHull();
-
-    return retval;
+    return extent > 0 && constructHull();
   }
 
 } // end namespace

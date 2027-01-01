@@ -45,6 +45,9 @@
 #include "DLFLSubdiv.hh"
 
 #include <algorithm>
+#include <array>
+#include <cmath>
+#include <limits>
 #include <unordered_map>
 #include <utility>
 
@@ -731,404 +734,157 @@ namespace DLFL {
     rememberCrust();
   }
 
-  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness, uint numSides) {
-    if ( obj->num_edges() == 0 ) return;
-    DLFLFacePtrArray edge_connect_fparray, temp_face_array;
-    DLFLEdgePtrArray edge_array, temp_edge_ptr_array;
-    DLFLFaceVertexPtrArray fvparray;
+  namespace {
 
-    DLFLEdgePtrList::iterator el_first, el_last;
-    DLFLFacePtrList::iterator fl_first, fl_last;
-    DLFLVertexPtrList::iterator vl_first, vl_last, vl_tempLast;
+  // The columns in place of the edges. False if a joint can't be made: then the model is
+  // damaged, so this works on a copy.
+  bool replaceByColumns(DLFLObjectPtr obj, double thickness, size_t numSides) {
+    // How much further from the vertex each column begins than the one before it. Columns
+    // that begin equally far can have their corners in the same place.
+    const double step = 0.001*thickness;
 
-    DLFLEdgePtr eptr = NULL, eptr_temp1, eptr_temp2;
-    DLFLVertexPtr vp, temp_vptr, VListPtr, vp1, vp2;
-    DLFLFacePtr tmpfptr1, tmpfptr2, valOneFace = NULL;
-    DLFLFaceVertexPtr tmpfvptr, tmp_ch_fvp, dirFvp1,dirFvp2;
+    // The two ends of the column of each edge
+    const DLFLEdgePtrArray edges(obj->beginEdge(), obj->endEdge());
+    std::unordered_map<DLFLEdgePtr, std::array<DLFLFacePtr,2>> ends;
+    for ( DLFLEdgePtr edge : edges ) ends[edge] = { { NULL, NULL } };
+    const auto addEnd = [&ends](DLFLEdgePtr edge, DLFLFacePtr face) {
+      std::array<DLFLFacePtr,2>& both = ends[edge];
+      if ( both[1] ) return false;
+      both[both[0] ? 1 : 0] = face;
+      return true;
+    };
 
-    Vector3d edgeVector, xyz, dir, edgeVec1, edgeVec2, axis,start_point,faceNormal, P0,P1,P2, normal;
-    Vector3dArray vertlist, edge_connect_normals,temp_vertlist, temp_chface_vertlist;
+    const DLFLVertexPtrArray vertices(obj->beginVertex(), obj->endVertex());
+    for ( DLFLVertexPtr vp : vertices ) {
+      const Vector3d place = vp->getCoords();
 
-    int count = 0, edgeID, min_edge_id, index; size_t numFvps=0;
-    double angle, cosT1, T1, L;
-    size_t num_original_edges, numVerts;
-    Vector3d zeroVec(0,0,0), Xaxis(1,0,0), Yaxis(0,1,0), vec,PonAxs,vec1, Ndir1, Ndir2,VListVec;
+      // The corners around the vertex, in their order
+      DLFLFaceVertexPtrArray corners;
+      vp->getFaceVertices(corners);
+      const size_t valence = corners.size();
+      if ( valence == 0 || (valence == 1 && corners[0]->getEdgePtr() == NULL) ) continue; // a point by itself
+      for ( size_t i=1; i < valence; ++i ) corners[i] = corners[i-1]->vnext();
 
-    bool match,jointCreated,vertListSizeMatch,allFacesMatched;
+      std::vector<Vector3d> axes;
+      for ( DLFLFaceVertexPtr corner : corners )
+	axes.push_back(normalized(corner->getEdgePtr()->getOtherVertexPointer(vp)->getCoords() - place));
 
-    // All over again, with new IDs: those of the edges follow each other
-    StoredModel(*obj).restore(*obj);
+      // How far from the vertex the columns have to begin, so that they don't cut each other
+      double length = valence == 1 ? 0 : -1;
+      for ( size_t i=0; i < valence; ++i )
+	for ( size_t j=0; j < valence; ++j ) {
+	  if ( corners[i]->getEdgePtr() == corners[j]->getEdgePtr() ) continue;
+	  const double cosine = std::max(-1.0, std::min(1.0, axes[i]*axes[j]));
+	  const double L = thickness/tan(acos(cosine)/2);
+	  if ( L > length ) length = L + fabs(cosine*thickness) + 0.001*thickness;
+	}
+      if ( !(length >= 0) || !std::isfinite(length) ) return false;
 
-    num_original_edges = obj->num_edges();
-    edge_connect_normals.reserve(2*num_original_edges);
-    edge_connect_fparray.reserve(2*num_original_edges);
-    min_edge_id = (obj->firstEdge())->getID();
+      // The end of each column: a ring of points around its edge
+      Vector3dArray points;
+      for ( size_t i=0; i < valence; ++i ) {
+	const Vector3d axis = axes[i];
+	// Where the first point is, seen from the edge
+	const Vector3d across = fabs(axis[0]) < 1 - 1e-9 ? Vector3d(1,0,0) : Vector3d(0,1,0);
+	Vector3d dir = axis % across;
+	if ( valence > 1 ) {
+	  DLFLFacePtr sides[2];
+	  corners[i]->getEdgePtr()->getFacePointers(sides[0],sides[1]);
+	  Vector3d middle;
+	  for ( DLFLFacePtr side : sides ) {
+	    if ( valence == 2 ) { middle += side->computeNormal(); continue; }
+	    DLFLFaceVertexPtr corner = vp->getFaceVertexInFace(side);
+	    if ( corner == NULL ) return false;
+	    middle += normalized(normalized(corner->next()->getVertexCoords() - place) % normalized(corner->prev()->getVertexCoords() - place));
+	  }
+	  middle -= (middle*axis)*axis;
+	  // Two faces back to back have no middle
+	  if ( norm(middle) > 1e-6 ) dir = middle;
+	}
+	length += step;
+	const Vector3d first = length*axis + thickness*normalized(dir);
+	for ( size_t j=0; j < numSides; ++j ) {
+	  Quaternion rot;
+	  rot.setAxisAndAngle(axis, ((2*3.15)/numSides)*j);
+	  normalize(rot);
+	  const Quaternion turned = rot * first * conjugate(rot);
+	  points.push_back(Vector3d(turned[0],turned[1],turned[2]) + place);
+	}
+      }
 
-    //initialize to zeroVec
-    for (size_t i = 0 ; i < 2*num_original_edges; i++) {
-      edge_connect_normals.push_back(zeroVec);
-      edge_connect_fparray.push_back(NULL);
+      if ( valence == 1 ) {
+	// The column just ends here: it makes two faces, one for each side
+	obj->createFace(points);
+	if ( !addEnd(corners[0]->getEdgePtr(), *std::prev(obj->endFace(),2)) ) return false;
+	continue;
+      }
+
+      // The joint is the convex hull of the rings. Each ring has to be one of its faces.
+      DLFLConvexHull joint;
+      if ( !joint.createHull(points) ) return false;
+      edgeCleanup(&joint);
+      DLFLVertexPtrArray ordered(points.size(), NULL);
+      for ( DLFLVertexPtrList::iterator it = joint.beginVertex(); it != joint.endVertex(); ++it )
+	if ( (*it)->CHullIndex < ordered.size() ) ordered[(*it)->CHullIndex] = *it;
+      if ( std::count(ordered.begin(), ordered.end(), DLFLVertexPtr(NULL)) ) return false;
+      DLFLFacePtrArray rings(valence, NULL);
+      for ( DLFLFacePtrList::iterator it = joint.beginFace(); it != joint.endFace(); ++it ) {
+	if ( (*it)->size() != numSides ) continue;
+	DLFLFaceVertexPtrArray around;
+	(*it)->getCorners(around);
+	const size_t ring = around[0]->getVertexPtr()->CHullIndex / numSides;
+	bool whole = true;
+	for ( DLFLFaceVertexPtr corner : around ) whole = whole && corner->getVertexPtr()->CHullIndex / numSides == ring;
+	if ( whole ) rings[ring] = *it;
+      }
+      for ( size_t i=0; i < valence; ++i ) {
+	if ( rings[i] == NULL || !addEnd(corners[i]->getEdgePtr(), rings[i]) ) return false;
+	DLFLEdgePtrArray around;
+	rings[i]->getEdges(around);
+	for ( DLFLEdgePtr edge : around ) edge->setType(ETdoNotDelete);
+      }
+
+      // Between the rings only one kind of edges stays: those between corners that are
+      // both even or both odd, or the other ones, as the shortest edge is
+      for ( DLFLVertexPtr corner : ordered ) corner->CHullIndex %= numSides;
+      const auto similar = [](DLFLEdgePtr edge) {
+	DLFLVertexPtr a, b;
+	edge->getVertexPointers(a,b);
+	return a->CHullIndex % 2 == b->CHullIndex % 2;
+      };
+      DLFLEdgePtr shortest = NULL;
+      double least = std::numeric_limits<double>::infinity();
+      DLFLEdgePtrArray around;
+      for ( DLFLVertexPtr corner : ordered ) {
+	corner->getEdges(around);
+	// Of those that are equally long the first one, and not the one that rounding made shorter
+	for ( DLFLEdgePtr edge : around )
+	  if ( edge->getType() != ETdoNotDelete && edge->length() < least*(1 - 1e-9) ) { shortest = edge; least = edge->length(); }
+      }
+      if ( shortest != NULL ) {
+	const bool kind = similar(shortest);
+	for ( DLFLEdgePtrList::iterator it = joint.beginEdge(); it != joint.endEdge(); ++it )
+	  if ( (*it)->getType() != ETdoNotDelete && similar(*it) != kind ) (*it)->setType(ETdoDelete);
+      }
+      obj->splice(joint);
     }
 
-    el_first = obj->beginEdge(); el_last = obj->endEdge();
-    numVerts = obj->num_vertices();
-    vl_first = obj->beginVertex(); vl_last = obj->endVertex();
-    size_t num =0;
-
-    while ( num<numVerts ) {
-      vp =(*vl_first);
-    
-      ++vl_first; num++;
-      fvparray.clear();
-
-      vp->getFaceVertices(fvparray);
-      double length;
-      if ( fvparray.size() != 1 ) {
-	tmpfvptr = fvparray[0];
-	numFvps = fvparray.size();
-	fvparray.clear();
-	fvparray.push_back(tmpfvptr);
-	for (size_t i=1; i < numFvps; i++) {
-	  tmpfvptr = tmpfvptr->vnext();
-	  fvparray.push_back(tmpfvptr);
-	}
-
-	vp->getEdges(edge_array);
-	length = -99999;	// the largest length for the vertex
-
-	//FIND THE LARGEST DISTANCE FORM THE VERTEX FOR THE NEW FACE TO BE PUT if 
-	for (size_t  i=0; i<fvparray.size(); i++) {  
-	  eptr_temp1 = (fvparray[i])->getEdgePtr();
-	  for (size_t  ii=0; ii<fvparray.size(); ii++) {
-	    eptr_temp2 = (fvparray[ii])->getEdgePtr();
-	    if (eptr_temp1->getID() != eptr_temp2->getID()) {	 
-	      edgeVec1 = (eptr_temp1->getOtherVertexPointer(vp))->getCoords() - vp->getCoords();
-	      edgeVec2 = (eptr_temp2->getOtherVertexPointer(vp))->getCoords() - vp->getCoords();
-	      edgeVec1 =normalized(edgeVec1);
-	      edgeVec2 =normalized(edgeVec2);
-	      cosT1 = edgeVec1*edgeVec2; //axis;
-	      T1 = acos(cosT1);
-	      L= thickness/tan(T1/2);
-	      if (L > length)  length = L + fabs(cosT1*thickness)+ 0.001*thickness; 
-	    }//if
-	  }//for
-	}//for largest distance
-	
-      }// valence 1
-      else length = 0;
-
-      for (size_t i=0; i < fvparray.size(); i++) {
-	double projected_length;
-	eptr = (fvparray[i])->getEdgePtr();
-	edgeID = eptr->getID();
-	index = 2*(edgeID -  min_edge_id);
-
-	if ( eptr->getType() != ETChull) {/*cout<<"ETChull"<<endl;*/}
-	else index += 1;
-
-	eptr->setType(ETChull);
-	
-	eptr->getFacePointers(tmpfptr1,tmpfptr2);
-	edgeVector = normalized((eptr->getOtherVertexPointer(vp))->getCoords() - vp->getCoords());
-	axis = edgeVector;
-	if ( fvparray.size() == 1 ) {
-	  vec = Xaxis;
-	  if ( fabs(axis*vec) == 1 ) vec = Yaxis;
-	  dir = normalized(edgeVector % vec);
-	}
-	else if ( fvparray.size() == 2 )
-	  dir = (((tmpfptr1)->computeNormal() +(tmpfptr2)->computeNormal())/2);	 
-	else {
-	  dirFvp1 = vp->getFaceVertexInFace(tmpfptr1);
-	  dirFvp2 = vp->getFaceVertexInFace(tmpfptr2);
-	  Ndir1 = ((dirFvp1->next())->getVertexCoords() - vp->getCoords()) %
-	    ((dirFvp1->prev())->getVertexCoords() - vp->getCoords());
-	  Ndir2 = ((dirFvp2->next())->getVertexCoords() - vp->getCoords()) %
-	    ((dirFvp2->prev())->getVertexCoords() - vp->getCoords());				
-	  dir = (normalized(Ndir1) + normalized(Ndir2))/2;				
-	}
-
-	//start point with axis translated to origin (+vertex - vertex)
-	length += 0.0001;
-	start_point = length*axis+ normalized(dir) * thickness + vp->getCoords();
-	projected_length = (start_point - vp->getCoords())*axis ;
-	start_point = start_point + (( length)-projected_length) * axis;
-	PonAxs = vp->getCoords() + (length) * axis;
-	dir = normalized(start_point -PonAxs );
-	start_point = PonAxs +  dir*thickness;
-	start_point = start_point -vp->getCoords() ;
-	for (uint j=0; j < numSides; j++) {
-	  //calculate new point
-	  angle = ((2*3.15)/numSides)*j;
-	  Quaternion rot;
-	  rot.setAxisAndAngle(axis, angle);
-	  normalize(rot);
-	  Quaternion rotp;
-	  rotp = rot * start_point * conjugate(rot);
-	  xyz.set(rotp[0],rotp[1],rotp[2]);
-	   
-	  //move back from origin
-	  xyz = xyz + vp->getCoords();
-	  vertlist.push_back(xyz);       //vertlist for vertex convex hull
-	  temp_vertlist.push_back(xyz);  //vertlist for each edge face
-	}
-	if ( fvparray.size() == 1 ) {
-	  obj->createFace(temp_vertlist);
-	  fl_last = obj->endFace();
-	  --fl_last;--fl_last;
-	  valOneFace = *fl_last;	 
-	}		
-	normal= axis;
-	edge_connect_normals[index] = normalized(normal);
-	temp_vertlist.clear();
-      }//for 
-
-      //join the corresponding vertices of the new faces created for this vertex
-
-      DLFLConvexHull convexhull;
-      DLFLFacePtrArray chfparray;
-      DLFLVertexPtrArray vparray, vparrayOrdered;
-      DLFLFacePtr chfp; 
-      Vector3d sfpn, chfpn;
-      DLFLFaceVertexPtrArray corners;
-      std::vector<size_t> matched_face_indx;
-      size_t temp_index;
-      size_t num_ch_faces = 0;
-      size_t num_ch_verts = 0;
-
-      vertListSizeMatch = false;
-      jointCreated = false;
-
-      num_ch_verts = fvparray.size()*numSides;
-      for(size_t i = 0; i < num_ch_verts ; i++) {
-	vparrayOrdered.push_back(NULL);      
-      }
-      if ( fvparray.size() == 1 ) { 
-	num_ch_faces = 1;
-	valOneFace->getCorners(corners);
-	for (size_t j = 0; j < corners.size(); j++) {
-	  temp_vptr = corners[j]->getVertexPtr();
-	  temp_vptr->CHullIndex = j;
-	  temp_index = temp_vptr->CHullIndex;
-	  vparrayOrdered[temp_index] = temp_vptr;
-	}
-	jointCreated = true;
-      } else {   
-	if ( !convexhull.createHull(vertlist) ) jointCreated = false;
-	else jointCreated = true;
-	if ( jointCreated ) {
-	  //convexhull.edgeCleanup();
-	  edgeCleanup( &convexhull );
-	  convexhull.getFaces(chfparray); num_ch_faces = chfparray.size();
-
-	  for(size_t i =0 ; i < num_ch_faces ; i++) {
-	    chfp = chfparray[i];
-	    chfp->getCorners(corners);
-	    for (size_t j = 0; j < corners.size(); j++) {
-	      temp_vptr = corners[j]->getVertexPtr();
-	      temp_index = temp_vptr->CHullIndex;
-	      vparrayOrdered[temp_index] = temp_vptr;
-	    }
-	  }
-	}
-      }
-
-      //FACE MATCHING/////////////////////////////////////////
-      if ( jointCreated ) {
-	for (size_t j=0; j < fvparray.size(); ++j) {
-	  eptr = (fvparray[j])->getEdgePtr();
-	  edgeID = eptr->getID();
-	  index = 2*(edgeID -  min_edge_id);
-
-	  if ( edge_connect_normals[index+1] != zeroVec )
-	    index += 1;
-
-	  sfpn = edge_connect_normals[index];
-	  for (size_t i=0; i < num_ch_faces; ++i) {
-	    if ( fvparray.size() == 1 ) chfp = valOneFace;
-	    else chfp = chfparray[i];
-	    match = false;
-	    if ( chfp->size() == numSides ) {
-	      if (vparrayOrdered.size() == fvparray.size()*numSides) {
-		chfp->getCorners(corners);
-		size_t ii;
-		ii = j;
-		VListPtr = vparrayOrdered[ii*numSides];  //first vertex of the face
-		for(size_t jj=0; jj < corners.size(); jj++) {
-		  if ( VListPtr->getID() == corners[jj]->getVertexID() ) {  
-		    //match rest of the ch face verts with the vertlist
-		    if ( vparrayOrdered[ii*numSides + 1]->getID() ==
-			 (corners[jj]->next())->getVertexID() ) {
-		      //go in forward direction
-		      tmp_ch_fvp = (corners[jj]->next())->next();
-		      for (uint kk=2; kk < numSides ; kk++) { // check rest
-			if ( vparrayOrdered[ii*numSides + kk]->getID() ==
-			     tmp_ch_fvp->getVertexID() )
-			  match = true;
-			tmp_ch_fvp = tmp_ch_fvp->next();
-		      }
-		    }
-		    else if ( vparrayOrdered[ii*numSides + 1]->getID() ==
-			      (corners[jj]->prev())->getVertexID() ) {
-		      //go in reverse direction
-		      tmp_ch_fvp = (corners[jj]->prev())->prev();
-		      for(uint kk=2; kk < numSides ; kk++) { //check rest
-			if ( vparrayOrdered[ii*numSides + kk]->getID() ==
-			     tmp_ch_fvp->getVertexID() )
-			  match = true;
-			tmp_ch_fvp = tmp_ch_fvp->prev();
-		      }				      
-		    }
-		    else match = false;	//no match
-		  }
-		}//for
-		corners.clear();
-		vertListSizeMatch = true;
-	      } else {
-		cerr<<"vertlist size dosent match" << endl;
-		vertListSizeMatch = false;
-	      }
-
-	      if (match) {
-		edge_connect_fparray[index] = chfp;
-		temp_face_array.push_back(chfp);
-		matched_face_indx.push_back(j);
-	      }//if
-
-	    }//if
-	    temp_chface_vertlist.clear();
-	  }//for
-	}//for
-      }
-      else
-	cerr << "joint not created for vertex: " << vp->getID() << endl;
-
-      IntArray not_matched_array;
-      DLFLEdgePtrArray temp_edge_del_array;
-      allFacesMatched = false;
-      if ( vertListSizeMatch && jointCreated ) {
-	if ( matched_face_indx.size() != fvparray.size() )
-	  allFacesMatched = false;
-	else 
-	  allFacesMatched = true;
-	  
-      }
-      else
-	cerr << "vertListSizeMatch not matched for vertex " << vp->getID() << endl;
-
-      if ( allFacesMatched && vertListSizeMatch && jointCreated ) {
-	// all faces shoud be matched now delete the edes that are not required
-	for (size_t i= 0; i < temp_face_array.size(); i++) {
-	  temp_face_array[i]->getEdges(temp_edge_ptr_array);
-	  if ( temp_edge_ptr_array.size() == numSides ) {
-	    for (uint j=0 ; j< numSides ; j++)
-	      temp_edge_ptr_array[j]->setType(ETdoNotDelete);
-	  }
-	  else {
-	    cerr << "face dosent have right number of edges" << endl;
-	    return;
-	  }
-	}
-      }
-      else
-	cerr << "something not matched for vertex" << vp->getID() << endl;
-
-      if ( allFacesMatched && vertListSizeMatch && jointCreated) {
-	//go thru the vertices and get edges and delete the extraneous ones
-	if ( fvparray.size() != 1 ) {
-	  DoubleArray edegLen;
-	  double eLen = 999999;
-	  size_t Cindex1, Cindex2;
-	  bool doSimilar;
-	  DLFLEdgePtr eMinPtr = NULL;
-
-	  eLen = 999999;
-	  for (size_t i = 0; i < vparrayOrdered.size(); i++) {
-	    vparrayOrdered[i]->getEdges(temp_edge_ptr_array);
-	    for (size_t jj =0; jj < temp_edge_ptr_array.size(); jj++) {
-	      temp_edge_ptr_array[jj]->getVertexPointers(vp1, vp2);
-
-	      while(vp1->CHullIndex >= numSides)
-		vp1->CHullIndex -= numSides;
-	      while(vp2->CHullIndex >= numSides)
-		vp2->CHullIndex -= numSides;
-	      Cindex1 = vp1->CHullIndex;
-	      Cindex2 = vp2->CHullIndex;
-
-	      if ( temp_edge_ptr_array[jj]->getType() != ETdoNotDelete ) {
-		if ( temp_edge_ptr_array[jj]->length() < eLen ) {
-		  eMinPtr = temp_edge_ptr_array[jj]; 
-		  eLen = temp_edge_ptr_array[jj]->length();
-		}
-	      }
-	    }
-	  }
-	  eMinPtr->getVertexPointers(vp1, vp2);
-	  Cindex1 = vp1->CHullIndex;
-	  Cindex2 = vp2->CHullIndex;
-	  if (((Cindex1 % 2 == 0) && (Cindex2 % 2 == 0)) || ((Cindex1 % 2 != 0) && (Cindex2 % 2 != 0)))
-	    doSimilar = true;
-	  if (((Cindex1 % 2 == 0) && (Cindex2 % 2 != 0)) || ((Cindex1 % 2 != 0) && (Cindex2 % 2 == 0)))
-	    doSimilar = false;	
-	  for (size_t i = 0; i < vparrayOrdered.size(); i++) {
-	    vparrayOrdered[i]->getEdges(temp_edge_ptr_array);
-
-	    for (size_t j =0; j<temp_edge_ptr_array.size(); j++) {
-	      if (temp_edge_ptr_array[j]->getType() != ETdoNotDelete) {
-		temp_edge_ptr_array[j]->getVertexPointers(vp1, vp2);
-		if ( doSimilar ) {
-		  if (((vp1->CHullIndex % 2 == 0) && (vp2->CHullIndex % 2 != 0)) ||
-		      ((vp1->CHullIndex % 2 != 0) && (vp2->CHullIndex % 2 == 0))) {
-		    temp_edge_ptr_array[j]->setType(ETdoDelete);
-		  }
-		}
-		else {
-		  if (((vp1->CHullIndex % 2 == 0) && (vp2->CHullIndex % 2 == 0)) ||
-		      ((vp1->CHullIndex % 2 != 0) && (vp2->CHullIndex % 2 != 0))) {
-		    temp_edge_ptr_array[j]->setType(ETdoDelete);
-		  }
-		}
-	      }//if
-	    }//for      
-	  }//for
-	}
-      }
-      else
-	cerr << "something not matched for vertex " << vp->getID() << endl;//if 0/1
-
-      vparrayOrdered.clear();
-      matched_face_indx.clear();
-      temp_edge_ptr_array.clear();
-      temp_face_array.clear();
-
-      if ( fvparray.size() !=1 && jointCreated ) obj->splice(convexhull);
-	 
-      //}//end if jointCreated	
-      fvparray.clear();
-      vertlist.clear();
-    }//while
-  
-    el_first = obj->beginEdge(); el_last = obj->endEdge();
-  
-    Vector3d N1, N2;
-    count =0;
-    while ( el_first != el_last ) {
-      eptr = (*el_first);
-      ++el_first; 
-      if ( eptr->getType() == ETChull ) {
-	if ( edge_connect_fparray[count] != NULL && edge_connect_fparray[count+1] != NULL ) {
-	  connectFaces(obj,edge_connect_fparray[count],edge_connect_fparray[count+1],1); // makes the connections
-	  ++count;++count;
-	} else
-	  cerr << "pipe not created for edge: " << eptr->getID() << endl;
-	deleteEdge(obj,eptr);
-      }
-      else if ( eptr->getType() == ETdoDelete) deleteEdge(obj,eptr);
-    } 
-    edge_array.clear();
-    edge_connect_normals.clear();
-    edge_connect_fparray.clear();
+    for ( DLFLEdgePtr edge : edges )
+      if ( !ends[edge][0] || !ends[edge][1] ) return false;
+    for ( DLFLEdgePtr edge : edges ) {
+      connectFaces(obj,ends[edge][0],ends[edge][1],1);
+      deleteEdge(obj,edge);
+    }
+    DLFLEdgePtrArray inner;
+    for ( DLFLEdgePtrList::iterator it = obj->beginEdge(); it != obj->endEdge(); ++it ) {
+      if ( (*it)->getType() == ETdoDelete ) inner.push_back(*it);
+      (*it)->resetType();
+    }
+    for ( DLFLEdgePtr edge : inner ) deleteEdge(obj,edge);
+    return true;
   }
+
+  } // namespace
 
   void tagMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr) {
     uint facevalence = fptr->size();
@@ -1258,8 +1014,15 @@ namespace DLFL {
     punchHoles(obj);
   }
 
-  void makeWireframeWithColumns(DLFLObjectPtr obj, double wireframe_thickness, int wireframe_segments) {
-    createWireframeWithSegments(obj,wireframe_thickness,wireframe_segments);
+  bool makeWireframeWithColumns(DLFLObjectPtr obj, double wireframe_thickness, int wireframe_segments, const BeforeChange& changing) {
+    if ( obj->num_edges() == 0 ) return true;
+    if ( !(wireframe_thickness > 0) || wireframe_segments < 3 ) return false;
+    DLFLObject columns;
+    StoredModel(*obj).restore(columns);
+    if ( !replaceByColumns(&columns,wireframe_thickness,size_t(wireframe_segments)) ) return false;
+    if ( changing && !changing() ) return true;
+    obj->swapMesh(columns);
+    return true;
   }
 
 } // end namespace

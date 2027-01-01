@@ -1238,6 +1238,18 @@ collasso spigoli:</translation>
         <translation>Questo strumento richiede un modello chiuso, e questo ha spigoli aperti: %1. Uno spigolo aperto ha una faccia su un solo lato.</translation>
     </message>
     <message>
+        <source>The columns can&apos;t be made: at some point of the model they don&apos;t fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.</source>
+        <translation>Non è possibile creare le colonne: in un punto del modello non combaciano. Succede quando due punti sono nello stesso posto o due spigoli sono sovrapposti. Il modello resta com&apos;è.</translation>
+    </message>
+    <message>
+        <source>There is no convex hull, because all points are in one plane. The model stays as it is.</source>
+        <translation>Non c&apos;è un inviluppo convesso, perché tutti i punti sono in un solo piano. Il modello resta com&apos;è.</translation>
+    </message>
+    <message>
+        <source>These faces can&apos;t be connected, because all their points are in one plane. The model stays as it is.</source>
+        <translation>Non è possibile collegare queste facce, perché tutti i loro punti sono in un solo piano. Il modello resta com&apos;è.</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
         <translation>nuovofile[*] - TopMod27</translation>
     </message>

@@ -40,6 +40,13 @@ namespace DLFL {
   const char* const needsClosedModelText =
     "This tool needs a closed model, and this one has open edges: %1. An open edge has a face on one side only.";
 
+  const char* const noColumnsText =
+    "The columns can't be made: at some point of the model they don't fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.";
+  const char* const noHullText =
+    "There is no convex hull, because all points are in one plane. The model stays as it is.";
+  const char* const noConnectionText =
+    "These faces can't be connected, because all their points are in one plane. The model stays as it is.";
+
   bool needsClosedModel( Operation operation ) {
     switch ( operation ) {
     case Operation::DeleteEdge:

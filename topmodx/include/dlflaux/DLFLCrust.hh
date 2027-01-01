@@ -29,6 +29,7 @@
 #ifndef _DLFLCRUST_H_
 #define _DLFLCRUST_H_
 
+#include <DLFLOpenEdges.hh>
 #include <DLFLObject.hh>
 
 #include <vector>
@@ -73,7 +74,6 @@ namespace DLFL {
   void restoreCrust(DLFLObjectPtr obj, const CrustPlaces& places);
   void createCrustForWireframe(DLFLObjectPtr obj, double thickness = 0.1 );
   void createCrustForWireframe2(DLFLObjectPtr obj, double scale_factor = 0.1 );
-  void createWireframeWithSegments(DLFLObjectPtr obj, double thickness = 0.1, uint numSides = 4);
 	void tagMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr);
 	void selectMatchingFaces(DLFLObjectPtr obj, DLFLFacePtr fptr, DLFLFacePtrArray &fparray);
 	void selectMatchingEdges(DLFLObjectPtr obj, DLFLEdgePtr eptr, DLFLEdgePtrArray &eparray);
@@ -83,7 +83,9 @@ namespace DLFL {
   void punchHoles(DLFLObjectPtr obj);
   void makeWireframe(DLFLObjectPtr obj, double crust_thickness = 0.1, bool split = true );
   void makeWireframe2(DLFLObjectPtr obj, double crust_thickness = 0.1, double crust_width = 0.1, bool split = true );
-  void makeWireframeWithColumns(DLFLObjectPtr obj, double wireframe_thickness, int wireframe_segments);
+  // A column of so many sides in place of each edge, and a joint in place of each vertex.
+  // False if a joint can't be made: then the model is as it was.
+  bool makeWireframeWithColumns(DLFLObjectPtr obj, double wireframe_thickness, int wireframe_segments, const BeforeChange& changing = BeforeChange());
 
 } // end namespace
 

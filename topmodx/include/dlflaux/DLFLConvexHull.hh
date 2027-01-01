@@ -81,6 +81,9 @@ namespace DLFL {
     typedef std::list<InputVertex> InputVertexList;
      
     InputVertexArray vertices; // Input vertices for hull construction
+    double extent = 0;         // How large the points are: what is taken for 0 depends on it
+    double furthest = 0;       // Their largest coordinate
+    double samePlane = 0;      // What is taken for the same plane, compared with the size
      
   public :
 
@@ -117,16 +120,19 @@ namespace DLFL {
   public :
     // Create a convex hull from given list of vertices
     // Old object is destroyed
+    // True if each of the points is a vertex of the hull. If some are inside, or twice
+    // in one place, they are left out. If all are in one plane there is no hull, and
+    // this object is empty.
     bool createHull(const Vector3dArray& p);
 
     //--- Subroutines for creation of Convex Hull ---//
 
     // Are the 3 given points co-linear?
-    static bool colinear(const Vector3d& p1, const Vector3d& p2, const Vector3d& p3);
+    bool colinear(const Vector3d& p1, const Vector3d& p2, const Vector3d& p3) const;
 
     // Find sign of volume of tetrahedron formed by given face and given point
     // If given face is not a triangle returns 0.
-    static int volumeSign(DLFLFacePtr face, const Vector3d& p);
+    int volumeSign(DLFLFacePtr face, const Vector3d& p) const;
 
     // Create the initial polytope
     bool doubleTriangle( );
@@ -135,7 +141,7 @@ namespace DLFL {
     bool addOne(InputVertex& iv);
 
     // Construct the hull from given array of points
-    // Returns false is any of the given points is not on the convex hull
+    // Returns false if any of the given points is not on the convex hull
     bool constructHull( );
   };
 

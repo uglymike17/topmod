@@ -250,7 +250,7 @@ static bool changing(DLFL::DLFLObjectPtr obj) {
 // The same for a command that changes the shape of the model. It raises
 // dlfl.error and gives false if the model has open edges that the command
 // can't work with. The tools of the window do it in startOperation().
-static bool changing(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
+static bool closedEnough(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
 	if( const size_t open = DLFL::openEdgesInTheWay(*obj, operation) ) {
 		std::string text = translator ? translator(DLFL::needsClosedModelText) : DLFL::needsClosedModelText;
 		const size_t number = text.find("%1");
@@ -259,7 +259,11 @@ static bool changing(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
 		PyErr_SetString(DLFLError, text.c_str());
 		return false;
 	}
-	return changing(obj);
+	return true;
+}
+
+static bool changing(DLFL::DLFLObjectPtr obj, DLFL::Operation operation) {
+	return closedEnough(obj, operation) && changing(obj);
 }
 
 // The ID of a model, as load() gives it
@@ -1901,9 +1905,14 @@ static PyObject *dlfl_column(PyObject *self, PyObject *args) {
 		PyErr_Format(DLFLError, "A column needs at least 4 sides, not %d", segments);
 		return NULL;
 	}
-	if( !changing( obj, DLFL::Operation::Columns ) )
-    return NULL;
-	DLFL::makeWireframeWithColumns( obj, thickness, segments );
+	if( !closedEnough( obj, DLFL::Operation::Columns ) )
+		return NULL;
+	if( !DLFL::makeWireframeWithColumns( obj, thickness, segments, [obj]() { return changing(obj); } ) ) {
+		PyErr_SetString(DLFLError, (translator ? translator(DLFL::noColumnsText) : DLFL::noColumnsText).c_str());
+		return NULL;
+	}
+	if( PyErr_Occurred() ) // No memory for the undo step
+		return NULL;
 	obj->clearSelected( );
 	Py_RETURN_NONE;
 }

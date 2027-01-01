@@ -1545,13 +1545,9 @@ void MainWindow::makeWireframe2() {// Create a wireframe // dave {
 
 void MainWindow::makeWireframeWithColumns(void) // Create a wireframe using columns
 {
-	if ( !startOperation(DLFL::Operation::Columns) ) return;
-	setModified(true);
-	DLFL::makeWireframeWithColumns(&object,MainWindow::column_thickness, MainWindow::column_segments);
-	active->recomputePatches();
-	active->recomputeNormals();
-	MainWindow::clearSelected();
-	redraw();
+	tryOperation(DLFL::Operation::Columns, [this](const DLFL::BeforeChange& changing) {
+		return DLFL::makeWireframeWithColumns(&object, column_thickness, column_segments, changing);
+	}, DLFL::noColumnsText);
 }
 /*
 void MainWindow::makeUnitCube(double edgelength)

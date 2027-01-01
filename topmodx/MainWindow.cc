@@ -3967,11 +3967,27 @@ void MainWindow::testConvexHull(void) {
 // tool can't work with, or if there isn't enough memory for the undo step. The
 // scripts do the same in changing() of DLFLModule.cc.
 bool MainWindow::startOperation(DLFL::Operation operation) {
+	return closedEnough(operation) && undoPush();
+}
+
+bool MainWindow::closedEnough(DLFL::Operation operation) {
 	if ( const size_t open = DLFL::openEdgesInTheWay(object, operation) ) {
 		QMessageBox::warning(this, tr("TopMod27"), tr(DLFL::needsClosedModelText).arg(open));
 		return false;
 	}
-	return undoPush();
+	return true;
+}
+
+void MainWindow::tryOperation(DLFL::Operation operation, const std::function<bool(const DLFL::BeforeChange&)>& tool, const char *text) {
+	if ( !closedEnough(operation) ) return;
+	bool changed = false;
+	if ( !tool([&]() { return changed = undoPush(); }) )
+		QMessageBox::warning(this, tr("TopMod27"), tr(text));
+	if ( !changed ) return;
+	active->recomputePatches();
+	active->recomputeNormals();
+	clearSelected();
+	redraw();
 }
 
 static DLFL::Operation extrusionOperation(MainWindow::ExtrusionMode mode) {

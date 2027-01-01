@@ -38,6 +38,8 @@
 #include "qshortcutmanager.hh"
 #include "qshortcutdialog.hh"
 #include "DLFLScriptEditor.hh"
+#include <functional>
+
 #include <DLFLOpenEdges.hh>
 #include <DLFLStored.hh>
 #include <MeshFile.hh>
@@ -456,6 +458,9 @@ protected :
 	Transforms transforms() const;
 	void restoreTransforms(const Transforms& state);
 	void showTransforms();
+	// For a tool that can turn out to be impossible: the undo step is made when its result is
+	// ready. Without a result it says text, and the model, undo and redo stay as they are.
+	void tryOperation(DLFL::Operation operation, const std::function<bool(const DLFL::BeforeChange&)>& tool, const char *text);
 	// Everything that an undo or a redo gives back
 	struct UndoStep {
 		DLFL::StoredModel model;
@@ -1159,6 +1164,7 @@ public slots:
 	bool keepUndoStep();     // Put current object onto undo list; false if there isn't enough memory
 	bool undoPush();         // The same, with a message: the model must not change after false
 	bool startOperation(DLFL::Operation operation); // undoPush(), unless the operation needs a closed model and this one isn't
+	bool closedEnough(DLFL::Operation operation); // The same without undoPush()
 	void undo();                           // Undo last operation
 	void redo();              // Redo previously undone operation
 

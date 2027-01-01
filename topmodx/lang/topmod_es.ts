@@ -1238,6 +1238,18 @@ colapsar aristas:</translation>
         <translation>Esta herramienta necesita un modelo cerrado, y este tiene aristas abiertas: %1. Una arista abierta tiene una cara en un solo lado.</translation>
     </message>
     <message>
+        <source>The columns can&apos;t be made: at some point of the model they don&apos;t fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.</source>
+        <translation>No se pueden crear las columnas: en algún punto del modelo no encajan entre sí. Ocurre cuando dos puntos están en el mismo lugar o dos aristas se superponen. El modelo queda como está.</translation>
+    </message>
+    <message>
+        <source>There is no convex hull, because all points are in one plane. The model stays as it is.</source>
+        <translation>No hay envolvente convexa, porque todos los puntos están en un mismo plano. El modelo queda como está.</translation>
+    </message>
+    <message>
+        <source>These faces can&apos;t be connected, because all their points are in one plane. The model stays as it is.</source>
+        <translation>No se pueden conectar estas caras, porque todos sus puntos están en un mismo plano. El modelo queda como está.</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
         <translation>nuevoarchivo[*] - TopMod27</translation>
     </message>

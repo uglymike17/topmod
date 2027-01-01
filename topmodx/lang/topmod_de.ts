@@ -1238,6 +1238,18 @@ Kantenkollaps:</translation>
         <translation>Dieses Werkzeug braucht ein geschlossenes Modell, und dieses hat offene Kanten: %1. Eine offene Kante hat nur auf einer Seite eine Fläche.</translation>
     </message>
     <message>
+        <source>The columns can&apos;t be made: at some point of the model they don&apos;t fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.</source>
+        <translation>Die Säulen lassen sich nicht herstellen: An einem Punkt des Modells passen sie nicht zusammen. Das passiert, wenn zwei Punkte an derselben Stelle oder zwei Kanten aufeinander liegen. Das Modell bleibt, wie es ist.</translation>
+    </message>
+    <message>
+        <source>There is no convex hull, because all points are in one plane. The model stays as it is.</source>
+        <translation>Es gibt keine konvexe Hülle, weil alle Punkte in einer Ebene liegen. Das Modell bleibt, wie es ist.</translation>
+    </message>
+    <message>
+        <source>These faces can&apos;t be connected, because all their points are in one plane. The model stays as it is.</source>
+        <translation>Diese Flächen lassen sich nicht verbinden, weil alle ihre Punkte in einer Ebene liegen. Das Modell bleibt, wie es ist.</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
         <translation>neueDatei[*] - TopMod27</translation>
     </message>

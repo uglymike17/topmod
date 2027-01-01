@@ -1238,6 +1238,18 @@ Threshold Factor:</source>
         <translation>इस टूल को बंद मॉडल चाहिए, और इसमें खुले कोर हैं: %1। खुले कोर के केवल एक ओर फलक होता है।</translation>
     </message>
     <message>
+        <source>The columns can&apos;t be made: at some point of the model they don&apos;t fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.</source>
+        <translation>स्तंभ नहीं बनाए जा सकते: मॉडल के किसी बिंदु पर वे आपस में नहीं जुड़ते। ऐसा तब होता है जब दो शीर्ष एक ही जगह पर हों या दो किनारे एक-दूसरे के ऊपर हों। मॉडल जैसा है वैसा ही रहता है।</translation>
+    </message>
+    <message>
+        <source>There is no convex hull, because all points are in one plane. The model stays as it is.</source>
+        <translation>कोई उत्तल आवरण नहीं है, क्योंकि सभी बिंदु एक ही तल में हैं। मॉडल जैसा है वैसा ही रहता है।</translation>
+    </message>
+    <message>
+        <source>These faces can&apos;t be connected, because all their points are in one plane. The model stays as it is.</source>
+        <translation>ये फलक नहीं जोड़े जा सकते, क्योंकि इनके सभी बिंदु एक ही तल में हैं। मॉडल जैसा है वैसा ही रहता है।</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
         <translation>नई फ़ाइल[*] - TopMod27</translation>
     </message>

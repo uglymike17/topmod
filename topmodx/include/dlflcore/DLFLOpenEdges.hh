@@ -15,6 +15,7 @@
 
 #include "DLFLObject.hh"
 
+#include <functional>
 #include <string>
 
 namespace DLFL {
@@ -55,6 +56,15 @@ namespace DLFL {
 
   // What to say then, in English; %1 stands for the number of open edges
   extern const char* const needsClosedModelText;
+
+  // Some operations can turn out to be impossible: those give false then, and leave the
+  // model as it is. They call this once all is ready, just before the model changes, and
+  // change nothing if it gives false. The window keeps its undo step there. What to say
+  // when one can't be made, in English:
+  typedef std::function<bool()> BeforeChange;
+  extern const char* const noColumnsText;
+  extern const char* const noHullText;
+  extern const char* const noConnectionText;
 
 } // end namespace
 

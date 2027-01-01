@@ -1238,6 +1238,18 @@ Facteur de Seuil:</translation>
         <translation>Cet outil demande un modèle fermé, et celui-ci a des arêtes ouvertes : %1. Une arête ouverte n&apos;a une face que d&apos;un côté.</translation>
     </message>
     <message>
+        <source>The columns can&apos;t be made: at some point of the model they don&apos;t fit together. That happens when two points are in the same place, or two edges on top of each other. The model stays as it is.</source>
+        <translation>Impossible de créer les colonnes : à un point du modèle, elles ne s&apos;assemblent pas. Cela arrive quand deux points sont au même endroit ou que deux arêtes se superposent. Le modèle reste tel quel.</translation>
+    </message>
+    <message>
+        <source>There is no convex hull, because all points are in one plane. The model stays as it is.</source>
+        <translation>Il n&apos;y a pas d&apos;enveloppe convexe, car tous les points sont dans un même plan. Le modèle reste tel quel.</translation>
+    </message>
+    <message>
+        <source>These faces can&apos;t be connected, because all their points are in one plane. The model stays as it is.</source>
+        <translation>Impossible de relier ces faces, car tous leurs points sont dans un même plan. Le modèle reste tel quel.</translation>
+    </message>
+    <message>
         <source>newfile[*] - TopMod27</source>
         <translation>Fichier Nouveau[*] - TopMod27</translation>
     </message>

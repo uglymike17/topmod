@@ -175,8 +175,8 @@ namespace DLFL {
     Vector3d ppos = fvpPrev->getVertexCoords();
     Vector3d npos = fvpNext->getVertexCoords();
     Vector3d pos = getVertexCoords();
-    Vector3d pvec = ppos-pos; normalize(pvec);
-    Vector3d nvec = npos-pos; normalize(nvec);
+    Vector3d pvec = ppos-pos; const double plen = normalize(pvec);
+    Vector3d nvec = npos-pos; const double nlen = normalize(nvec);
 
     // If angle between the 2 edge vectors is 0 degrees or 180 degrees
     // the corner is assumed to be a convex corner
@@ -185,11 +185,11 @@ namespace DLFL {
       return false;
 
     // Compute a new point by adding the 2 edge vectors, scaled to a very small length.
-    // The choice of the length of the vector is arbitrary and must be chosen to avoid
-    // miscalculations because of rounding errors in floating point computations.
+    // The length is a part of that of the edges: a fixed one goes past the other side of
+    // a small face, and then every corner looks concave.
     // For a concave corner this point will end up lying outside the polygon
     // For a convex corner this point will end up lying inside the polygon
-    Vector3d p = pos + (pvec + nvec) * 0.01;
+    Vector3d p = pos + (pvec + nvec) * (0.01*std::min(plen,nlen));
 
     // Normal at this corner - for computing projection plane
     // not corrected for concavity
