@@ -750,13 +750,11 @@ void MainWindow::scalez(double z) {
 }
 
 void MainWindow::freezeTransforms() {
+	if ( !undoPush() ) return;
 	object.freezeTransformations();
-	object.position.reset();
-	object.scale_factor.set(1,1,1);
-	object.rotation.reset();
-	object.tr.reset();
+	showTransforms();
 	active->recomputePatches();
-	active->recomputeLighting();
+	active->recomputeNormals(); // another scale in each direction turns them
 	redraw();
 }
 

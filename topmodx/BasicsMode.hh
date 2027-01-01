@@ -144,8 +144,6 @@ private:
 	QDoubleSpinBox *mSplit2ValenceVertexOffsetSpinBox;
 	
 public slots:
-	void freezeTransforms();
-		
 	void triggerInsertEdge();
 	void triggerDeleteEdge();
 	void triggerCollapseEdge();

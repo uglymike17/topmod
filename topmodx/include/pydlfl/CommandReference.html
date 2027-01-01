@@ -236,7 +236,7 @@ A mistake in the list raises <tt>dlfl.error</tt>, and choosing the generator in 
 <a name="xform"><h2>Transformations</h2></a>
 <div class="command"><a name="translate"><span class="fn">translate</span>(<span class="args">(x,y,z)[,relative]</span>)</a><p class="description">Moves the model by x, y and z, or to &lt;x y z&gt; if <tt>relative</tt> is False. Relative is True by default.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="scale"><span class="fn">scale</span>(<span class="args">(x,y,z)</span>)</a><p class="description">Scales the model to &lt;x y z&gt;.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
-<div class="command"><a name="freezeTrans"><span class="fn">freezeTrans</span>(<span class="args"></span>)</a><p class="description">Applies <tt>translate()</tt> and <tt>scale()</tt> to the positions of the vertices.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
+<div class="command"><a name="freezeTrans"><span class="fn">freezeTrans</span>(<span class="args"></span>)</a><p class="description">Applies <tt>translate()</tt> and <tt>scale()</tt> to the positions of the vertices. Afterwards the model has the position (0, 0, 0) and the scale (1, 1, 1).</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <div class="command"><a name="move"><span class="fn">move</span>(<span class="args">vertexids,(x,y,z)[,relative]</span>)</a><p class="description">Moves the vertices in the list by x, y and z, or to &lt;x y z&gt; if <tt>relative</tt> is False. Relative is True by default.</p><div class="result">Result:</div><div class="resultdesc">None</div></div>
 <br/>
 <a href="#commands">Return To Top</a>

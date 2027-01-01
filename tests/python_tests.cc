@@ -835,6 +835,58 @@ private slots:
     QCOMPARE(faces(), 6);
   }
 
+  // translate(), scale() and freezeTrans() do what the boxes under Transforms and their
+  // button do, and the boxes show it
+  void scriptsTransformAsTheBoxes() {
+    const auto boxes = window->mBasicsMode->mTransformsWidget->findChildren<QDoubleSpinBox*>();
+    QCOMPARE(boxes.size(), 6);
+    const auto has = [&](const QList<double>& values) {
+      const DLFLObject& o = *PyDLFL::object();
+      for ( int i = 0; i < 6; i++ ) {
+        QCOMPARE(boxes[i]->value(), values[i]);
+        QCOMPARE(i < 3 ? o.position[i] : o.scale_factor[i - 3], values[i]);
+        QCOMPARE(i < 3 ? DLFLObject::tr.transform[i][3] : DLFLObject::tr.transform[i - 3][i - 3], values[i]);
+      }
+    };
+    const QList<double> none = { 0, 0, 0, 1, 1, 1 }, a = { 1.5, -2, 0.125, 2, 1, 0.5 };
+    DLFLObject& o = *PyDLFL::object();
+    const std::string cube = meshcheck::exactly(o);
+    // With the boxes and the button
+    for ( int i = 0; i < 6; i++ ) boxes[i]->setValue(a[i]);
+    window->freezeTransforms();
+    const std::string frozen = meshcheck::exactly(o);
+    window->undo();
+    QVERIFY(meshcheck::exactly(o) == cube);
+    has(a);
+    for ( int i = 0; i < 6; i++ ) boxes[i]->setValue(none[i]);
+    // With a script, in two runs and in one
+    const size_t steps = window->undoSteps();
+    run("translate((1.5, -2, 0.125))\nscale((2, 1, 0.5))");
+    has(a);
+    run("freezeTrans()");
+    has(none);
+    QVERIFY(meshcheck::exactly(o) == frozen);
+    QCOMPARE(window->undoSteps(), steps + 2);
+    QVERIFY(window->isModified());
+    window->undo();
+    has(a);
+    QVERIFY(meshcheck::exactly(o) == cube);
+    window->undo();
+    has(none);
+    run("translate((1.5, -2, 0.125))\nscale((2, 1, 0.5))\nfreezeTrans()\nfreezeTrans()");
+    has(none);
+    QVERIFY(meshcheck::exactly(o) == frozen);
+    window->undo();
+    has(none);
+    QVERIFY(meshcheck::exactly(o) == cube);
+    // Further than a box goes
+    run("translate((500, 0, 0))\nscale((20, 1, 0.01))");
+    has({ 500, 0, 0, 20, 1, 0.01 });
+    window->undo();
+    has(none);
+    QCOMPARE(boxes[0]->maximum(), 100.0);
+  }
+
   // load() reads the file into the window, in the same undo step as the
   // rest of the script
   void loadAsksTheWindow() {

@@ -401,24 +401,13 @@ void BasicsMode::setupTransforms(){
 	connect(zScaleSpinBox, SIGNAL(valueChanged(double)), ((MainWindow*)mParent), SLOT(scalez(double)));
 	
 	freezeTransformsButton = new QPushButton(tr("&Freeze Transforms"));
-	connect(freezeTransformsButton, SIGNAL(clicked()), this, SLOT(freezeTransforms()));
+	connect(freezeTransformsButton, SIGNAL(clicked()), ((MainWindow*)mParent), SLOT(freezeTransforms()));
 	mTransformsLayout->addWidget(freezeTransformsButton,8,0,1,2);
 
 	mTransformsLayout->setRowStretch(9,1);
 	mTransformsLayout->setColumnStretch(2,1);
 	mTransformsWidget->setWindowTitle(tr("Transforms Mode"));
 	mTransformsWidget->setLayout(mTransformsLayout);	
-}
-
-void BasicsMode::freezeTransforms()
-{
-	((MainWindow*)mParent)->freezeTransforms();
-	xPosSpinBox->setValue(0.0);
-	yPosSpinBox->setValue(0.0);
-	zPosSpinBox->setValue(0.0);
-	xScaleSpinBox->setValue(1.0);
-	yScaleSpinBox->setValue(1.0);
-	zScaleSpinBox->setValue(1.0);
 }
 
 void BasicsMode::showTransforms(const Vector3d& position, const Vector3d& scale)

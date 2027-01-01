@@ -650,6 +650,8 @@ public :
       vp = (*vfirst); ++vfirst;
       vp->transform(tmat);
     }
+    position.reset(); scale_factor.set(1,1,1); rotation.reset();
+    tr.reset();
   }
 
   // Apply GL transformations before rendering

@@ -1014,6 +1014,36 @@ private slots:
     keep([this]() { DLFL::createDual(&window->mesh(), false); window->undoPush(); });
   }
 
+  // Freezing moves the points and sets the values back. It is an undo step, which gives
+  // back both, and the model is modified.
+  void freezeIsAnUndoStep() {
+    const QList<double> none = { 0, 0, 0, 1, 1, 1 }, a = { 1.5, -2, 0.125, 2, 1, 0.5 };
+    setTransforms(a);
+    QVERIFY(!window->isModified());
+    const std::string before = meshcheck::exactly(window->mesh());
+    std::vector<Vector3d> places;
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v )
+      places.push_back(Vector3d((*v)->coords[0]*2 + 1.5, (*v)->coords[1] - 2, (*v)->coords[2]*0.5 + 0.125));
+    for ( QPushButton *button : window->mBasicsMode->mTransformsWidget->findChildren<QPushButton*>() ) button->click();
+    hasTransforms(none);
+    QCOMPARE(window->undoSteps(), size_t(1));
+    QVERIFY(window->isModified());
+    size_t i = 0;
+    for ( auto v = window->mesh().beginVertex(); v != window->mesh().endVertex(); ++v ) QVERIFY(norm((*v)->coords - places[i++]) < 1e-12);
+    const std::string after = meshcheck::exactly(window->mesh());
+    // A second time moves nothing
+    window->freezeTransforms();
+    QVERIFY(meshcheck::exactly(window->mesh()) == after);
+    window->undo();
+    window->undo();
+    hasTransforms(a);
+    QVERIFY(meshcheck::exactly(window->mesh()) == before);
+    QVERIFY(!window->isModified());
+    window->redo();
+    hasTransforms(none);
+    QVERIFY(meshcheck::exactly(window->mesh()) == after);
+  }
+
   // Without enough memory for the step, a tool, an undo and a redo change
   // nothing, and TopMod27 says why
   void saysWhenMemoryRunsOut() {
@@ -1033,6 +1063,7 @@ private slots:
     const std::pair<const char*, std::function<void()>> uses[] = {
       { "tool", [this]() { window->smoothMesh(); } }, { "crust", [this]() { window->createCrust(false); } },
       { "undo", [this]() { window->undo(); } }, { "redo", [this]() { window->redo(); } },
+      { "freeze", [this]() { window->freezeTransforms(); } },
       { "textures", [this]() { window->assignWholePictures(); } } };
     for ( const auto& use : uses )
       for ( const long long n : { 1LL, 3LL, stores } ) {
