@@ -10,6 +10,32 @@ undo and redo give back every point exactly as it was, however small or large th
 and however often you go back and forth. They also give back all colors. Before, the first
 faces of a colored model could turn grey.
 
+**Undo also gives back the position, the scale and the rotation.** These are the values under
+Transforms that you haven't frozen yet. Before, undo brought back the points of the model but
+not these values, so the model could end up in another place or at another size. Turning a box
+makes no undo step of its own. A new or opened model now always starts without a transform;
+before, it took over the values of the model before it.
+
+**Freeze Transforms can be undone.** It is now an undo step like any other, and it marks the
+model as modified, so that TopMod27 asks before you lose it. Afterwards the boxes go back to 0
+and 1. In scripts, `translate()`, `scale()` and `freezeTrans()` do the same, and the boxes show
+what a script has set.
+
+**Columns work at every size.** Create Columns used to crash, damage the model or delete it
+when the model was very small (0.01 and less) or large (1,000 and more). Now it gives the same
+result at every size from 0.001 to 1,000,000. The same goes for **Convex Hull**, **Dual Convex
+Hull** and **Multi-Face Handle**.
+
+- If one of these tools can't make its result, TopMod27 now says why and leaves the model as
+  it is. Columns, for example, need a model without two points in the same place.
+- At the usual sizes a few models get a slightly different result than in 1.2.0. Where
+  columns meet, a few joints of the octahedron and of the geodesic dome are divided into faces
+  in another way. The thickness and the place of the columns are practically the same.
+- **Multi-Face Handle** with the largest offsets now measures the model as it is. After
+  points had moved, it could measure from where they were before.
+- Very small models with faces of more than three corners are now shaded correctly. Some
+  faces looked inside out.
+
 **Large models open faster.** TopMod27 used to make the curved patches of the Patch Renderer
 each time the model changed, also when nothing showed them. Now it makes them only when you
 look at them or save them. It also no longer calculates the same normals several times while
@@ -29,7 +55,7 @@ With a model of 200,000 faces, on a PC with Windows:
 - If there isn't enough memory for an undo step, TopMod27 now says so and leaves the model
   as it is, instead of crashing. **Edit > Clear Undo List** frees some memory.
 - The crusts, the columns and the quick dual (the one that isn't accurate) no longer round
-  the points to 6 digits either. Their shapes are the same as before. The inner shell of a
+  the points to 6 digits either. Crusts and duals have the same shapes as before. The inner shell of a
   crust now has all the colors of the outer one.
 - The curved patches are the same as before. Switching to the Patch Renderer now takes
   longer on a large model, 6.7 seconds instead of 1.4, because they are made at that moment.
