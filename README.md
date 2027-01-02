@@ -76,7 +76,10 @@ If macOS says instead that "TopMod27 is damaged and can't be opened", the same
 command opens it: that mark is on the download, the app isn't damaged.
 
 After that it opens as other programs do. TopMod27 offers to open .obj and .dlfl
-files (Open With in the Finder), without making itself their default program.
+files (Open With in the Finder). It doesn't ask to be their default program, but
+macOS 15 can choose it for .obj files all the same. To change that, click such a
+file in the Finder and choose File > Get Info. Under Open with, choose the program
+that you want, and click Change All.
 
 ## First steps
 
@@ -385,6 +388,18 @@ PowerShell 7.
 `cmake --install build/macos --prefix <folder>` makes `<folder>/TopMod27.app`,
 which runs on that Mac; the `packages` target also thins it to arm64, signs it
 as a whole and checks it, as `packaging/macos/make-dmg.sh` shows.
+
+## Making a release
+
+The text of a release page on GitHub comes from `RELEASE_NOTES.md`. GitHub shows each
+line break of that text as a new line on the release page, though not in the file itself.
+So join the lines of each paragraph first, with [pandoc](https://pandoc.org):
+
+    pandoc -f gfm -t gfm --wrap=none RELEASE_NOTES.md -o release-page.md
+
+Leave out the title at the top, as the release page has its own, and use the rest as the
+text of the release. Headings, lists, tables and commands stay as they are.
+`RELEASE_NOTES.md` keeps its short lines.
 
 ## Background and related projects
 
