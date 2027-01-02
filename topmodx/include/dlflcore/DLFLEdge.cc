@@ -277,7 +277,7 @@ namespace DLFL {
   void DLFLEdge::writeDLFL(ostream& o) const
   {
     //o << "e {" << getID() << "} " << fvpV1->getIndex() << ' ' << fvpV2->getIndex() << endl;
-    o << "e " << fvpV1->getIndex() << ' ' << fvpV2->getIndex() << endl;
+    o << "e " << NumberText(fvpV1->getIndex()) << ' ' << NumberText(fvpV2->getIndex()) << '\n';
   }
 
   // Write out the edge in DLFL format in reverse order
@@ -285,7 +285,7 @@ namespace DLFL {
   void DLFLEdge::writeDLFLReverse(ostream& o) const
   {
     //o << "e {" << getID() << "} " << (fvpV1->next())->getIndex() << ' ' << (fvpV2->next())->getIndex() << endl;
-    o << "e " << (fvpV1->next())->getIndex() << ' ' << (fvpV2->next())->getIndex() << endl;
+    o << "e " << NumberText((fvpV1->next())->getIndex()) << ' ' << NumberText((fvpV2->next())->getIndex()) << '\n';
   }
 
   // Distance of a point from the DLFLEdge in 3D

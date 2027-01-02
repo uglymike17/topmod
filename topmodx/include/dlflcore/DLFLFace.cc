@@ -1075,11 +1075,11 @@ namespace DLFL {
       o << 'f';
       DLFLFaceVertexPtr current = head; 
       index = current->getVertexID() - min_id;
-      o << ' ' << index;
+      o << ' ' << NumberText(index);
       current = current->next();
       while ( current != head ) {
 				index = current->getVertexID() - min_id;
-				o << ' ' << index;
+				o << ' ' << NumberText(index);
 				current = current->next();
       }
       o << '\n';
@@ -1092,12 +1092,12 @@ namespace DLFL {
       o << 'f';
       DLFLFaceVertexPtr current = head; 
       index = current->getVertexID() - min_id;
-      o << ' ' << index << "//" << normal_id_start;
+      o << ' ' << NumberText(index) << "//" << NumberText(normal_id_start);
       ++normal_id_start;
       current = current->next();
       while ( current != head ) {
 				index = current->getVertexID() - min_id;
-				o << ' ' << index << "//" << normal_id_start;
+				o << ' ' << NumberText(index) << "//" << NumberText(normal_id_start);
 				++normal_id_start;
 				current = current->next();
       }
@@ -1111,12 +1111,12 @@ namespace DLFL {
       o << 'f';
       DLFLFaceVertexPtr current = head; 
       index = current->getVertexID() - min_id;
-      o << ' ' << index << '/' << tex_id_start;
+      o << ' ' << NumberText(index) << '/' << NumberText(tex_id_start);
       ++tex_id_start;
       current = current->next();
       while ( current != head ) {
 				index = current->getVertexID() - min_id;
-				o << ' ' << index << '/' << tex_id_start;
+				o << ' ' << NumberText(index) << '/' << NumberText(tex_id_start);
 				++tex_id_start;
 				current = current->next();
       }
@@ -1130,12 +1130,12 @@ namespace DLFL {
       o << 'f';
       DLFLFaceVertexPtr current = head; 
       index = current->getVertexID() - min_id;
-      o << ' ' << index << '/' << tex_id_start << '/' << normal_id_start;
+      o << ' ' << NumberText(index) << '/' << NumberText(tex_id_start) << '/' << NumberText(normal_id_start);
       ++tex_id_start; ++normal_id_start;
       current = current->next();
       while ( current != head ) {
 				index = current->getVertexID() - min_id;
-				o << ' ' << index << '/' << tex_id_start << '/' << normal_id_start;
+				o << ' ' << NumberText(index) << '/' << NumberText(tex_id_start) << '/' << NumberText(normal_id_start);
 				++tex_id_start; ++normal_id_start;
 				current = current->next();
       }
@@ -1149,11 +1149,11 @@ namespace DLFL {
       Vector3d n;
       DLFLFaceVertexPtr current = head; 
       n = current->getNormal();
-      o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << '\n';
+      o << "vn " << NumberText(n[0]) << ' ' << NumberText(n[1]) << ' ' << NumberText(n[2]) << '\n';
       current = current->next();
       while ( current != head ) {
 				n = current->getNormal();
-				o << "vn " << n[0] << ' ' << n[1] << ' ' << n[2] << '\n';
+				o << "vn " << NumberText(n[0]) << ' ' << NumberText(n[1]) << ' ' << NumberText(n[2]) << '\n';
 				current = current->next();
       }
     }
@@ -1165,11 +1165,11 @@ namespace DLFL {
       Vector2d t;
       DLFLFaceVertexPtr current = head; 
       t = current->getTexCoords();
-      o << "vt " << t[0] << ' ' << t[1] << '\n';
+      o << "vt " << NumberText(t[0]) << ' ' << NumberText(t[1]) << '\n';
       current = current->next();
       while ( current != head ) {
 				t = current->getTexCoords();
-				o << "vt " << t[0] << ' ' << t[1] << '\n';
+				o << "vt " << NumberText(t[0]) << ' ' << NumberText(t[1]) << '\n';
 				current = current->next();
       }
     }
@@ -1180,13 +1180,13 @@ namespace DLFL {
       DLFLFaceVertexPtr current = head; 
       o << 'f';
       //o << " {" << getID() << "}"; 
-      o << ' ' << current->getIndex();
+      o << ' ' << NumberText(current->getIndex());
       current = current->next();
       while ( current != head ) {
-				o << ' ' << current->getIndex();
+				o << ' ' << NumberText(current->getIndex());
 				current = current->next();
       }
-      o << endl;
+      o << '\n';
     }
   }
 
@@ -1195,13 +1195,13 @@ namespace DLFL {
       DLFLFaceVertexPtr current = head; 
       o << 'f';
       //o << " {" << getID() << "}";   
-      o << ' ' << current->getIndex();
+      o << ' ' << NumberText(current->getIndex());
       current = current->prev();
       while ( current != head ) {
-				o << ' ' << current->getIndex();
+				o << ' ' << NumberText(current->getIndex());
 				current = current->prev();
       }
-      o << endl;
+      o << '\n';
     }
   }
 

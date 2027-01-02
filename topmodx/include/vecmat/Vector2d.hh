@@ -43,6 +43,7 @@
 // source file, Vector2d.cc
 
 #include "Vector.hh"
+#include "Base/NumberText.hh"
 
 class Vector2d;
 typedef Vector2d * Vector2dPtr;
@@ -348,19 +349,8 @@ class Vector2d : public BaseObject
 
      friend std::ostream& operator << (std::ostream& o, const Vector2d& vec) // Insertion operator
        {
-            // User can set precision from 0 to 6
-         o << std::setiosflags(std::ios::fixed) << std::setiosflags(std::ios::showpoint);
-
-         std::streamsize oldprec = o.precision();
-         if ( oldprec < 0 ) o << std::setprecision(0);
-         if ( oldprec > 6 ) o << std::setprecision(6);
-
-         o << "["
-           << vec.elem[0] << ' '
-           << vec.elem[1]
-           << "]";
-         
-         o << std::setprecision(oldprec);
+            // With all digits, whatever the precision of the stream: files are written with it
+         o << "[" << NumberText(vec.elem[0]) << ' ' << NumberText(vec.elem[1]) << "]";
          return o;
        }
 };

@@ -10,13 +10,11 @@
  */
 
 #include "MeshFile.hh"
-#include "Text.hh"
+#include "Base/NumberText.hh"
 
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
-#include <locale>
-#include <sstream>
 #include <unordered_map>
 
 namespace MeshFile {
@@ -56,29 +54,6 @@ namespace MeshFile {
       return lists;
     }
 
-    // With as few digits as give back the same number, and a decimal point in
-    // every language of the system
-    class NumberText {
-    public :
-      NumberText( ) { text.imbue(std::locale::classic()); }
-
-      std::string operator()( double number ) {
-        std::string written;
-        for ( int digits : { 6, 9, 15, 16, 17 } ) {
-          text.str(std::string());
-          text.precision(digits);
-          text << number;
-          written = text.str();
-          double back;
-          if ( toNumber(written, back) && back == number ) break;
-        }
-        return written;
-      }
-
-    private :
-      std::ostringstream text;
-    };
-
   }
 
   void write( Type type, std::ostream& o, const DLFL::DLFLObject& object ) {
@@ -96,15 +71,13 @@ namespace MeshFile {
       return;
     }
 
-    NumberText number;
     for ( DLFL::DLFLVertexPtr point : lists.points ) {
       const Vector3d p = point->getCoords();
-      o << number(p[0]) << ' ' << number(p[1]) << ' ' << number(p[2]) << '\n';
+      o << NumberText(p[0]) << ' ' << NumberText(p[1]) << ' ' << NumberText(p[2]) << '\n';
     }
-    // As text: a stream would put separators into the numbers in some languages
     for ( const std::vector<size_t>& face : lists.faces ) {
-      o << std::to_string(face.size());
-      for ( size_t point : face ) o << ' ' << std::to_string(point);
+      o << NumberText(face.size());
+      for ( size_t point : face ) o << ' ' << NumberText(point);
       o << '\n';
     }
   }

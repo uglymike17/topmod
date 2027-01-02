@@ -4,7 +4,23 @@ This version is being worked on and isn't released yet.
 
 ## What is new since 1.3.0
 
-Nothing yet.
+**Saved files keep every digit.** Files in .obj, .mtl, .dlfl and .stl, and the curved patches,
+used to keep only 6 digits of each number: 1234.5678 became 1234.57. Now a model that you
+save and open again is exactly the same, however small or large it is: its points, its
+texture coordinates and its colors. TopMod27 writes only the digits that are needed, so 0.5
+stays 0.5.
+
+- TopMod27 1.3.0 and other programs can open the new files too.
+- The files of models with many digits are larger. A model of 200,000 faces takes 115 MB as
+  .obj instead of 68 MB. Saving it takes 1.4 seconds instead of 3.1, and opening it takes
+  as long as before.
+- The first faces of a colored model keep their color in a .dlfl file. They could turn grey.
+- Two colors with the same name stay two colors in a file. Both became the first one.
+- The .mtl file, which holds the colors, no longer gets longer each time you open and save a
+  model.
+- A colored .obj or .dlfl file whose .mtl file is missing opens in grey, and can be saved
+  again.
+- The export for LiveGraphics3D (.m) still writes 6 digits.
 
 The notes of 1.3.0 follow.
 
@@ -110,8 +126,6 @@ There is no package for Macs with an Intel processor.
   2-gons. Save your work before you use them on such a model.
 - Collapsing a large part of a model's edges can damage the mesh. Save first,
   and undo when the model looks wrong afterwards.
-- Files in .obj, .dlfl and .stl keep 6 digits of each number in all: 1234.5678 becomes
-  1234.57. Export as PLY or OFF keeps every digit.
 - Some tools write no command in the script editor's history, for instance the
   extrusions, handles and wireframes. The commands that are written only fit the
   exact model they were made on: they name its faces, edges and corners by

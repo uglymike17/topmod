@@ -360,7 +360,7 @@ namespace DLFL {
     // Write this vertex in DLFL format and set it's index value
     void writeDLFL(std::ostream& o, uint newindex) {
       double x,y,z; coords.get(x,y,z);
-      o << "v " << x << ' ' << y << ' ' << z << '\n';
+      o << "v " << NumberText(x) << ' ' << NumberText(y) << ' ' << NumberText(z) << '\n';
       index = newindex;
     }
 

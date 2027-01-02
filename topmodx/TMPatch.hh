@@ -390,10 +390,10 @@ public :
     for( int i = 0; i < patchsize; i++ ) {
       for( int j = 0; j < patchsize; j++ ) {
 	stream << "v "
-	       << ctrlpts[i][j][0] << " "
-	       << ctrlpts[i][j][1] << " "
-	       << ctrlpts[i][j][2] 
-	       << std::endl;
+	       << NumberText(ctrlpts[i][j][0]) << " "
+	       << NumberText(ctrlpts[i][j][1]) << " "
+	       << NumberText(ctrlpts[i][j][2])
+	       << '\n';
       }
     }
   }

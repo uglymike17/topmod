@@ -220,24 +220,24 @@ void TMPatchObject::createPatches( DLFLObjectPtr obj ) {
 
 /* stuart - bezier export */
 void TMPatchObject::objPatchWrite( ostream& o ) {
-  o << "g patches" << std::endl
-    << "mg 1 0.5"  << std::endl << std::endl;
+  o << "g patches" << '\n'
+    << "mg 1 0.5"  << '\n' << '\n';
   TMPatchFacePtrList::const_iterator first = patch_list.begin(), last = patch_list.end();
   int i = 0;
   int v = 0;
   while( first != last ) {
-    o << "# Face " << i+1 << std::endl;
+    o << "# Face " << NumberText(i+1) << '\n';
     size_t npatches = (*first)->print(o);
     size_t j = 0;
     while( j < npatches ) {
-      o << "# Patch" << i+j+1 << std::endl;
-      o << "cstype bezier" << std::endl
-	<< "deg 3 3" << std::endl
+      o << "# Patch" << NumberText(i+j+1) << '\n';
+      o << "cstype bezier" << '\n'
+	<< "deg 3 3" << '\n'
 	<< "surf 0.000000 1.000000 0.000000 1.000000 " 
-	<< 1+v << " " << 2+v << " " << 3+v << " " << 4+v << " " << 5+v << " " << 6+v << " " << 7+v << " " << 8+v << " " << 9+v << " " << 10+v << " " << 11+v << " " << 12+v << " " << 13+v << " " << 14+v << " " << 15+v << " " << 16+v << std::endl
-	<< "parm u 0.000000 1.000000" << std::endl
-	<< "parm v 0.000000 1.000000" << std::endl
-	<< "end" << std::endl << std::endl;
+	<< NumberText(1+v) << " " << NumberText(2+v) << " " << NumberText(3+v) << " " << NumberText(4+v) << " " << NumberText(5+v) << " " << NumberText(6+v) << " " << NumberText(7+v) << " " << NumberText(8+v) << " " << NumberText(9+v) << " " << NumberText(10+v) << " " << NumberText(11+v) << " " << NumberText(12+v) << " " << NumberText(13+v) << " " << NumberText(14+v) << " " << NumberText(15+v) << " " << NumberText(16+v) << '\n'
+	<< "parm u 0.000000 1.000000" << '\n'
+	<< "parm v 0.000000 1.000000" << '\n'
+	<< "end" << '\n' << '\n';
       j++;
       v += 16;
     }

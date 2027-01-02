@@ -117,7 +117,7 @@ public :
   size_t print( std::ostream &stream ) {
     for( size_t i = 0; i < patcharray.size(); i++ ) {
       patcharray[i].printControlPoints( stream );
-      stream << std::endl;
+      stream << '\n';
     }
     return patcharray.size( );
   }

@@ -364,9 +364,9 @@ namespace DLFL {
   }
 
   void DLFLFaceVertex::writeDLFL(ostream& o, uint newindex) {
-    o << "fv " << vertex->getIndex() << ' '
+    o << "fv " << NumberText(vertex->getIndex()) << ' '
       << normal << ' '
-      << texcoord << ' ' << endl;
+      << texcoord << " \n";
     index = newindex;
   }
 

@@ -913,6 +913,40 @@ private slots:
     QVERIFY(meshcheck::exactly(window->mesh()) == states[20]);
   }
 
+  // The same after saving and opening, and the file and the model are the same too
+  void undoAfterSavingIsExact_data() {
+    QTest::addColumn<QString>("type");
+    QTest::addColumn<double>("size");
+    for ( const char *type : { "obj", "dlfl" } )
+      for ( const double size : { 0.0001, 1.0, 1000000.0 } )
+        QTest::newRow(qPrintable(QString("%1 %2").arg(type).arg(size))) << QString(type) << size;
+  }
+
+  void undoAfterSavingIsExact() {
+    QFETCH(QString, type);
+    QFETCH(double, size);
+    const QString file = dir.filePath("exact." + type), materials = dir.filePath("exact.mtl");
+    window->mesh().addMaterial(RGBColor(0.1, 0.2, 1/3.0));
+    meshcheck::fillWithDigits(window->mesh(), size);
+    (*std::next(window->mesh().beginMaterial(), 3))->setName("another"); // or the file has to give it another name
+    window->subdivideCatmullClark();
+    const std::string model = meshcheck::exactly(window->mesh());
+    QVERIFY(window->saveFile(file));
+    const QByteArray first = contents(file), firstMaterials = contents(materials);
+    QVERIFY(window->openFile(file));
+    QVERIFY(type == "obj" || meshcheck::exactly(window->mesh()) == model); // .obj has no order of the edges
+    const std::string opened = meshcheck::exactly(window->mesh());
+    for ( int i = 0; i < 3; i++ ) window->smoothMesh();
+    for ( int i = 0; i < 3; i++ ) window->undo();
+    QVERIFY(meshcheck::exactly(window->mesh()) == opened);
+    QVERIFY(window->saveFile(file));
+    QVERIFY(contents(file) == first);
+    QVERIFY(contents(materials) == firstMaterials);
+    // And back to before the file was opened
+    window->undo();
+    QVERIFY(meshcheck::exactly(window->mesh()) == model);
+  }
+
   // A tool, its undo and its redo on every kind of model that there can be
   void undoesAnyModel_data() {
     QTest::addColumn<QString>("kind");
@@ -1590,6 +1624,34 @@ private slots:
     QVERIFY(c.faces > 0);
     QCOMPARE(counts().faces, c.faces);
     QVERIFY(drawsEachWay());
+  }
+
+  // File > Save Patches writes every point of the curved patches with all its digits
+  void savesPatchesExactly_data() { undoIsExact_data(); }
+  void savesPatchesExactly() {
+    QFETCH(double, size);
+    meshcheck::fillWithDigits(window->mesh(), size);
+    view->recomputeNormals();
+    TMPatchObject patches(0);
+    patches.makeIfOld(&window->mesh());
+    std::vector<Vector3d> points;
+    for ( const TMPatchFace *face : patches.list() )
+      for ( const TMPatch& patch : face->patches() )
+        for ( int i = 0; i < 4; i++ ) for ( int j = 0; j < 4; j++ ) points.push_back(patch.getControlPoint(j, i)); // which takes them the other way round
+    QVERIFY(!points.empty());
+    const QString name = dir.filePath("patches.obj");
+    view->recomputePatches();
+    window->writePatchOBJ(QFile::encodeName(name).constData());
+    size_t n = 0;
+    for ( const QByteArray& line : contents(name).split('\n') ) {
+      if ( !line.startsWith("v ") ) continue;
+      const QList<QByteArray> words = line.simplified().split(' ');
+      QCOMPARE(words.size(), 4);
+      QVERIFY(n < points.size());
+      for ( int i = 0; i < 3; i++ ) QVERIFY2(words[i+1].toDouble() == points[n][i], line.constData());
+      n++;
+    }
+    QCOMPARE(n, points.size());
   }
 
   // A file from File > Save Patches holds only points and curved surfaces, no

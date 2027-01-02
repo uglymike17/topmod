@@ -34,7 +34,11 @@
 #include "DLFLObject.hh"
 #include "DLFLOpenEdges.hh"
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <map>
+#include <set>
+#include <string>
 
 using namespace std;
 
@@ -48,6 +52,41 @@ namespace DLFL {
 	static DLFLFaceVertexPtrArray face_vertex_array;
 	static Vector3dArray normals;
 	static Vector2dArray texcoords;
+
+	// The names of the materials in a file. Two materials of a model can have the same
+	// one; in the file the second gets another, or it would come back with the color of
+	// the first.
+	typedef map<const DLFLMaterial*, string> MaterialNames;
+
+	static MaterialNames namesInFile(const DLFLMaterialPtrList& materials) {
+		const auto lower = [](string name) {
+			for ( char& c : name ) c = char(tolower((unsigned char)c));
+			return name;
+		};
+		set<string> all, used;
+		for ( const DLFLMaterialPtr m : materials ) all.insert(lower(m->name));
+		MaterialNames names;
+		names[NULL] = materials.front()->name; // for a face without one
+		for ( const DLFLMaterialPtr m : materials ) {
+			string name = m->name;
+			int n = 2;
+			while ( !used.insert(lower(name)).second )
+				do name = string(m->name) + "_" + to_string(n++); while ( all.count(lower(name)) );
+			names[m] = name;
+		}
+		return names;
+	}
+
+	// The material that a file names. Without its .mtl file it isn't known yet, and
+	// gets the usual color: each face needs one.
+	static DLFLMaterialPtr materialNamed(DLFLObject& o, DLFLMaterialPtrList& materials, const string& name) {
+		DLFLMaterialPtr m = o.findMaterial(name.c_str());
+		if ( !m ) {
+			m = new DLFLMaterial(name.c_str(), 0.5, 0.5, 0.5);
+			materials.push_back(m);
+		}
+		return m;
+	}
 
 
 
@@ -113,7 +152,7 @@ namespace DLFL {
 				i.get(c);i.get(c);i.get(c);i.get(c);i.get(c);
 				string mtlname;
 				i >> mtlname;
-				cur_mtl = findMaterial(mtlname.c_str());
+				cur_mtl = materialNamed(*this, matl_list, mtlname);
 				// std::cout << mtlname << "\t" << cur_mtl->name << "\n";
 			}
 			else if ( c == 'c' && c2 == ' ' ) {
@@ -171,14 +210,15 @@ namespace DLFL {
 				bool valid = true;
 				while ( valid && corners >> corner ) {
 					if ( corner[0] == '#' ) break;
-					int v = 0, vt = 0, vn = 0; char slash;
-					istringstream fields(corner);
-					fields >> v;
-					if ( fields.get(slash) && slash == '/' ) {
-						if ( fields.peek() != '/' ) fields >> vt;
-						if ( fields.get(slash) && slash == '/' ) fields >> vn;
+					// Not with a stream for each corner, which took a large part of the time
+					long v = 0, vt = 0, vn = 0;
+					char *at;
+					v = strtol(corner.c_str(), &at, 10);
+					if ( *at == '/' ) {
+						if ( *++at != '/' ) vt = strtol(at, &at, 10);
+						if ( *at == '/' ) vn = strtol(at + 1, &at, 10);
 					}
-					if ( v < 1 || v > (int)vertex_array.size() ) {
+					if ( v < 1 || v > (long)vertex_array.size() ) {
 						valid = false;
 						break;
 					}
@@ -186,8 +226,8 @@ namespace DLFL {
 					newfvptr = new DLFLFaceVertex;
 					// Set the Vertex ptr field for the new face vertex
 					newfvptr->vertex = vertex_array[v-1];
-					if ( vt > 0 && vt <= (int)texcoords.size() ) newfvptr->texcoord = texcoords[vt-1];
-					if ( vn > 0 && vn <= (int)normals.size() ) newfvptr->normal = normals[vn-1];
+					if ( vt > 0 && vt <= (long)texcoords.size() ) newfvptr->texcoord = texcoords[vt-1];
+					if ( vn > 0 && vn <= (long)normals.size() ) newfvptr->normal = normals[vn-1];
 					// Add this new DLFLFaceVertexPtr to the new DLFLFace
 					newfptr->addVertexPtr(newfvptr);
 				}
@@ -253,7 +293,7 @@ namespace DLFL {
 			++vf;
 		}
 
-		o << "# " << vertex_list.size() << " vertices" << endl << endl;
+		o << "# " << NumberText(vertex_list.size()) << " vertices\n\n";
 
 		DLFLFacePtrList::const_iterator ff, fl = face_list.end();
 
@@ -275,8 +315,9 @@ namespace DLFL {
 		}
 		if ( face_list.empty() ) return;
 		ff = face_list.begin();
+		MaterialNames names = namesInFile(matl_list);
 		DLFLMaterialPtr mptr = (*ff)->material();
-		o << "usemtl " << mptr->name << "\n";						
+		o << "usemtl " << names[mptr] << "\n";						
 		
 		if ( with_normals ) {
 			uint normal_id_start = 1;
@@ -286,7 +327,7 @@ namespace DLFL {
 				while ( ff != fl ) {
 					if (mptr != (*ff)->material()){
 						mptr = (*ff)->material();
-						o << "usemtl " << mptr->name << "\n";						
+						o << "usemtl " << names[mptr] << "\n";						
 					}
 					(*ff)->objWriteWithNormalsAndTexCoords(o,min_id,normal_id_start,tex_id_start);
 					++ff;
@@ -297,7 +338,7 @@ namespace DLFL {
 				while ( ff != fl ) {
 					if (mptr != (*ff)->material()){
 						mptr = (*ff)->material();
-						o << "usemtl " << mptr->name << "\n";						
+						o << "usemtl " << names[mptr] << "\n";						
 					}
 					
 					(*ff)->objWriteWithNormals(o,min_id,normal_id_start);
@@ -311,7 +352,7 @@ namespace DLFL {
 			while ( ff != fl ) {
 				if (mptr != (*ff)->material()){
 					mptr = (*ff)->material();
-					o << "usemtl " << mptr->name << "\n";						
+					o << "usemtl " << names[mptr] << "\n";						
 				}
 				
 				(*ff)->objWriteWithTexCoords(o,min_id,tex_id_start);
@@ -323,14 +364,14 @@ namespace DLFL {
 			while ( ff != fl ) {
 				if (mptr != (*ff)->material()){
 					mptr = (*ff)->material();
-					o << "usemtl " << mptr->name << "\n";						
+					o << "usemtl " << names[mptr] << "\n";						
 				}				
 				(*ff)->objWrite(o,min_id);
 				++ff;
 			}
 		}
 
-		o << "# " << face_list.size() << " faces" << endl << endl;
+		o << "# " << NumberText(face_list.size()) << " faces\n\n";
 	}//end write object function
 
 	void DLFLObject::readDLFL(istream& i, istream &imtl,  bool clearold) {
@@ -481,7 +522,7 @@ namespace DLFL {
 				i.get(c);i.get(c);i.get(c);i.get(c);i.get(c);
 				string mtlname;
 				i >> mtlname;
-				cur_mtl = findMaterial(mtlname.c_str());
+				cur_mtl = materialNamed(*this, matl_list, mtlname);
 				// std::cout << mtlname << "\t" << cur_mtl->name << "\n";
 				readTillEOL(i);
 			}
@@ -542,7 +583,7 @@ namespace DLFL {
 		// Write marker at beginning indicating DLFL format
 		o << "DLFL" << endl;
 		o << "mtllib " << (mFilename ? mFilename : "untitled") << ".mtl" << endl;
-		o << '#' << endl;
+		o << "#\n";
 
 		// std::cout << "writing dlfl\t" << mFilename << "\n";
 		
@@ -553,7 +594,7 @@ namespace DLFL {
 			(*vf)->writeDLFL(o,vindex++);
 			++vf;
 		}
-		o << '#' << endl;
+		o << "#\n";
 
 		// Write the face vertices and update the face vertex index also
 		DLFLFacePtrList::const_iterator ff = face_list.begin(), fl = face_list.end();		
@@ -574,7 +615,7 @@ namespace DLFL {
 			}
 			++ff;
 		}
-		o << '#' << endl;
+		o << "#\n";
 
 		// Write the edge list
 		DLFLEdgePtrList::const_iterator ef = edge_list.begin(), el = edge_list.end();
@@ -591,16 +632,18 @@ namespace DLFL {
 			}
 		}
 
-		o << '#' << endl;
+		o << "#\n";
 		// Write the face list
 		ff = face_list.begin(); fl = face_list.end();
-		// A material is only written when it differs from that of the face before it
-		DLFLMaterialPtr mptr = ( ff != fl ) ? (*ff)->material() : NULL;
+		// A material is only written when it differs from that of the face before it. The
+		// reader starts with the first one.
+		MaterialNames names = namesInFile(matl_list);
+		DLFLMaterialPtr mptr = matl_list.front();
 		if ( reverse_faces ) {
 			while ( ff != fl ) {
 				if (mptr != (*ff)->material()){
 					mptr = (*ff)->material();
-					o << "usemtl " << mptr->name << "\n";						
+					o << "usemtl " << names[mptr] << "\n";						
 				}				
 				(*ff)->writeDLFLReverse(o);
 				++ff;
@@ -610,18 +653,18 @@ namespace DLFL {
 			while ( ff != fl ) {
 				if (mptr != (*ff)->material()){
 					mptr = (*ff)->material();
-					o << "usemtl " << mptr->name << "\n";						
+					o << "usemtl " << names[mptr] << "\n";						
 				}				
 				(*ff)->writeDLFL(o);
 				++ff;
 			}
 		}
-		o << '#' << endl;
+		o << "#\n";
 	}
 
 	bool DLFLObject::readMTL( istream &i ) {
 		char c,c2;
-		float r,g,b;
+		double r,g,b;
 		if ( !i ) {
 			cerr  << "Incomplete MTL file." << endl;
 			return false;
@@ -631,6 +674,8 @@ namespace DLFL {
 		
 		while ( i ) {
 			removeWhiteSpace(i); i.get(c); i.get(c2);
+			// At the end of the file c and c2 still hold the previous values
+			if ( !i ) break;
 			if ( c == 'n' && c2 == 'e'){
 				i.get(c); i.get(c2); i.get(c); i.get(c2); i.get(c2);
 				i >> mtlname; 
@@ -638,8 +683,9 @@ namespace DLFL {
 			else if (c == 'K' && c2 == 'd'){
 				i.get(c);
 				i >> r >> g >> b;
-				DLFLMaterialPtr mptr = new DLFLMaterial(mtlname.c_str(),r,g,b);
-				matl_list.push_back(mptr);
+				// Every model has the first material already, and each save writes it
+				if ( matl_list.front()->equals(mtlname.c_str()) ) matl_list.front()->setColor(r,g,b);
+				else matl_list.push_back(new DLFLMaterial(mtlname.c_str(),r,g,b));
 			}
 			if ( c2 != '\n' ) readTillEOL(i);
 		}
@@ -664,11 +710,12 @@ namespace DLFL {
 		if (o){
 			//test by dave...
 			//store the material color in the diffuse channel
+			MaterialNames names = namesInFile(matl_list);
 			DLFLMaterialPtrList::const_iterator mf = matl_list.begin(), ml = matl_list.end();
 			while ( mf != ml ) {
-				o <<  "newmtl " << (*mf)->name << "\n"
+				o <<  "newmtl " << names[*mf] << "\n"
 					<< "illum 4\n" 
-					<< "Kd " << (*mf)->color.r << " " << (*mf)->color.g << " " << (*mf)->color.b << "\n" 
+					<< "Kd " << NumberText((*mf)->color.r) << " " << NumberText((*mf)->color.g) << " " << NumberText((*mf)->color.b) << "\n" 
 					<< "Ka 0.00 0.00 0.00\n" 
 					<< "Tf 1.00 1.00 1.00\n"
 					<< "Ni 1.00\n"
@@ -746,10 +793,16 @@ namespace DLFL {
 		Vector3d normal = (b - a) % (c - a);
 		const double length = norm(normal); // normalize() skips small triangles
 		if ( length > 0 ) normal *= 1/length;
-		o << "  facet normal " << normal[0] << " " << normal[1] << " " << normal[2] << "\n";
+		const auto write = [&o](const Vector3d& v) { // + 0.0, so that there is no -0: the reader makes it 0
+			o << NumberText(v[0] + 0.0) << " " << NumberText(v[1] + 0.0) << " " << NumberText(v[2] + 0.0) << "\n";
+		};
+		o << "  facet normal ";
+		write(normal);
 		o << "    outer loop\n";
-		for ( const Vector3d* p : { &a, &b, &c } )
-			o << "      vertex  " << (*p)[0] << " " << (*p)[1] << " " << (*p)[2] << "\n";
+		for ( const Vector3d* p : { &a, &b, &c } ) {
+			o << "      vertex  ";
+			write(*p);
+		}
 		o << "    endloop\n";
 		o << "  endfacet\n";
 	}

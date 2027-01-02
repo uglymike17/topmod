@@ -12,6 +12,7 @@
 #include "Text.hh"
 
 #include <algorithm>
+#include <charconv>
 #include <climits>
 #include <cstdint>
 #include <locale>
@@ -74,10 +75,16 @@ namespace MeshFile {
       if ( negative ) number = -number;
       return true;
     }
+#ifdef __cpp_lib_to_chars // not yet for these numbers in the library of every Mac
+    if ( word[0] == '+' ) word.remove_prefix(1);
+    const auto read = std::from_chars(word.data(), word.data() + word.size(), number);
+    return read.ec == std::errc() && read.ptr == word.data() + word.size();
+#else
     // Not strtod(): that takes the decimal point of the system's language
     std::istringstream in{std::string(word)};
     in.imbue(std::locale::classic());
     return bool(in >> number);
+#endif
   }
 
   bool toInteger( std::string_view word, long long& number ) {

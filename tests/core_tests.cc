@@ -29,10 +29,14 @@
 #include "failing_new.hh"
 #include "mesh_check.hh"
 
+#include "Base/NumberText.hh"
+#include "Text.hh"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -1243,6 +1247,179 @@ c\\\n"""},
     check(!writeObjectFile(m.get(), "saved.xyz"), "save as an unknown type");
     check(!writeObjectFile(m.get(), "saved"), "save without a type");
     check(readObjectFile("no_such_file.obj") == NULL, "read a missing file");
+  };
+
+  // As few digits as give back every bit, and a point in every language
+  TEST(number_text) {
+    const auto written = [](double n) { return std::string(NumberText(n).view()); };
+    const std::pair<double, const char*> numbers[] = { { 0.5, "0.5" }, { 0, "0" }, { 1, "1" }, { -2.25, "-2.25" }, { 0.1, "0.1" },
+      { 1/3.0, "0.3333333333333333" }, { 100000, "100000" }, { 1e6, "1000000" }, { 0.0001, "0.0001" }, { 0.00001, "1e-05" },
+      { 1234.5678, "1234.5678" }, { 1e20, "1e+20" } };
+    for (const auto& n : numbers) check(written(n.first) == n.second, std::string(n.second) + " is written as " + written(n.first));
+    check(std::string(NumberText(size_t(1234567)).view()) == "1234567" && std::string(NumberText(-12).view()) == "-12", "whole numbers");
+    std::ostringstream o;
+    o.precision(2);
+    o << std::fixed << NumberText(1234.5678) << ' ' << Vector3d(1/3.0, 0.5, 1e6) << Vector2d(1234.5678, 0);
+    check(o.str() == "1234.5678 [0.3333333333333333 0.5 1000000][1234.5678 0]", "on a stream with settings: " + o.str());
+    // Any number that there is
+    std::mt19937_64 random(1);
+    std::vector<double> any = { -0.0, std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest(), std::numeric_limits<double>::min(), 9007199254740993.0 };
+    while (any.size() < 100000) {
+      const uint64_t bits = random();
+      double n;
+      memcpy(&n, &bits, sizeof n);
+      if ( std::isfinite(n) ) any.push_back(n);
+      any.push_back(double(random())/1e19 - 0.9); // as in a model
+    }
+    for (double n : any) {
+      const std::string text = written(n);
+      std::istringstream in(text);
+      in.imbue(std::locale::classic());
+      double back = 1, read = 1;
+      check(in >> back && memcmp(&back, &n, sizeof n) == 0, text + " is read as another number");
+      if ( std::fabs(n) > 1e-290 && std::fabs(n) < 1e290 ) check(MeshFile::toNumber(text, read) && read == n, text + " is another number in an STL, PLY or OFF file");
+    }
+  };
+
+  // Save, open and save again: the same model, to the last bit, and the same file
+  TEST(save_open_save_is_exact) {
+    struct Comma : std::numpunct<char> {
+      char do_decimal_point() const override { return ','; }
+      char do_thousands_sep() const override { return '.'; }
+      std::string do_grouping() const override { return "\3"; }
+    };
+    const auto contents = [](const std::string& name) {
+      std::ifstream file(name, std::ios::binary);
+      return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+    };
+    // All numbers of the corners, face by face, with the color of the face
+    const auto numbers = [](DLFLObject& o, bool all) {
+      std::vector<double> n;
+      for (DLFLFacePtr f : o.getFaceList()) {
+        DLFLFaceVertexPtrArray corners;
+        f->getCorners(corners);
+        for (DLFLFaceVertexPtr c : corners) {
+          for (int i = 0; i < 3; i++) n.push_back(c->vertex->coords[i]);
+          if ( !all ) continue;
+          for (int i = 0; i < 3; i++) n.push_back(c->getNormal()[i]);
+          for (int i = 0; i < 2; i++) n.push_back(c->texcoord[i]);
+        }
+        if ( all ) for (double color : { f->material()->color.r, f->material()->color.g, f->material()->color.b }) n.push_back(color);
+      }
+      return n;
+    };
+    for (const char* name : models) for (const double size : { 0.0001, 1.0, 1000000.0 }) {
+      const std::string what = std::string(name) + " of size " + number(size) + " as ";
+      for (const std::string type : { "obj", "dlfl" }) {
+        Mesh m = load(name);
+        meshcheck::fillWithDigits(*m, size);
+        m->setColor(RGBColor(1/3.0, 0.1, 0.5)); // that of the faces without another
+        m->computeNormals();
+        const std::string file = "exact_" + type + "." + type, materials = "exact_" + type + ".mtl";
+        m->setFilename(file.c_str());
+        check(writeObjectFile(m.get(), file.c_str(), materials.c_str()), what + type + ": not saved");
+        const std::string first = contents(file), firstMaterials = contents(materials);
+        {
+          const std::locale before = std::locale::global(std::locale(std::locale::classic(), new Comma));
+          writeObjectFile(m.get(), file.c_str(), materials.c_str());
+          std::locale::global(before);
+          check(contents(file) == first && contents(materials) == firstMaterials, what + type + ": differs by language");
+        }
+        Mesh again( readObjectFile(file.c_str(), materials.c_str()) );
+        if ( !again ) { fail(what + type + ": not opened"); continue; }
+        check(numbers(*m, true) == numbers(*again, true), what + type + ": other numbers");
+        check(again->num_materials() == m->num_materials(), what + type + ": other materials");
+        checkMesh(*again, what + type);
+        // What undo gives back after opening
+        const std::string opened = meshcheck::exactly(*again);
+        const StoredModel stored(*again);
+        catmullClarkSubdivide(again.get());
+        stored.restore(*again);
+        check(meshcheck::exactly(*again) == opened, what + type + ": undo gives back another model");
+        again->computeNormals();
+        check(writeObjectFile(again.get(), file.c_str(), materials.c_str()), what + type + ": not saved again");
+        check(contents(file) == first, what + type + ": another file");
+        check(contents(materials) == firstMaterials, what + type + ": another .mtl file");
+      }
+      // These hold no colors, and STL only triangles
+      for (const MeshFile::Type type : { MeshFile::STL, MeshFile::PLY, MeshFile::OFF }) {
+        const std::string kind = type == MeshFile::STL ? "stl" : type == MeshFile::PLY ? "ply" : "off";
+        Mesh m = load(name);
+        meshcheck::fillWithDigits(*m, size);
+        if ( type == MeshFile::STL ) triangulateAllFaces(m.get());
+        const auto write = [type](DLFLObject& o) {
+          std::ostringstream file;
+          if ( type == MeshFile::STL ) o.writeSTL(file);
+          else MeshFile::write(type, file, o);
+          return file.str();
+        };
+        const std::string first = write(*m);
+        const std::locale before = std::locale::global(std::locale(std::locale::classic(), new Comma));
+        check(write(*m) == first, what + kind + ": differs by language");
+        std::locale::global(before);
+        DLFLObject again;
+        open(again, type, first, what + kind);
+        check(numbers(*m, false) == numbers(again, false), what + kind + ": other numbers");
+        check(write(again) == first, what + kind + ": another file");
+      }
+    }
+  };
+
+  // What is in a file is read exactly, also if it has more digits than a number can have
+  TEST(reads_exact_numbers) {
+    const std::pair<const char*, double> numbers[] = { { "0.1", 0.1 }, { "0.1234567890123456789012345", 0.1234567890123456789012345 },
+      { "1234567.0625e-3", 1234.5670625 }, { "-3.", -3 }, { "+.5", 0.5 }, { "6.02214076E+23", 6.02214076e+23 }, { "0.30000000000000004", 0.30000000000000004 },
+      { "9007199254740993", 9007199254740993.0 }, { "1e-05", 1e-05 }, { "-1.7976931348623157e-290", -1.7976931348623157e-290 }, { "1234.567800", 1234.5678 } };
+    for (const auto& n : numbers) {
+      const std::string x = n.first;
+      std::istringstream obj("mtllib a.mtl\nv " + x + " 1 " + x + "\nv 1 0 0\nv 0 1 0\nvt " + x + " " + x + "\nusemtl a\nf 1/1 2/1 3/1\n"), objMaterials("newmtl a\nKd " + x + " 0.1 " + x);
+      std::istringstream dlfl("DLFL\nmtllib a.mtl\n#\nv " + x + " 1 " + x + "\nv 1 0 0\nv 0 1 0\n#\nfv 0 [0 0 1] [" + x + " " + x + "]\nfv 1 [0 0 1] [" + x + " " + x
+        + "]\nfv 2 [0 0 1] [" + x + " " + x + "]\n#\ne 0 1\n#\nusemtl a\nf 0 1 2\n#\n"), dlflMaterials("newmtl a\nKd " + x + " 0.1 " + x + "\n");
+      DLFLObject o[2];
+      o[0].readObject(obj, objMaterials);
+      o[1].readDLFL(dlfl, dlflMaterials);
+      for (DLFLObject& read : o) {
+        const std::string what = x + (&read == o ? " in .obj" : " in .dlfl");
+        if ( read.num_vertices() != 3 || read.num_faces() != 1 ) { fail(what + ": not read"); continue; }
+        const Vector3d p = (*read.beginVertex())->coords;
+        const DLFLFacePtr face = firstFace(read);
+        const RGBColor color = face->material()->color;
+        check(p[0] == n.second && p[1] == 1 && p[2] == n.second, what + ": another point");
+        check(face->front()->texcoord[0] == n.second && face->front()->texcoord[1] == n.second, what + ": another texture coordinate");
+        check(color.r == n.second && color.g == 0.1 && color.b == n.second, what + ": another color");
+        check(read.num_materials() == 2, what + ": " + std::to_string(read.num_materials()) + " materials");
+      }
+    }
+  };
+
+  // Materials with the same name keep their colors. Without its .mtl file, a model
+  // keeps the names, and can be saved again.
+  TEST(materials_in_files) {
+    for (const std::string type : { "obj", "dlfl" }) {
+      Mesh m = load("dodecahedron.obj");
+      std::vector<DLFLMaterialPtr> materials;
+      for (int i = 0; i < 4; i++) {
+        materials.push_back(m->addMaterial(RGBColor(1/(i + 3.0), 0, 1)));
+        materials.back()->setName(i == 2 ? "red_2" : i == 3 ? "RED" : "red");
+      }
+      int n = 0;
+      std::vector<double> colors;
+      for (auto f = m->beginFace(); f != m->endFace(); ++f, ++n) { (*f)->setMaterial(materials[n % 4]); colors.push_back(materials[n % 4]->color.r); }
+      const std::string file = "materials_" + type + "." + type, mtl = "materials_" + type + ".mtl";
+      check(writeObjectFile(m.get(), file.c_str(), mtl.c_str()), type + ": not saved");
+      Mesh again( readObjectFile(file.c_str(), mtl.c_str()) ), without( readObjectFile(file.c_str()) );
+      n = 0;
+      for (auto f = again->beginFace(); f != again->endFace(); ++f, ++n) check((*f)->material() && (*f)->material()->color.r == colors[n], type + ": another color");
+      for (auto f = without->beginFace(); f != without->endFace(); ++f) check((*f)->material() != NULL, type + ": a face without a material");
+      std::stringstream saved[2], none;
+      none.setstate(std::ios::failbit);
+      for (int i = 0; i < 2; i++) {
+        DLFLObject& o = i ? *without : *again;
+        if ( type == "obj" ) o.writeObject(saved[i], none);
+        else o.writeDLFL(saved[i], none);
+      }
+      check(saved[0].str() == saved[1].str(), type + ": without its .mtl file it is saved in another way");
+    }
   };
 
   // A .dlfl file, also of a mesh without a file name
