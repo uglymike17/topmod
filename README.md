@@ -327,7 +327,7 @@ embeddable Python of that version, and TopMod27 then runs only that one. The
 installer also installs the Visual C++ runtime; the zip has it next to
 topmod27.exe. `tests/package/test-package.ps1` tries a package out, as
 GitHub Actions does; `tests/package/test-update.ps1` tries there whether an update
-from 1.2.0 keeps the user's settings.
+from 1.3.0 keeps the user's settings.
 
 The installer removes a version that is installed already with its own
 uninstaller, and then installs into its folder. While TopMod27 is running from

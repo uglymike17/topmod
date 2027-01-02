@@ -150,7 +150,7 @@ Set-ItemProperty $colors 'LightIntensity' '3.5'
 Set-ItemProperty $camera 'Fov' '47'
 Set-ItemProperty (Find-Key 'Save Options') 'AutoSaveDelay' 17
 # TopMod27 fills its file of keys when the user opens the Preferences: this is such a
-# file, as 1.2.0 writes it, with the user's own keys for two entries
+# file, as 1.2.0 and 1.3.0 write it, with the user's own keys for two entries
 $keysFile = Find-KeysFile
 Check ([bool]$keysFile) "and its file of keys ($keysFile)"
 $own = @{ 'Catmull-Clark' = 'CTRL+ALT+SHIFT+K'; 'Show &Heads Up Display' = 'CTRL+ALT+SHIFT+J' }
